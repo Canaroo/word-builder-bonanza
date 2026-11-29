@@ -1398,14 +1398,14 @@ body {
 .rack-tile sub { position: absolute; right: 7px; bottom: 9px; font: 700 calc(var(--s) * .2) 'Crimson Pro', Georgia, serif; color: #6b5f45; }
 @media (max-width: 359px), (max-height: 760px) { .rack-tile { --s: 38px; } }
 @media (max-height: 700px) { .rack-tile { --s: 34px; } }
-/* v7.102.1: the title's two rows. NERD is the biggest thing on the start screen; it shrinks only to fit the width. */
-.rack-tile.rack-word { --s: 48px; }
-.rack-tile.rack-nerd { --s: min(76px, calc((100vw - 84px) / 4)); }
-.rack-tile.rack-nerd i { margin-top: -6px; }
-@media (min-height: 880px) { .rack-tile.rack-word { --s: 52px; } .rack-tile.rack-nerd { --s: min(86px, calc((100vw - 84px) / 4)); } }
-.rack-tile.rack-nerd sub { right: 9px; bottom: 12px; }
-@media (max-height: 760px) { .rack-tile.rack-word { --s: 42px; } .rack-tile.rack-nerd { --s: min(64px, calc((100vw - 84px) / 4)); } }
-@media (max-height: 700px) { .rack-tile.rack-word { --s: 36px; } .rack-tile.rack-nerd { --s: min(54px, calc((100vw - 84px) / 4)); } }
+/* v7.102.2 (the owner's ask): WORD NERD is the star of the start screen, both words the same size, as large as the width
+   allows. Both rows share one tile size. */
+.rack-tile.rack-word, .rack-tile.rack-nerd { --s: min(76px, calc((100vw - 84px) / 4)); }
+.rack-tile.rack-word i, .rack-tile.rack-nerd i { margin-top: -6px; }
+.rack-tile.rack-word sub, .rack-tile.rack-nerd sub { right: 9px; bottom: 12px; }
+@media (min-height: 880px) { .rack-tile.rack-word, .rack-tile.rack-nerd { --s: min(86px, calc((100vw - 84px) / 4)); } }
+@media (max-height: 760px) { .rack-tile.rack-word, .rack-tile.rack-nerd { --s: min(64px, calc((100vw - 84px) / 4)); } }
+@media (max-height: 700px) { .rack-tile.rack-word, .rack-tile.rack-nerd { --s: min(48px, calc((100vw - 84px) / 4)); } }
 
 /* Leather tags with brass rivets (top bar). */
 .leather-tag { position: relative; background: var(--wn-noise), linear-gradient(#5b3a1e, #3e2611); border: 1px solid #1a0f06; box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 2px 3px rgba(0,0,0,.5); color: #f6e2b5; }
