@@ -1571,6 +1571,25 @@ body {
 .ev-rows > div { display: grid; grid-template-columns: 2.1rem 1fr; align-items: center; gap: 10px; }
 .ev-rows i { font-style: normal; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: rgba(168,130,60,.2); border: 1px solid #a8823c; font-size: 1.05rem; }
 .ev-tiles { display: flex; gap: 8px; justify-content: center; }
+/* v7.106.0: game cards in the event frame. */
+.ev-content { position: relative; z-index: 3; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; padding: 4px 16px 18px; text-align: center; }
+.ev-content > * { max-width: 100%; }
+.ev-content > .ev-art, .ev-content > .ev-body { width: 100%; margin-left: 0; margin-right: 0; margin-top: 0; }
+.ev-content > .ev-art { flex: 0 0 auto; height: 11rem; min-height: 0; }
+/* An art window or board that should take the card's spare height. */
+.ev-content > .ev-grow { flex: 1 1 auto !important; height: auto !important; min-height: 9rem; }
+.ev-level { font: 900 clamp(3.5rem, 18vw, 5rem)/1 'Cinzel', Georgia, serif; color: #fff7dc; text-shadow: 0 3px 0 #6b4512, 0 0 24px rgba(255,226,122,.8); }
+.ev-chips { display: grid; gap: 6px; width: 100%; }
+.ev-chip { display: grid; justify-items: center; gap: 2px; padding: 7px 2px; border-radius: 10px; background: var(--wn-noise), linear-gradient(#3a2414, #24160b); border: 1px solid #6b4524; }
+.ev-chip em { font-style: normal; font-size: 1.3rem; line-height: 1; }
+.ev-chip b { font: 800 1rem 'Poppins', system-ui, sans-serif; }
+.ev-chip span { font: 600 .68rem 'Poppins', system-ui, sans-serif; color: #d2c09c; letter-spacing: .06em; text-transform: uppercase; }
+.ev-tone-good { color: #6fe08c; } .ev-tone-bad { color: #ff5c66; } .ev-tone-info { color: #5cd6ec; }
+.ev-board { border: 3px solid var(--m2); box-shadow: 0 0 0 1px var(--m1), inset 0 0 30px rgba(0,0,0,.4); }
+.ev-score { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; border-radius: 10px; background: var(--wn-noise), linear-gradient(#2a1a0d, #120b06); border: 2px solid #6b4524; }
+.ev-score .n { font: 2.2rem/1 'VT323', monospace; color: #ffe2a0; }
+.ev-score .l { font: 700 .75rem 'Poppins', system-ui, sans-serif; letter-spacing: .14em; color: #d2c09c; }
+
 /* The Golden Tile in the Golden Round's art window. */
 .ev-golden-tile { position: relative; width: 88px; height: 94px; border-radius: 14px; background: linear-gradient(#e0b54c, #9a6a10); box-shadow: 0 5px 0 #5a3a08, 0 14px 22px rgba(0,0,0,.6); display: grid; place-items: center; }
 .ev-golden-tile::before { content: ''; position: absolute; inset: 5px 6px 12px; border-radius: 10px; background: radial-gradient(120% 90% at 50% 30%, #fff8d6, #ffe08a 60%, #e8b648); box-shadow: inset 0 -2px 3px rgba(0,0,0,.2), inset 0 1px 0 #fff; }

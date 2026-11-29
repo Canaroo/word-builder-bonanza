@@ -1,3 +1,4 @@
+import { EventFrame } from './EventCard';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import ArcadeButton from './ArcadeButton';
 import { MINI_GAME_VALUES as M, GATES } from '../config/gameplay';
@@ -2020,41 +2021,42 @@ const MiniGameFrame: React.FC<{ info: typeof MINI_GAMES[MiniGameId]; title: stri
   const [phase, setPhase] = useSaved<'intro' | 'play' | 'done'>('phase', 'intro');
   const [result, setResult] = useSaved<MiniGameResult | null>('result', null);
   if (!info || !Game) return null;
+  // v7.106.0 (the owner's design): arcade games and score gates sit in the event-card frame. The intro shows the game
+  // in the art window and its rules on parchment; the game is the centrepiece while you play; the result gets a plaque.
   return (
-    <div className="sheet-overlay absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label={info.name}>
-      <div className={`sheet-box sheet-free bg-crt-900 border-4 ${gate ? 'border-neon-yellow' : 'border-neon-cyan'} rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in ${gate ? 'shadow-[0_0_28px_rgba(255,226,122,0.5)]' : 'shadow-[0_0_28px_rgba(61,245,255,0.45)]'}`}>
-        <p className={`osd-text text-lg tracking-[0.3em] ${gate ? 'text-neon-yellow' : 'text-neon-cyan'}`}>{gate ? `🚪 THE ${gate.toLocaleString()} GATE` : '🕹️ ARCADE BONUS'}</p>
+    <EventFrame theme={gate ? 'gold' : 'teal'} label={info.name}
+      kicker={gate ? `🚪 The ${gate.toLocaleString()} gate` : '🕹️ Arcade bonus'}
+      title={<><span aria-hidden="true">{info.icon} </span>{info.name}</>}>
         {phase === 'intro' && (
           <>
-            {gate && <p className="text-slate-300">You crossed <strong className="text-neon-yellow">{gate.toLocaleString()}</strong> points!</p>}
-            {word && <p className="text-slate-300">You spelled <strong className="text-white tracking-widest">{word}</strong>! {firstFind && <span className="osd-text text-sm bg-neon-pink text-white px-1.5 py-0.5 rounded">NEW SECRET</span>}</p>}
-            {!gate && <p className="osd-text text-base text-slate-400 leading-none">{title}</p>}
-            <div className="text-6xl leading-none" aria-hidden="true">{info.icon}</div>
-            <p className="font-display text-2xl text-white leading-tight">{info.name}</p>
-            {info.flavor && <p className="text-slate-400 italic leading-snug">“{info.flavor}”</p>}
-            <p className="text-slate-200 leading-snug">{info.rules}</p>
-            <p className="osd-text text-lg text-neon-yellow leading-tight">{info.prize}</p>
-            <ArcadeButton color="cyan" size="lg" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('play'); }}>▶ Play</ArcadeButton>
+            {gate && <p className="text-slate-100 text-base">You crossed <strong className="text-neon-yellow">{gate.toLocaleString()}</strong> points!</p>}
+            {word && <p className="text-slate-100 text-base">You spelled <strong className="text-white tracking-widest">{word}</strong>! {firstFind && <span className="osd-text text-sm bg-neon-pink text-white px-1.5 py-0.5 rounded">NEW SECRET</span>}</p>}
+            {!gate && title && <p className="osd-text text-base text-slate-300 leading-none">{title}</p>}
+            <div className={`ev-art ev-scene-${gate ? 'gold' : 'teal'}`}><span className="ev-hero" aria-hidden="true">{info.icon}</span></div>
+            <div className="ev-body parchment-panel">
+              {info.flavor && <p className="pc-flavor text-[1rem] mb-2">{info.flavor}</p>}
+              <p>{info.rules}</p>
+              <p className="mt-2 font-display text-[1rem]"><strong>{info.prize}</strong></p>
+            </div>
+            <ArcadeButton color="yellow" size="lg" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('play'); }}>▶ Play</ArcadeButton>
             <ArcadeButton color="slate" variant="text" className="mx-auto" onClick={() => { soundService.playUIClick(); onDone(null); }}>Skip</ArcadeButton>
           </>
         )}
         {phase === 'play' && (
-          <>
-            <p className="font-display text-lg text-white leading-none">{info.icon} {info.name}</p>
-            {/* The usual result card shows the payout, so the game hands its result straight on. */}
-            <Game finish={r => { setResult(r); setPhase('done'); onDone(r); }} extra={extra} gameState={gameState} />
-          </>
+          // The usual result card shows the payout, so the game hands its result straight on.
+          <Game finish={r => { setResult(r); setPhase('done'); onDone(r); }} extra={extra} gameState={gameState} />
         )}
         {phase === 'done' && result && (
           <>
-            <div className="text-6xl leading-none" aria-hidden="true">{info.icon}</div>
-            <p className={`font-display text-3xl leading-tight ${result.points ? 'text-neon-green' : 'text-slate-400'}`} aria-live="polite">{result.headline}</p>
-            <p className="text-slate-200">{result.detail}</p>
-            <ArcadeButton color={result.points ? 'green' : 'slate'} className="w-full" onClick={() => onDone(result)}>{result.points ? `Take the ${result.points}` : 'Continue'}</ArcadeButton>
+            <div className={`ev-art ev-scene-${result.points ? 'green' : 'arcane'}`}>
+              <span className="ev-hero" aria-hidden="true">{info.icon}</span>
+              <div className="ev-stat" aria-live="polite"><b>{result.headline}</b></div>
+            </div>
+            <div className="ev-body parchment-panel"><p>{result.detail}</p></div>
+            <ArcadeButton color={result.points ? 'green' : 'slate'} size="lg" className="w-full" onClick={() => onDone(result)}>{result.points ? `Take the ${result.points}` : 'Continue'}</ArcadeButton>
           </>
         )}
-      </div>
-    </div>
+    </EventFrame>
   );
 };
 

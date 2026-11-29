@@ -65,6 +65,33 @@ const EventCard: React.FC<EventCardProps> = ({ theme, kicker, title, hero, stat,
 
 export default EventCard;
 
+/**
+ * v7.106.0: the same card frame for game cards (gambles, arcade games): the frame, corners and carved title, then the
+ * game itself as the centrepiece. Children sit in a centred column; `.ev-art` and `.ev-body` work inside it too.
+ */
+export const EventFrame: React.FC<{ theme: EventTheme; kicker?: React.ReactNode; title: React.ReactNode; label: string; testId?: string; z?: string; children: React.ReactNode }> = ({ theme, kicker, title, label, testId, z = 'z-50', children }) => (
+  <div className={`absolute inset-0 ${z} flex items-center justify-center bg-crt-950/90 backdrop-blur-sm p-3 sm:p-6 animate-fade-in`} role="dialog" aria-modal="true" aria-label={label}>
+    <div className={`ev ev-${theme} level-stage-in`} data-testid={testId}>
+      <div className="ev-in">
+        <Corner at="tl" /><Corner at="tr" /><Corner at="bl" /><Corner at="br" />
+        <div className="ev-head">
+          {kicker && <p className="ev-kicker">{kicker}</p>}
+          <h2 className="ev-title carved-title">{title}</h2>
+          <span className="carved-rule ev-rule" aria-hidden="true" />
+        </div>
+        <div className="ev-content">{children}</div>
+      </div>
+    </div>
+  </div>
+);
+
+/** Rule chips for a game card: what each thing is worth at a glance. */
+export const EventChips: React.FC<{ chips: { icon: string; value: string; label: string; tone?: 'good' | 'bad' | 'info' }[] }> = ({ chips }) => (
+  <div className="ev-chips" style={{ gridTemplateColumns: `repeat(${chips.length}, minmax(0, 1fr))` }}>
+    {chips.map((c, i) => <div key={i} className="ev-chip"><em aria-hidden="true">{c.icon}</em><b className={`ev-tone-${c.tone ?? 'info'}`}>{c.value}</b><span>{c.label}</span></div>)}
+  </div>
+);
+
 /** Icon rows for a list of rules inside the parchment ("⏱ 30 seconds: your clock waits"). */
 export const EventRows: React.FC<{ rows: { icon: string; text: React.ReactNode }[] }> = ({ rows }) => (
   <div className="ev-rows">

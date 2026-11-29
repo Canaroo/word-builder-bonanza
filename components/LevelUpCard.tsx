@@ -1,4 +1,5 @@
 import { withSec } from './Seconds';
+import { EventFrame } from './EventCard';
 import React from 'react';
 import ArcadeButton, { type ArcadeButtonColor } from './ArcadeButton';
 import type { LevelUpInfo } from '../services/rules';
@@ -70,15 +71,12 @@ const LevelUpCard: React.FC<{ info: LevelUpInfo; onClose: () => void }> = ({ inf
   }
 
   return (
-    <div className="sheet-overlay absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-label={`Level ${info.level}`}>
-      <div className={`sheet-box bg-crt-900 border-4 rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center level-stage-in ${t.border} ${t.glow}`}>
-        <p className="osd-text text-lg tracking-[0.3em] text-slate-300">LEVEL UP</p>
-        <p className={`font-osd text-7xl leading-none my-1 ${t.text}`}>LV {info.level}</p>
-        <span className={`osd-text text-base leading-none rounded px-2 py-1 ${t.chip}`}>{info.tier}</span>
+    <EventFrame theme="gold" kicker="New level" title="Level up!" label={`Level ${info.level}`}>
+        {/* v7.106.0: the level in a gold art window that fills the card, its tier on the plaque. */}
+        <div className="ev-art ev-scene-gold ev-grow"><span className="ev-level">LV {info.level}</span><div className="ev-stat"><b className="!text-[1.1rem] tracking-widest">{info.tier}</b></div></div>
         <Changes info={info} text={t.text} />
         <ArcadeButton color={t.button} className="w-full" onClick={onClose}>Continue</ArcadeButton>
-      </div>
-    </div>
+    </EventFrame>
   );
 };
 
