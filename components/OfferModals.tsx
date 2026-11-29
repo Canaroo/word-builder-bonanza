@@ -14,6 +14,7 @@ import CharmTimeNote from './CharmTimeNote';
 import { CHARMS_LIST } from '../data/charms';
 import { setsWith, setProgress, setBonusFor, setPayFor, payingSets } from '../data/charmSets';
 import { WILDCARD_GIF } from './GambleCard';
+import { ParchmentRow, kindFor, typeLineFor } from './ParchmentCard';
 
 /** v7.68.0: items whose offer card shows a picture instead of the emoji (the owner's clips). */
 const ITEM_ART: Record<string, string> = { wildcard: WILDCARD_GIF };
@@ -23,8 +24,8 @@ const ITEM_ART: Record<string, string> = { wildcard: WILDCARD_GIF };
 const Overlay: React.FC<{ tone: 'green' | 'purple'; children: React.ReactNode }> = ({ tone, children }) => (
   <div className="absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in">
     <div
-      className={`relative bg-crt-900 border-2 rounded-2xl p-4 w-full max-w-md flex flex-col modal-max-h bonus-insert ${
-        tone === 'green' ? 'border-neon-green shadow-[0_0_18px_rgba(61,255,140,0.35)]' : 'border-neon-purple shadow-[0_0_18px_rgba(180,92,255,0.4)]'
+      className={`relative wood-panel border-2 rounded-2xl p-4 w-full max-w-md flex flex-col modal-max-h bonus-insert ${
+        tone === 'green' ? 'border-[#6f8fc9] shadow-[0_0_18px_rgba(111,143,201,0.35)]' : 'border-[#c9a24a] shadow-[0_0_18px_rgba(201,162,74,0.35)]'
       }`}
       role="dialog"
       aria-modal="true"
@@ -36,6 +37,8 @@ const Overlay: React.FC<{ tone: 'green' | 'purple'; children: React.ReactNode }>
 
 const ItemCard: React.FC<{
   item: Charm | PowerPlay;
+  /** v7.102.0: PowerPlays get a blue (violet when instant, teal for time) frame, charms gold (ruby when fragile). */
+  powerPlay?: boolean;
   tag?: React.ReactNode;
   onClick?: () => void;
   selected?: boolean;
@@ -44,43 +47,22 @@ const ItemCard: React.FC<{
   note?: React.ReactNode;
   /** Leave out the flavor text, so a full list of charms fits on screen. */
   compact?: boolean;
-  /** A gold ring for an upgraded charm. */
+  /** A gold frame with a shimmer for an upgraded charm. */
   upgraded?: boolean;
-}> = ({ item, tag, onClick, selected, dim, note, compact, upgraded }) => {
-  const body = (
-    <>
-      <div className="flex items-start gap-2">
-        {ITEM_ART[item.id]
-          ? <img src={ITEM_ART[item.id]} alt="" aria-hidden="true" className="w-12 h-12 rounded-md object-cover ring-1 ring-white/20 shrink-0" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
-          : <span className="text-2xl leading-none mt-0.5" aria-hidden="true">{item.icon}</span>}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="font-display text-sm text-white leading-tight">{item.name}</span>
-            {'breaks' in item && item.breaks
-              ? <span className="osd-text text-sm leading-none px-1.5 py-0.5 rounded-md ring-1 ring-neon-red text-neon-red whitespace-nowrap">💔 FRAGILE · {FRAGILE.lifeWords} WORDS</span>
-              : <DurationBadge tag={item.durationTag} />}
-            {'oncePerRun' in item && item.oncePerRun && (
-              <span className="osd-text text-sm leading-none px-1.5 py-0.5 rounded-md ring-1 ring-neon-orange text-neon-orange whitespace-nowrap">1× PER RUN</span>
-            )}
-          </div>
-          <p className="text-sm text-slate-200 leading-snug mt-0.5">{item.description}</p>
-          {item.finePrint && <p className="text-xs text-slate-400 leading-snug mt-0.5" data-testid="fine-print">{item.finePrint}</p>}
-          {!compact && <p className="text-xs text-slate-500 italic mt-0.5">“{item.flavorText}”</p>}
-          {note && <p className="osd-text text-base leading-tight mt-1">{note}</p>}
-        </div>
-        {tag && <span className="shrink-0 self-center">{tag}</span>}
-      </div>
-    </>
-  );
-  const className = `w-full text-left rounded-xl ${compact ? 'p-2' : 'p-2.5'} ring-1 transition ${
-    selected ? 'bg-neon-yellow/10 ring-2 ring-neon-yellow' : upgraded ? 'bg-neon-yellow/5 ring-2 ring-neon-yellow/60' : 'bg-crt-950/70 ring-white/10'
-  } ${dim ? 'opacity-50' : ''}`;
-  return onClick ? (
-    <button type="button" onClick={onClick} className={`${className} hover:ring-white/40 focus-visible:ring-2 focus-visible:ring-white outline-none`}>
-      {body}
-    </button>
-  ) : (
-    <div className={className}>{body}</div>
+}> = ({ item, powerPlay = false, tag, onClick, selected, dim, note, compact, upgraded }) => {
+  const kind = kindFor(item, powerPlay);
+  const badges = <>
+    {'breaks' in item && item.breaks
+      ? <span className="osd-text text-sm leading-none px-1.5 py-0.5 rounded-md ring-1 ring-neon-red text-neon-red whitespace-nowrap">💔 FRAGILE · {FRAGILE.lifeWords} WORDS</span>
+      : <DurationBadge tag={item.durationTag} />}
+    {'oncePerRun' in item && item.oncePerRun && (
+      <span className="osd-text text-sm leading-none px-1.5 py-0.5 rounded-md ring-1 ring-neon-orange text-neon-orange whitespace-nowrap">1× PER RUN</span>
+    )}
+  </>;
+  return (
+    <ParchmentRow kind={kind} icon={item.icon} art={ITEM_ART[item.id]} name={item.name} type={typeLineFor(item, kind)} badges={badges}
+      text={item.description} fine={item.finePrint} flavor={item.flavorText} note={note} tag={tag} onClick={onClick}
+      selected={selected} dim={dim} shine={upgraded} compact={compact} />
   );
 };
 
@@ -133,13 +115,13 @@ export const PowerPlayOffer: React.FC<{
         </div>
       </div>
     )}
-    <h2 className="font-display text-2xl text-neon-green text-center leading-none">{title}</h2>
+    <h2 className="font-rpg font-black text-2xl tracking-wide text-[#cfe2ff] text-center leading-none">{title}</h2>
     {reason && <p className="osd-text text-lg text-slate-300 text-center leading-tight mt-1">{reason}</p>}
 
     {held ? (
       <div className="mt-3">
         <p className="osd-text text-lg leading-none text-neon-yellow mb-1">🎒 IN YOUR POCKET · YOU CAN HOLD ONE</p>
-        <ItemCard item={held} tag={<Tag tone="yellow">HOLDING</Tag>} />
+        <ItemCard item={held} powerPlay tag={<Tag tone="yellow">HOLDING</Tag>} />
         <p className="text-sm text-slate-300 text-center mt-2">
           Tap a card to swap it in, or keep what you've got. <span className="text-neon-cyan">INSTANT</span> cards fire right away.
         </p>
@@ -155,21 +137,12 @@ export const PowerPlayOffer: React.FC<{
           const points = prizeFor(MYSTERY_TAPE.points, level ?? 1);
           const usePoints = prizeFor(MYSTERY_TAPE.usePoints, level ?? 1);
           return (
-            <button key="mystery-tape" type="button" onClick={() => choose(pp)} aria-label={`Mystery Tape: a face-down PowerPlay, plus ${points} points now and ${usePoints} more when you use it`}
-              className="w-full text-left rounded-xl p-2.5 ring-2 ring-neon-pink bg-[repeating-linear-gradient(135deg,rgba(255,79,163,0.14)_0_10px,rgba(10,8,30,0.6)_10px_20px)] shadow-[0_0_14px_rgba(255,79,163,0.4)] hover:brightness-110 focus-visible:ring-white outline-none">
-              <div className="flex items-start gap-2">
-                <span className="text-2xl leading-none mt-0.5" aria-hidden="true">📼</span>
-                <div className="flex-1 min-w-0">
-                  <span className="font-display text-sm text-neon-pink leading-tight">MYSTERY TAPE</span>
-                  <p className="text-sm text-slate-200 leading-snug mt-0.5">
-                    A face-down PowerPlay. Take it blind for <span className="text-neon-yellow font-semibold">+{points} now</span>, then <span className="text-neon-yellow font-semibold">+{usePoints} more when you use it</span>.
-                  </p>
-                  <p className="text-xs text-slate-400 italic mt-0.5">“No label. No case. No refunds.”</p>
-                  {held && <p className="osd-text text-base leading-tight mt-1 text-neon-green">🔄 REPLACES {held.icon} {held.name.toUpperCase()}</p>}
-                </div>
-                <span className="shrink-0 self-center"><Tag tone="yellow">+{points}</Tag></span>
-              </div>
-            </button>
+            <ParchmentRow key="mystery-tape" kind="mystery" icon="📼" name="Mystery Tape" type={['PowerPlay', 'Face down']} onClick={() => choose(pp)}
+              ariaLabel={`Mystery Tape: a face-down PowerPlay, plus ${points} points now and ${usePoints} more when you use it`}
+              text={<>A face-down PowerPlay. Take it blind for <b>+{points} now</b>, then <b>+{usePoints} more when you use it</b>.</>}
+              flavor="No label. No case. No refunds."
+              note={held ? <span className="text-neon-green">🔄 REPLACES {held.icon} {held.name.toUpperCase()}</span> : undefined}
+              tag={<Tag tone="yellow">+{points}</Tag>} />
           );
         }
         const instant = INSTANT_POWER_PLAY_IDS.has(pp.id);
@@ -188,7 +161,7 @@ export const PowerPlayOffer: React.FC<{
           : <span className="text-slate-400">👯 NOTHING TO COPY YET: USE A POWERPLAY FIRST</span>;
         const lines = [copyNote, prizeNote, swapNote].filter(Boolean);
         const note = lines.length ? <>{lines.map((l, i) => <React.Fragment key={i}>{i > 0 && <br />}{l}</React.Fragment>)}</> : null;
-        return <ItemCard key={pp.id} item={pp} tag={tag} note={note} onClick={() => choose(pp)} />;
+        return <ItemCard key={pp.id} item={pp} powerPlay tag={tag} note={note} onClick={() => choose(pp)} />;
       })}
     </div>
 
@@ -398,7 +371,7 @@ export const CharmOffer: React.FC<{
 
   return (
     <Overlay tone="purple">
-      <h2 className="font-display text-2xl text-neon-purple text-center leading-none">{title}</h2>
+      <h2 className="font-rpg font-black text-2xl tracking-wide text-[#ffe2a0] text-center leading-none">{title}</h2>
       {reason && <p className="osd-text text-lg text-slate-300 text-center leading-tight mt-1">{reason}</p>}
       <p className="text-sm text-slate-300 text-center mt-1">Charms stay on for the rest of the run.</p>
       <div className="mt-2"><SlotRow charms={equipped} upgradedIds={upgradedIds} upgradableIds={upgradeOpen ? upgradable.map(c => c.id) : []} /></div>
@@ -415,23 +388,10 @@ export const CharmOffer: React.FC<{
       <div className="mt-2 space-y-2 overflow-y-auto overscroll-contain p-1 -m-1">
         {upgradeOpen && (
           // Upgrade sits first, as a card like the offers (v7.36): as a button under the cards it read like "no thanks".
-          <button type="button" onClick={() => setUpgrading(true)}
-            className="w-full text-left rounded-xl p-2.5 ring-2 ring-neon-yellow bg-gradient-to-br from-neon-yellow/20 to-neon-orange/10 shadow-[0_0_14px_rgba(255,226,122,0.35)] hover:brightness-110 focus-visible:ring-white outline-none">
-            <div className="flex items-start gap-2">
-              <span className="text-2xl leading-none mt-0.5" aria-hidden="true">⭐</span>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-display text-sm text-neon-yellow leading-tight">UPGRADE ONE OF YOURS</span>
-                  {showTip && <span className="osd-text text-sm leading-none px-1.5 py-0.5 rounded-md bg-neon-pink text-white animate-pulse">NEW!</span>}
-                </div>
-                {showTip && <p className="text-sm text-white leading-snug mt-0.5 font-semibold">Slots full? Power up a charm you already own instead of swapping.</p>}
-                <p className="text-sm text-slate-200 leading-snug mt-0.5">
-                  Its points pay <span className="text-neon-yellow font-semibold">+{CHARM_UPGRADE.percent}%</span> for the rest of the run. {upgradable.length} of yours {upgradable.length === 1 ? 'qualifies' : 'qualify'} (▲).
-                </p>
-              </div>
-              <span className="shrink-0 self-center"><Tag tone="yellow">⭐ UPGRADE</Tag></span>
-            </div>
-          </button>
+          <ParchmentRow kind="upgrade" icon="⭐" name="Upgrade one of yours" type={['Charm', 'Upgrade']} onClick={() => setUpgrading(true)} shine
+            badges={showTip ? <span className="osd-text text-sm leading-none px-1.5 py-0.5 rounded-md text-white animate-pulse">NEW!</span> : undefined}
+            text={<>{showTip && <><b>Slots full? Power up a charm you already own instead of swapping.</b> </>}Its points pay <b>+{CHARM_UPGRADE.percent}%</b> for the rest of the run. {upgradable.length} of yours {upgradable.length === 1 ? 'qualifies' : 'qualify'} (▲).</>}
+            tag={<Tag tone="yellow">⭐ UPGRADE</Tag>} />
         )}
         {offered.map(charm => (
           <ItemCard

@@ -5,6 +5,8 @@ import GearMenu from '../../components/GearMenu';
 import { FRAGILE } from '../../config/gameplay';
 import VideoStore from '../../components/VideoStore';
 import { genrePay, earlierKeys } from '../../data/videoStore';
+import { ParchmentRow, kindFor, typeLineFor } from '../../components/ParchmentCard';
+import { CHARMS_LIST } from '../../data/charms';
 import React, { useEffect, useRef, useState } from 'react';
 import ArcadeButton, { NamedLabel } from '../../components/ArcadeButton';
 import ShuffleButton from '../../components/ShuffleButton';
@@ -855,9 +857,10 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                 return (
                     <div className={modalBaseClass}>
                         <div className={`${modalBoxBaseClass} border-purple-400`}>
-                           <h2 className="text-3xl font-bold text-purple-400 mb-4 text-center flex items-center justify-center gap-3"><span className="text-4xl">{buff.icon}</span> {buff.name}</h2>
-                           <p className="text-slate-200 text-center text-lg mb-2">{buff.description}</p>
-                           {buff.finePrint && <p className="text-slate-400 text-center text-sm mb-2">{buff.finePrint}</p>}
+                           {/* v7.102.0: the item as its parchment card. */}
+                           {(() => { const kind = kindFor(buff, !CHARMS_LIST.some(c => c.id === buff.id)); return (
+                               <div className="mb-3"><ParchmentRow kind={kind} icon={buff.icon} name={buff.name} type={typeLineFor(buff, kind)} text={buff.description} fine={buff.finePrint} flavor={buff.flavorText} testId="buff-card" /></div>
+                           ); })()}
                            {PRIZE_POWER_PLAY_IDS.has(buff.id) && prizeScaleFor(levelFor(totalWords)) > 1 && (
                                <p className="osd-text text-lg text-neon-yellow text-center mb-2">⬆ LEVEL {levelFor(totalWords)}: POINT PRIZES PAY x{prizeScaleFor(levelFor(totalWords))}</p>
                            )}
@@ -876,8 +879,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                                    {copyTarget && <p className="text-sm text-slate-300 leading-snug mt-1">{copyTarget.description}</p>}
                                </div>
                            )}
-                           <p className="text-slate-400 text-center italic mb-4">"{buff.flavorText}"</p>
-                           <button onClick={handleCloseModal} className="w-full mt-4 px-6 py-3 text-xl font-bold text-slate-900 bg-purple-500 rounded-lg shadow-lg hover:bg-purple-400">CLOSE</button>
+                           <button onClick={handleCloseModal} className="w-full mt-2 px-6 py-3 text-xl font-bold text-slate-900 bg-purple-500 rounded-lg shadow-lg hover:bg-purple-400">CLOSE</button>
                        </div>
                     </div>
                 );

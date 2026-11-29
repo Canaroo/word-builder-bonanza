@@ -23,6 +23,8 @@ import { todaysRun, dailyRecord, dailyShareText } from '../daily';
 import { DAILY_RUN, DAILY_RESET_HOUR } from '../../config/progression';
 import { showToast } from '../toast';
 import MissionsPanel from '../../components/MissionsPanel';
+import LogoRack from '../../components/LogoRack';
+import { CHARM_SLOTS, COLLECTOR } from '../../config/gameplay';
 import BottomTabs, { type TabId } from '../../components/BottomTabs';
 import ScreenShell from '../../components/ScreenShell';
 import { getTodaysMissions } from '../missions';
@@ -70,6 +72,13 @@ interface StartScreenProps {
   /** v7.99.0: pays a Daily Champ win (App adds the Credits and shows the toast). */
   onAwardCredits?: (amount: number, label?: string) => void;
 }
+
+/** v7.101.0: the three pouches under Play, what a run builds (numbers from config). */
+const POUCHES = [
+  { icon: '🍀', label: 'Charms', sub: `${CHARM_SLOTS} slots`, pips: CHARM_SLOTS },
+  { icon: '⚡', label: 'PowerPlays', sub: '1 pocket', pips: 1 },
+  { icon: '💿', label: 'Rare Tiles', sub: `up to ${COLLECTOR.max}`, pips: COLLECTOR.max },
+];
 
 const StartScreen: React.FC<StartScreenProps> = ({ 
   onPlay, 
@@ -713,62 +722,61 @@ const StartScreen: React.FC<StartScreenProps> = ({
           <button
             type="button"
             onClick={() => { soundService.playUIClick(); setShowSwitcher(true); }}
-            className="min-w-0 flex items-center gap-1.5 bg-crt-950/90 ring-1 ring-neon-cyan/50 hover:ring-neon-cyan pl-2 pr-3 py-1.5 rounded-full"
+            className="leather-tag min-w-0 flex items-center gap-1.5 pl-3 pr-3 py-1.5 rounded-md hover:brightness-110"
             aria-label={name.trim() ? `Playing as ${name.trim()}. Switch player` : 'Choose a player'}
           >
-            <span className="cab-tag" aria-hidden="true">1P</span>
+            <span className="wn-1p" aria-hidden="true">1P</span>
             {profile.badge ? <BadgeIcon id={profile.badge} size="sm" /> : <span className="text-lg leading-none" aria-hidden="true">👤</span>}
-            <span className="osd-text text-xl leading-none text-neon-cyan uppercase truncate max-w-[7rem]">{showNameEntry ? 'NEW PLAYER' : name.trim()}</span>
+            <span className="font-rpg font-bold text-[15px] leading-none text-[#f6e2b5] uppercase truncate max-w-[7rem]">{showNameEntry ? 'NEW PLAYER' : name.trim()}</span>
             {!showNameEntry && <ChampCount count={champs.winsFor(name)} className="text-lg hidden min-[375px]:inline" />}
-            <span className="text-slate-400 text-xs" aria-hidden="true">▾</span>
+            <span className="text-[#c99a5a] text-xs" aria-hidden="true">▾</span>
           </button>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => { soundService.playUIClick(); setShowStreak(true); }}
-              className={`flex items-center gap-1 pl-2 pr-2.5 py-1.5 rounded-full ring-1 ${bankedToday ? 'bg-neon-orange/15 ring-neon-orange' : 'bg-crt-950/90 ring-neon-orange/50 hover:ring-neon-orange'}`}
+              className={`leather-tag flex items-center gap-1 pl-2.5 pr-2.5 py-1.5 rounded-md ${bankedToday ? 'ring-1 ring-neon-orange' : 'hover:brightness-110'}`}
               aria-label={`Daily streak: ${streak} days${bankedToday ? ', today banked' : ''}`}
             >
               <span className={`text-lg leading-none ${streak > 0 && !bankedToday ? 'animate-pulse' : ''}`} aria-hidden="true">🔥</span>
-              <span className="osd-text text-xl leading-none text-neon-orange">{streak}</span>
+              <span className="font-rpg font-bold text-[15px] leading-none text-[#ffb36b]">{streak}</span>
             </button>
-            <button onClick={() => onShowVibez()} className="flex items-center gap-1 bg-crt-950/90 ring-1 ring-neon-yellow/50 hover:ring-neon-yellow pl-2 pr-2.5 py-1.5 rounded-full" aria-label={`${lexCoins} credits. Open the shop`}>
+            <button onClick={() => onShowVibez()} className="leather-tag flex items-center gap-1 pl-2.5 pr-2.5 py-1.5 rounded-md hover:brightness-110" aria-label={`${lexCoins} credits. Open the shop`}>
               <span className="text-lg leading-none" aria-hidden="true">🪙</span>
-              <span className="osd-text text-xs leading-none text-neon-yellow/80 hidden min-[375px]:inline" aria-hidden="true">CREDIT</span>
-              <span className="osd-text text-xl leading-none text-neon-yellow">{lexCoins}</span>
+              <span className="font-rpg font-bold text-[15px] leading-none text-[#ffe2a0]">{lexCoins}</span>
             </button>
             {tourDone && (
               <button type="button" onClick={() => { soundService.playUIClick(); onShowTour(name.trim(), false); }} data-testid="tour-icon"
-                className="w-8 h-8 rounded-full flex items-center justify-center text-base ring-1 ring-neon-cyan/50 bg-crt-950/90 hover:ring-neon-cyan"
+                className="leather-tag w-8 h-8 rounded-md flex items-center justify-center text-base hover:brightness-110"
                 aria-label="How to play: replay the 1-minute tour">❓</button>
             )}
-            <button onClick={() => { soundService.initialize(); soundService.playUIClick(); setShowSound(true); }} className="text-xl text-slate-400 hover:text-white p-1.5" aria-label={`Sound and music (${isMuted ? 'sound off' : 'sound on'})`}>
+            <button onClick={() => { soundService.initialize(); soundService.playUIClick(); setShowSound(true); }} className="leather-tag w-8 h-8 rounded-md flex items-center justify-center text-base hover:brightness-110" aria-label={`Sound and music (${isMuted ? 'sound off' : 'sound on'})`}>
               {isMuted ? '🔇' : '🔊'}
             </button>
           </div>
         </div>
 
-        <div className="flex-1 w-full max-w-sm mx-auto flex flex-col items-center gap-3 px-4 pt-3 pb-4">
-          {/* Logo: the hero, centered in the space above the actions; smaller than before, same neon. */}
-          <div className="flex-1 flex flex-col items-center justify-center text-center min-h-[9rem]">
+        <div className="flex-1 w-full max-w-sm mx-auto flex flex-col items-center gap-3 [@media(max-height:760px)]:gap-2 px-4 pt-2 pb-3">
+          {/* Logo (v7.101.0, "Game Night"): WORD NERD on a tile rack, a hand of charm cards behind it. */}
+          <div className="flex-1 w-full flex flex-col items-center justify-center text-center">
             {shopNews && (
-              <div className="mb-3 flex items-stretch rounded-full bg-neon-yellow/15 ring-1 ring-neon-yellow shadow-[0_0_14px_rgba(255,226,122,0.4)] animate-fade-in">
-                <button type="button" onClick={() => { closeShopNews(); onShowVibez(SHOP_NEWS.tab); }} className="osd-text text-base leading-none text-neon-yellow pl-3 pr-2 py-1.5 hover:text-white" aria-label={`${SHOP_NEWS.text}. Open the shop`}>
+              <div className="leather-tag mb-2 flex items-stretch rounded-md animate-fade-in">
+                <button type="button" onClick={() => { closeShopNews(); onShowVibez(SHOP_NEWS.tab); }} className="font-book text-[15px] leading-none text-[#ffe2a0] pl-3 pr-2 py-1.5 hover:text-white" aria-label={`${SHOP_NEWS.text}. Open the shop`}>
                   {SHOP_NEWS.text} ›
                 </button>
-                <button type="button" onClick={() => { soundService.playUIClick(); closeShopNews(); }} className="text-neon-yellow/70 hover:text-white px-2.5 border-l border-neon-yellow/40" aria-label="Dismiss">✕</button>
+                <button type="button" onClick={() => { soundService.playUIClick(); closeShopNews(); }} className="text-[#c99a5a] hover:text-white px-2.5 border-l border-[#c99a5a55]" aria-label="Dismiss">✕</button>
               </div>
             )}
-            <div className="cab-marquee flex flex-col items-center" data-testid="logo-marquee">
-              <h1 className="font-display text-4xl min-[375px]:text-5xl [@media(min-height:760px)]:text-6xl tracking-widest neon-text-cyan neon-flicker animate-slide-in-down leading-none">WORD</h1>
-              <h2 className="font-display text-6xl min-[375px]:text-7xl [@media(min-height:760px)]:text-8xl tracking-normal marquee-3d animate-bounce-in-up leading-none" style={{ animationDelay: '0.1s' }}>NERD</h2>
-              <p className="osd-text text-lg text-neon-pink mt-1 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>SERIOUS WORDS. RIDICULOUS FUN.</p>
-            </div>
-            <p className="osd-text text-sm leading-none text-slate-300/80 mt-1.5">VER {__APP_VERSION__}</p>
+            <LogoRack />
+            <p className="font-rpg font-black text-[14px] tracking-[.1em] text-[#ffe2a0] mt-2.5 [text-shadow:0_2px_0_rgba(0,0,0,.6)]" data-testid="motto">
+              <span className="text-[#d9a94a]" aria-hidden="true">✦ </span>SPELL · COLLECT · CONQUER<span className="text-[#d9a94a]" aria-hidden="true"> ✦</span>
+            </p>
+            <p className="font-book text-[16px] leading-snug text-[#e6d6b6] mt-1 max-w-[20rem] hidden [@media(min-height:900px)]:block">Every word builds your run. Gather charms, pocket PowerPlays, and see how far your deck can carry you.</p>
+            <p className="osd-text text-sm leading-none text-[#b9a88a] mt-1.5">VER {__APP_VERSION__}</p>
             {!tourDone && <button type="button" onClick={() => { soundService.playUIClick(); onShowTour(name.trim(), false); }} data-testid="tour-pill"
-              className="mt-3 flex items-center gap-1.5 rounded-full ring-1 ring-neon-cyan/60 bg-crt-950/90 hover:bg-neon-cyan/10 hover:ring-neon-cyan px-3 py-1.5 animate-fade-in"
+              className="leather-tag mt-2 flex items-center gap-1.5 rounded-md px-3 py-1.5 hover:brightness-110 animate-fade-in"
               aria-label="How to play: a 1-minute tour">
               <span className="text-base leading-none" aria-hidden="true">❓</span>
-              <span className="osd-text text-lg leading-none text-neon-cyan">HOW TO PLAY · 1-MIN TOUR</span>
+              <span className="font-rpg font-bold text-[13px] tracking-wider leading-none text-[#ffe2a0]">HOW TO PLAY · 1-MIN TOUR</span>
             </button>}
           </div>
 
@@ -784,68 +792,77 @@ const StartScreen: React.FC<StartScreenProps> = ({
                   placeholder="Enter Your Name"
                   maxLength={12}
                   aria-label="Player name"
-                  className="w-full px-4 py-2 font-osd text-3xl uppercase tracking-widest text-center bg-crt-950/80 border-2 border-neon-cyan/50 rounded-lg focus:outline-none focus:border-neon-cyan focus:shadow-glow-cyan text-neon-cyan placeholder:text-neon-cyan/40 placeholder:normal-case"
+                  className="w-full px-4 py-2 font-rpg font-bold text-2xl uppercase tracking-widest text-center bg-[#efe0bd] border-2 border-[#7a5418] rounded-lg focus:outline-none focus:border-[#ffe2a0] text-[#2e2214] placeholder:text-[#8a7350] placeholder:normal-case"
                 />
-                <p className="osd-text text-base leading-none text-slate-200">{isNewName ? '✨ NEW PLAYER · PRESS START TO MAKE YOUR ID' : 'ENTER YOUR NAME TO PLAY'}</p>
+                <p className="font-book text-[15px] leading-none text-[#e6d6b6]">{isNewName ? '✨ NEW PLAYER · PRESS START TO MAKE YOUR ID' : 'ENTER YOUR NAME TO PLAY'}</p>
               </div>
             )}
             {continueRun ? (
               <>
-                <ArcadeButton color="yellow" size="lg" className="w-full flex-col !gap-0 press-start-pulse" onClick={handleResumeClick}>
-                  <span>▶ Continue</span>
-                  <span className="osd-text text-base leading-none normal-case tracking-normal opacity-80">{continueRun.label}</span>
-                </ArcadeButton>
+                <button type="button" className="brass-btn brass-breathe w-full h-[64px] [@media(max-height:700px)]:h-[56px] flex flex-col items-center justify-center" data-testid="play-button" onClick={handleResumeClick}>
+                  <span className="font-rpg font-black text-[24px] tracking-[.12em] leading-none [text-shadow:0_1px_0_rgba(255,255,255,.4)]">▶ CONTINUE</span>
+                  <span className="font-book font-bold text-[14px] leading-none text-[#5a3a0c] mt-1">{continueRun.label}</span>
+                </button>
                 <ArcadeButton color="yellow" variant="outline" className="w-full" disabled={!name.trim()} onClick={handlePlayClick}>New Game</ArcadeButton>
                 <button type="button" className="osd-text text-base leading-none text-slate-500 underline hover:text-neon-red -mt-0.5" onClick={() => { soundService.playUIClick(); setEndingSaved(true); }}>🗑️ End the saved run</button>
               </>
             ) : (
               <>
-                <ArcadeButton color="yellow" size="lg" className={`w-full ${name.trim() ? 'press-start-pulse' : ''}`} disabled={!name.trim()} onClick={handlePlayClick}>▶ Play</ArcadeButton>
-                {!showNameEntry && <p className="osd-text text-lg leading-none text-neon-yellow blink -mt-1">PRESS START</p>}
+                <button type="button" className={`brass-btn w-full h-[64px] [@media(max-height:700px)]:h-[56px] flex flex-col items-center justify-center ${name.trim() ? 'brass-breathe' : ''}`} data-testid="play-button" disabled={!name.trim()} onClick={handlePlayClick}>
+                  <span className="font-rpg font-black text-[25px] tracking-[.14em] leading-none [text-shadow:0_1px_0_rgba(255,255,255,.4)]">▶ PLAY</span>
+                  <span className="font-rpg font-bold text-[10.5px] tracking-[.22em] leading-none text-[#5a3a0c] mt-1.5">BEGIN A NEW RUN</span>
+                </button>
               </>
             )}
           </section>
 
-          {/* Today strip: the daily rituals side by side. */}
-          <section className="w-full grid grid-cols-2 gap-2" aria-label="Today">
-            {/* Daily Challenge chip (v7.48): the way back in to the daily, not a second Play button. */}
-            <div className="col-span-2 flex items-center gap-2 rounded-xl ring-1 ring-neon-cyan/60 bg-[#0d1838] pl-2.5 pr-1.5 py-1.5">
-              <button type="button" disabled={!name.trim()} onClick={handleDailyClick} className="flex-1 min-w-0 flex items-center gap-2 text-left disabled:opacity-40"
-                aria-label={`Daily Challenge number ${today.number}: ${dailyState === 'resume' ? 'resume it' : dailyState === 'new' ? 'not played yet, try it' : 'practice'}`}>
-                <span className="text-xl leading-none" aria-hidden="true">📅</span>
-                <span className="flex-1 min-w-0">
-                  <span className="block osd-text text-lg leading-none text-neon-cyan truncate">DAILY CHALLENGE #{today.number}</span>
-                  <span className="block osd-text text-base leading-tight text-slate-400 truncate">
-                    {dailyState === 'resume' ? 'UNFINISHED · TAP TO RESUME'
-                      : dailyState === 'done' ? `${todayRecord!.score!.toLocaleString()} PTS${todayRecord!.rank ? ` · #${todayRecord!.rank} TODAY` : ''} · TAP TO PRACTICE`
-                      : dailyState === 'started' ? 'TRY USED · TAP TO PRACTICE'
-                      : 'SAME TILES FOR EVERYONE · NOT PLAYED YET'}
-                  </span>
-                </span>
-                <span className="osd-text text-2xl leading-none text-neon-cyan" aria-hidden="true">›</span>
-              </button>
-              {dailyState === 'done' && <button type="button" onClick={handleShareDaily} className="osd-text text-base leading-none px-2 py-1.5 rounded-md ring-1 ring-neon-cyan text-neon-cyan shrink-0">SHARE</button>}
-            </div>
+          {/* What a run builds (v7.101.0): three leather pouches. */}
+          <section className="w-full grid grid-cols-3 gap-2 [@media(max-height:700px)]:hidden" aria-label="What a run builds" data-testid="pouches">
+            {POUCHES.map(p => (
+              <div key={p.label} className="leather-pouch px-1 pt-2 pb-1.5 text-center">
+                <span className="block text-[21px] leading-none [filter:drop-shadow(0_2px_1px_rgba(0,0,0,.6))]" aria-hidden="true">{p.icon}</span>
+                <span className="block font-rpg font-extrabold text-[10.5px] tracking-[.1em] uppercase text-[#ffe2a0] mt-1">{p.label}</span>
+                <span className="block font-book text-[13px] leading-tight text-[#d8c59f]">{p.sub}</span>
+                <span className="flex justify-center gap-[3px] mt-1" aria-hidden="true">{Array.from({ length: p.pips }, (_, i) => <span key={i} className="pouch-pip" />)}</span>
+              </div>
+            ))}
+          </section>
+
+          {/* Today (v7.101.0): three quest notes pinned to the table. */}
+          <section className="w-full grid grid-cols-3 gap-2.5 px-0.5" aria-label="Today">
+            <button type="button" disabled={!name.trim()} onClick={handleDailyClick} className="quest-note pt-3 pb-1.5 px-1 text-center -rotate-2" data-testid="quest-daily"
+              aria-label={`Daily Challenge number ${today.number}: ${dailyState === 'resume' ? 'resume it' : dailyState === 'new' ? 'not played yet, try it' : 'practice'}`}>
+              <span className="block text-[19px] leading-none" aria-hidden="true">📅</span>
+              <span className="block font-rpg font-extrabold text-[10px] tracking-[.08em] uppercase mt-0.5">Daily #{today.number}</span>
+              <span className="block font-book italic text-[13px] leading-tight text-[#6a5233]">
+                {dailyState === 'resume' ? 'unfinished: resume'
+                  : dailyState === 'done' ? `${todayRecord!.score!.toLocaleString()}${todayRecord!.rank ? ` · #${todayRecord!.rank}` : ''}`
+                  : dailyState === 'started' ? 'try used: practice'
+                  : 'not played yet'}
+              </span>
+            </button>
             {canSpin ? (
-              <button type="button" onClick={onSpin} className="flex items-center justify-center gap-2 rounded-xl ring-1 ring-neon-pink/60 bg-[#2a0f35] hover:bg-[#3a1448] px-2 py-2.5" aria-label="Spin for your daily Power Word">
-                <span className="text-xl leading-none animate-spin" aria-hidden="true">💥</span>
-                <span className="osd-text text-base min-[390px]:text-lg leading-none text-neon-pink whitespace-nowrap">SPIN POWER WORD</span>
+              <button type="button" onClick={onSpin} className="quest-note pt-3 pb-1.5 px-1 text-center rotate-1" aria-label="Spin for your daily Power Word">
+                <span className="block text-[19px] leading-none animate-spin" aria-hidden="true">💥</span>
+                <span className="block font-rpg font-extrabold text-[10px] tracking-[.08em] uppercase mt-0.5">Power Word</span>
+                <span className="block font-book italic text-[13px] leading-tight text-[#6a5233]">spin today</span>
               </button>
             ) : (
-              <button type="button" onClick={handleShowPowerWordInfo} disabled={!powerWordData} className="flex items-center justify-center gap-1.5 rounded-xl ring-1 ring-neon-pink/60 bg-[#2a0f35] px-2 py-2.5 min-w-0" aria-label={powerWordData ? `Power Word: ${powerWordData.powerWord}. Show info` : powerWordService.getCooldownMessage()}>
-                <span className="text-lg leading-none" aria-hidden="true">💥</span>
-                <span className="osd-text text-lg leading-none text-slate-300 truncate">{powerWordData ? powerWordData.powerWord.toUpperCase() : 'SPUN'}</span>
-                {powerWordData && <span className="text-xs text-slate-500" aria-hidden="true">ⓘ</span>}
+              <button type="button" onClick={handleShowPowerWordInfo} disabled={!powerWordData} className="quest-note pt-3 pb-1.5 px-1 text-center rotate-1 min-w-0" aria-label={powerWordData ? `Power Word: ${powerWordData.powerWord}. Show info` : powerWordService.getCooldownMessage()}>
+                <span className="block text-[19px] leading-none" aria-hidden="true">💥</span>
+                <span className="block font-rpg font-extrabold text-[10px] tracking-[.08em] uppercase mt-0.5">Power Word</span>
+                <span className="block font-book italic text-[13px] leading-tight text-[#6a5233] truncate">{powerWordData ? powerWordData.powerWord.toUpperCase() : 'spun'}</span>
               </button>
             )}
             <button type="button" onClick={() => { soundService.playUIClick(); setShowMissions(v => !v); }} aria-expanded={showMissions}
-              className={`flex items-center justify-center gap-1.5 rounded-xl ring-1 px-2 py-2.5 ${missionSummary.done === missionSummary.total ? 'ring-neon-green/70 bg-[#0d2a1e]' : 'ring-neon-cyan/60 bg-[#0b2433]'}`}
+              className="quest-note pt-3 pb-1.5 px-1 text-center rotate-[2.5deg]"
               aria-label={`Missions: ${missionSummary.done} of ${missionSummary.total} done. ${showMissions ? 'Hide' : 'Show'}`}>
-              <span className="text-lg leading-none" aria-hidden="true">🎯</span>
-              <span className="osd-text text-base min-[390px]:text-lg leading-none text-neon-cyan whitespace-nowrap">MISSIONS {missionSummary.done}/{missionSummary.total}</span>
-              <span className="text-xs text-slate-400" aria-hidden="true">{showMissions ? '▴' : '▾'}</span>
+              <span className="block text-[19px] leading-none" aria-hidden="true">{missionSummary.done === missionSummary.total ? '✅' : '🎯'}</span>
+              <span className="block font-rpg font-extrabold text-[10px] tracking-[.08em] uppercase mt-0.5">Missions</span>
+              <span className="block font-book italic text-[13px] leading-tight text-[#6a5233]">{missionSummary.done} of {missionSummary.total} done {showMissions ? '▴' : '▾'}</span>
             </button>
           </section>
+          {dailyState === 'done' && <button type="button" onClick={handleShareDaily} className="leather-tag rounded-md font-rpg font-bold text-[12px] tracking-wider text-[#ffe2a0] px-3 py-1 -mt-1">📤 SHARE TODAY'S DAILY</button>}
           {showMissions && <MissionsPanel />}
         </div>
 

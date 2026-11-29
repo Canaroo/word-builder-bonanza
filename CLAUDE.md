@@ -565,7 +565,7 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   in `StartScreen.tsx`); opened from Me, their ◀ goes back to Me. Small choices stay pop-ups.
   In a run, Golden Round, PowerPlay meter and Word Combo share one compact row (`GameScreenView`),
   and the buffs tray labels itself inline ("BUFFS 2/5").
-- **Arcade-cabinet look for the menus (v7.90.0, the owner's ask: lighter, a 90s arcade cabinet; their
+- **Arcade-cabinet look for the menus (v7.90.0; replaced by Game Night in v7.101.0, the owner's ask: lighter, a 90s arcade cabinet; their
   picks: cabinet side-art, start + menu screens, all three extras).** `components/CabinetBackdrop.tsx`
   (`.cabinet-backdrop`, `.cab-*` in `index.css`) renders behind every screen except the game board and
   the tour (App.tsx; z-index -1 inside the app frame, so shop themes still own the board): a violet sky,
@@ -959,6 +959,30 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   Holo, Rewind stay 50%). A fresh one still lands on the very next hand, and one left unplayed stays in the hand.
   Simulated over 40 hands, playing it every time it shows: Static in 6.9 hands (was 20.5). Its description says "it
   comes back only about 1 hand in 7" (from config). Tests in `videoStore.test.ts`.
+- **🕯️ Game Night: the tabletop look and parchment cards (v7.101.0, the owner's design and picks; the approved
+  mockup is the "Word Nerd Start Screens" artifact).** The owner wanted the menus to say "a word game you build up like a
+  deck-builder" before the first tap, with a tabletop-RPG, late-'90s feel (not a poker table, not Web 2.0). It replaced
+  the v7.90 arcade cabinet (`CabinetBackdrop` and the `.cab-*` CSS are gone). **Backdrop:** `components/TableBackdrop.tsx`
+  (`.table-backdrop`): oak planks, a candle glow near the top, dark edges; behind every screen but the board and the tour.
+  **Start screen:** `components/LogoRack.tsx` spells WORD NERD in keycap tiles on a wooden rack (`.logo-rack`,
+  `.rack-tile`) over a tooled-leather word board (`.leather-inlay`), with five real charms fanned behind it
+  (`FAN_CHARM_IDS`); the rack always sits in front of the cards (z-index 7) so the name is never covered (the owner's ask),
+  and a tapped card opens up close (`logo-inspect`). Then the motto (SPELL · COLLECT · CONQUER; the longer line shows only
+  900 px tall and up), a brass Play/Continue plaque (`.brass-btn`, `play-button`, breathes), three leather pouches for what
+  a run builds (`POUCHES`: charm slots, 1 pocket, `COLLECTOR.max` rare tiles; hidden under 700 px tall) and three pinned
+  quest notes for today (`.quest-note`: Daily, Power Word, Missions; Share sits under them once the Daily is done). Top
+  bar chips are leather tags with rivets (`.leather-tag`, `.wn-1p`); the tab bar is leather (`.leather-bar`) and
+  `ScreenShell`'s back and credits chips match. Fonts: Cinzel (`font-rpg`) and Crimson Pro (`font-book`), bundled with
+  @fontsource like the others. **Parchment cards:** `components/ParchmentCard.tsx` (`.pcard`, `.pc-*`): inked parchment in
+  a metal frame whose colour says what it is (`kindFor`: charm gold, fragile ruby with hairline cracks, PowerPlay blue,
+  instant violet, time teal, Collector's Tile silver, poster copper, Mystery Tape magenta, upgrade gold with a shimmer),
+  filigree corners, a brass name plate and gem, an etched art window, a type line (`typeLineFor`: "Charm · Upgradable",
+  "PowerPlay · Fires on pick"...), the rules in the book face, the flavor after a ❦, and notes in a dark footer so their
+  neon colours stay readable. `ParchmentRow` is used by every offer card (`ItemCard` in `OfferModals.tsx`, Mystery Tape and
+  Upgrade too; offers sit on a `.wood-panel`), the Video Store's detail (`store-card`) and the item info pop-up
+  (`buff-card`); `PortraitCard` is the fan's tall card. Gear rows and the store's tape shelf keep their own look.
+  Browser-checked at 390x844 and 360x640 (returning player fits one screen; a brand-new player scrolls a little for the
+  name box). Tests in `components/__tests__/gameNight.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
