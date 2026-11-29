@@ -74,7 +74,7 @@ export interface CollectorInfo { kind: CollectorKind; name: string; icon: string
 export const COLLECTOR_TILES: CollectorInfo[] = [
   { kind: 'chrome', name: 'Chrome Tile', icon: '💿', text: `A word that uses it scores x${COLLECTOR.chromeMultiplier}.`, short: `Word scores x${COLLECTOR.chromeMultiplier}`, look: 'a polished silver frame with a shine that sweeps across it', flavor: 'Shiny side up.' },
   { kind: 'holo', name: 'Holo Tile', icon: '✨', text: `A word that uses it earns +${COLLECTOR.holoPoints} points.`, short: `+${COLLECTOR.holoPoints} points a word`, look: 'a rainbow frame that shifts colors', flavor: 'Tilt it in the light.' },
-  { kind: 'static', name: 'Static Tile', icon: '📺', text: 'A blank: tap it and pick any letter. It scores 0 points itself.', short: 'Pick any letter', look: 'a cyan frame of TV-snow stripes, and a ? until you pick its letter', flavor: 'Snow on channel 3.' },
+  { kind: 'static', name: 'Static Tile', icon: '📺', text: `A blank: tap it and pick any letter. It scores 0 points itself, and after you play it, it comes back only about 1 hand in ${Math.round(1 / COLLECTOR.returnChance.static)}.`, short: 'Pick any letter', look: 'a cyan frame of TV-snow stripes, and a ? until you pick its letter', flavor: 'Snow on channel 3.' },
   { kind: 'rewind', name: 'Rewind Tile', icon: '⏪', text: `A word that uses it earns +${COLLECTOR.rewindSeconds} seconds.`, short: `+${COLLECTOR.rewindSeconds} seconds a word`, look: 'an orange frame, like a VHS tape label', flavor: 'Back to the start of the tape.' },
 ];
 export const collectorInfo = (kind: string) => COLLECTOR_TILES.find(c => c.kind === kind);

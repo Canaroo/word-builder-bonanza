@@ -486,7 +486,7 @@ export const landCollectors = (
     const messages: string[] = [];
     const owned = (gs.collectorTiles ?? []).map(c => {
         if (inPlay.has(c.id)) return c;
-        if (!c.fresh && rand() >= COLLECTOR.returnChance) return c;
+        if (!c.fresh && rand() >= COLLECTOR.returnChance[c.kind]) return c;
         const plain = next.filter((t): t is Tile => !!t && !t.collector && !t.isCombo && !t.isSuper && !t.isGem && !(t.multiplier && t.multiplier > 1) && t.id !== gs.goldenTileId && t.letter.length === 1);
         if (!plain.length) return c;
         const pick = plain[Math.floor(rand() * plain.length)];

@@ -220,6 +220,14 @@ describe("Collector's Tiles (v7.96.0)", () => {
     expect(landCollectors(hand(), row, { collectorTiles: owned, goldenTileId: null, holdTile: null }, () => 0.99).hand.some(t => t?.collector)).toBe(false);
     expect(landCollectors(hand(), row, { collectorTiles: owned, goldenTileId: null, holdTile: null }, () => 0.1).hand.some(t => t?.collector === 'holo')).toBe(true);
   });
+  it('a played Static blank comes back much less often than the others (v7.100.5)', () => {
+    expect(COLLECTOR.returnChance.static).toBeLessThan(COLLECTOR.returnChance.holo / 2);
+    const lands = (kind: 'static' | 'holo', roll: number) => landCollectors(hand(), row, { collectorTiles: [{ id: 'a', kind }], goldenTileId: null, holdTile: null }, () => roll).hand.some(t => t?.collector === kind);
+    const between = (COLLECTOR.returnChance.static + COLLECTOR.returnChance.holo) / 2;
+    expect(lands('holo', between)).toBe(true);
+    expect(lands('static', between)).toBe(false);
+    expect(lands('static', COLLECTOR.returnChance.static / 2)).toBe(true);
+  });
   it('the Static blank takes the picked letter', () => {
     const s = { ...screenInitialState, hand: [{ id: 'q', letter: '?', points: 0, collector: 'static' as const, collectorId: 'b' }, ...[...'CATSDOG'].map(tile)] };
     const after = gameReducer(s, { type: 'SET_STATIC_LETTER', payload: { tileId: 'q', letter: 'z' } });
