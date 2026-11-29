@@ -28,12 +28,12 @@ const ScreenShell: React.FC<ScreenShellProps> = ({ title, tone = 'cyan', onBack,
   <div className="flex flex-col h-full min-h-0 animate-fade-in">
     <header className="shrink-0 grid grid-cols-[3rem_1fr_auto] items-center gap-2 px-3 pt-3 pb-2">
       <button type="button" onClick={() => { soundService.playUIClick(); onBack(); }} aria-label="Back"
-        className="w-11 h-11 rounded-full flex items-center justify-center text-xl text-slate-200 ring-1 ring-white/15 bg-crt-950/60 hover:ring-white/40">◀</button>
+        className="leather-tag w-11 h-11 rounded-md flex items-center justify-center text-xl hover:brightness-110">◀</button>
       <h1 className={`font-display text-2xl min-[375px]:text-3xl leading-none text-center truncate ${TONE[tone]}`}>{title}</h1>
       {credits !== undefined
-        ? <span className="flex items-center gap-1 bg-crt-950/70 ring-1 ring-neon-yellow/50 pl-2 pr-2.5 py-1.5 rounded-full" aria-label={`${credits} credits`}>
+        ? <span className="leather-tag flex items-center gap-1 pl-2.5 pr-2.5 py-1.5 rounded-md" aria-label={`${credits} credits`}>
             <span className="text-lg leading-none" aria-hidden="true">🪙</span>
-            <span className="osd-text text-xl leading-none text-neon-yellow">{credits}</span>
+            <span className="font-rpg font-bold text-[15px] leading-none text-[#ffe2a0]">{credits}</span>
           </span>
         : <span className="w-11" aria-hidden="true" />}
     </header>

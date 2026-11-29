@@ -4,6 +4,7 @@ import { Sec } from './Seconds';
 import { CHARMS_LIST } from '../data/charms';
 import { POWER_PLAYS_LIST } from '../data/powerPlays';
 import { CHARM_SLOTS, VIDEO_STORE, GENRE_VALUES, COLLECTOR } from '../config/gameplay';
+import { ParchmentRow, kindFor, type CardKind } from './ParchmentCard';
 import { genreById, collectorInfo, restockCost, canAfford, tradeInValue, perStar, playsPerStar, starsOf, takeBackBlock, returnBlock, COLLECTOR_RULE, type Tape, type GenreId, type StoreLine } from '../data/videoStore';
 import { introSeen, markIntro } from '../services/intros';
 import { prizeFor } from '../services/rules';
@@ -18,6 +19,19 @@ const KIND: Record<Tape['kind'], { label: string; ring: string; text: string; bg
   powerPlay: { label: 'POWERPLAY', ring: 'ring-neon-purple', text: 'text-neon-purple', bg: 'bg-[#22113a]' },
   poster: { label: 'POSTER', ring: 'ring-neon-yellow', text: 'text-neon-yellow', bg: 'bg-[#2a2208]' },
   tile: { label: "COLLECTOR'S", ring: 'ring-neon-cyan', text: 'text-neon-cyan', bg: 'bg-[#0b2433]' },
+};
+
+/** v7.102.0: the card frame and type line for a tape. */
+const tapeKind = (tape: Tape): CardKind => {
+  if (tape.kind === 'charm') return CHARMS_LIST.find(c => c.id === tape.id)?.breaks ? 'fragile' : 'charm';
+  if (tape.kind === 'powerPlay') { const p = POWER_PLAYS_LIST.find(x => x.id === tape.id); return p ? kindFor(p, true) : 'powerPlay'; }
+  return tape.kind;
+};
+const TAPE_TYPE: Record<Tape['kind'], (t: Tape) => [string, string]> = {
+  charm: t => (CHARMS_LIST.find(c => c.id === t.id)?.breaks ? ['Charm', 'Fragile'] : ['Charm', 'Rest of the run']),
+  powerPlay: () => ['PowerPlay', 'Pocket'],
+  tile: () => ["Collector's Tile", 'Rest of the run'],
+  poster: () => ['Genre poster', '+1 ★'],
 };
 
 interface TapeInfo { icon: string; name: string; text: string; fine?: string; flavor?: string; what: string }
@@ -142,11 +156,9 @@ const VideoStore: React.FC<{
             <p className="text-slate-300 text-[14px] leading-snug">👆 Tap a tape to read the back of the box.</p>
           ) : (
             <div className="flex flex-col gap-1.5">
-              <p className="font-display text-lg leading-tight text-white">{info.icon} {info.name}</p>
-              <p className={`osd-text text-sm leading-none ${KIND[tape.kind].text}`}>{info.what}</p>
-              <p className="text-slate-100 text-[14px] leading-snug">{info.text}</p>
-              {info.fine && <p className="text-slate-400 text-[12px] leading-snug" data-testid="fine-print">{info.fine}</p>}
-              {info.flavor && <p className="text-slate-400 text-[12px] italic leading-snug">“{info.flavor}”</p>}
+              {/* v7.102.0: the back of the box is a parchment card, like offers. */}
+              <ParchmentRow kind={tapeKind(tape)} icon={info.icon} name={info.name} type={TAPE_TYPE[tape.kind](tape)} text={info.text} fine={info.fine} flavor={info.flavor}
+                note={<span className={KIND[tape.kind].text}>{info.what}</span>} testId="store-card" />
               {tape.kind === 'powerPlay' && pocket && !isSold && <p className="text-neon-yellow text-[12px] leading-snug">This swaps out {pocket.icon} {pocket.name} from your pocket.</p>}
               {blockedBy && <p className="text-neon-red text-[13px] leading-snug" data-testid="store-blocked">{blockedBy}</p>}
               {isSold ? (<div><p className="osd-text text-lg text-neon-green">✓ CHECKED OUT · IT'S YOURS</p>
