@@ -996,6 +996,12 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   streak rewards are always owned (`free` in `App.tsx`; Midnight Arcade still needs its 30-day streak, a test checks).
   Kept on purpose: the clock and level badge keep their tier colours (they tell you the tier), Golden/boss frames, keycap
   tiles. Browser-checked at 390x844: start, Top 50, Collection, My ID, the board, the level-up card, the Video Store and Gear.
+- **A bigger title (v7.102.1, the owner's ask: the name looked small and boxed in, and 3W meant nothing).** NERD is the
+  largest thing on the start screen (`.rack-nerd`: 76 px tiles at 390x844, up to 86 px on tall phones, 54 px under 700 px
+  tall, never wider than the screen), WORD sits above it smaller (`.rack-word`), and the fan's cards are bigger (98 px).
+  The framed leather word board with its 3W/2L/2W/3L squares is gone (`.leather-inlay` is unused), and so is the longer
+  "Every word builds your run..." line; the motto stays. Measured: NERD tiles 82 px at 412x915, 76 at 390x844, 54 at
+  360x640, no sideways scroll, Play and the quest notes on screen at all three.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

@@ -767,10 +767,9 @@ const StartScreen: React.FC<StartScreenProps> = ({
               </div>
             )}
             <LogoRack />
-            <p className="font-rpg font-black text-[14px] tracking-[.1em] text-[#ffe2a0] mt-2.5 [text-shadow:0_2px_0_rgba(0,0,0,.6)]" data-testid="motto">
+            <p className="font-rpg font-black text-[15px] tracking-[.12em] text-[#ffe2a0] mt-3 [text-shadow:0_2px_0_rgba(0,0,0,.6)]" data-testid="motto">
               <span className="text-[#d9a94a]" aria-hidden="true">✦ </span>SPELL · COLLECT · CONQUER<span className="text-[#d9a94a]" aria-hidden="true"> ✦</span>
             </p>
-            <p className="font-book text-[16px] leading-snug text-[#e6d6b6] mt-1 max-w-[20rem] hidden [@media(min-height:900px)]:block">Every word builds your run. Gather charms, pocket PowerPlays, and see how far your deck can carry you.</p>
             <p className="osd-text text-sm leading-none text-[#b9a88a] mt-1.5">VER {__APP_VERSION__}</p>
             {!tourDone && <button type="button" onClick={() => { soundService.playUIClick(); onShowTour(name.trim(), false); }} data-testid="tour-pill"
               className="leather-tag mt-2 flex items-center gap-1.5 rounded-md px-3 py-1.5 hover:brightness-110 animate-fade-in"

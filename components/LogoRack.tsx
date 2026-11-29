@@ -5,9 +5,9 @@ import { soundService } from '../services/soundService';
 import { PortraitCard, kindFor, typeLineFor } from './ParchmentCard';
 
 // v7.101.0 (the owner's design, "Game Night"): the start screen's logo. WORD NERD is spelled in the game's
-// keycap tiles on a wooden rack, with a hand of charm cards fanned out behind it, on a tooled-leather word
-// board. The rack always sits in front of the cards, so the name is never covered (the owner's ask). Tap a
-// card to read it up close.
+// keycap tiles on a wooden rack, with a hand of charm cards fanned out behind it. The rack always sits in front of the cards, so the name is never covered (the owner's ask). Tap a
+// card to read it up close. v7.102.1 (the owner's ask): NERD is the biggest thing on the screen, WORD sits above it
+// smaller, and the framed word board (with its 3W/2L squares) is gone.
 
 /** The charms in the fan: one of each kind of thing a run can build. */
 export const FAN_CHARM_IDS = ['stonks', 'needForSpeed', 'keymaster', 'hammPiggyBank', 'glassJoe'] as const;
@@ -30,28 +30,20 @@ const LogoRack: React.FC = () => {
   return (
     <div className="relative w-full flex flex-col items-center" data-testid="logo-rack">
       <h1 className="sr-only">Word Nerd</h1>
-      <div className="absolute inset-x-1 top-0 bottom-3" aria-hidden="true">
-        <div className="leather-inlay">
-          <span className="prem" style={{ left: 9, top: 9, background: 'rgba(107,29,29,.8)' }}>3W</span>
-          <span className="prem" style={{ right: 43, top: 77, background: 'rgba(42,85,96,.8)' }}>2L</span>
-          <span className="prem" style={{ left: 43, bottom: 43, background: 'rgba(90,42,70,.8)' }}>2W</span>
-          <span className="prem" style={{ right: 9, bottom: 9, background: 'rgba(29,63,91,.8)' }}>3L</span>
-        </div>
-      </div>
-      <div className="relative h-[134px] w-[300px] mt-1 origin-bottom [@media(max-height:700px)]:h-[100px] [@media(max-height:700px)]:scale-75" data-testid="logo-fan">
+      <div className="relative h-[150px] w-[320px] origin-bottom [@media(max-height:700px)]:h-[104px] [@media(max-height:700px)]:scale-[.7]" data-testid="logo-fan">
         {fan.map((c, i) => (
           <button key={c.id} type="button" aria-label={`Read the ${c.name} charm`}
             onClick={() => { soundService.playUIClick(); setInspect(c.id); }}
-            className="absolute left-1/2 bottom-[-6px] -ml-[43px] outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg"
+            className="absolute left-1/2 bottom-[-6px] -ml-[49px] outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg"
             style={{ transform: `rotate(${(i - 2) * 12}deg)`, transformOrigin: '50% 150%', zIndex: 5 - Math.abs(i - 2) }}>
-            {card(c.id, 86, true)}
+            {card(c.id, 98, true)}
           </button>
         ))}
       </div>
       <div className="logo-rack -mt-4" aria-hidden="true">
         {LETTERS.map((row, r) => (
           <div key={r} className="flex gap-[5px] justify-center">
-            {row.map(([ch, pts], i) => <span key={i} className="rack-tile"><i>{ch}</i><sub>{pts}</sub></span>)}
+            {row.map(([ch, pts], i) => <span key={i} className={`rack-tile ${r === 0 ? 'rack-word' : 'rack-nerd'}`}><i>{ch}</i><sub>{pts}</sub></span>)}
           </div>
         ))}
       </div>
