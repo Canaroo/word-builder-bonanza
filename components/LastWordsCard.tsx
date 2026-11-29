@@ -122,12 +122,12 @@ const LastWordsCard: React.FC<{
   // before the Last Words board. It says what Final Jeopardy is in three steps, shows the final hand,
   // and offers the bets. The category stays hidden until the bet is placed.
   if (betting) return (
-    <div className="absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="Final Jeopardy">
-      <div className="rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in bg-[#0b1f6b] ring-4 ring-neon-yellow shadow-[0_0_32px_rgba(255,210,63,0.45)]" data-testid="fj-bet-card">
+    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="Final Jeopardy">
+      <div className="sheet-box rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in wood-panel ring-4 ring-[#c99a5a] shadow-[0_0_28px_rgba(201,154,90,0.4)]" data-testid="fj-bet-card">
         <p className="osd-text text-base tracking-[0.25em] text-slate-200">{reason === 'strikes' ? 'STRUCK OUT' : "TIME'S UP"} · ONE LAST CHANCE</p>
-        <h2 className="font-display text-3xl text-neon-yellow leading-none">💡 FINAL JEOPARDY</h2>
+        <h2 className="font-display text-3xl leading-none"><span aria-hidden="true">💡 </span><span className="carved-title">FINAL JEOPARDY</span><span className="carved-rule" aria-hidden="true" /></h2>
         {piggyLost > 0 && <p className="text-sm text-neon-red leading-snug" data-testid="piggy-lost">🐷 Time ran out before you smashed Hamm: his {piggyLost.toLocaleString()} in savings are gone.</p>}
-        <ol className="w-full text-left text-[15px] text-white leading-snug flex flex-col gap-1.5" data-testid="fj-steps">
+        <ol className="parchment-panel w-full text-left text-[16px] leading-snug flex flex-col gap-1.5 p-3" data-testid="fj-steps">
           <li><span className="text-neon-yellow font-bold">1.</span> Bet some of your score, or skip it.</li>
           <li><span className="text-neon-yellow font-bold">2.</span> A secret <strong>category</strong> is revealed, like "5+ letters".</li>
           <li><span className="text-neon-yellow font-bold">3.</span> Spell your last word from these tiles. It scores x{LAST_WORDS.multiplier}, and if it fits the category you win the bet. Miss and you lose it.</li>
@@ -165,10 +165,10 @@ const LastWordsCard: React.FC<{
   );
 
   return (
-    <div className="absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="Last Words">
-      <div className="bg-crt-900 border-4 border-neon-orange shadow-[0_0_28px_rgba(255,140,60,0.5)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
+    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="Last Words">
+      <div className="sheet-box bg-crt-900 border-4 border-neon-orange shadow-[0_0_28px_rgba(255,140,60,0.5)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
         <p className="osd-text text-lg tracking-[0.3em] text-neon-red">{reason === 'strikes' ? 'STRUCK OUT' : "TIME'S UP"}</p>
-        <h2 className="font-display text-3xl text-neon-orange leading-none">🎤 LAST WORDS</h2>
+        <h2 className="font-display text-3xl leading-none"><span aria-hidden="true">🎤 </span><span className="carved-title">LAST WORDS</span><span className="carved-rule" aria-hidden="true" /></h2>
         {piggyLost > 0 && <p className="text-sm text-neon-red leading-snug" data-testid="piggy-lost">🐷 Time ran out before you smashed Hamm: his {piggyLost.toLocaleString()} in savings are gone.</p>}
         {result ? (
           <>

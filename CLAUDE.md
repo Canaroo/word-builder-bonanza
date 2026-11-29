@@ -1006,6 +1006,25 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   the star; everything else supports it).** Both rows share one tile size (`.rack-word`, `.rack-nerd` in `index.css`):
   `min(76px, (100vw - 84px) / 4)`, 86 px max from 880 px tall, 64 px under 760, 48 px under 700. Measured: 82 / 76 / 48 px
   at 412x915 / 390x844 / 360x640, with the quest notes still above the tab bar (572 vs 582 at 360x640).
+- **Readability pass (v7.103.0, the owner's ask: contrast, size and hierarchy first; their picks for each choice).**
+  **Full-screen sheets:** every pop-up's backdrop and box carry `sheet-overlay` / `sheet-box` (offers, Final Jeopardy, Last
+  Words, gamble and arcade cards, level-up, outcome, scratch, croc, bones, continue, end run, greatest hit, bonus reveal,
+  slot machine, ranking, Game Over pop-ups, the game view's own cards); under 640 px wide the box fills the screen, keeps
+  its border as a frame, centres short content (`justify-content: safe center`) and scrolls long content. New pop-ups
+  should use both classes. **Bigger text in pop-ups:** inside `.sheet-box`, `text-xs`/`[11-12px]` → 14 px, `text-sm` → 16,
+  `text-base` → 17. **The pixel font is for numbers only:** `.osd-text` (labels, 360+ uses) is Poppins 600 with no glow,
+  each size mapped one step up from how VT323 looked (`.osd-text.text-lg` 0.95rem...); `font-osd` (VT323) stays for the
+  clock, scores and counters. **Muted text:** the Tailwind `slate` scale is warm and lighter (400 `#d2c09c`, 500 `#b8a47f`;
+  AA on the oak panels; 600/700 only for disabled text and rules). **Cards:** `ParchmentRow` puts the art and name on top,
+  the rules full width in 17 px (fine print 14, flavor 14.5), the duration in the type line ("One use", "A few words",
+  "Rest of the run"; the PERSISTENT/ONE-TIME pills are gone) and the action as a **wax seal** under the text (`.wax-seal`:
+  `wax-brass` take it, `wax-sky` fires right away, `wax-red` a risk; `Tag` in `OfferModals.tsx`). **Carved headers:**
+  `.carved-title` + `.carved-rule` on GAME OVER, LAST WORDS, FINAL JEOPARDY and every pop-up `h2` that was neon (numbers and
+  pots keep their meaning colours). **Parchment for reading:** `.parchment-panel` (dark ink on parchment; light and neon
+  text classes inside map to inks of the same meaning) on the Run Review, Final Jeopardy's steps and every How to Play
+  section; Final Jeopardy's bet card is oak, not blue. **Colour meanings:** brass = the main action, green = good/gain,
+  red = loss/danger, sky = info/fires now. Browser-checked at 390x844 and 360x640: both offers, Final Jeopardy, Last Words,
+  the out-of-time card, Game Over with the review, How to Play.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

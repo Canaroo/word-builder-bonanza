@@ -109,7 +109,7 @@ const RunReviewBox: React.FC<{ gameState: GameOverScreenProps['gameState']; isNe
   const review = useMemo(() => runReview(gameState as any, isNewBest), [gameState, isNewBest]);
   if (!review.lines.length) return null;
   return (
-    <div className="text-left pb-2 mb-1 border-b border-dashed border-white/10" data-testid="run-review">
+    <div className="parchment-panel text-left p-3 mb-2" data-testid="run-review">
       <div className="flex items-center justify-between gap-2">
         <span className="osd-text text-lg leading-none text-neon-yellow">📼 RUN REVIEW</span>
         <span className="text-lg leading-none text-neon-yellow tracking-wider" aria-label={`${review.stars} of 5 stars`}>{'★'.repeat(review.stars)}<span className="text-slate-600">{'★'.repeat(5 - review.stars)}</span></span>
@@ -225,9 +225,9 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
   return (
     <div className="flex flex-col h-full p-4 md:p-6 text-center justify-between relative animate-fade-in">
       {showWordLog && (
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
-            <div className="bg-crt-900 border-2 border-neon-purple shadow-glow-pink rounded-2xl p-5 text-center max-w-md w-full flex flex-col modal-max-h">
-                <h2 className="font-display text-2xl text-neon-yellow mb-2 flex-shrink-0">Event Log</h2>
+        <div className="sheet-overlay absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
+            <div className="sheet-box bg-crt-900 border-2 border-neon-purple shadow-glow-pink rounded-2xl p-5 text-center max-w-md w-full flex flex-col modal-max-h">
+                <h2 className="font-display text-2xl carved-title mb-2 flex-shrink-0">Event Log</h2>
                 <div className="flex-grow overflow-y-auto pr-2">
                     <EventLogDisplay log={gameState.log} />
                 </div>
@@ -239,9 +239,9 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
       )}
       
       {showSubmitModal && (
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-crt-900 border-2 border-neon-cyan shadow-glow-cyan rounded-2xl p-6 max-w-sm w-full bonus-insert">
-            <h2 className="font-display text-2xl text-neon-yellow mb-1">Enter Initials</h2>
+        <div className="sheet-overlay absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="sheet-box bg-crt-900 border-2 border-neon-cyan shadow-glow-cyan rounded-2xl p-6 max-w-sm w-full bonus-insert">
+            <h2 className="font-display text-2xl carved-title mb-1">Enter Initials</h2>
             <form onSubmit={handleConfirmSubmit}>
               <p className="osd-text text-lg text-slate-300 mb-3">YOUR NAME FOR THE TOP 50</p>
               <input
@@ -265,10 +265,10 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
       )}
 
       {showMilestones && streak && (
-        <div className="absolute inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Streak milestone">
-          <div className="bg-crt-900 border-2 border-neon-orange rounded-2xl p-5 max-w-sm w-full text-center bonus-insert shadow-[0_0_24px_rgba(255,140,40,0.5)]">
+        <div className="sheet-overlay absolute inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Streak milestone">
+          <div className="sheet-box bg-crt-900 border-2 border-neon-orange rounded-2xl p-5 max-w-sm w-full text-center bonus-insert shadow-[0_0_24px_rgba(255,140,40,0.5)]">
             <div className="text-6xl" aria-hidden="true">🔥</div>
-            <h2 className="font-display text-3xl text-neon-orange leading-none mt-1">{streak.count}-DAY STREAK!</h2>
+            <h2 className="font-display text-3xl carved-title leading-none mt-1">{streak.count}-DAY STREAK!</h2>
             <p className="osd-text text-lg text-slate-300 mt-1">MILESTONE REWARD{streak.milestones.length > 1 ? 'S' : ''} UNLOCKED</p>
             <ul className="mt-3 space-y-2 text-left">
               {streak.milestones.map(m => (
@@ -289,7 +289,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
 
       {/* Header */}
       <div className="flex-shrink-0 pt-2">
-          <h1 className="font-display text-4xl min-[375px]:text-5xl whitespace-nowrap tracking-wide neon-text-pink neon-flicker">GAME OVER</h1>
+          <h1 className="font-display text-4xl min-[375px]:text-5xl whitespace-nowrap carved-title">GAME OVER</h1><span className="carved-rule" aria-hidden="true" />
           {isNewBest ? (
             <p className="osd-text text-2xl text-neon-yellow blink mt-1">★ NEW HIGH SCORE ★</p>
           ) : personalBest > 0 ? (

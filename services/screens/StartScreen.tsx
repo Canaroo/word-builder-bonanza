@@ -556,7 +556,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
           <div className="bg-crt-900 border-2 border-neon-cyan shadow-glow-cyan rounded-2xl p-5 max-w-sm w-full text-center flex flex-col gap-3 bonus-insert">
             <p className="osd-text text-lg tracking-[0.3em] text-slate-300">INSERT COIN... OR NOT</p>
             <div className="text-5xl leading-none" aria-hidden="true">🕹️</div>
-            <h2 className="font-display text-2xl text-neon-cyan leading-tight">New here?</h2>
+            <h2 className="font-display text-2xl carved-title leading-tight">New here?</h2>
             <p className="text-slate-200 text-[15px] leading-snug">Take the 1-minute tour: spell a word, watch it score and learn how the clock works. No pressure, nothing counts.</p>
             <ArcadeButton color="cyan" size="lg" className="w-full" onClick={() => answerTourOffer(true)}>❓ Take the tour</ArcadeButton>
             <ArcadeButton color="yellow" variant="text" className="w-full" onClick={() => answerTourOffer(false)}>Skip, just play</ArcadeButton>
@@ -568,7 +568,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
         <div className="absolute inset-0 z-50 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Which game?">
           <div className="bg-crt-900 border-2 border-neon-yellow shadow-glow-yellow rounded-2xl p-5 max-w-sm w-full text-center flex flex-col gap-3 bonus-insert">
             <p className="osd-text text-lg tracking-[0.3em] text-slate-300">FIRST GAME TODAY</p>
-            <h2 className="font-display text-2xl text-neon-yellow leading-tight">Which game?</h2>
+            <h2 className="font-display text-2xl carved-title leading-tight">Which game?</h2>
             <button type="button" onClick={() => answerChooser('daily')} aria-label={`Daily Challenge number ${today.number}`}
               className="w-full text-left rounded-xl p-3 ring-2 ring-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 flex gap-3 items-start outline-none focus-visible:ring-white">
               <span className="text-3xl leading-none" aria-hidden="true">🏆</span>
@@ -597,7 +597,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
           <div className="bg-crt-900 border-2 border-neon-cyan shadow-glow-cyan rounded-2xl p-5 max-w-sm w-full text-center flex flex-col gap-3 bonus-insert">
             <p className="osd-text text-lg tracking-[0.3em] text-slate-300">HEADS UP, WORD NERD</p>
             <div className="text-5xl leading-none" aria-hidden="true">📅</div>
-            <h2 className="font-display text-2xl text-neon-cyan leading-tight">Daily Challenge #{today.number}</h2>
+            <h2 className="font-display text-2xl carved-title leading-tight">Daily Challenge #{today.number}</h2>
             <p className="text-slate-200 leading-snug">
               You're about to start the <strong className="text-white">Daily Challenge</strong>. Everyone in the world gets the
               <strong className="text-white"> same tiles, offers and bosses</strong> today, so it's a fair fight.
@@ -622,7 +622,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
       {confirmNewGame && savedGame && (
         <div className="absolute inset-0 z-50 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Start a new game?">
           <div className="bg-crt-900 border-2 border-neon-yellow rounded-2xl p-6 max-w-sm w-full text-center flex flex-col gap-3">
-            <h2 className="font-display text-2xl text-neon-yellow">Run in progress!</h2>
+            <h2 className="font-display text-2xl carved-title">Run in progress!</h2>
             <p className="text-slate-200">{savedGame.playerName}'s run is saved. Starting a new game will erase it.</p>
             <ArcadeButton color="green" className="w-full" onClick={() => { setConfirmNewGame(false); handleResumeClick(); }}>⏯ Resume the run</ArcadeButton>
             <ArcadeButton color="red" variant="outline" className="w-full" onClick={handlePlayClick}>Start over</ArcadeButton>
@@ -696,7 +696,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
       {showPowerWordInfo && powerWordData && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
           <div className="bg-crt-900 border-2 border-neon-yellow rounded-2xl p-6 text-center shadow-2xl max-w-md w-full flex flex-col">
-            <h2 className="font-display text-2xl text-neon-yellow mb-2 flex-shrink-0 flex items-center justify-center gap-3">
+            <h2 className="font-display text-2xl carved-title mb-2 flex-shrink-0 flex items-center justify-center gap-3">
               <span className="text-4xl">💥</span>
               <span>Power Word Info</span>
             </h2>

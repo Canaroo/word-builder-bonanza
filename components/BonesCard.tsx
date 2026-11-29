@@ -73,8 +73,8 @@ const BonesCard: React.FC<{ bone: Bone; heldCharmIds: string[]; onDone: (word: s
   const secs = Math.ceil(left / 1000);
 
   return (
-    <div className="absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label={`Bones: ${bone.name} fell here`}>
-      <div className="bg-crt-900 border-4 border-slate-300 shadow-[0_0_28px_rgba(203,213,225,0.4)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
+    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label={`Bones: ${bone.name} fell here`}>
+      <div className="sheet-box bg-crt-900 border-4 border-slate-300 shadow-[0_0_28px_rgba(203,213,225,0.4)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
         <p className="osd-text text-lg tracking-[0.3em] text-slate-300">LEVEL {bone.level} · BONES</p>
         <div className="text-5xl leading-none" aria-hidden="true">👻</div>
         <h2 className="font-display text-2xl text-white leading-tight">{bone.name.toUpperCase()} FELL HERE</h2>
