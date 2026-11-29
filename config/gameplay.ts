@@ -862,6 +862,8 @@ export const COLLECTOR = {
   chromeMultiplier: 2,      // 💿 Chrome: a word using it scores x2
   holoPoints: 25,           // ✨ Holo: +25 points in any word
   rewindSeconds: 3,         // ⏪ Rewind: +3 seconds when a word uses it
-  returnChance: 0.5,
+  // Chance a played tile lands again on each new hand. v7.100.5 (the owner's call): the 📺 Static blank is too strong to
+  // see every other hand, so it comes back about 1 hand in 7 (0.15), the others about 1 in 2.
+  returnChance: { chrome: 0.5, holo: 0.5, static: 0.15, rewind: 0.5 } as Record<'chrome' | 'holo' | 'static' | 'rewind', number>,
   max: 4,
 } as const;

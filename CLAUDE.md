@@ -954,6 +954,11 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   Done is Walk out (+points) again. Also fixed: a pocket PowerPlay swapped out by a store checkout was logged as used
   (`usedPowerPlay` skips `STORE_RENT` and `STORE_UNDO_TRADE`). Restocks stay spent. Browser-checked at 390x844: three
   checkouts 49 → 28 sec, three returns back to 49. Tests in `videoStore.test.ts`.
+- **The Static blank comes back rarely (v7.100.5, the owner's call: a pick-any-letter tile every other hand is too
+  strong).** `COLLECTOR.returnChance` is per kind now: a played 📺 Static lands on a new hand 15% of the time (Chrome,
+  Holo, Rewind stay 50%). A fresh one still lands on the very next hand, and one left unplayed stays in the hand.
+  Simulated over 40 hands, playing it every time it shows: Static in 6.9 hands (was 20.5). Its description says "it
+  comes back only about 1 hand in 7" (from config). Tests in `videoStore.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
