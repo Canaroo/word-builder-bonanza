@@ -1052,6 +1052,19 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   the Golden Round's Golden Tile as its art, and an action that says what you get ("Collect +444", "★ Go for Gold").
   Tests in `eventLook.test.ts`. **Still to move:** batch 2, the game cards and their results (gamble cards, arcade games,
   outcomes, scratch, croc, greatest hit, bones...), and batch 3, the Video Store layout.
+- **Event cards, batch 2 (v7.106.0, the owner's go-ahead): game cards and their results.** `EventFrame` (in
+  `components/EventCard.tsx`) is the same frame for cards whose centrepiece is a game: frame, corners, carved title, then a
+  centred column (`.ev-content`; `.ev-art` and `.ev-body` work inside it; `.ev-grow` makes a board or art take the spare
+  height; `z` for cards that open over others). `EventChips` shows a game's rules as chips. **Moved:** every gamble card
+  (`Frame` in `GambleCard.tsx`: pink for a gamble, gold for Hollywood Squares), every arcade game and score gate
+  (`MiniGameFrame` in `MiniGames.tsx`: teal, gold for a gate; the intro has an art window and the rules on parchment, the
+  result a plaque), the outcome card (`OutcomeCard.tsx`: green win, red loss, gold otherwise; a short numeric headline sits
+  on the plaque, `plaqueHeadline`, and a win's button says "Take +N"), the scratch-off (gold), Tick-Tock Croc (green),
+  Greatest Hits (gold), Bones (arcane), Phoenix Down's continue card (red), End Run (red, `z-[70]`) and the level-up card
+  (gold; "LV N" in a sunburst art window that fills the card, the tier on its plaque; the takeovers on new tiers and boss
+  levels are unchanged). **Duck Hunt:** its rules are four chips (+50 a duck, −50 a dove, −50 the dog, 10s), the sky is
+  framed and fills the card (`.ev-board`), and the score is a plaque (`.ev-score`). Browser-checked at 390x844: Duck Hunt
+  ready and done, its +600 result, the level-up card, the Mini Golf intro. **Still to move:** batch 3, the Video Store.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

@@ -1,5 +1,6 @@
 import { hotTubIndex, wildcardIndex, MISSIONS, missionById } from '../services/rules';
 import { Sec } from './Seconds';
+import { EventFrame, EventChips } from './EventCard';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import ArcadeButton, { NamedLabel } from './ArcadeButton';
 import { POWER_PLAY_VALUES as V, TIME_BONUS } from '../config/gameplay';
@@ -47,15 +48,12 @@ function useSaved<T>(key: string, init: T | (() => T)): [T, (value: T) => void] 
 // The small line above a card's icon. Gambles say TAKE A CHANCE; skill cards can have their own (v7.79.1).
 const FRAME_KICKER: Record<string, string> = { centerSquare: 'HOLLYWOOD SQUARES' };
 const Frame: React.FC<{ icon: string; name: string; kicker?: string; children: React.ReactNode }> = ({ icon, name, kicker = 'TAKE A CHANCE', children }) => (
-  // v7.83.0: a card taller than the screen scrolls inside the frame instead of running off the top and bottom.
-  <div className="sheet-overlay absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-start justify-center z-50 p-3 overflow-y-auto overscroll-contain animate-fade-in" role="dialog" aria-modal="true" aria-label={name}>
-    <div className="sheet-box sheet-free my-auto bg-crt-900 border-4 border-neon-pink rounded-2xl px-4 py-5 [@media(max-height:700px)]:py-3 [@media(max-height:700px)]:gap-2 max-w-md w-full min-w-0 flex flex-col items-center text-center gap-3 level-stage-in shadow-[0_0_28px_rgba(255,45,149,0.5)]">
-      <p className="osd-text text-lg tracking-[0.3em] text-slate-300">{kicker}</p>
-      <div className="text-5xl leading-none" aria-hidden="true">{icon}</div>
-      <p className="font-display text-xl text-white leading-tight">{name}</p>
-      {children}
-    </div>
-  </div>
+  // v7.106.0 (the owner's design): every gamble card sits in the event-card frame; the game is the centrepiece.
+  // Pink frame = a gamble; Hollywood Squares (a skill card) is gold.
+  <EventFrame theme={kicker === 'TAKE A CHANCE' ? 'pink' : 'gold'} kicker={kicker === 'TAKE A CHANCE' ? 'Take a chance · PowerPlay' : kicker}
+    title={<><span aria-hidden="true">{icon} </span>{name}</>} label={name}>
+    {children}
+  </EventFrame>
 );
 
 /**
@@ -1054,10 +1052,15 @@ const DuckHunt: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
   };
   return (
     <>
-      <p className="text-slate-200 text-sm leading-snug">{phase === 'ready'
-        ? <>Shoot the <strong className="text-white">🦆 ducks</strong>: +{V.duckPoints} each. They're fast! Don't hit the <strong className="text-white">🕊️ doves</strong> or the <strong className="text-white">🐕 dog</strong>: −{V.duckPenalty} each. {V.duckSeconds} seconds.</>
-        : phase === 'flying' ? 'Ducks only! Pull!' : ducksHit ? `${ducksHit} of ${totalDucks} ducks down${fouls ? `, ${fouls} oops` : ''}!` : 'The dog is laughing at you. 🐕'}</p>
-      <div className="relative w-full h-56 rounded-xl overflow-hidden ring-2 ring-neon-cyan/50 bg-gradient-to-b from-sky-500 to-sky-300">
+      {/* v7.106.0: the rules as four chips you read at a glance. */}
+      <EventChips chips={[
+        { icon: '🦆', value: `+${V.duckPoints}`, label: 'a duck', tone: 'good' },
+        { icon: '🕊️', value: `−${V.duckPenalty}`, label: 'a dove', tone: 'bad' },
+        { icon: '🐕', value: `−${V.duckPenalty}`, label: 'the dog', tone: 'bad' },
+        { icon: '⏱', value: `${V.duckSeconds}s`, label: 'to shoot', tone: 'info' },
+      ]} />
+      {phase !== 'ready' && <p className="text-slate-100 text-base leading-snug">{phase === 'flying' ? 'Ducks only! Pull!' : ducksHit ? `${ducksHit} of ${totalDucks} ducks down${fouls ? `, ${fouls} oops` : ''}!` : 'The dog is laughing at you. 🐕'}</p>}
+      <div className="ev-board ev-grow relative w-full min-h-56 rounded-xl overflow-hidden bg-gradient-to-b from-sky-500 to-sky-300">
         <div className="absolute bottom-0 inset-x-0 h-10 bg-gradient-to-b from-green-600 to-green-800 z-10" />
         {phase === 'flying' && flock.birds.map((d, i) => {
           const t = (now - d.at) / V.duckFlightMs;
@@ -1085,8 +1088,8 @@ const DuckHunt: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
         })}
         {phase === 'ready' && <div className="absolute inset-0 grid place-items-center text-6xl z-20" aria-hidden="true">🔫</div>}
       </div>
-      <div className="w-full flex justify-between items-baseline"><span className="osd-text text-xl text-neon-yellow">🦆{ducksHit}{fouls ? ` · ❌${fouls}` : ''} = +{pts}</span>{phase === 'flying' && <SecsLeft ms={left} />}</div>
-      {phase === 'ready' && <ArcadeButton color="cyan" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('flying'); }}>🦆 Pull!</ArcadeButton>}
+      <div className="ev-score"><span className="l">🦆 DUCKS</span><span className="n">{ducksHit}{fouls ? <span className="text-neon-red text-2xl"> ❌{fouls}</span> : null}</span><span className="l">POINTS</span><span className="n">+{pts}</span>{phase === 'flying' && <SecsLeft ms={left} />}</div>
+      {phase === 'ready' && <ArcadeButton color="yellow" size="lg" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('flying'); }}>🦆 Pull!</ArcadeButton>}
       {phase === 'done' && <ArcadeButton color="green" className="w-full" onClick={() => onResolve({ points: pts, headline: pts ? `+${pts} POINTS` : 'NO DUCKS', detail: `You shot ${ducksHit} of ${totalDucks} ducks${fouls ? ` and hit ${fouls} ${fouls === 1 ? 'thing' : 'things'} you shouldn't have (−${fouls * V.duckPenalty})` : ''}.`, tone: pts ? 'win' : 'neutral' })}>{pts ? `Take +${pts}` : 'Continue'}</ArcadeButton>}
     </>
   );
