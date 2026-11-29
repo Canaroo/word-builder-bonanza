@@ -1079,6 +1079,12 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   three big buttons (`StoreAction`) and the purple Gear banner are gone. A checked-out poster now reads as what you got
   (★0 → ★1, `asBought`), not the next star. Browser scripts open the receipt (`store-receipt summary`) before tapping
   RETURN. Browser-checked at 390x844 and 360x640: steps advance, check out 49 → 43, Done glows, return 43 → 49.
+- **Event card fixes (v7.107.1, the owner's screenshots).** A notice whose text says "+300 points" showed "++300" on its
+  plaque and button: `eventLook` now takes the sign from the text once (and a points notice is a green gain card, so
+  Gotta Catch 'Em All reads "Collect +300"). The Time's Up / final strike cards lost their "Reason: Out of Time" line (it
+  repeated the title and stayed light cyan on parchment). Parchment now also maps Tailwind's own colours (`text-red-*`,
+  `text-cyan-*`, `text-green-*`, `text-amber-*`...) to dark inks, not only the `neon` ones. Gotta Catch 'Em All says "+10
+  sec on your next hand" (was "+10s next round", against the writing rule). Tests in `eventLook.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

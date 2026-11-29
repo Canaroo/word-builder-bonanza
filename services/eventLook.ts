@@ -43,7 +43,7 @@ export const eventLook = (rawTitle: string, content: unknown, data?: { reward?: 
     : /frozen|freeze|❄|chill|clock|hourglass/.test(hay) ? 'ice'
     : /chain|combo|⛓/.test(hay) ? 'bronze'
     : type === 'word-bonus' ? 'pink'
-    : points > 0 ? 'green'
+    : points > 0 || /\+\d[\d,]*\s*points?/i.test(text) ? 'green'
     : 'arcane';
   const hero = firstEmoji(title0) || DEFAULT_HERO[theme];
   const title = title0.replace(EMOJI, '').replace(EMOJI_END, '').trim() || title0;
@@ -52,12 +52,13 @@ export const eventLook = (rawTitle: string, content: unknown, data?: { reward?: 
   else {
     const p = text.match(/([+-]?\d[\d,]*)[\s-]*(?:point|pts)/i);
     const sec = text.match(/(\d+)[\s-]*(?:seconds?|sec)\b/i);
-    if (p && !golden) stat = { value: `${p[1].startsWith('-') ? '' : '+'}${p[1]}`, label: 'points' };
+    // v7.107.1: the sign comes from the text, once ("+300 points" was shown as "++300").
+    if (p && !golden) stat = { value: `${p[1].startsWith('-') ? '−' : '+'}${p[1].replace(/^[+-]/, '')}`, label: 'points' };
     else if (sec && !golden) stat = { value: sec[1], label: 'sec' };
   }
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
   const rows = lines.filter(l => l.startsWith('- ')).map(l => ({ icon: rowIcon(l), text: l.slice(2) }));
   const intro = lines.filter(l => !l.startsWith('- ')).join(' ');
-  const action = golden ? '★ Go for Gold' : stat?.label === 'points' && !stat.value.startsWith('-') ? `Collect ${stat.value}` : 'Continue';
+  const action = golden ? '★ Go for Gold' : stat?.label === 'points' && stat.value.startsWith('+') ? `Collect ${stat.value}` : 'Continue';
   return { theme, kicker: type === 'word-bonus' ? 'Secret word' : KICKER[theme], hero, title, stat, intro, rows, action, golden };
 };

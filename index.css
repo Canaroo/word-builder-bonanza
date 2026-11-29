@@ -1527,6 +1527,12 @@ body {
 .parchment-panel [class*="text-neon-pink"] { color: #8f1d5e !important; }
 .parchment-panel [class*="text-neon-purple"] { color: #522493 !important; }
 .parchment-panel [class*="text-neon-orange"] { color: #8a3f06 !important; }
+/* v7.107.1: Tailwind's own colours too (text-red-400, text-cyan-400...), which used to stay light on parchment. */
+.parchment-panel :is([class*="text-red-"], [class*="text-rose-"]) { color: #9a1d22 !important; }
+.parchment-panel :is([class*="text-cyan-"], [class*="text-sky-"], [class*="text-blue-"]) { color: #135468 !important; }
+.parchment-panel :is([class*="text-green-"], [class*="text-emerald-"], [class*="text-lime-"]) { color: #1d6128 !important; }
+.parchment-panel :is([class*="text-yellow-"], [class*="text-amber-"]) { color: #7a4f06 !important; }
+.parchment-panel :is([class*="text-purple-"], [class*="text-violet-"], [class*="text-pink-"]) { color: #6a1d5e !important; }
 .parchment-panel [class*="border-white"] { border-color: rgba(122,90,42,.35) !important; }
 .parchment-panel [class*="bg-crt-"], .parchment-panel [class*="bg-white/"] { background-color: rgba(122,90,42,.14) !important; }
 

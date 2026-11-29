@@ -21,6 +21,11 @@ describe('eventLook', () => {
     expect(gold.rows.map(r => r.icon)).toEqual(['⏱', '🛡️', '✖']);
     expect(gold.intro).toMatch(/^Your streak unlocked/);
     expect(eventLook("⏰ Time's Up! ⏰", 'It seems the clock was not on your side.').theme).toBe('red');
+    // v7.107.1: one plus sign, and a points notice is a gain.
+    const catchAll = eventLook("📕 Gotta Catch 'Em All!", 'You caught all five vowels! +300 points and +10 sec on your next hand.');
+    expect(catchAll.stat).toEqual({ value: '+300', label: 'points' });
+    expect(catchAll.action).toBe('Collect +300');
+    expect(catchAll.theme).toBe('green');
   });
   it('uses reward points first, and a quiet look for plain info', () => {
     const r = eventLook('🎉 Nice!', 'Something good happened.', { reward: { points: 250 } });

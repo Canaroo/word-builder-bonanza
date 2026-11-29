@@ -3379,7 +3379,6 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                     content = (
                         <>
                             <p className="my-4 text-slate-200">"Looks like your luck ran out. The house always wins. Or in this case, the dictionary. Better luck next time, pal."</p>
-                            <p className="font-bold text-red-400">Reason: Final Strike</p>
                         </>
                     );
                 }
@@ -3388,7 +3387,6 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                 content = (
                     <>
                         <p className="my-4 text-slate-200">"It seems the clock was not on your side. Like sand through the hourglass, so are the points of our lives. Or something dramatic like that."</p>
-                        <p className="font-bold text-cyan-400">Reason: Out of Time</p>
                     </>
                 );
             }
@@ -5389,7 +5387,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               newState.pokedexComplete = true;
               newState.activeCharms = newState.activeCharms.filter(c => c.id !== 'gottaCatchEmAll');
               newState.activeBuffs = newState.activeBuffs.filter(b => b.id !== 'gottaCatchEmAll');
-              modalQueue.push({ type: 'info', title: "📕 Gotta Catch 'Em All!", content: `You caught all five vowels! +${pokedexBonus} points and +${TIME_BONUS.gottaCatchEmAll}s next round. Your Pokédex is complete, so the charm frees up its slot.` });
+              modalQueue.push({ type: 'info', title: "📕 Gotta Catch 'Em All!", content: `You caught all five vowels! +${pokedexBonus} points and +${TIME_BONUS.gottaCatchEmAll} sec on your next hand. Your Pokédex is complete, so the charm frees up its slot.` });
           }
       }
 
