@@ -1,6 +1,8 @@
 import { assignTilesToWord } from '../rackMatch';
 import { Sec, withSec } from '../../components/Seconds';
 import EndRunCard from '../../components/EndRunCard';
+import EventCard, { EventRows } from '../../components/EventCard';
+import { eventLook } from '../eventLook';
 import GearMenu from '../../components/GearMenu';
 import { FRAGILE } from '../../config/gameplay';
 import VideoStore from '../../components/VideoStore';
@@ -567,17 +569,20 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
 
         // Title, text and an optional points line: used by info, word-bonus and game-over pop-ups.
         function renderPlainCard(cardTitle: string, cardContent: React.ReactNode, cardData: any) {
+            // v7.105.0: a plain notice is an event card. The frame, art, big number and rule rows come from its words.
+            const look = eventLook(cardTitle, cardContent, cardData, type);
             return (
-                <div className={modalBaseClass}>
-                    <div className={`${modalBoxBaseClass} border-neon-yellow shadow-glow-yellow bonus-insert`}>
-                        <h2 className="font-display text-2xl carved-title mb-2 text-center">{withSec(cardTitle ?? '')}</h2>
-                        <div className="parchment-panel font-book text-[17px] leading-snug text-slate-200 text-center my-3 px-4 py-3 whitespace-pre-line">{cardContent}</div>
-                        {cardData?.reward?.points ? (
-                            <div className="font-display text-neon-green text-3xl my-4 text-center">+{cardData.reward.points}</div>
-                        ) : null}
-                        <ArcadeButton color="yellow" className="w-full mt-2" onClick={handleCloseModal}>Continue</ArcadeButton>
-                    </div>
-                </div>
+                <EventCard theme={look.theme} kicker={look.kicker} title={withSec(look.title)} label={look.title}
+                    hero={look.golden ? <div className="ev-golden-tile" aria-hidden="true"><i>★</i><b>G</b></div> : look.hero}
+                    stat={look.stat} compactArt={look.rows.length > 0 && !look.golden}
+                    actions={<ArcadeButton color={look.theme === 'green' ? 'green' : 'yellow'} size="lg" className={`w-full ${look.golden ? 'brass-breathe' : ''}`} onClick={handleCloseModal}>{look.action}</ArcadeButton>}>
+                    {typeof cardContent === 'string' ? (
+                        <>
+                            {look.intro && <p className="whitespace-pre-line">{look.intro}</p>}
+                            {look.rows.length > 0 && <div className={look.intro ? 'mt-3' : ''}><EventRows rows={look.rows} /></div>}
+                        </>
+                    ) : cardContent}
+                </EventCard>
             );
         }
 
@@ -586,18 +591,11 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                 // Milestone pop-ups carry the milestone; anything else falls back to the plain card.
                 if (!data?.scoreThreshold) return renderPlainCard(title, content, data);
                 return (
-                    <div className={modalBaseClass}>
-                        <div className={`${modalBoxBaseClass} border-neon-yellow shadow-glow-yellow bonus-insert text-center`}>
-                            <p className="osd-text text-xl leading-none text-neon-cyan">★ MILESTONE · {data.scoreThreshold.toLocaleString()} PTS ★</p>
-                            <div className="text-5xl my-3" aria-hidden="true">{data.icon}</div>
-                            <h2 className="font-display text-2xl carved-title leading-tight">{data.name}</h2>
-                            <p className="text-slate-200 leading-snug my-3">{data.flavorText}</p>
-                            {data.reward?.points ? (
-                                <div className="font-display text-neon-green text-3xl my-3">+{data.reward.points} <span className="osd-text text-xl text-neon-green/80">BONUS</span></div>
-                            ) : null}
-                            <ArcadeButton color="yellow" className="w-full mt-2" onClick={handleCloseModal}>Continue</ArcadeButton>
-                        </div>
-                    </div>
+                    <EventCard theme="gold" kicker={`★ Milestone · ${data.scoreThreshold.toLocaleString()} pts ★`} title={data.name} label={data.name}
+                        hero={data.icon} stat={data.reward?.points ? { value: `+${data.reward.points.toLocaleString()}`, label: 'bonus' } : undefined}
+                        actions={<ArcadeButton color="yellow" size="lg" className="w-full" onClick={handleCloseModal}>{data.reward?.points ? `Collect +${data.reward.points.toLocaleString()}` : 'Continue'}</ArcadeButton>}>
+                        <p>{data.flavorText}</p>
+                    </EventCard>
                 );
 
             case 'info':
@@ -622,22 +620,17 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
 
             case 'skill-intro':
                 return (
-                    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="How the Skill Shot works">
-                        <div className="sheet-box bg-crt-900 border-4 border-neon-pink shadow-[0_0_28px_rgba(255,79,163,0.5)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
-                            <p className="osd-text text-lg tracking-[0.3em] text-neon-pink">NEW LEVEL BONUS</p>
-                            <h2 className="font-display text-3xl carved-title leading-none">🎯 SKILL SHOT</h2>
-                            <div className="w-20 h-20 my-2">
-                                <TileComponent tile={{ id: 'skill-intro', letter: data?.letter ?? 'A', points: data?.points ?? 1 }} onClick={() => {}} packTileClass={tileClass} skillShot={skillShotPrize} />
-                            </div>
-                            <ol className="text-left text-slate-200 leading-snug space-y-1.5 list-decimal pl-5">
-                                <li>Each time you reach a new level, <strong className="text-neon-pink">one tile lights up pink</strong>. Right now it's your <strong className="text-white">{data?.letter ?? 'A'}</strong>.</li>
-                                <li>Use that tile in your <strong className="text-white">very next word</strong> and you score <strong className="text-neon-yellow">+{skillShotPrize}</strong> on top.</li>
-                                <li>Hit it level after level and it grows: +{SKILL_SHOT.step} more each time, up to +{SKILL_SHOT.max}. Miss once and it starts over.</li>
-                            </ol>
-                            <p className="text-sm text-slate-400">Skip it if the tile doesn't fit. It costs nothing to miss.</p>
-                            <ArcadeButton color="pink" className="w-full" onClick={handleCloseModal}>Got it</ArcadeButton>
-                        </div>
-                    </div>
+                    <EventCard theme="pink" kicker="New level bonus" title="🎯 Skill Shot" label="How the Skill Shot works" compactArt
+                        hero={<div className="w-24 h-24" aria-hidden="true"><TileComponent tile={{ id: 'skill-intro', letter: data?.letter ?? 'A', points: data?.points ?? 1 }} onClick={() => {}} packTileClass={tileClass} skillShot={skillShotPrize} /></div>}
+                        stat={{ value: `+${skillShotPrize}`, label: 'points' }}
+                        actions={<ArcadeButton color="yellow" size="lg" className="w-full" onClick={handleCloseModal}>Got it</ArcadeButton>}>
+                        <EventRows rows={[
+                            { icon: '🎯', text: <>Each new level, <strong>one tile lights up</strong>. Right now it's your <strong>{data?.letter ?? 'A'}</strong>.</> },
+                            { icon: '✍️', text: <>Use it in your <strong>very next word</strong> for <strong>+{skillShotPrize}</strong>.</> },
+                            { icon: '📈', text: <>Hit it level after level: <strong>+{SKILL_SHOT.step}</strong> more each time, up to +{SKILL_SHOT.max}.</> },
+                        ]} />
+                        <span className="small">Missing it costs nothing.</span>
+                    </EventCard>
                 );
 
             case 'gear': {
@@ -665,25 +658,21 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             }
             case 'gem-intro': {
                 const mult = Number(data?.multiplier) || 3;
+                const shine = (gameState?.activeCharms ?? []).some(c => c.id === 'shineBright');
                 return (
-                    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="How gem tiles work">
-                        <div className="sheet-box bg-crt-900 border-4 border-cyan-300 shadow-[0_0_28px_rgba(103,232,249,0.5)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
-                            <p className="osd-text text-lg tracking-[0.3em] text-cyan-300">LONG WORD REWARD</p>
-                            <h2 className="font-display text-3xl carved-title leading-none">💎 GEM TILE</h2>
-                            <div className="w-20 h-20 my-2">
-                                <TileComponent tile={{ id: 'gem-intro', letter: data?.letter ?? 'A', points: data?.points ?? 1, multiplier: mult, isGem: true }} onClick={() => {}} packTileClass={tileClass} />
-                            </div>
-                            <ol className="text-left text-slate-200 leading-snug space-y-1.5 list-decimal pl-5">
-                                <li>Your long word earned a gem: your <strong className="text-white">{data?.letter ?? 'A'}</strong> is now a <strong className="text-cyan-300">x{mult} word tile</strong>.</li>
-                                <li>Use it in a word and the whole word scores <strong className="text-neon-yellow">x{mult}</strong>, charm points included.</li>
-                                <li>It stays in your hand until you use it, but a <strong className="text-white">shuffle trades it away</strong>, so play it first.</li>
-                            </ol>
-                            {(gameState?.activeCharms ?? []).some(c => c.id === 'shineBright')
-                              ? <p className="text-sm text-slate-400">💍 Shine Bright: 5-letter words earn x{SHINE_BRIGHT_GEMS[5]}, 6 letters x{SHINE_BRIGHT_GEMS[6]}, 7 letters x{SHINE_BRIGHT_GEMS[7]}, 8 or more x{SHINE_BRIGHT_GEMS[8]}.</p>
-                              : <p className="text-sm text-slate-400">6-letter words earn x{GEM_TILES[6]}, 7 letters x{GEM_TILES[7]}, 8 or more x{GEM_TILES[8]}.</p>}
-                            <ArcadeButton color="cyan" className="w-full" onClick={handleCloseModal}>Got it</ArcadeButton>
-                        </div>
-                    </div>
+                    <EventCard theme="teal" kicker="Long word reward" title="💎 Gem Tile" label="How gem tiles work" compactArt
+                        hero={<div className="w-24 h-24" aria-hidden="true"><TileComponent tile={{ id: 'gem-intro', letter: data?.letter ?? 'A', points: data?.points ?? 1, multiplier: mult, isGem: true }} onClick={() => {}} packTileClass={tileClass} /></div>}
+                        stat={{ value: `x${mult}`, label: 'whole word' }}
+                        actions={<ArcadeButton color="yellow" size="lg" className="w-full" onClick={handleCloseModal}>Got it</ArcadeButton>}>
+                        <EventRows rows={[
+                            { icon: '💎', text: <>Your <strong>{data?.letter ?? 'A'}</strong> is now a <strong>x{mult} word tile</strong>.</> },
+                            { icon: '✖', text: <>Any word with it scores <strong>x{mult}</strong>, charm points too.</> },
+                            { icon: '🔀', text: <>It stays until you play it, but a <strong>shuffle trades it away</strong>.</> },
+                        ]} />
+                        <span className="small">{shine
+                            ? `💍 Shine Bright: 5 letters x${SHINE_BRIGHT_GEMS[5]}, 6 x${SHINE_BRIGHT_GEMS[6]}, 7 x${SHINE_BRIGHT_GEMS[7]}, 8+ x${SHINE_BRIGHT_GEMS[8]}.`
+                            : `6 letters earn x${GEM_TILES[6]}, 7 letters x${GEM_TILES[7]}, 8 or more x${GEM_TILES[8]}.`}</span>
+                    </EventCard>
                 );
             }
 
@@ -692,35 +681,24 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
 
             case 'blue-steel':
                 return (
-                    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Blue Steel">
-                        <div className="sheet-box bg-crt-900 border-4 border-neon-cyan shadow-[0_0_36px_rgba(61,180,255,0.55)] rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
-                            <p className="osd-text text-lg tracking-[0.25em] text-neon-cyan">ZOO · ZOO · ZOO · ZOO</p>
-                            <div className="text-7xl leading-none animate-pulse" aria-hidden="true" style={{ filter: 'drop-shadow(0 0 14px rgba(61,160,255,0.9))' }}>😗</div>
-                            <h2 className="font-display text-4xl leading-none text-transparent bg-clip-text bg-gradient-to-b from-white to-sky-400">BLUE STEEL</h2>
-                            <p className="text-slate-200 leading-snug">You played <strong className="text-white">ZOO</strong> four times this run. Hit your look: your <strong className="text-white">next word</strong> scores <strong className="text-neon-cyan">x{BLUE_STEEL.multiplier}</strong> on its whole score, tiles, charms and every bonus.</p>
-                            <p className="text-sm text-slate-400">Make it a big one. Once a run.</p>
-                            {data?.badgeNew && <p className="osd-text text-lg text-neon-yellow leading-tight">💙 RIDICULOUSLY GOOD-LOOKING BADGE EARNED!</p>}
-                            <p className="text-sm text-slate-400 italic">"Really, really ridiculously good-looking."</p>
-                            <ArcadeButton color="cyan" className="w-full" onClick={handleCloseModal}>Strike the pose</ArcadeButton>
-                        </div>
-                    </div>
+                    <EventCard theme="ice" kicker="ZOO · ZOO · ZOO · ZOO" title="Blue Steel" label="Blue Steel"
+                        hero="😗" stat={{ value: `x${BLUE_STEEL.multiplier}`, label: 'next word' }}
+                        extra={<>{data?.badgeNew && <p className="text-neon-yellow">💙 Ridiculously Good-Looking badge earned!</p>}<p className="italic text-slate-400">"Really, really ridiculously good-looking."</p></>}
+                        actions={<ArcadeButton color="yellow" size="lg" className="w-full" onClick={handleCloseModal}>Strike the pose</ArcadeButton>}>
+                        <p>You played <strong>ZOO</strong> four times. Your <strong>next word</strong> scores <strong>x{BLUE_STEEL.multiplier}</strong> on everything it earns.</p>
+                        <span className="small">Make it a big one. Once a run.</span>
+                    </EventCard>
                 );
 
             case 'quack':
                 return (
-                    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Quack Attack">
-                        <div className="sheet-box bg-crt-900 border-4 border-neon-yellow shadow-[0_0_32px_rgba(255,230,0,0.45)] rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
-                            <p className="osd-text text-lg tracking-[0.3em] text-neon-yellow">QUA · QUA · QUA · QUACK!</p>
-                            <div className="flex gap-1 text-5xl leading-none" aria-hidden="true">
-                                {[0, 1, 2, 3].map(i => <span key={i} className="inline-block animate-bounce" style={{ animationDelay: `${i * 0.12}s` }}>🦆</span>)}
-                            </div>
-                            <h2 className="font-display text-3xl carved-title leading-none">QUACK ATTACK!</h2>
-                            <p className="text-slate-200 leading-snug">You played <strong className="text-white">QUA</strong> four times this run. The flock flies with you: your <strong className="text-white">next {QUACK_ATTACK.words} words</strong> score <strong className="text-neon-yellow">x{QUACK_ATTACK.multiplier}</strong>, charm points too.</p>
-                            {data?.badgeNew && <p className="osd-text text-lg text-neon-cyan leading-tight">🦆 QUACK PACK BADGE EARNED!</p>}
-                            <p className="text-sm text-slate-400 italic">"Ducks fly together!"</p>
-                            <ArcadeButton color="yellow" className="w-full" onClick={handleCloseModal}>Quack on</ArcadeButton>
-                        </div>
-                    </div>
+                    <EventCard theme="gold" kicker="QUA · QUA · QUA · QUACK!" title="Quack Attack!" label="Quack Attack"
+                        hero={<div className="flex gap-1 text-6xl leading-none" aria-hidden="true">{[0, 1, 2, 3].map(i => <span key={i} className="inline-block animate-bounce" style={{ animationDelay: `${i * 0.12}s` }}>🦆</span>)}</div>}
+                        stat={{ value: `x${QUACK_ATTACK.multiplier}`, label: `${QUACK_ATTACK.words} words` }}
+                        extra={<>{data?.badgeNew && <p className="text-neon-cyan">🦆 Quack Pack badge earned!</p>}<p className="italic text-slate-400">"Ducks fly together!"</p></>}
+                        actions={<ArcadeButton color="yellow" size="lg" className="w-full" onClick={handleCloseModal}>Quack on</ArcadeButton>}>
+                        <p>You played <strong>QUA</strong> four times. Your <strong>next {QUACK_ATTACK.words} words</strong> score <strong>x{QUACK_ATTACK.multiplier}</strong>, charm points too.</p>
+                    </EventCard>
                 );
 
             case 'greatest-hit':
@@ -769,40 +747,42 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
 
             case 'heads-up':
             case 'genre-up':
-                // v7.91.0: a small "look here" card for the power word hint; OK flashes the notice.
-                // v7.96.5 (the owner's report): the board behind is fully dark, so the tiles can't be read
-                // while the card says a power word is hiding in them. 'genre-up' is the same card after a word.
+                // v7.91.0: a "look here" card for the power word hint; OK flashes the notice. v7.96.5: the board behind is
+                // fully dark, so the tiles can't be read while it says a power word is hiding in them. v7.105.0: an event card.
                 return (
-                    <div className="sheet-overlay absolute inset-0 z-50 bg-crt-950 flex items-center justify-center p-5 animate-fade-in" role="dialog" aria-modal="true" aria-label={data?.headline}>
-                        <div className="sheet-box w-full max-w-xs rounded-2xl bg-crt-900 ring-2 ring-neon-yellow shadow-[0_0_28px_rgba(255,210,63,0.45)] p-4 text-center flex flex-col items-center gap-2 bonus-insert" data-testid="heads-up">
-                            <div className="text-4xl leading-none" aria-hidden="true">{data?.icon}</div>
-                            <h2 className="font-display text-xl leading-tight text-neon-yellow text-balance">{data?.headline}</h2>
-                            {data?.power ? (
-                                // v7.97.0 (the owner's design): the whole clue and a real choice in one card. Either button
-                                // closes it and play goes on; lighting costs seconds off the clock.
-                                <>
-                                    <p className="font-display text-lg leading-tight text-white" data-testid="pw-prize">{data.power.prize}</p>
-                                    <p className="osd-text text-2xl leading-none text-neon-cyan" data-testid="pw-clue">{data.power.length} LETTERS · STARTS WITH {data.power.first}</p>
-                                    <p className="text-slate-300 text-[14px] leading-snug">{data?.text}</p>
-                                    <ArcadeButton color="yellow" className="w-full mt-1" data-testid="pw-light" disabled={!canLight}
-                                        onClick={() => { lightPowerWord(); handleCloseModal(); setNoticeFlash({ id: 'power', key: Date.now() }); }}>
-                                        💡 Light up its tiles · −{data.power.cost} sec
-                                    </ArcadeButton>
-                                    {!canLight && <p className="text-neon-red text-[13px] leading-snug">Not enough time on your clock to light it.</p>}
-                                    <ArcadeButton color="slate" variant="outline" className="w-full" data-testid="pw-find"
-                                        onClick={() => { handleCloseModal(); setNoticeFlash({ id: 'power', key: Date.now() }); }}>
-                                        🔍 I'll find it myself
-                                    </ArcadeButton>
-                                </>
-                            ) : (
-                                <>
-                                    <p className="text-slate-100 text-[15px] leading-snug">{data?.text}</p>
-                                    <p className="text-neon-cyan text-sm leading-snug">{data?.next}</p>
-                                    <ArcadeButton color="yellow" className="w-full mt-1" data-testid="heads-up-ok"
-                                        onClick={() => { const id = data?.notice; handleCloseModal(); if (id) setNoticeFlash({ id, key: Date.now() }); }}>OK</ArcadeButton>
-                                </>
-                            )}
-                        </div>
+                    <div className="absolute inset-0 z-50 bg-crt-950">
+                    <EventCard theme={data?.power ? 'gold' : type === 'genre-up' ? 'bronze' : 'arcane'} testId="heads-up"
+                        kicker={data?.power ? 'Power word' : type === 'genre-up' ? 'Genre level up' : 'Heads up'}
+                        title={data?.headline} label={data?.headline ?? 'Heads up'} hero={data?.icon} compactArt
+                        actions={data?.power ? (
+                            <>
+                                <ArcadeButton color="yellow" size="lg" className="w-full" data-testid="pw-light" disabled={!canLight}
+                                    onClick={() => { lightPowerWord(); handleCloseModal(); setNoticeFlash({ id: 'power', key: Date.now() }); }}>
+                                    💡 Light up its tiles · −{data.power.cost} sec
+                                </ArcadeButton>
+                                {!canLight && <p className="text-neon-red text-[14px] leading-snug text-center">Not enough time on your clock to light it.</p>}
+                                <ArcadeButton color="slate" variant="outline" className="w-full" data-testid="pw-find"
+                                    onClick={() => { handleCloseModal(); setNoticeFlash({ id: 'power', key: Date.now() }); }}>
+                                    🔍 I'll find it myself
+                                </ArcadeButton>
+                            </>
+                        ) : (
+                            <ArcadeButton color="yellow" size="lg" className="w-full" data-testid="heads-up-ok"
+                                onClick={() => { const id = data?.notice; handleCloseModal(); if (id) setNoticeFlash({ id, key: Date.now() }); }}>OK</ArcadeButton>
+                        )}>
+                        {data?.power ? (
+                            <>
+                                <p className="font-display text-[1.15rem] leading-tight" data-testid="pw-prize"><strong>{data.power.prize}</strong></p>
+                                <p className="font-display text-[1.25rem] mt-2" data-testid="pw-clue"><strong>{data.power.length} letters · starts with {data.power.first}</strong></p>
+                                <span className="small">{data?.text}</span>
+                            </>
+                        ) : (
+                            <>
+                                <p>{data?.text}</p>
+                                {data?.next && <span className="small">{data.next}</span>}
+                            </>
+                        )}
+                    </EventCard>
                     </div>
                 );
 
@@ -814,13 +794,10 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
 
             case 'super-hand':
                 return (
-                    <div className="absolute inset-0 bg-black/60 flex items-start justify-center pt-20 z-50 p-4 animate-fade-in">
-                        <div className={`${modalBoxBaseClass} border-amber-400 max-w-md`}>
-                            <h2 className="text-3xl font-bold text-amber-400 mb-4 text-center">{title}</h2>
-                            <div className="text-slate-200 text-center my-4">{content}</div>
-                            <button onClick={handleCloseModal} className="w-full mt-4 px-6 py-3 text-xl font-bold text-slate-900 bg-amber-400 rounded-lg shadow-lg hover:bg-amber-300">CLOSE</button>
-                        </div>
-                    </div>
+                    <EventCard theme="bronze" kicker="Every tile used" title={typeof title === 'string' ? title.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9!]+$/g, '') || title : title} label="Super Hand"
+                        hero="🖐️" actions={<ArcadeButton color="yellow" size="lg" className="w-full" onClick={handleCloseModal}>Continue</ArcadeButton>}>
+                        <div>{content}</div>
+                    </EventCard>
                 );
 
             case 'event-log':
