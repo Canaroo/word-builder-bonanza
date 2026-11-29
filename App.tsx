@@ -112,10 +112,12 @@ const App: React.FC = () => {
   const [lexCoins, setLexCoins] = useState<number>(() => parseInt(storage.getString(STORAGE_KEYS.lexCoins) || '0', 10) || 0);
   const [unlockedPackIds, setUnlockedPackIds] = useState<string[]>(() => {
     const saved = storage.getJSON<unknown>(STORAGE_KEYS.unlockedPacks, null);
+    // Free themes (cost 0, not streak rewards) are always owned; v7.101.1 added the free Arcade theme next to Game Night.
+    const free = PACKS_LIST.filter(p => p.cost === 0 && !p.streakDay).map(p => p.id);
     if (Array.isArray(saved)) {
-      return saved;
+      return [...new Set([...free, ...(saved as string[])])];
     }
-    return ['default']; // Default to only having the 'default' pack unlocked
+    return free;
   });
   const [selectedPackId, setSelectedPackId] = useState<string>(() => storage.getString(STORAGE_KEYS.selectedPack) || 'default');
   
@@ -706,7 +708,7 @@ const App: React.FC = () => {
             </div>
           </div>
         )}
-        {selectedPack.id === 'default' && <div className="crt-overlay" aria-hidden="true" />}
+        {selectedPack.id === 'arcade' && <div className="crt-overlay" aria-hidden="true" />}
         {/* Unmissable gold frame while a Golden Round runs (any theme). */}
         {isGoldenRound && screen === Screen.Game && <div className="golden-frame" aria-hidden="true" />}
         {isBossRound && !isGoldenRound && screen === Screen.Game && <div className="boss-frame" aria-hidden="true" />}

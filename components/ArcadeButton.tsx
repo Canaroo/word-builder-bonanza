@@ -5,14 +5,16 @@ export type ArcadeButtonColor = 'yellow' | 'cyan' | 'pink' | 'green' | 'red' | '
 type Size = 'sm' | 'md' | 'lg';
 
 // Face colour and the darker "edge" shown beneath the button.
+// v7.101.1 (Game Night): enamel plaques. Each colour keeps its meaning (yellow = main, green = go, red = risk...)
+// but sits on a metal face with an inked rim; text stays dark on light faces and white on deep ones (4.5:1 or better).
 const COLORS: Record<ArcadeButtonColor, { face: string; edge: string }> = {
-  yellow: { face: 'bg-gradient-to-b from-[#ffe27a] to-neon-yellow text-crt-900', edge: '#b7860b' },
-  cyan: { face: 'bg-gradient-to-b from-[#7cf1ff] to-neon-cyan text-crt-900', edge: '#0b8fa3' },
-  pink: { face: 'bg-gradient-to-b from-[#ff86c6] to-neon-pink text-white', edge: '#a3175f' },
-  green: { face: 'bg-gradient-to-b from-[#8dffbc] to-neon-green text-crt-900', edge: '#13914a' },
-  red: { face: 'bg-gradient-to-b from-[#ff8a95] to-neon-red text-white', edge: '#a3162a' },
-  purple: { face: 'bg-gradient-to-b from-[#d39bff] to-neon-purple text-white', edge: '#6b21a8' },
-  slate: { face: 'bg-gradient-to-b from-crt-600 to-crt-700 text-slate-100', edge: '#0c0a1d' },
+  yellow: { face: 'bg-gradient-to-b from-[#ffe7a3] via-[#e6b54c] to-[#c99432] text-[#2a1804]', edge: '#6b4512' },
+  cyan: { face: 'bg-gradient-to-b from-[#bfeefa] via-[#6fd0ea] to-[#3aa8c8] text-[#06222c]', edge: '#1d5f73' },
+  pink: { face: 'bg-gradient-to-b from-[#e0679f] via-[#b83a77] to-[#93285c] text-white', edge: '#5a1236' },
+  green: { face: 'bg-gradient-to-b from-[#b6f0b8] via-[#6fcf7c] to-[#3f9a55] text-[#0b2410]', edge: '#1f5a2c' },
+  red: { face: 'bg-gradient-to-b from-[#e0545e] via-[#b8323c] to-[#8f1f28] text-white', edge: '#4a0f12' },
+  purple: { face: 'bg-gradient-to-b from-[#b48ae0] via-[#8a5cc4] to-[#6a3fa3] text-white', edge: '#2e1650' },
+  slate: { face: 'bg-gradient-to-b from-[#5b3a1e] to-[#3e2611] text-[#f6e2b5]', edge: '#1a0f06' },
 };
 
 // The three button tiers used across the game (v7.31):
@@ -72,7 +74,7 @@ const ArcadeButton = React.forwardRef<HTMLButtonElement, ArcadeButtonProps>(({ c
       type="button"
       {...props}
       style={{ ['--btn-edge' as string]: edge, ...style }}
-      className={`arcade-btn font-display uppercase tracking-wide rounded-xl flex items-center justify-center gap-2 select-none whitespace-nowrap max-w-full overflow-hidden disabled:cursor-not-allowed disabled:from-crt-700 disabled:to-crt-700 disabled:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-crt-900 ${face} ${SIZES[size]} ${className}`}
+      className={`arcade-btn enamel-btn font-display uppercase tracking-wide rounded-xl flex items-center justify-center gap-2 select-none whitespace-nowrap max-w-full overflow-hidden disabled:cursor-not-allowed disabled:from-crt-700 disabled:to-crt-700 disabled:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-crt-900 ${face} ${SIZES[size]} ${className}`}
     >
       {withSecChildren(children)}
     </button>

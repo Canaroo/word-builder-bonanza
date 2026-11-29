@@ -983,6 +983,19 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   (`buff-card`); `PortraitCard` is the fan's tall card. Gear rows and the store's tape shelf keep their own look.
   Browser-checked at 390x844 and 360x640 (returning player fits one screen; a brand-new player scrolls a little for the
   name box). Tests in `components/__tests__/gameNight.test.tsx`.
+- **Game Night everywhere (v7.102.0, the owner's ask: one consistent look, readability first).** Done at the token
+  level so every screen follows: the `crt` palette (all dark panels, 300+ uses) is warm oak and ink instead of violet,
+  each step as dark as before so text contrast is unchanged; the `neon` accents are enamel shades of the same colours, as
+  bright (just as readable) but less electric; `font-display` is Cinzel at weight 800 (`.font-display` in `index.css`; it
+  was Bungee), so every title and button is carved type; solid `ArcadeButton`s are enamel plaques (`.enamel-btn`, a grain
+  and an inked rim; dark text on light faces, white on deep ones); `ScreenShell` titles are engraved brass
+  (`.brass-title`); Gear's windows are oak with brass borders (were navy); the stage under the word is a leather well
+  (`.stage-panel`). Body text stays Poppins and the HUD/labels stay VT323 for legibility. **Board themes:** the free default
+  (`id: 'default'`, so saved picks follow) is now **Game Night** (`.theme-game-night`, `.frame-game-night`: the oak
+  table), and the neon look is the free **Arcade** theme (`id: 'arcade'`, with the CRT scanlines). Free themes that aren't
+  streak rewards are always owned (`free` in `App.tsx`; Midnight Arcade still needs its 30-day streak, a test checks).
+  Kept on purpose: the clock and level badge keep their tier colours (they tell you the tier), Golden/boss frames, keycap
+  tiles. Browser-checked at 390x844: start, Top 50, Collection, My ID, the board, the level-up card, the Video Store and Gear.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

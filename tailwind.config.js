@@ -12,25 +12,29 @@ export default {
     extend: {
       // Arcade + VHS design tokens. Use these instead of raw hex values in components.
       colors: {
+        // v7.101.1 (Game Night): the accents are enamel shades of the old neons, as bright (so just as readable on
+        // the dark panels) but less electric, so they sit with the brass and parchment. Meanings are unchanged.
         neon: {
-          cyan: '#22e4ff',
-          pink: '#ff3ea5',
-          yellow: '#ffd23f',
-          green: '#3dff8c',
-          purple: '#b45cff',
-          orange: '#ff8a2a',
-          red: '#ff4757',
+          cyan: '#5cd6ec',
+          pink: '#f0679f',
+          yellow: '#ffd56b',
+          green: '#6fe08c',
+          purple: '#b78cf2',
+          orange: '#ff9a48',
+          red: '#ff5c66',
         },
+        // v7.101.1 (Game Night): the dark panels are warm oak and ink instead of violet. Same darkness steps
+        // as before, so text contrast on them is unchanged.
         crt: {
-          950: '#06050d',
-          900: '#0c0a1d',
-          800: '#151233',
-          700: '#211c4a',
-          600: '#2f2866',
+          950: '#0e0905',
+          900: '#1a110a',
+          800: '#2a1b0f',
+          700: '#3a2715',
+          600: '#4e3520',
         },
       },
       fontFamily: {
-        display: ['Bungee', 'Poppins', 'sans-serif'], // marquee titles, buttons
+        display: ['Cinzel', 'Georgia', 'serif'], // titles, buttons (v7.101.1: carved Cinzel; was Bungee)
         osd: ['VT323', 'Roboto Mono', 'monospace'], // VCR on-screen display: HUD numbers, labels
         tile: ['Poppins', 'system-ui', 'sans-serif'], // tile letters: clear, unambiguous shapes (use with font-extrabold)
         rpg: ['Cinzel', 'Georgia', 'serif'], // v7.101.0: carved titles on cards, plaques and menus

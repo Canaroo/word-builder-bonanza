@@ -5,9 +5,10 @@ import { soundService } from '../services/soundService';
 // Every menu screen's frame (v7.31): a compact header (◀ back, neon title, credits), the screen's
 // own content scrolling in the middle, and the bottom tab bar on tab screens.
 // Full class strings (not built from parts) so Tailwind keeps them.
+// v7.101.1 (Game Night): titles are engraved brass on every menu screen; the tone is kept for callers.
 const TONE = {
-  cyan: 'neon-text-cyan',
-  pink: 'neon-text-pink',
+  cyan: 'brass-title',
+  pink: 'brass-title',
 } as const;
 
 interface ScreenShellProps {
@@ -29,7 +30,7 @@ const ScreenShell: React.FC<ScreenShellProps> = ({ title, tone = 'cyan', onBack,
     <header className="shrink-0 grid grid-cols-[3rem_1fr_auto] items-center gap-2 px-3 pt-3 pb-2">
       <button type="button" onClick={() => { soundService.playUIClick(); onBack(); }} aria-label="Back"
         className="leather-tag w-11 h-11 rounded-md flex items-center justify-center text-xl hover:brightness-110">◀</button>
-      <h1 className={`font-display text-2xl min-[375px]:text-3xl leading-none text-center truncate ${TONE[tone]}`}>{title}</h1>
+      <h1 className={`font-display font-black text-2xl min-[375px]:text-[1.75rem] tracking-wide leading-none text-center truncate ${TONE[tone]}`}>{title}</h1>
       {credits !== undefined
         ? <span className="leather-tag flex items-center gap-1 pl-2.5 pr-2.5 py-1.5 rounded-md" aria-label={`${credits} credits`}>
             <span className="text-lg leading-none" aria-hidden="true">🪙</span>

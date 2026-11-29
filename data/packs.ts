@@ -2,8 +2,20 @@ import { Pack } from '../types';
 import { THEME_PRICES } from '../config/progression';
 
 export const PACKS_LIST: Pack[] = [
+  // v7.101.1 (Game Night): the free default is the candlelit table the menus use. The neon look lives on as
+  // the free Arcade theme ('arcade'). The id 'default' is kept so everyone's saved pick follows the new look.
   {
     id: 'default',
+    name: 'Game Night',
+    cost: 0,
+    tileClass: 'tile-arcade',
+    themeClass: 'theme-game-night',
+    frameClass: 'frame-game-night',
+    previewClass: 'theme-game-night',
+    description: 'A candlelit oak table, a tooled-leather board and your best cards close at hand.'
+  },
+  {
+    id: 'arcade',
     name: 'Arcade',
     cost: 0,
     tileClass: 'tile-arcade',

@@ -89,7 +89,7 @@ type Pick = { icon: string; name: string; tag?: string; text: string; flavor?: s
 
 /** v7.98.0 (the owner's ask): a title with `info` gets a ⓘ; tapping it explains how the whole section works. */
 const Box: React.FC<{ title: string; right?: React.ReactNode; children: React.ReactNode; info?: () => void; infoOn?: boolean }> = ({ title, right, children, info, infoOn }) => (
-  <section className="rounded-lg border-2 border-white/80 bg-[#0b1a4a] shadow-[inset_0_0_0_2px_#0b1a4a,inset_0_0_0_3px_rgba(255,255,255,0.25)] px-2.5 py-2">
+  <section className="rounded-lg border-2 border-[#c99a5a] bg-[#24160b] shadow-[inset_0_0_0_2px_#24160b,inset_0_0_0_3px_rgba(255,255,255,0.25)] px-2.5 py-2">
     <div className="flex items-baseline justify-between mb-1">
       {info ? (
         <button type="button" onClick={info} data-testid={`gear-info-${title.toLowerCase().replace(/[^a-z]+/g, '-')}`} aria-label={`How ${title.toLowerCase()} work`}
@@ -163,9 +163,9 @@ const GearMenu: React.FC<{
       {note && <p className="text-[13px] leading-snug text-neon-yellow rounded-lg ring-1 ring-neon-yellow/40 bg-[#2a2208] px-2.5 py-1.5" data-testid="gear-note">{note}</p>}
       {(onSound || onLog || onSave) && (
         <div className="grid grid-cols-3 gap-1.5" data-testid="gear-actions">
-          {onSound && <button type="button" onClick={onSound} className="rounded-lg ring-1 ring-white/30 bg-[#0b1a4a] py-1.5 flex flex-col items-center gap-0.5 hover:ring-neon-cyan" aria-label="Sound and music"><span className="text-xl leading-none" aria-hidden="true">🔊</span><span className="osd-text text-sm leading-none text-white">SOUND</span></button>}
-          {onLog && <button type="button" onClick={onLog} className="rounded-lg ring-1 ring-white/30 bg-[#0b1a4a] py-1.5 flex flex-col items-center gap-0.5 hover:ring-neon-cyan" aria-label="Event log"><span className="text-xl leading-none" aria-hidden="true">📖</span><span className="osd-text text-sm leading-none text-white">EVENT LOG</span></button>}
-          {onSave && <button type="button" onClick={onSave} className="rounded-lg ring-1 ring-white/30 bg-[#0b1a4a] py-1.5 flex flex-col items-center gap-0.5 hover:ring-neon-cyan" aria-label="Save and quit"><span className="text-xl leading-none" aria-hidden="true">💾</span><span className="osd-text text-sm leading-none text-white">SAVE & QUIT</span></button>}
+          {onSound && <button type="button" onClick={onSound} className="rounded-lg ring-1 ring-white/30 bg-[#24160b] py-1.5 flex flex-col items-center gap-0.5 hover:ring-neon-cyan" aria-label="Sound and music"><span className="text-xl leading-none" aria-hidden="true">🔊</span><span className="osd-text text-sm leading-none text-white">SOUND</span></button>}
+          {onLog && <button type="button" onClick={onLog} className="rounded-lg ring-1 ring-white/30 bg-[#24160b] py-1.5 flex flex-col items-center gap-0.5 hover:ring-neon-cyan" aria-label="Event log"><span className="text-xl leading-none" aria-hidden="true">📖</span><span className="osd-text text-sm leading-none text-white">EVENT LOG</span></button>}
+          {onSave && <button type="button" onClick={onSave} className="rounded-lg ring-1 ring-white/30 bg-[#24160b] py-1.5 flex flex-col items-center gap-0.5 hover:ring-neon-cyan" aria-label="Save and quit"><span className="text-xl leading-none" aria-hidden="true">💾</span><span className="osd-text text-sm leading-none text-white">SAVE & QUIT</span></button>}
         </div>
       )}
 
@@ -381,7 +381,7 @@ const GearMenu: React.FC<{
       </div>
 
       {/* The description box, RPG style: always in the same place. */}
-      <div className="rounded-lg border-2 border-white/80 bg-[#0b1a4a] px-3 py-2 min-h-[6.5rem] max-h-[40%] overflow-y-auto" aria-live="polite" data-testid="gear-description">
+      <div className="rounded-lg border-2 border-[#c99a5a] bg-[#24160b] px-3 py-2 min-h-[6.5rem] max-h-[40%] overflow-y-auto" aria-live="polite" data-testid="gear-description">
         {pick ? (
           <>
             <p className="font-display text-base text-white leading-tight">{pick.icon} {pick.name}</p>
