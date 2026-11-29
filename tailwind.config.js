@@ -23,6 +23,12 @@ export default {
           orange: '#ff9a48',
           red: '#ff5c66',
         },
+        // v7.103.0 (readability pass): the muted text greys are warm and lighter, so they read on the oak panels.
+        // Every step is 4.5:1 or better on crt-900 except 600/700 (disabled text and dividers only).
+        slate: {
+          50: '#fffaf0', 100: '#fbf3e4', 200: '#f1e6cf', 300: '#e6d8bd', 400: '#d2c09c', 500: '#b8a47f',
+          600: '#8f7d5d', 700: '#5c4c33', 800: '#3a2d1d', 900: '#1a110a', 950: '#0e0905',
+        },
         // v7.101.1 (Game Night): the dark panels are warm oak and ink instead of violet. Same darkness steps
         // as before, so text contrast on them is unchanged.
         crt: {

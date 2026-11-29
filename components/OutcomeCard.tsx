@@ -23,8 +23,8 @@ const OutcomeCard: React.FC<{ name: string; detail?: string; data: OutcomeData; 
   }, [data.tone]);
 
   return (
-    <div className="absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label={`${name}: ${data.headline}`}>
-      <div className={`bg-crt-900 border-4 rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-2 level-stage-in ${t.border} ${t.glow}`}>
+    <div className="sheet-overlay absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label={`${name}: ${data.headline}`}>
+      <div className={`sheet-box bg-crt-900 border-4 rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-2 level-stage-in ${t.border} ${t.glow}`}>
         <p className="osd-text text-lg tracking-[0.3em] text-slate-300">{t.label}</p>
         <div className="text-6xl leading-none" aria-hidden="true">{data.icon}</div>
         <p className="font-display text-lg text-white leading-tight">{name}</p>

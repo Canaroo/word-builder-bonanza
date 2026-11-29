@@ -30,12 +30,12 @@ const SecondStep: React.FC<{ summary?: string; onCancel: () => void; onConfirm: 
 const EndRunCard: React.FC<{ summary?: string; onCancel: () => void; onConfirm: () => void }> = ({ summary, onCancel, onConfirm }) => {
   const [step, setStep] = useState<1 | 2>(1);
   return (
-    <div className="absolute inset-0 z-[70] bg-crt-950/90 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="End this run?">
-      <div className="bg-crt-900 border-4 border-neon-red rounded-2xl px-5 py-6 max-w-sm w-full flex flex-col items-center text-center gap-3 shadow-[0_0_28px_rgba(255,59,92,0.4)]">
+    <div className="sheet-overlay absolute inset-0 z-[70] bg-crt-950/90 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="End this run?">
+      <div className="sheet-box bg-crt-900 border-4 border-neon-red rounded-2xl px-5 py-6 max-w-sm w-full flex flex-col items-center text-center gap-3 shadow-[0_0_28px_rgba(255,59,92,0.4)]">
         {step === 1 ? (
           <>
             <div className="text-5xl leading-none" aria-hidden="true">🗑️</div>
-            <h2 className="font-display text-2xl text-neon-red leading-tight">END THIS RUN?</h2>
+            <h2 className="font-display text-2xl carved-title leading-tight">END THIS RUN?</h2>
             <p className="text-slate-200 text-sm leading-snug">
               The run{summary ? <> (<strong className="text-white">{summary}</strong>)</> : null} won't be saved and its score won't count anywhere. You'll go back to the start screen.
             </p>

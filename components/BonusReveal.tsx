@@ -151,8 +151,8 @@ const BonusReveal: React.FC<BonusRevealProps> = ({ egg, onClose }) => {
   const props = { icon, title, source };
 
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-crt-950/85 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true" aria-label={`Bonus: ${title}`}>
-      <div className="bonus-insert w-full max-w-sm flex flex-col items-center gap-4 text-center">
+    <div className="sheet-overlay absolute inset-0 z-50 flex items-center justify-center p-4 bg-crt-950/85 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true" aria-label={`Bonus: ${title}`}>
+      <div className="sheet-box bonus-insert w-full max-w-sm flex flex-col items-center gap-4 text-center">
         <div className="osd-text text-neon-green text-2xl">{MEDIA_LABEL[media]}</div>
         {egg.firstFind && (
           <div className="osd-text text-lg leading-none text-crt-900 bg-neon-yellow px-3 py-1 rounded-md shadow-glow-yellow">

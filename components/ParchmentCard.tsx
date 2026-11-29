@@ -29,7 +29,9 @@ export const typeLineFor = (item: Charm | PowerPlay, kind: CardKind): [string, s
     case 'charm': return ['Charm', UPGRADABLE_CHARM_IDS.has(item.id) ? 'Upgradable' : 'Rest of the run'];
     case 'instant': return ['PowerPlay', 'Fires on pick'];
     case 'time': return ['PowerPlay', 'Time'];
-    case 'powerPlay': return ['PowerPlay', 'oncePerRun' in item && item.oncePerRun ? 'Once a run' : 'Pocket'];
+    // v7.103.0: the duration lives here now (it was a separate pill that repeated the type line).
+    case 'powerPlay': return ['PowerPlay', 'oncePerRun' in item && item.oncePerRun ? 'Once a run'
+      : item.durationTag === 'PERSISTENT' ? 'Rest of the run' : item.durationTag === 'LIMITED' ? 'A few words' : 'One use'];
     default: return ['Item', ''];
   }
 };
@@ -70,28 +72,32 @@ interface RowProps {
 
 export const ParchmentRow: React.FC<RowProps> = ({ kind, icon, art, name, type, badges, text, fine, flavor, note, tag, onClick, selected, dim, shine, compact, testId, ariaLabel, children }) => {
   const cls = `pcard k-${kind} w-full block ${shine ? 'shine' : ''} ${selected ? 'is-selected' : ''} ${dim ? 'is-dim' : ''}`;
+  // v7.103.0 (the owner's readability pass): the art and name share the top row, the rules run the full width of the
+  // card underneath in a bigger book face, and the action sits under them as a wax seal instead of squeezing the text.
   const body = (
     <div className="pc-face">
       <Corners />
-      <div className={`relative flex items-start gap-2.5 ${compact ? 'p-2 pr-2.5' : 'p-2.5 pr-3'}`}>
-        <span className={`pc-art shrink-0 ${compact ? 'w-11 h-11 text-2xl' : 'w-14 h-14 text-3xl'}`}>
-          {art ? <img src={art} alt="" aria-hidden="true" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} /> : <span aria-hidden="true">{icon}</span>}
-        </span>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="pc-plate text-[13px] leading-tight px-1.5 py-0.5 truncate min-w-0">{name}</span>
-            <span className="pc-gem" aria-hidden="true" />
+      <div className={`relative ${compact ? 'p-2.5' : 'p-3'}`}>
+        <div className="flex items-center gap-2.5">
+          <span className={`pc-art shrink-0 ${compact ? 'w-11 h-11 text-2xl' : 'w-14 h-14 text-3xl'}`}>
+            {art ? <img src={art} alt="" aria-hidden="true" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} /> : <span aria-hidden="true">{icon}</span>}
+          </span>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="pc-plate text-[15px] leading-tight px-2 py-0.5 truncate min-w-0">{name}</span>
+              <span className="pc-gem" aria-hidden="true" />
+            </div>
+            {type && <p className="pc-type text-[11px] leading-none mt-2 flex flex-wrap justify-between gap-x-2 gap-y-1"><span>{type[0]}</span><i>{type[1]}</i></p>}
+            {badges && <div className="pc-badges flex flex-wrap items-center gap-1 mt-1.5">{badges}</div>}
           </div>
-          {type && <p className="pc-type text-[9.5px] leading-none mt-1.5 flex justify-between gap-2"><span>{type[0]}</span><i>{type[1]}</i></p>}
-          {badges && <div className="pc-badges flex flex-wrap items-center gap-1 mt-1">{badges}</div>}
-          <div className="pc-text text-[15px] leading-snug mt-1">{text}</div>
-          {fine && <p className="pc-fine text-[13px] leading-snug mt-0.5" data-testid="fine-print">{fine}</p>}
-          {flavor && !compact && <p className="pc-flavor text-[13px] leading-snug mt-1">{flavor}</p>}
-          {children}
         </div>
-        {tag && <span className="shrink-0 self-center relative z-[3]">{tag}</span>}
+        <div className="pc-text text-[17px] leading-snug mt-2.5">{text}</div>
+        {fine && <p className="pc-fine text-[14px] leading-snug mt-1" data-testid="fine-print">{fine}</p>}
+        {flavor && !compact && <p className="pc-flavor text-[14.5px] leading-snug mt-1.5">{flavor}</p>}
+        {children}
+        {tag && <div className="flex justify-end mt-2 relative z-[3]">{tag}</div>}
       </div>
-      {note && <div className="pc-foot relative px-3 py-1.5 osd-text text-base leading-tight">{note}</div>}
+      {note && <div className="pc-foot relative px-3 py-2 osd-text text-base leading-snug">{note}</div>}
     </div>
   );
   return onClick

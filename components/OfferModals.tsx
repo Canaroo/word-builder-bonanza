@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import type { Charm, PowerPlay } from '../types';
 import { INSTANT_POWER_PLAY_IDS, PRIZE_POWER_PLAY_IDS } from '../data/powerPlays';
-import { CHARM_SLOTS, CHARM_UPGRADE, MYSTERY_TAPE , FRAGILE } from '../config/gameplay';
+import { CHARM_SLOTS, CHARM_UPGRADE, MYSTERY_TAPE } from '../config/gameplay';
 import { prizeFor } from '../services/rules';
 import { UPGRADABLE_CHARM_IDS } from '../data/charms';
-import DurationBadge from '../ui/DurationBadge';
 import { charmUpgradePreview, charmUpgradePercentPreview } from '../services/rules';
 import { storage, STORAGE_KEYS } from '../services/storage';
 import { playerKey } from '../services/players';
@@ -22,9 +21,9 @@ const ITEM_ART: Record<string, string> = { wildcard: WILDCARD_GIF };
 // The two "pick one" screens: PowerPlays (hold one, keep or swap) and Charms (5 slots).
 
 const Overlay: React.FC<{ tone: 'green' | 'purple'; children: React.ReactNode }> = ({ tone, children }) => (
-  <div className="absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in">
+  <div className="sheet-overlay absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in">
     <div
-      className={`relative wood-panel border-2 rounded-2xl p-4 w-full max-w-md flex flex-col modal-max-h bonus-insert ${
+      className={`sheet-box relative wood-panel border-2 rounded-2xl p-4 w-full max-w-md flex flex-col modal-max-h bonus-insert ${
         tone === 'green' ? 'border-[#6f8fc9] shadow-[0_0_18px_rgba(111,143,201,0.35)]' : 'border-[#c9a24a] shadow-[0_0_18px_rgba(201,162,74,0.35)]'
       }`}
       role="dialog"
@@ -51,25 +50,19 @@ const ItemCard: React.FC<{
   upgraded?: boolean;
 }> = ({ item, powerPlay = false, tag, onClick, selected, dim, note, compact, upgraded }) => {
   const kind = kindFor(item, powerPlay);
-  const badges = <>
-    {'breaks' in item && item.breaks
-      ? <span className="osd-text text-sm leading-none px-1.5 py-0.5 rounded-md ring-1 ring-neon-red text-neon-red whitespace-nowrap">💔 FRAGILE · {FRAGILE.lifeWords} WORDS</span>
-      : <DurationBadge tag={item.durationTag} />}
-    {'oncePerRun' in item && item.oncePerRun && (
-      <span className="osd-text text-sm leading-none px-1.5 py-0.5 rounded-md ring-1 ring-neon-orange text-neon-orange whitespace-nowrap">1× PER RUN</span>
-    )}
-  </>;
   return (
-    <ParchmentRow kind={kind} icon={item.icon} art={ITEM_ART[item.id]} name={item.name} type={typeLineFor(item, kind)} badges={badges}
+    <ParchmentRow kind={kind} icon={item.icon} art={ITEM_ART[item.id]} name={item.name} type={typeLineFor(item, kind)}
       text={item.description} fine={item.finePrint} flavor={item.flavorText} note={note} tag={tag} onClick={onClick}
       selected={selected} dim={dim} shine={upgraded} compact={compact} />
   );
 };
 
-const Tag: React.FC<{ tone: 'green' | 'cyan' | 'yellow' | 'red'; children: React.ReactNode }> = ({ tone, children }) => {
-  const colors = { green: 'bg-neon-green text-crt-900', cyan: 'bg-neon-cyan text-crt-900', yellow: 'bg-neon-yellow text-crt-900', red: 'bg-neon-red text-white' }[tone];
-  return <span className={`osd-text text-base leading-none px-2 py-1 rounded-md whitespace-nowrap ${colors}`}>{children}</span>;
-};
+// v7.103.0: the action on a card is a wax seal. One colour per meaning: brass = take it (the main action),
+// sky = it fires right away, red = a risk.
+const SEAL: Record<'green' | 'cyan' | 'yellow' | 'red', string> = { green: 'wax-brass', yellow: 'wax-brass', cyan: 'wax-sky', red: 'wax-red' };
+const Tag: React.FC<{ tone: 'green' | 'cyan' | 'yellow' | 'red'; children: React.ReactNode }> = ({ tone, children }) => (
+  <span className={`wax-seal ${SEAL[tone]}`}>{children}</span>
+);
 
 // --- PowerPlays -------------------------------------------------------------------
 

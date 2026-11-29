@@ -72,7 +72,7 @@ const StoreAction: React.FC<{ testId: string; tone: 'cyan' | 'pink'; solid?: boo
 const StoreIntro: React.FC<{ onOk: () => void }> = ({ onOk }) => (
   <div className="absolute inset-0 z-20 bg-crt-950/90 flex items-center justify-center p-4" data-testid="store-intro">
     <div className="w-full max-w-sm rounded-2xl bg-crt-900 ring-2 ring-neon-pink p-4 text-left flex flex-col gap-2">
-      <h2 className="font-display text-2xl text-neon-pink text-center leading-tight">📼 WELCOME TO THE VIDEO STORE</h2>
+      <h2 className="font-display text-2xl carved-title text-center leading-tight">📼 WELCOME TO THE VIDEO STORE</h2>
       <p className="text-slate-100 text-[15px] leading-snug">It opens every other level. Your clock is paused while you shop.</p>
       <ul className="text-[14px] text-slate-200 leading-snug space-y-1.5">
         <li><b className="text-neon-yellow">⏱ Your seconds are your money.</b> Every price comes off your clock. You can't spend below {VIDEO_STORE.keepAtLeast} seconds.</li>
@@ -120,8 +120,8 @@ const VideoStore: React.FC<{
   const pocket = gs.availablePowerPlays?.[0];
 
   return (
-    <div className="absolute inset-0 z-50 bg-crt-950 flex items-start justify-center overflow-y-auto p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="The Video Store" data-testid="video-store">
-      <div className="relative w-full max-w-md flex flex-col gap-2.5 pb-4">
+    <div className="sheet-overlay absolute inset-0 z-50 bg-crt-950 flex items-start justify-center overflow-y-auto p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="The Video Store" data-testid="video-store">
+      <div className="sheet-box relative w-full max-w-md flex flex-col gap-2.5 pb-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="osd-text text-base leading-none text-slate-400 tracking-widest">LEVEL {data.level} STARTS WHEN YOU LEAVE{bossNext ? ' · ⚠ BOSS LEVEL' : ''}</p>

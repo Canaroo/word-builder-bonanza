@@ -562,15 +562,15 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
         if (!modalContent) return null;
 
         const { type, title, content, data } = modalContent;
-        const modalBaseClass = "absolute inset-0 bg-crt-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in";
-        const modalBoxBaseClass = "bg-crt-900 border-2 rounded-2xl p-6 shadow-2xl max-w-md w-full flex flex-col modal-max-h";
+        const modalBaseClass = "sheet-overlay absolute inset-0 bg-crt-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in";
+        const modalBoxBaseClass = "sheet-box bg-crt-900 border-2 rounded-2xl p-6 shadow-2xl max-w-md w-full flex flex-col modal-max-h";
 
         // Title, text and an optional points line: used by info, word-bonus and game-over pop-ups.
         function renderPlainCard(cardTitle: string, cardContent: React.ReactNode, cardData: any) {
             return (
                 <div className={modalBaseClass}>
                     <div className={`${modalBoxBaseClass} border-neon-yellow shadow-glow-yellow bonus-insert`}>
-                        <h2 className="font-display text-2xl text-neon-yellow drop-shadow-glow-yellow mb-2 text-center">{withSec(cardTitle ?? '')}</h2>
+                        <h2 className="font-display text-2xl carved-title mb-2 text-center">{withSec(cardTitle ?? '')}</h2>
                         <div className="text-slate-200 text-center my-4 whitespace-pre-line">{cardContent}</div>
                         {cardData?.reward?.points ? (
                             <div className="font-display text-neon-green text-3xl my-4 text-center">+{cardData.reward.points}</div>
@@ -590,7 +590,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                         <div className={`${modalBoxBaseClass} border-neon-yellow shadow-glow-yellow bonus-insert text-center`}>
                             <p className="osd-text text-xl leading-none text-neon-cyan">★ MILESTONE · {data.scoreThreshold.toLocaleString()} PTS ★</p>
                             <div className="text-5xl my-3" aria-hidden="true">{data.icon}</div>
-                            <h2 className="font-display text-2xl text-neon-yellow drop-shadow-glow-yellow leading-tight">{data.name}</h2>
+                            <h2 className="font-display text-2xl carved-title leading-tight">{data.name}</h2>
                             <p className="text-slate-200 leading-snug my-3">{data.flavorText}</p>
                             {data.reward?.points ? (
                                 <div className="font-display text-neon-green text-3xl my-3">+{data.reward.points} <span className="osd-text text-xl text-neon-green/80">BONUS</span></div>
@@ -622,8 +622,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
 
             case 'skill-intro':
                 return (
-                    <div className="absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="How the Skill Shot works">
-                        <div className="bg-crt-900 border-4 border-neon-pink shadow-[0_0_28px_rgba(255,79,163,0.5)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
+                    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="How the Skill Shot works">
+                        <div className="sheet-box bg-crt-900 border-4 border-neon-pink shadow-[0_0_28px_rgba(255,79,163,0.5)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
                             <p className="osd-text text-lg tracking-[0.3em] text-neon-pink">NEW LEVEL BONUS</p>
                             <h2 className="font-display text-3xl text-white leading-none">🎯 SKILL SHOT</h2>
                             <div className="w-20 h-20 my-2">
@@ -666,8 +666,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             case 'gem-intro': {
                 const mult = Number(data?.multiplier) || 3;
                 return (
-                    <div className="absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="How gem tiles work">
-                        <div className="bg-crt-900 border-4 border-cyan-300 shadow-[0_0_28px_rgba(103,232,249,0.5)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
+                    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="How gem tiles work">
+                        <div className="sheet-box bg-crt-900 border-4 border-cyan-300 shadow-[0_0_28px_rgba(103,232,249,0.5)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
                             <p className="osd-text text-lg tracking-[0.3em] text-cyan-300">LONG WORD REWARD</p>
                             <h2 className="font-display text-3xl text-white leading-none">💎 GEM TILE</h2>
                             <div className="w-20 h-20 my-2">
@@ -692,8 +692,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
 
             case 'blue-steel':
                 return (
-                    <div className="absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Blue Steel">
-                        <div className="bg-crt-900 border-4 border-neon-cyan shadow-[0_0_36px_rgba(61,180,255,0.55)] rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
+                    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Blue Steel">
+                        <div className="sheet-box bg-crt-900 border-4 border-neon-cyan shadow-[0_0_36px_rgba(61,180,255,0.55)] rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
                             <p className="osd-text text-lg tracking-[0.25em] text-neon-cyan">ZOO · ZOO · ZOO · ZOO</p>
                             <div className="text-7xl leading-none animate-pulse" aria-hidden="true" style={{ filter: 'drop-shadow(0 0 14px rgba(61,160,255,0.9))' }}>😗</div>
                             <h2 className="font-display text-4xl leading-none text-transparent bg-clip-text bg-gradient-to-b from-white to-sky-400">BLUE STEEL</h2>
@@ -708,8 +708,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
 
             case 'quack':
                 return (
-                    <div className="absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Quack Attack">
-                        <div className="bg-crt-900 border-4 border-neon-yellow shadow-[0_0_32px_rgba(255,230,0,0.45)] rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
+                    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Quack Attack">
+                        <div className="sheet-box bg-crt-900 border-4 border-neon-yellow shadow-[0_0_32px_rgba(255,230,0,0.45)] rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
                             <p className="osd-text text-lg tracking-[0.3em] text-neon-yellow">QUA · QUA · QUA · QUACK!</p>
                             <div className="flex gap-1 text-5xl leading-none" aria-hidden="true">
                                 {[0, 1, 2, 3].map(i => <span key={i} className="inline-block animate-bounce" style={{ animationDelay: `${i * 0.12}s` }}>🦆</span>)}
@@ -742,8 +742,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
 
             case 'static-tile':
                 return (
-                    <div className="absolute inset-0 z-50 bg-crt-950/85 flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Static Tile">
-                        <div className="w-full max-w-sm rounded-2xl bg-crt-900 ring-2 ring-neon-cyan p-4 flex flex-col gap-2" data-testid="static-picker">
+                    <div className="sheet-overlay absolute inset-0 z-50 bg-crt-950/85 flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Static Tile">
+                        <div className="sheet-box w-full max-w-sm rounded-2xl bg-crt-900 ring-2 ring-neon-cyan p-4 flex flex-col gap-2" data-testid="static-picker">
                             <h2 className="font-display text-xl text-neon-cyan text-center leading-tight">📺 STATIC TILE</h2>
                             <p className="text-slate-100 text-[15px] leading-snug text-center">Pick any letter for your blank. It scores 0 points itself. The clock waits.</p>
                             <LetterPicker key={String(data?.tileId)} tone="green" onConfirm={l => handleStaticLetter?.(l)} />
@@ -773,8 +773,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                 // v7.96.5 (the owner's report): the board behind is fully dark, so the tiles can't be read
                 // while the card says a power word is hiding in them. 'genre-up' is the same card after a word.
                 return (
-                    <div className="absolute inset-0 z-50 bg-crt-950 flex items-center justify-center p-5 animate-fade-in" role="dialog" aria-modal="true" aria-label={data?.headline}>
-                        <div className="w-full max-w-xs rounded-2xl bg-crt-900 ring-2 ring-neon-yellow shadow-[0_0_28px_rgba(255,210,63,0.45)] p-4 text-center flex flex-col items-center gap-2 bonus-insert" data-testid="heads-up">
+                    <div className="sheet-overlay absolute inset-0 z-50 bg-crt-950 flex items-center justify-center p-5 animate-fade-in" role="dialog" aria-modal="true" aria-label={data?.headline}>
+                        <div className="sheet-box w-full max-w-xs rounded-2xl bg-crt-900 ring-2 ring-neon-yellow shadow-[0_0_28px_rgba(255,210,63,0.45)] p-4 text-center flex flex-col items-center gap-2 bonus-insert" data-testid="heads-up">
                             <div className="text-4xl leading-none" aria-hidden="true">{data?.icon}</div>
                             <h2 className="font-display text-xl leading-tight text-neon-yellow text-balance">{data?.headline}</h2>
                             {data?.power ? (
@@ -1255,8 +1255,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
       {renderModal()}
       {endRun && <EndRunCard summary={endRun.summary} onCancel={endRun.onCancel} onConfirm={endRun.onConfirm} />}
       {onLostSave && (
-        <div className="absolute inset-0 z-[80] bg-crt-950/95 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="This run is open in another window">
-          <div className="bg-crt-900 border-4 border-neon-cyan rounded-2xl px-5 py-6 max-w-sm w-full flex flex-col items-center text-center gap-3">
+        <div className="sheet-overlay absolute inset-0 z-[80] bg-crt-950/95 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="This run is open in another window">
+          <div className="sheet-box bg-crt-900 border-4 border-neon-cyan rounded-2xl px-5 py-6 max-w-sm w-full flex flex-col items-center text-center gap-3">
             <div className="text-5xl leading-none" aria-hidden="true">📼</div>
             <h2 className="font-display text-xl text-neon-cyan leading-tight">THIS TAPE WAS RECORDED OVER</h2>
             <p className="text-slate-200 text-sm leading-snug">Word Nerd is open in another window or tab, and a newer game is using the save. This copy has stopped saving so it can't overwrite it.</p>

@@ -33,8 +33,8 @@ const CrocCard: React.FC<{ win: boolean; level: number; saved?: Record<string, u
   };
   const pct = Math.round(TIME_BONUS.crocWinChance * 100);
   return (
-    <div className="absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Tick-Tock Croc: pick a clock">
-      <div className="bg-crt-900 border-4 border-neon-green shadow-[0_0_28px_rgba(57,255,20,0.35)] rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
+    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Tick-Tock Croc: pick a clock">
+      <div className="sheet-box bg-crt-900 border-4 border-neon-green shadow-[0_0_28px_rgba(57,255,20,0.35)] rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
         <p className="osd-text text-lg tracking-[0.3em] text-neon-green">TICK-TOCK… TICK-TOCK…</p>
         <div className="text-6xl leading-none" aria-hidden="true">🐊</div>
         <p className="font-display text-xl text-white leading-tight">Tick-Tock Croc</p>

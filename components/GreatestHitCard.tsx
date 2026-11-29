@@ -12,8 +12,8 @@ const GreatestHitCard: React.FC<{ word: string; plays: number; letters: number; 
   useEffect(() => { soundService.playMilestone(); try { navigator.vibrate?.([30, 60, 30]); } catch { /* not supported */ } }, []);
   if (!tier) return null;
   return (
-    <div className="absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label={`Greatest Hit: ${word} went ${tier.title}`}>
-      <div className="bg-crt-900 border-4 border-neon-yellow shadow-[0_0_32px_rgba(255,230,0,0.45)] rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
+    <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label={`Greatest Hit: ${word} went ${tier.title}`}>
+      <div className="sheet-box bg-crt-900 border-4 border-neon-yellow shadow-[0_0_32px_rgba(255,230,0,0.45)] rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
         <p className="osd-text text-lg tracking-[0.3em] text-neon-yellow">📀 GREATEST HIT!</p>
         {/* The record: grooves, and the word on the label */}
         <div className="relative w-40 h-40 rounded-full bg-[radial-gradient(circle,#111_0%,#222_30%,#0a0a0a_31%,#1c1c1c_45%,#0a0a0a_46%,#1c1c1c_60%,#0a0a0a_61%,#181818_100%)] ring-4 ring-neon-yellow/70 grid place-items-center animate-spin" style={{ animationDuration: '3s' }} aria-hidden="true">

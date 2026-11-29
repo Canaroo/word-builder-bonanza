@@ -70,8 +70,8 @@ const LevelUpCard: React.FC<{ info: LevelUpInfo; onClose: () => void }> = ({ inf
   }
 
   return (
-    <div className="absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-label={`Level ${info.level}`}>
-      <div className={`bg-crt-900 border-4 rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center level-stage-in ${t.border} ${t.glow}`}>
+    <div className="sheet-overlay absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-label={`Level ${info.level}`}>
+      <div className={`sheet-box bg-crt-900 border-4 rounded-2xl px-5 py-6 max-w-md w-full flex flex-col items-center text-center level-stage-in ${t.border} ${t.glow}`}>
         <p className="osd-text text-lg tracking-[0.3em] text-slate-300">LEVEL UP</p>
         <p className={`font-osd text-7xl leading-none my-1 ${t.text}`}>LV {info.level}</p>
         <span className={`osd-text text-base leading-none rounded px-2 py-1 ${t.chip}`}>{info.tier}</span>

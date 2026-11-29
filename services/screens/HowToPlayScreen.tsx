@@ -13,14 +13,15 @@ interface HowToPlayScreenProps {
 
 // Styled like the instruction booklet that came in the cartridge box. Each section folds (v7.31),
 // so the booklet scans in one screen; tap a title to open it.
+// v7.103.0: each section is a parchment page (dark ink reads best for long text).
 const Section: React.FC<{ title: string; icon: string; tone: string; open?: boolean; children: React.ReactNode }> = ({ title, icon, tone, open = false, children }) => (
-  <details open={open} className="group bg-crt-950/70 ring-1 ring-white/10 rounded-xl text-left">
+  <details open={open} className="group parchment-panel text-left">
     <summary className={`list-none cursor-pointer select-none font-display text-lg px-4 py-3 flex items-center gap-2 ${tone}`} onClick={() => soundService.playUIClick()}>
       <span aria-hidden="true">{icon}</span>
       <span className="flex-1">{title}</span>
       <span className="text-slate-500 text-sm transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
     </summary>
-    <div className="space-y-2 text-slate-200 text-[15px] leading-snug px-4 pb-4">{children}</div>
+    <div className="space-y-2 text-slate-200 text-[16px] leading-snug px-4 pb-4">{children}</div>
   </details>
 );
 
