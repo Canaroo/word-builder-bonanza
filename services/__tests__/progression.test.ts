@@ -89,7 +89,9 @@ describe('cosmetics and shop', () => {
   });
 
   test('themes use the new price scale; Midnight Arcade is a streak reward', () => {
-    expect(PACKS_LIST.filter(p => p.id !== 'default' && !p.streakDay).every(p => p.cost >= 60)).toBe(true);
+    expect(PACKS_LIST.filter(p => p.cost !== 0 && !p.streakDay).every(p => p.cost >= 60)).toBe(true);
+    // v7.102.0: the free themes are Game Night (the default) and Arcade.
+    expect(PACKS_LIST.filter(p => p.cost === 0 && !p.streakDay).map(p => p.id)).toEqual(['default', 'arcade']);
     expect(PACKS_LIST.find(p => p.id === 'midnight-arcade')?.streakDay).toBe(30);
   });
 });

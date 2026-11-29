@@ -1269,8 +1269,9 @@ body {
 
 /* --- v7.81.0: the stage, where the word you're building lives. --- */
 .stage-panel {
-  background: linear-gradient(180deg, rgba(10, 8, 28, 0.78), rgba(24, 16, 58, 0.78));
-  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(180, 92, 255, 0.25);
+  /* v7.101.1 (Game Night): a dark leather well with a brass edge (was violet). */
+  background: var(--wn-noise), linear-gradient(180deg, rgba(20, 12, 6, 0.82), rgba(40, 25, 13, 0.82));
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(201, 154, 90, 0.35);
 }
 .stage-panel::after {
   content: '';
@@ -1279,7 +1280,7 @@ body {
   right: 10%;
   bottom: 0;
   height: 45%;
-  background: radial-gradient(60% 80% at 50% 100%, rgba(180, 92, 255, 0.16), transparent 70%);
+  background: radial-gradient(60% 80% at 50% 100%, rgba(255, 190, 106, 0.12), transparent 70%);
   pointer-events: none;
 }
 /* Word tiles stand higher than rack tiles: a longer shadow and a faint purple glow. */
@@ -1427,6 +1428,22 @@ body {
 
 /* The bottom bar on every menu screen. */
 .leather-bar { background: var(--wn-noise), linear-gradient(#3a2412, #1e1208); border-top: 2px solid #6b4524; box-shadow: 0 -1px 0 #000, inset 0 1px 0 rgba(255,255,255,.08); }
+
+/* v7.101.1: the display face (Cinzel) reads best heavy; buttons and titles get the carved weight. */
+.font-display { font-weight: 800; }
+/* Engraved brass titles (menu headers). */
+.brass-title { color: #ffe2a0; background: linear-gradient(#fff3cf, #ffd57a 55%, #c9952f); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 rgba(0,0,0,.7)); }
+/* Enamel buttons: a fine grain and an inked inner rim on every solid button. */
+.enamel-btn { background-image: var(--wn-noise), linear-gradient(to bottom, var(--tw-gradient-stops)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), inset 0 -2px 0 rgba(0,0,0,.18), 0 5px 0 var(--btn-edge), 0 8px 14px rgba(0,0,0,.45); }
+
+/* The Game Night board theme (the free default): the same oak table as the menus, a little darker so the
+   tiles and the stage stand out, and an oak frame with a brass edge on wide screens. */
+.theme-game-night { position: relative; overflow: hidden;
+  background: radial-gradient(70% 35% at 50% 18%, rgba(255, 190, 106, .12), transparent 70%), radial-gradient(130% 90% at 50% 45%, transparent 45%, rgba(0,0,0,.75)),
+    var(--wn-grain), repeating-linear-gradient(90deg, #2a190c 0 64px, #24150a 64px 66px, #2f1d0f 66px 130px, #1c1108 130px 132px), #26170c;
+  background-size: auto, auto, 400px 120px, auto, auto; }
+.frame-game-night { background: linear-gradient(#1c1108, #120b06) !important; border: 2px solid #7a5418; box-shadow: 0 0 0 1px #2e1a0b, inset 0 0 40px rgba(0,0,0,.6); }
+@media (max-width: 639px) { .frame-game-night { border-width: 0; box-shadow: inset 0 0 40px rgba(0,0,0,.6); } }
 
 /* A dark oak panel for card pop-ups (offers, the store). */
 .wood-panel { background: var(--wn-grain), linear-gradient(#2c1b0e, #1c1108); background-size: 400px 120px, auto; }
