@@ -21,7 +21,7 @@ const GreatestHitCard: React.FC<{ word: string; plays: number; letters: number; 
             <span className="font-display text-xs text-crt-900 leading-none px-1 break-all">{word}</span>
           </div>
         </div>
-        <h2 className="font-display text-2xl text-white leading-tight">{word} WENT {tier.icon} {tier.title}</h2>
+        <h2 className="font-display text-2xl carved-title leading-tight">{word} WENT {tier.icon} {tier.title}</h2>
         <p className="text-slate-200 text-sm leading-snug">
           That's the <strong className="text-white">{ordinal(plays)} time</strong> you played {word} this run. A {letters}-letter word played {letters} times is certified {tier.title.toLowerCase()}.
         </p>

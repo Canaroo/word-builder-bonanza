@@ -158,7 +158,7 @@ const VibezScreen: React.FC<VibezScreenProps> = ({
               role="tab"
               aria-selected={tab === t.id}
               onClick={click(() => setTab(t.id))}
-              className={`osd-text text-sm leading-none py-2 px-0.5 rounded-lg transition-colors whitespace-nowrap ${tab === t.id ? 'bg-neon-purple text-white shadow-glow-pink' : 'text-slate-300 hover:bg-white/5'}`}
+              className={`osd-text text-sm leading-none py-2 px-0.5 rounded-lg transition-colors whitespace-nowrap ${tab === t.id ? 'tab-on' : 'text-slate-300 hover:bg-white/5'}`}
             >
               {t.label}
             </button>

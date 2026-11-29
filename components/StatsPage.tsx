@@ -87,7 +87,7 @@ const StatsPage: React.FC = () => {
           <div className="grid grid-cols-4 gap-1 w-72" role="tablist">
             {RANGES.map(d => (
               <button key={d} type="button" role="tab" aria-selected={days === d} onClick={() => setDays(d)}
-                className={`osd-text text-lg leading-none py-1.5 rounded-md ring-1 ${days === d ? 'bg-neon-cyan text-crt-900 ring-neon-cyan' : 'bg-crt-900/80 text-slate-300 ring-white/10'}`}>
+                className={`osd-text text-lg leading-none py-1.5 rounded-md ring-1 ${days === d ? 'tab-on ring-[#7a5418]' : 'bg-crt-900/80 text-slate-300 ring-white/10'}`}>
                 {d === 1 ? '24H' : `${d}D`}
               </button>
             ))}

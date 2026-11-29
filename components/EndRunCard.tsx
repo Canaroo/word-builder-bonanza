@@ -15,7 +15,7 @@ const SecondStep: React.FC<{ summary?: string; onCancel: () => void; onConfirm: 
   return (
     <>
       <p className="osd-text text-lg tracking-[0.25em] text-neon-red">ARE YOU SURE?</p>
-      <h2 className="font-display text-2xl text-white leading-tight">GAME OVER, MAN. GAME OVER!</h2>
+      <h2 className="font-display text-2xl carved-title leading-tight">GAME OVER, MAN. GAME OVER!</h2>
       <p className="text-slate-200 text-sm leading-snug">
         This can't be undone. The run{summary ? <> (<strong className="text-white">{summary}</strong>)</> : null} will be gone for good: no save, no score on the Top 50, no personal best.
       </p>

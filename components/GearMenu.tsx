@@ -156,7 +156,7 @@ const GearMenu: React.FC<{
   return (
     <div className="absolute inset-0 z-50 bg-crt-950 flex flex-col p-2.5 gap-2 animate-fade-in" role="dialog" aria-modal="true" aria-label="Your gear">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-2xl text-white tracking-wider">🎒 YOUR GEAR</h2>
+        <h2 className="font-display text-2xl carved-title tracking-wider">🎒 YOUR GEAR</h2>
         <button type="button" onClick={onClose} className="osd-text text-xl text-neon-cyan px-2" aria-label={backLabel ? 'Back to the Video Store' : 'Close and keep playing'} data-testid="gear-close">{backLabel ?? '✕ BACK'}</button>
       </div>
       <p className="osd-text text-sm leading-none text-slate-400 -mt-1">GAME PAUSED · TAP ANYTHING FOR DETAILS</p>
@@ -381,13 +381,13 @@ const GearMenu: React.FC<{
       </div>
 
       {/* The description box, RPG style: always in the same place. */}
-      <div className="rounded-lg border-2 border-[#c99a5a] bg-[#24160b] px-3 py-2 min-h-[6.5rem] max-h-[40%] overflow-y-auto" aria-live="polite" data-testid="gear-description">
+      <div className="parchment-panel px-3 py-2 min-h-[6.5rem] max-h-[40%] overflow-y-auto" aria-live="polite" data-testid="gear-description">
         {pick ? (
           <>
             <p className="font-display text-base text-white leading-tight">{pick.icon} {pick.name}</p>
             {pick.tag && <p className="osd-text text-base leading-none text-neon-cyan mt-0.5">{pick.tag.toUpperCase()}</p>}
-            <p className="text-sm text-slate-100 leading-snug mt-1 whitespace-pre-line">{pick.text}</p>
-            {pick.flavor && <p className="text-xs italic text-slate-400 mt-1">"{pick.flavor}"</p>}
+            <p className="font-book text-[17px] text-slate-100 leading-snug mt-1 whitespace-pre-line">{pick.text}</p>
+            {pick.flavor && <p className="pc-flavor text-[14.5px] leading-snug mt-1">{pick.flavor}</p>}
           </>
         ) : (
           <p className="text-sm text-slate-300 leading-snug">▶ Tap a charm, PowerPlay, set, genre or tile to read what it does. Tap ⓘ HOW IT WORKS on a box to learn how that part of the game works.</p>

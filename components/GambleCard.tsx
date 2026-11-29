@@ -49,7 +49,7 @@ const FRAME_KICKER: Record<string, string> = { centerSquare: 'HOLLYWOOD SQUARES'
 const Frame: React.FC<{ icon: string; name: string; kicker?: string; children: React.ReactNode }> = ({ icon, name, kicker = 'TAKE A CHANCE', children }) => (
   // v7.83.0: a card taller than the screen scrolls inside the frame instead of running off the top and bottom.
   <div className="sheet-overlay absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-start justify-center z-50 p-3 overflow-y-auto overscroll-contain animate-fade-in" role="dialog" aria-modal="true" aria-label={name}>
-    <div className="sheet-box my-auto bg-crt-900 border-4 border-neon-pink rounded-2xl px-4 py-5 [@media(max-height:700px)]:py-3 [@media(max-height:700px)]:gap-2 max-w-md w-full min-w-0 flex flex-col items-center text-center gap-3 level-stage-in shadow-[0_0_28px_rgba(255,45,149,0.5)]">
+    <div className="sheet-box sheet-free my-auto bg-crt-900 border-4 border-neon-pink rounded-2xl px-4 py-5 [@media(max-height:700px)]:py-3 [@media(max-height:700px)]:gap-2 max-w-md w-full min-w-0 flex flex-col items-center text-center gap-3 level-stage-in shadow-[0_0_28px_rgba(255,45,149,0.5)]">
       <p className="osd-text text-lg tracking-[0.3em] text-slate-300">{kicker}</p>
       <div className="text-5xl leading-none" aria-hidden="true">{icon}</div>
       <p className="font-display text-xl text-white leading-tight">{name}</p>

@@ -571,7 +571,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                 <div className={modalBaseClass}>
                     <div className={`${modalBoxBaseClass} border-neon-yellow shadow-glow-yellow bonus-insert`}>
                         <h2 className="font-display text-2xl carved-title mb-2 text-center">{withSec(cardTitle ?? '')}</h2>
-                        <div className="text-slate-200 text-center my-4 whitespace-pre-line">{cardContent}</div>
+                        <div className="parchment-panel font-book text-[17px] leading-snug text-slate-200 text-center my-3 px-4 py-3 whitespace-pre-line">{cardContent}</div>
                         {cardData?.reward?.points ? (
                             <div className="font-display text-neon-green text-3xl my-4 text-center">+{cardData.reward.points}</div>
                         ) : null}
@@ -625,7 +625,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="How the Skill Shot works">
                         <div className="sheet-box bg-crt-900 border-4 border-neon-pink shadow-[0_0_28px_rgba(255,79,163,0.5)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
                             <p className="osd-text text-lg tracking-[0.3em] text-neon-pink">NEW LEVEL BONUS</p>
-                            <h2 className="font-display text-3xl text-white leading-none">🎯 SKILL SHOT</h2>
+                            <h2 className="font-display text-3xl carved-title leading-none">🎯 SKILL SHOT</h2>
                             <div className="w-20 h-20 my-2">
                                 <TileComponent tile={{ id: 'skill-intro', letter: data?.letter ?? 'A', points: data?.points ?? 1 }} onClick={() => {}} packTileClass={tileClass} skillShot={skillShotPrize} />
                             </div>
@@ -669,7 +669,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="How gem tiles work">
                         <div className="sheet-box bg-crt-900 border-4 border-cyan-300 shadow-[0_0_28px_rgba(103,232,249,0.5)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
                             <p className="osd-text text-lg tracking-[0.3em] text-cyan-300">LONG WORD REWARD</p>
-                            <h2 className="font-display text-3xl text-white leading-none">💎 GEM TILE</h2>
+                            <h2 className="font-display text-3xl carved-title leading-none">💎 GEM TILE</h2>
                             <div className="w-20 h-20 my-2">
                                 <TileComponent tile={{ id: 'gem-intro', letter: data?.letter ?? 'A', points: data?.points ?? 1, multiplier: mult, isGem: true }} onClick={() => {}} packTileClass={tileClass} />
                             </div>
@@ -714,7 +714,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                             <div className="flex gap-1 text-5xl leading-none" aria-hidden="true">
                                 {[0, 1, 2, 3].map(i => <span key={i} className="inline-block animate-bounce" style={{ animationDelay: `${i * 0.12}s` }}>🦆</span>)}
                             </div>
-                            <h2 className="font-display text-3xl text-white leading-none">QUACK ATTACK!</h2>
+                            <h2 className="font-display text-3xl carved-title leading-none">QUACK ATTACK!</h2>
                             <p className="text-slate-200 leading-snug">You played <strong className="text-white">QUA</strong> four times this run. The flock flies with you: your <strong className="text-white">next {QUACK_ATTACK.words} words</strong> score <strong className="text-neon-yellow">x{QUACK_ATTACK.multiplier}</strong>, charm points too.</p>
                             {data?.badgeNew && <p className="osd-text text-lg text-neon-cyan leading-tight">🦆 QUACK PACK BADGE EARNED!</p>}
                             <p className="text-sm text-slate-400 italic">"Ducks fly together!"</p>
