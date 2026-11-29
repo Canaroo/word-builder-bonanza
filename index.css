@@ -1534,6 +1534,76 @@ body {
 .tab-on { background: var(--wn-noise), linear-gradient(#ffe7a3, #e6b54c 55%, #c99432) !important; color: #2a1804 !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(0,0,0,.2), 0 1px 3px rgba(0,0,0,.5); text-shadow: none !important; }
 
+/* ---------- v7.105.0: event cards (components/EventCard.tsx) ---------- */
+.ev { --m1: #f2d27a; --m2: #6e4a14; --glow: rgba(255, 213, 122, .33);
+  position: relative; display: flex; width: 100%; max-width: 28rem; height: 100%; max-height: 52rem; border-radius: 20px; padding: 5px;
+  background: linear-gradient(150deg, var(--m1), var(--m2) 45%, var(--m1) 75%, var(--m2)); box-shadow: 0 0 0 1px #000, 0 18px 40px rgba(0,0,0,.8), 0 0 40px var(--glow); }
+@media (min-width: 640px) { .ev { height: auto; max-height: 92dvh; } }
+.ev-in { position: relative; flex: 1; min-height: 0; border-radius: 15px; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--wn-noise), radial-gradient(120% 60% at 50% 0%, #3a2414, #1c1108 70%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.55), inset 0 0 30px rgba(0,0,0,.65); }
+.ev-in::before { content: ''; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--m1) 45%, transparent); border-radius: 11px; pointer-events: none; z-index: 2; }
+.ev-cn { position: absolute; width: 26px; height: 26px; color: var(--m1); z-index: 3; opacity: .9; pointer-events: none; }
+.ev-cn.tl { left: 8px; top: 8px; } .ev-cn.tr { right: 8px; top: 8px; transform: scaleX(-1); } .ev-cn.bl { left: 8px; bottom: 8px; transform: scaleY(-1); } .ev-cn.br { right: 8px; bottom: 8px; transform: scale(-1); }
+.ev-head { position: relative; z-index: 3; text-align: center; padding: 22px 20px 8px; }
+.ev-kicker { font: 700 .78rem/1.2 'Poppins', system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--m1) 85%, white); }
+.ev-title { margin-top: .3rem; font-family: 'Cinzel', Georgia, serif; font-size: clamp(1.6rem, 7.5vw, 2rem); line-height: 1.08; text-wrap: balance; }
+.ev-rule { background: radial-gradient(circle, var(--m1) 0 3px, transparent 3.5px) center / 10px 10px no-repeat, linear-gradient(90deg, transparent, var(--m1) 30%, var(--m1) 70%, transparent) center / 100% 1px no-repeat; }
+.ev-art { position: relative; z-index: 3; flex: 1 1 auto; min-height: 9.5rem; margin: 6px 16px 0; border-radius: 12px; overflow: hidden; display: grid; place-items: center;
+  border: 3px solid var(--m2); box-shadow: 0 0 0 1px var(--m1), inset 0 0 40px rgba(0,0,0,.7); }
+.ev-art::after { content: ''; position: absolute; inset: 0; background: radial-gradient(75% 65% at 50% 45%, transparent 45%, rgba(0,0,0,.62)); pointer-events: none; }
+.ev-art > * { position: relative; z-index: 1; }
+.ev-art-compact { min-height: 8.5rem; }
+/* With a plaque on it, the picture sits above the plaque instead of under it. */
+.ev-art:has(.ev-stat) { padding-bottom: 3.9rem; }
+@media (min-width: 640px) { .ev-art { flex: 0 0 auto; height: 13rem; } .ev-art-compact { height: 10rem; } }
+@media (max-height: 700px) { .ev-art { min-height: 7rem; } }
+.ev-hero { font-size: clamp(4.5rem, 22vw, 6.5rem); line-height: 1; filter: drop-shadow(0 8px 10px rgba(0,0,0,.65)); }
+.ev-stat { position: absolute !important; z-index: 2; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: baseline; gap: 6px; white-space: nowrap;
+  padding: 6px 18px 8px; border-radius: 10px; background: var(--wn-noise), linear-gradient(#2a1a0d, #120b06); border: 2px solid var(--m1); box-shadow: 0 6px 14px rgba(0,0,0,.65); }
+.ev-stat b { font: 900 2.1rem/1 'Cinzel', Georgia, serif; color: #ffe2a0; }
+.ev-stat span { font: 700 .8rem 'Poppins', system-ui, sans-serif; letter-spacing: .12em; color: #d2c09c; text-transform: uppercase; }
+.ev-body { position: relative; z-index: 3; margin: 14px 16px 0; padding: 14px 16px; text-align: center; font: 500 1.2rem/1.4 'Crimson Pro', Georgia, serif; }
+.ev-body b, .ev-body strong { font-weight: 700; color: #6a3f06; }
+.ev-body .small { display: block; margin-top: .4rem; font-size: 1rem; color: #5d4a30; }
+.ev-extra { position: relative; z-index: 3; margin: 10px 18px 0; text-align: center; font: 600 .95rem/1.35 'Poppins', system-ui, sans-serif; color: #e6d8bd; }
+.ev-foot { position: relative; z-index: 3; margin-top: auto; padding: 14px 16px 18px; display: grid; gap: 8px; }
+.ev-rows { display: grid; gap: 9px; text-align: left; font-size: 1.1rem; }
+.ev-rows > div { display: grid; grid-template-columns: 2.1rem 1fr; align-items: center; gap: 10px; }
+.ev-rows i { font-style: normal; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: rgba(168,130,60,.2); border: 1px solid #a8823c; font-size: 1.05rem; }
+.ev-tiles { display: flex; gap: 8px; justify-content: center; }
+/* The Golden Tile in the Golden Round's art window. */
+.ev-golden-tile { position: relative; width: 88px; height: 94px; border-radius: 14px; background: linear-gradient(#e0b54c, #9a6a10); box-shadow: 0 5px 0 #5a3a08, 0 14px 22px rgba(0,0,0,.6); display: grid; place-items: center; }
+.ev-golden-tile::before { content: ''; position: absolute; inset: 5px 6px 12px; border-radius: 10px; background: radial-gradient(120% 90% at 50% 30%, #fff8d6, #ffe08a 60%, #e8b648); box-shadow: inset 0 -2px 3px rgba(0,0,0,.2), inset 0 1px 0 #fff; }
+.ev-golden-tile b { position: relative; font: 900 44px 'Cinzel', Georgia, serif; color: #4a2c04; margin-top: -6px; }
+.ev-golden-tile i { position: absolute; top: 4px; left: 8px; font-style: normal; font-size: 18px; color: #fff; text-shadow: 0 0 8px #fff; z-index: 1; }
+/* Frames: the metal says what kind of card it is. */
+.ev-gold { --m1: #ffe27a; --m2: #8a5a08; --glow: rgba(255, 210, 63, .4); }
+.ev-bronze { --m1: #e6a85a; --m2: #6a3a10; --glow: rgba(255, 160, 74, .28); }
+.ev-ice { --m1: #bfefff; --m2: #2a5f86; --glow: rgba(127, 211, 255, .3); }
+.ev-green { --m1: #9ff0a8; --m2: #1f5a2c; --glow: rgba(111, 224, 140, .32); }
+.ev-red { --m1: #ff9a8f; --m2: #6a1414; --glow: rgba(255, 92, 102, .3); }
+.ev-pink { --m1: #f08ab4; --m2: #6a1d42; --glow: rgba(240, 103, 159, .3); }
+.ev-arcane { --m1: #cdb2f5; --m2: #3a1f6a; --glow: rgba(183, 140, 242, .3); }
+.ev-teal { --m1: #a8f2ea; --m2: #135a54; --glow: rgba(92, 214, 200, .32); }
+/* Scenes: the art window shows what the card is about. */
+.ev-scene-gold { background: repeating-conic-gradient(from 0deg at 50% 50%, #ffcf4a 0 9deg, #c98a1a 9deg 18deg); }
+.ev-scene-gold::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #fff6d0 0 14%, rgba(255,213,122,.55) 28%, transparent 60%); }
+.ev-scene-bronze { background: var(--wn-noise), radial-gradient(60% 55% at 50% 45%, #8a5a2a, #3a2010 70%, #1c1108); }
+.ev-scene-bronze::before { content: ''; position: absolute; inset: 0; opacity: .35; background: radial-gradient(ellipse 18px 10px at 50% 50%, transparent 55%, #d9a94a 60% 75%, transparent 80%) 0 0 / 34px 22px; }
+.ev-scene-ice { background: radial-gradient(60% 50% at 50% 45%, #e8fbff, #8fd8f0 35%, #2a6f9a 70%, #0b2236); }
+.ev-scene-ice::before { content: ''; position: absolute; inset: 0; opacity: .5; background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255,255,255,.13) 0 4deg, transparent 4deg 15deg),
+  radial-gradient(circle at 20% 30%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 75% 20%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 62% 78%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 28% 70%, #fff 0 1.5px, transparent 2px); }
+.ev-scene-green { background: linear-gradient(#ffd9a0, #ffb36b 50%, #3f9ad1 50%, #1d5f8a); }
+.ev-scene-green::before { content: ''; position: absolute; inset: 50% 0 0; background: repeating-linear-gradient(0deg, transparent 0 10px, rgba(255,255,255,.13) 10px 12px); }
+.ev-scene-red { background: radial-gradient(60% 55% at 50% 60%, #ff8a4a, #8f1f28 55%, #2a0808); }
+.ev-scene-red::before { content: ''; position: absolute; inset: 0; opacity: .45; background: radial-gradient(circle at 20% 80%, #ffd27a 0 2px, transparent 2.5px) 0 0 / 46px 38px, radial-gradient(circle at 70% 30%, #ff9a4a 0 1.5px, transparent 2px) 0 0 / 31px 29px; }
+.ev-scene-pink { background: radial-gradient(60% 55% at 50% 45%, #ff9ac8, #8f1d5e 55%, #2a0818); }
+.ev-scene-pink::before { content: ''; position: absolute; inset: 0; opacity: .3; background: repeating-conic-gradient(from 0deg at 50% 45%, #fff 0 3deg, transparent 3deg 20deg); }
+.ev-scene-arcane { background: radial-gradient(60% 55% at 50% 45%, #8f6ad8, #2e1650 60%, #120822); }
+.ev-scene-arcane::before { content: ''; position: absolute; inset: 0; opacity: .6; background: radial-gradient(circle at 15% 25%, #fff 0 1px, transparent 1.5px) 0 0 / 37px 41px, radial-gradient(circle at 65% 70%, #e8d8ff 0 1.5px, transparent 2px) 0 0 / 53px 47px; }
+.ev-scene-teal { background: radial-gradient(60% 55% at 50% 45%, #c8fff6, #3fbfb0 40%, #0f4a45 75%, #062220); }
+.ev-scene-teal::before { content: ''; position: absolute; inset: 0; opacity: .35; background: repeating-linear-gradient(60deg, transparent 0 22px, rgba(255,255,255,.35) 22px 23px), repeating-linear-gradient(-60deg, transparent 0 22px, rgba(255,255,255,.35) 22px 23px); }
+
 /* A dark oak panel for card pop-ups (offers, the store). */
 .wood-panel { background: var(--wn-grain), linear-gradient(#2c1b0e, #1c1108); background-size: 400px 120px, auto; }
 

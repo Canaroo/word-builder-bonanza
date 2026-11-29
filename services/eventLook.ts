@@ -1,0 +1,63 @@
+// v7.105.0: how a plain notice (info, word bonus, game-over summary) looks as an event card. The game opens these
+// with only a title and some text, so this reads them: the frame (theme), the emoji for the art window, the title
+// without its emoji, the key number for the plaque, and rule lines ("- 30-second clock") as icon rows.
+import type { EventTheme } from '../components/EventCard';
+
+export interface EventLook {
+  theme: EventTheme;
+  kicker: string;
+  hero: string;
+  title: string;
+  stat?: { value: string; label: string };
+  intro: string;
+  rows: { icon: string; text: string }[];
+  action: string;
+  golden: boolean;
+}
+
+const EMOJI = /^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|️|‍|\s)+/u;
+const EMOJI_END = /(?:\p{Extended_Pictographic}|\p{Emoji_Component}|️|‍|\s)+$/u;
+const firstEmoji = (s: string) => s.match(/\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*/u)?.[0] ?? '';
+
+const DEFAULT_HERO: Record<EventTheme, string> = { gold: '🌟', bronze: '🏅', ice: '⏱️', green: '🎁', red: '💥', pink: '🔮', arcane: '📜', teal: '💎' };
+const KICKER: Record<EventTheme, string> = { gold: 'Event', bronze: 'Bonus', ice: 'Time', green: 'Reward', red: 'Ouch', pink: 'Secret', arcane: 'Heads up', teal: 'Tile' };
+
+const rowIcon = (t: string) => {
+  const s = t.toLowerCase();
+  if (/clock|second|sec\b|time/.test(s)) return '⏱';
+  if (/strike/.test(s)) return '🛡️';
+  if (/golden tile|★/.test(s)) return '★';
+  if (/x\d|score|points/.test(s)) return '✖';
+  if (/word/.test(s)) return '🎯';
+  return '❦';
+};
+
+export const eventLook = (rawTitle: string, content: unknown, data?: { reward?: { points?: number } } | null, type?: string): EventLook => {
+  const title0 = String(rawTitle ?? '');
+  const text = typeof content === 'string' ? content : '';
+  const hay = `${title0} ${text}`.toLowerCase();
+  const points = Number(data?.reward?.points) || 0;
+  const golden = /golden round/.test(hay);
+  const theme: EventTheme = golden ? 'gold'
+    : /time'?s up|strike|lost|wiped|too slow|shatter|broke|ouch/.test(hay) ? 'red'
+    : /frozen|freeze|❄|chill|clock|hourglass/.test(hay) ? 'ice'
+    : /chain|combo|⛓/.test(hay) ? 'bronze'
+    : type === 'word-bonus' ? 'pink'
+    : points > 0 ? 'green'
+    : 'arcane';
+  const hero = firstEmoji(title0) || DEFAULT_HERO[theme];
+  const title = title0.replace(EMOJI, '').replace(EMOJI_END, '').trim() || title0;
+  let stat: EventLook['stat'];
+  if (points > 0) stat = { value: `+${points.toLocaleString()}`, label: 'points' };
+  else {
+    const p = text.match(/([+-]?\d[\d,]*)[\s-]*(?:point|pts)/i);
+    const sec = text.match(/(\d+)[\s-]*(?:seconds?|sec)\b/i);
+    if (p && !golden) stat = { value: `${p[1].startsWith('-') ? '' : '+'}${p[1]}`, label: 'points' };
+    else if (sec && !golden) stat = { value: sec[1], label: 'sec' };
+  }
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const rows = lines.filter(l => l.startsWith('- ')).map(l => ({ icon: rowIcon(l), text: l.slice(2) }));
+  const intro = lines.filter(l => !l.startsWith('- ')).join(' ');
+  const action = golden ? '★ Go for Gold' : stat?.label === 'points' && !stat.value.startsWith('-') ? `Collect ${stat.value}` : 'Continue';
+  return { theme, kicker: type === 'word-bonus' ? 'Secret word' : KICKER[theme], hero, title, stat, intro, rows, action, golden };
+};

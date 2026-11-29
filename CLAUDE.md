@@ -1037,6 +1037,21 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   skill shot, gem tile, quack attack...). **Top 50 names** use Cinzel (they were the pixel font); scores stay VT323.
   Browser-checked at 390x844 and 360x640: Top 50 (a faked board), Shop themes and badges, Collection, the level-4
   takeover, the scratch ticket, the gem card (GOT IT pinned), offers, an arcade intro and Mini Golf.
+- **Event cards, batch 1 (v7.105.0, the owner's design; the approved mockup is the "Word Nerd Event Cards" artifact).**
+  Pop-ups are real cards on the table (`components/EventCard.tsx`, `.ev-*` in `index.css`): a metal frame whose colour says
+  the kind (`EventTheme`: gold event, bronze bonus, ice time, green gain, red loss, pink gamble/secret, arcane how-it-works,
+  teal gem/tile), a leather face with filigree corners, a carved title with a kicker, an art window that shows the subject
+  (`.ev-scene-<theme>`: sunburst, chain links, frost, sunset pond, embers, neon stage, starfield, crystal) and grows to fill
+  the height, the key number on a plaque over the art (`stat`), the words on parchment (`EventRows` for icon rows), and
+  the actions inside the card's foot. The card is inset 12 px from the screen edge (so the frame never runs off a rounded
+  phone) and capped at 28rem wide; with a plaque the picture sits above it. **Batch 1 moved:** the plain card (info,
+  word bonus, game-over summary: Frozen, Perfect Chain, Golden Round, Time's Up...), milestones, the Skill Shot and Gem Tile
+  intros, Blue Steel, Quack Attack, the heads-up / genre-up cards (test ids kept) and Super Hand. Plain notices only carry
+  a title and text, so `services/eventLook.ts` reads them: the theme from their words, the first emoji as the hero, the
+  title without emoji, the plaque from reward points or "N point(s)" / "N seconds" in the text, "- " lines as icon rows,
+  the Golden Round's Golden Tile as its art, and an action that says what you get ("Collect +444", "★ Go for Gold").
+  Tests in `eventLook.test.ts`. **Still to move:** batch 2, the game cards and their results (gamble cards, arcade games,
+  outcomes, scratch, croc, greatest hit, bones...), and batch 3, the Video Store layout.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
