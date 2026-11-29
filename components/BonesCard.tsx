@@ -77,7 +77,7 @@ const BonesCard: React.FC<{ bone: Bone; heldCharmIds: string[]; onDone: (word: s
       <div className="sheet-box bg-crt-900 border-4 border-slate-300 shadow-[0_0_28px_rgba(203,213,225,0.4)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
         <p className="osd-text text-lg tracking-[0.3em] text-slate-300">LEVEL {bone.level} · BONES</p>
         <div className="text-5xl leading-none" aria-hidden="true">👻</div>
-        <h2 className="font-display text-2xl text-white leading-tight">{bone.name.toUpperCase()} FELL HERE</h2>
+        <h2 className="font-display text-2xl carved-title leading-tight">{bone.name.toUpperCase()} FELL HERE</h2>
         <p className="text-slate-400 text-sm">{ago(bone.timestamp)}, with {bone.score.toLocaleString()} points</p>
         {phase === 'intro' && (
           <>

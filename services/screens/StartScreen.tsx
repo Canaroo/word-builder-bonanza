@@ -481,7 +481,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
           {(['all', 'recent', 'daily', 'champs'] as const).map(tab => (
             <button key={tab} type="button" role="tab" aria-selected={leaderboardTab === tab} data-testid={`lb-tab-${tab}`}
               onClick={() => { soundService.playUIClick(); setLeaderboardTab(tab); }}
-              className={`osd-text text-sm min-[375px]:text-base leading-none rounded-lg py-2 px-0.5 ring-1 whitespace-nowrap overflow-hidden ${leaderboardTab === tab ? 'bg-neon-pink/25 ring-neon-pink text-white' : 'ring-white/15 text-slate-400'}`}>
+              className={`osd-text text-sm min-[375px]:text-base leading-none rounded-lg py-2 px-0.5 ring-1 whitespace-nowrap overflow-hidden ${leaderboardTab === tab ? 'tab-on ring-[#7a5418]' : 'ring-white/15 text-slate-400'}`}>
               {tab === 'all' ? '🏆 TOP 50' : tab === 'recent' ? '🕒 RECENT' : tab === 'daily' ? `📅 #${today.number}` : '👑 CHAMPS'}
             </button>
           ))}
@@ -646,7 +646,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
           <div className="w-full max-w-sm rounded-2xl bg-crt-900 ring-2 ring-neon-yellow shadow-[0_0_28px_rgba(255,210,63,0.45)] p-5 flex flex-col items-center gap-2 text-center bonus-insert">
             <div className="text-6xl leading-none" aria-hidden="true">🏆</div>
             <p className="osd-text text-lg leading-none tracking-widest text-neon-yellow">DAILY CHAMP!</p>
-            <h2 className="font-display text-2xl leading-tight text-white text-balance">
+            <h2 className="font-display text-2xl leading-tight carved-title text-balance">
               You won {champCard.days.length === 1 ? dailyLabel(champCard.days[0]) : `${champCard.days.length} Daily Challenges`}!
             </h2>
             <p className="text-slate-200 text-[15px] leading-snug">

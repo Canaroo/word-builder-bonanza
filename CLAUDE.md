@@ -1025,6 +1025,18 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   section; Final Jeopardy's bet card is oak, not blue. **Colour meanings:** brass = the main action, green = good/gain,
   red = loss/danger, sky = info/fires now. Browser-checked at 390x844 and 360x640: both offers, Final Jeopardy, Last Words,
   the out-of-time card, Game Over with the review, How to Play.
+- **Readability, round two (v7.104.0, the owner's picks: pinned buttons, parchment info boxes, the remaining screens).**
+  **Pinned actions:** on phones a sheet's content centres (its first child takes the space above) and its last solid button
+  (`button.arcade-btn` / `.brass-btn`, or a group marked `.sheet-actions`) sits at the bottom edge, sticky when the content
+  scrolls. Text links are never pinned. Arcade and gamble cards are `sheet-free` (`MiniGames.tsx`, `GambleCard.tsx`
+  `Frame`), so PLAY/Skip stay together and a timing button stays next to its bar. **Parchment info boxes:** Gear's
+  description box, the plain info/word-bonus card's text and the scratch ticket's ⓘ READ panel use `.parchment-panel` with
+  the book face (17 px) and `pc-flavor`. **One selected style:** every tab, filter and switch uses `.tab-on` (brass; it was
+  pink, purple or cyan): Top 50 tabs, Shop tabs, Collection filters, Secrets | Bosses, the bonus catalog and the stats page.
+  **Titles:** every pop-up `h2` at 2xl/3xl that was white is carved too (scratch-off, bones, greatest hit, Gear, end run,
+  skill shot, gem tile, quack attack...). **Top 50 names** use Cinzel (they were the pixel font); scores stay VT323.
+  Browser-checked at 390x844 and 360x640: Top 50 (a faked board), Shop themes and badges, Collection, the level-4
+  takeover, the scratch ticket, the gem card (GOT IT pinned), offers, an arcade intro and Mini Golf.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

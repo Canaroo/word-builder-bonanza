@@ -63,7 +63,7 @@ const CollectionScreen: React.FC<CollectionScreenProps> = ({ onBack, onTab, onSh
       <div className="grid grid-cols-2 gap-1" role="tablist" aria-label="Show">
         {filters.map(f => (
           <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} onClick={() => { soundService.playUIClick(); setFilter(f.id); }}
-            className={`osd-text text-base leading-none py-1.5 rounded-md ring-1 ${filter === f.id ? 'bg-neon-cyan text-crt-900 ring-neon-cyan' : 'bg-crt-900/80 text-slate-300 ring-white/10'}`}>
+            className={`osd-text text-base leading-none py-1.5 rounded-md ring-1 ${filter === f.id ? 'tab-on ring-[#7a5418]' : 'bg-crt-900/80 text-slate-300 ring-white/10'}`}>
             {f.label}
           </button>
         ))}

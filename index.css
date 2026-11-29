@@ -1472,9 +1472,20 @@ body {
   .sheet-overlay { padding: 0 !important; align-items: stretch !important; justify-content: stretch !important; }
   .sheet-box { max-width: none !important; width: 100% !important; min-height: 100%; max-height: 100% !important; margin: 0 !important;
     border-radius: 0 !important; overflow-y: auto; overscroll-behavior: contain;
-    justify-content: flex-start; justify-content: safe center;
+    justify-content: flex-start;
     padding-top: max(1.25rem, env(safe-area-inset-top, 0px)) !important; padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px)) !important;
     padding-left: max(1rem, env(safe-area-inset-left, 0px)) !important; padding-right: max(1rem, env(safe-area-inset-right, 0px)) !important; }
+}
+/* v7.104.0 (the owner's pick): on phones the content sits centred and the main action is pinned to the bottom, in thumb
+   reach. A sheet's first child takes the free space above it; its last button (or a group marked .sheet-actions) takes the
+   free space below the content and sticks to the bottom edge when the content scrolls. Arcade and gamble cards are
+   `sheet-free`: their buttons stay next to what you're timing or reading. */
+@media (max-width: 639px) {
+  .sheet-box > :first-child { margin-top: auto; }
+  .sheet-box > :last-child { margin-bottom: auto; }
+  .sheet-box:not(.sheet-free) > :is(button.arcade-btn:last-child, button.brass-btn:last-child, .sheet-actions) { margin-top: auto !important; margin-bottom: 0 !important; position: sticky; bottom: 0; z-index: 6; }
+  .sheet-box:not(.sheet-free) > .sheet-actions { padding-top: .75rem; background: linear-gradient(to bottom, transparent, rgba(14, 9, 5, .92) 1.5rem); }
+  .sheet-box:not(.sheet-free) > :is(button.arcade-btn, button.brass-btn):last-child { box-shadow: 0 -10px 18px rgba(14, 9, 5, .85), 0 5px 0 var(--btn-edge, rgba(0,0,0,.4)); }
 }
 /* Pop-up text a clear step up (the owner's pick): body 16-17 px, small print 14 px. Labels keep their own map below. */
 .sheet-box .text-xs:not(.osd-text) { font-size: 0.875rem; line-height: 1.35; }
@@ -1518,6 +1529,10 @@ body {
 .parchment-panel [class*="text-neon-orange"] { color: #8a3f06 !important; }
 .parchment-panel [class*="border-white"] { border-color: rgba(122,90,42,.35) !important; }
 .parchment-panel [class*="bg-crt-"], .parchment-panel [class*="bg-white/"] { background-color: rgba(122,90,42,.14) !important; }
+
+/* v7.104.0: one selected style for every tab, filter and switch (brass = selected/main; was pink, purple or cyan). */
+.tab-on { background: var(--wn-noise), linear-gradient(#ffe7a3, #e6b54c 55%, #c99432) !important; color: #2a1804 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(0,0,0,.2), 0 1px 3px rgba(0,0,0,.5); text-shadow: none !important; }
 
 /* A dark oak panel for card pop-ups (offers, the store). */
 .wood-panel { background: var(--wn-grain), linear-gradient(#2c1b0e, #1c1108); background-size: 400px 120px, auto; }

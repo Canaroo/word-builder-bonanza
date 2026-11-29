@@ -235,7 +235,7 @@ const BonusCatalog: React.FC = () => {
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
             className={`shrink-0 osd-text text-lg leading-none px-2 py-1.5 rounded-md ring-1 ${
-              tab === t.id ? 'bg-neon-cyan text-crt-900 ring-neon-cyan' : 'bg-crt-900/80 text-slate-300 ring-white/10'
+              tab === t.id ? 'tab-on ring-[#7a5418]' : 'bg-crt-900/80 text-slate-300 ring-white/10'
             }`}
           >
             {t.label} {t.count}

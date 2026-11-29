@@ -18,7 +18,7 @@ const CollectSwitch: React.FC<{ current: 'secrets' | 'bosses'; onSwitch: () => v
       {items.map(item => (
         <button key={item.id} type="button" role="tab" aria-selected={current === item.id}
           onClick={() => { if (current !== item.id) { soundService.playUIClick(); onSwitch(); } }}
-          className={`osd-text text-lg leading-none py-2 rounded-lg transition-colors ${current === item.id ? 'bg-neon-pink text-white shadow-glow-pink' : 'text-slate-300 hover:bg-white/5'}`}>
+          className={`osd-text text-lg leading-none py-2 rounded-lg transition-colors ${current === item.id ? 'tab-on' : 'text-slate-300 hover:bg-white/5'}`}>
           {item.label}
         </button>
       ))}

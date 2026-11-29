@@ -79,14 +79,14 @@ const ScratchCard: React.FC<{
     <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="Scratch-off ticket">
       <div className="sheet-box bg-crt-900 border-4 border-neon-yellow shadow-[0_0_28px_rgba(255,226,122,0.4)] rounded-2xl px-4 py-4 max-w-md w-full max-h-full overflow-y-auto flex flex-col items-center text-center gap-2.5 level-stage-in">
         <p className="osd-text text-lg tracking-[0.25em] text-neon-yellow">LEVEL {level} · LUCKY TICKET</p>
-        <h2 className="font-display text-2xl text-white leading-tight">🎟️ SCRATCH-OFF</h2>
+        <h2 className="font-display text-2xl carved-title leading-tight">🎟️ SCRATCH-OFF</h2>
         {info !== null && infoItem ? (
-          <div className="w-full rounded-xl bg-crt-950/80 ring-2 ring-neon-cyan px-3 py-2 text-left relative" data-testid="scratch-info" aria-live="polite">
+          <div className="parchment-panel w-full px-3 py-2 text-left relative" data-testid="scratch-info" aria-live="polite">
             <button type="button" onClick={() => setInfo(null)} className="absolute top-1 right-2 text-slate-300 text-lg leading-none px-1" aria-label="Close the description">✕</button>
             <p className="osd-text text-sm leading-none text-neon-cyan">{infoItem.kind}</p>
             <p className="font-display text-base text-white leading-tight mt-1 pr-5">{infoItem.icon} {infoItem.name}</p>
-            <p className="text-slate-200 text-sm leading-snug mt-1">{infoItem.description}</p>
-            {infoItem.flavor && <p className="text-slate-400 text-xs italic leading-snug mt-1">“{infoItem.flavor}”</p>}
+            <p className="font-book text-[17px] text-slate-200 leading-snug mt-1">{infoItem.description}</p>
+            {infoItem.flavor && <p className="pc-flavor text-[14.5px] leading-snug mt-1">{infoItem.flavor}</p>}
           </div>
         ) : (
         <p className="text-slate-300 text-sm leading-snug">

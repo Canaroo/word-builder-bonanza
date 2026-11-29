@@ -147,7 +147,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ data, isLoading, source = 'lo
                     )}
                     <BadgeIcon id={entry.badge} size="sm" />
                     <div className="text-left min-w-0 ml-1.5">
-                      <span className={`block font-osd text-2xl leading-none uppercase tracking-wider truncate ${isFirst ? 'text-neon-yellow' : 'text-slate-100'}`}>
+                      <span className={`block font-rpg font-bold text-xl leading-tight uppercase tracking-wide truncate ${isFirst ? 'text-neon-yellow' : 'text-slate-100'}`}>
                         {entry.name}
                       </span>
                       {/* Streak, Boss Badges and title share the second line, so the name always fits. */}
