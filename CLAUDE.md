@@ -1065,6 +1065,20 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   levels are unchanged). **Duck Hunt:** its rules are four chips (+50 a duck, −50 a dove, −50 the dog, 10s), the sky is
   framed and fills the card (`.ev-board`), and the score is a plaque (`.ev-score`). Browser-checked at 390x844: Duck Hunt
   ready and done, its +600 result, the level-up card, the Mini Golf intro. **Still to move:** batch 3, the Video Store.
+- **Event cards, batch 3: a calmer Video Store (v7.107.0, the owner's design in the "Word Nerd Event Cards" mockup).**
+  `components/VideoStore.tsx` is a full-screen oak panel with a scrolling middle and a fixed bar at the bottom. Top: the
+  level line, a carved "📼 Video Store" title, the clock (`store-clock`, VT323) and three steps (`store-steps`: 1 · PICK,
+  2 · CHECK OUT, 3 · DONE; the current one is brass `.tab-on`, finished ones say ✓). Then the shelf (`store-tape`; the
+  picked tape gets a brass ring and `aria-pressed`), one parchment card for the pick (`store-card`; with nothing picked, a
+  parchment line says every tape is yours for the run), the trade-in list when open, and the receipt folded into one line
+  (`store-receipt` is a `<details>`: "🧾 RECEIPT · 1 LINE · 49 → 43 sec ▾"; open it to ↩ RETURN / ↩ TAKE BACK). The fixed
+  bar: a one-line hint (`store-hint`, or `store-blocked` in red when a tape can't be bought), the main button that is always
+  the next step (`store-rent` "▶ Check out · −N sec" when an unsold tape is picked, with a small "Walk out" / "I'm done"
+  link under it as `store-leave`; otherwise `store-leave` is the big brass "✓ Done · back to play", breathing once anything
+  is checked out, or "🚪 Walk out · +N pts"), and three small tools (`store-restock`, `store-trade`, `store-gear`). The old
+  three big buttons (`StoreAction`) and the purple Gear banner are gone. A checked-out poster now reads as what you got
+  (★0 → ★1, `asBought`), not the next star. Browser scripts open the receipt (`store-receipt summary`) before tapping
+  RETURN. Browser-checked at 390x844 and 360x640: steps advance, check out 49 → 43, Done glows, return 43 → 49.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
