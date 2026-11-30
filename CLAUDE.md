@@ -1207,9 +1207,8 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   entry, 8+ letter words, and two new trackers set in the `gameReducer` wrapper `trackFlair`: `firstStrikeLevel` and
   `fullTrioHeld`; Valedictorian reads `cachedWinsFor`, the Daily Champ snapshot). New flair waits in `pending` until the
   reveal shows it (`markRevealed`). Per player (`STORAGE_KEYS.flair`). Older saves: `ensureFlairMigrated`
-  (`services/lockerData.ts`) awards once what they prove (best score, highest level, Boss Badges, secrets, Daily wins,
-  and the three old run badges, which were device-wide: they go to whoever wears one, else the first player); it's
-  revealed with the next run's. The 70K Club, Quack Pack and Ridiculously Good-Looking badges are flair now
+  (`services/lockerData.ts`) carries over only the three old run badges (v7.111.1, see below); it's revealed with the
+  next run's. The 70K Club, Quack Pack and Ridiculously Good-Looking badges are flair now
   (`LEGACY_BADGES` maps `b_seventyKClub`/`b_quackPack`/`b_blueSteel`, in profiles and old posts; `earnCosmetic` and
   `earnedBy` are gone; the in-run cards say the flair lands at the end of the run). **Wearing:** any earned flair goes in
   the badge spot as `f_<id>` (`equipCosmetic`, `BadgeIcon` draws the sticker). **Boss Bling:** a boss win also calls
@@ -1250,6 +1249,14 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   lines, titles re-inked with `.sid-body .bling-title`), the photo window and FLAIR strip in locker blue; the compare view
   matches. Browser-checked at 390x844 and 360x640: a faked Top 50 card, a visited locker's Sophomore sheet, My ID, and a
   reveal of 1 button and 8 stickers across both sheets. Tests in `flair.test.ts`.
+- **Flair starts from zero (v7.111.1, the owner's rule: flair is a new mechanic, so players earn it for the first time).**
+  The only flair carried over are the three old run badges (70K Club, Quack Pack, Ridiculously Good-Looking; to whoever
+  wears one, else the device's first player). v7.110-7.111 also handed out flair that older stats proved (best score,
+  highest level, Boss Badges, secrets, Daily wins, a 100,000 best); `migrateFlair` step 3 (`LOCKER_RESET_STEP`) takes all
+  of that back once per player: every flair but the three is cleared, with its pending reveal. It also clears anything a
+  run earned in those few hours, since the two can't be told apart. Boss Bling isn't flair and is kept. A worn flair
+  that was taken back comes off the name (`wornBadge` in `progression.ts` checks `hasFlair`); a worn old badge id stays on
+  as its flair. Scores already posted with the old lists keep them until that player's next post. Tests in `flair.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

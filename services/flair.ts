@@ -175,38 +175,33 @@ export const settleRun = (run: FlairRun, dailyWins = 0, now = Date.now()): strin
 };
 
 /**
- * Once per player: flair their saves already prove (a best score, the highest level, Boss Badges,
- * secrets found, Daily wins, the three run badges from before). It's awarded quietly and revealed at
- * the end of their next run, with that run's own flair.
+ * Once per player (v7.112.0, the owner's rule): flair is new, so everyone starts from zero. The only flair
+ * carried over are the three run badges from before flair (70K Club, Quack Pack, Ridiculously Good-Looking).
+ * They were device-wide, so each goes to whoever wears it, else the device's first player, and it's revealed
+ * at the end of their next run.
+ *
+ * v7.110-7.111 also awarded flair that older stats proved (a best score, the highest level, Boss Badges...).
+ * Step 3 takes all of that back: every flair but the three is cleared once, so it has to be earned in a run.
+ * That also clears anything earned in a run during those few hours, since the two can't be told apart.
  */
+export const LOCKER_RESET_STEP = 3;
 export const migrateFlair = (old: {
-  best: number; highestLevel: number; runs: number; bosses: number; secrets: number; dailyWins: number;
   /** Cosmetic ids on the device (the old run badges were device-wide). */
   owned: readonly string[];
   /** The badge this player wears. */
   badge: string | null;
 }, now = Date.now()): string[] => {
   const s = getFlairStore();
-  const done = Number(s.migrated) || 0;
-  if (done >= 2) return [];
+  if ((Number(s.migrated) || 0) >= LOCKER_RESET_STEP) return [];
+  const legacy = new Set(Object.values(LEGACY_BADGES));
+  // Start over: keep only the old badges' flair (with their dates); the rest is earned in a run from now on.
+  s.earned = Object.fromEntries(Object.entries(s.earned).filter(([id]) => legacy.has(id)));
+  s.pending = s.pending.filter(id => legacy.has(id));
   const ids: string[] = [];
-  // v7.111.0: the Sophomore Year flair older saves prove.
-  if (old.best >= FLAIR_TWO.richie) ids.push('richieRich');
-  if (done >= 1) { s.migrated = 2; save(s); return awardFlair(ids, now); }
-  if (old.runs > 0) ids.push('hallPass');
-  if (old.best >= FLAIR_SCORE.money) ids.push('showMoney');
-  if (old.best >= FLAIR_SCORE.baller) ids.push('baller');
-  if (old.best >= FLAIR_SCORE.club) ids.push('seventyK');
-  if (old.highestLevel >= FLAIR_LEVEL.meltdown) ids.push('meltdown');
-  if (old.highestLevel >= FLAIR_LEVEL.endgame) ids.push('endgame');
-  if (old.bosses > 0) ids.push('firstBlood');
-  if (old.secrets > 0) ids.push('xMarks');
-  if (old.dailyWins > 0) ids.push('valedictorian');
-  // The old run badges were shared by the whole device: they go to whoever wears one, else the first player.
   for (const [badge, id] of Object.entries(LEGACY_BADGES)) {
     if (old.owned.includes(badge) && (old.badge === badge || currentPlayer().slot === 0)) ids.push(id);
   }
-  s.migrated = 2;
+  s.migrated = LOCKER_RESET_STEP;
   save(s);
   return awardFlair(ids, now);
 };

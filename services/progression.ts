@@ -85,7 +85,9 @@ export const getProfile = (): Profile => {
 const wornBadge = (badge: unknown): string | null => {
   if (typeof badge !== 'string') return null;
   const flair = flairFromBadge(badge);
-  if (flair) return flairBadgeId(flair.id);
+  // A worn flair must still be earned (v7.112 took back flair from older stats). An old run badge
+  // (b_quackPack...) stays: it becomes that flair when the player's locker is set up.
+  if (flair) return badge.startsWith('f_') && !hasFlair(flair.id) ? null : flairBadgeId(flair.id);
   return cosmeticById(badge)?.kind === 'badge' ? badge : null;
 };
 
