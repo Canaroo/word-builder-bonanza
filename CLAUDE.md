@@ -1382,6 +1382,15 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   `Tile` (special tiles), the hidden `/?stats` page, the Arcade board theme. New UI should use brass/oak/parchment, never
   `neon-cyan` rings or `shadow-[0_0_…]` glows. Browser-checked at 390x844: My ID, the tour, the Top 50 (faked board), the
   Game Over locker reveal.
+- **Neon clean-up, follow-up check (v8.4.4, the owner's ask: check Hollywood Squares, Wario Warp and the gates).** All
+  seven opened in the browser at 390x844 and 360x640 (Center Square and Wario Warp from the pocket; the 10k Password Gate,
+  20k Winner's Circle, 30k Bonus Stage, 50k Word Ladder and 70k Big One by crossing each score): no errors, no sideways
+  scroll, all Game Night. Two fixes: the brass accents from the clean-up were pale on parchment (parchment re-inked
+  `text-neon-cyan` but not the new brass), so `.parchment-panel` now inks `text-[#e8c98a]` / `text-[#f3e2b8]` dark
+  (`#6b4a14`); the Winner's Circle "CLUE 1 OF 3 · 4 LETTERS" line was the visible case. Hollywood Squares' centre square,
+  the Lucky Charms box and the Wildcard clip frame are copper instead of neon pink/purple. Known, not neon: at 360x640
+  Hollywood Squares and Winner's Circle are taller than the screen and scroll inside the card (the frame's bottom corners
+  sit over the buttons while scrolled).
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

@@ -817,7 +817,7 @@ const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Reco
       ) : (
         <div className="w-full flex flex-col items-center gap-2" style={{ perspective: 600 }}>
           {!flipped ? (
-            <div className="charm-tumble w-24 h-24 rounded-2xl bg-gradient-to-br from-neon-purple to-neon-pink ring-4 ring-white/70 grid place-items-center text-5xl" aria-hidden="true">🍀</div>
+            <div className="charm-tumble w-24 h-24 rounded-2xl bg-gradient-to-br from-[#7a3e8a] to-[#c9774a] ring-4 ring-white/70 grid place-items-center text-5xl" aria-hidden="true">🍀</div>
           ) : (
             <div className="charm-flip w-full rounded-xl ring-2 ring-neon-purple bg-crt-950/80 p-3 text-left flex items-start gap-3">
               <span className="text-4xl leading-none" aria-hidden="true">{charm.icon}</span>
@@ -916,7 +916,7 @@ const Wildcard: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Record<
     <>
       {gifOk ? (
         <img src={WILDCARD_GIF} alt="" aria-hidden="true" onError={() => setGifOk(false)}
-          className="w-full max-h-40 object-contain rounded-xl ring-2 ring-neon-pink/60 bg-crt-950" />
+          className="w-full max-h-40 object-contain rounded-xl ring-2 ring-[#c9774a]/70 bg-crt-950" />
       ) : (
         <div className={`text-6xl leading-none ${roll !== null && !done ? 'animate-spin' : ''}`} aria-hidden="true">🎡</div>
       )}
@@ -1726,7 +1726,7 @@ const CenterSquareCard: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ 
                   <span className="font-tile font-extrabold text-xs leading-tight text-white mt-0.5 break-all">{s.words[i]}</span>
                 </>
               ) : (
-                <span className={`osd-text text-[15px] leading-[1.05] ${i === 4 ? 'text-neon-pink' : 'text-[#f3e2b8]'}`}>{CENTER_SQUARES[id].label}</span>
+                <span className={`osd-text text-[15px] leading-[1.05] ${i === 4 ? 'text-[#f0a27a]' : 'text-[#f3e2b8]'}`}>{CENTER_SQUARES[id].label}</span>
               )}
             </div>
           );
