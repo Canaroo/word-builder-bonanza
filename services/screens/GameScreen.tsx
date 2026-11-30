@@ -6521,7 +6521,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
 
     const handleResolveGamble = (r: GambleResult) => {
         const powerPlay = ppById(state.modalContent?.data?.id);
-        if (!powerPlay) return;
+        // v7.109.1: a card that closes without a result pays nothing instead of crashing on r.points.
+        if (!powerPlay || !r) { dispatch({ type: 'CLOSE_MODAL' }); return; }
         dispatch({ type: 'APPLY_GAMBLE', payload: { powerPlay, points: r.points, seconds: r.seconds, shuffles: r.shuffles, headline: r.headline, detail: r.detail, tone: r.tone } });
         if (r.strike) dispatch({ type: 'ADD_STRIKE' });
         // The Price Is Right: the bid waits for the next word.

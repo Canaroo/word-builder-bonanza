@@ -1001,7 +1001,7 @@ const VOWELS = BAG.filter(l => 'AEIOU'.includes(l)), CONSONANTS = BAG.filter(l =
 const stageTile = (vowel: boolean): Tile => {
   const pool = vowel ? VOWELS : CONSONANTS;
   const letter = pool[Math.floor(Math.random() * pool.length)];
-  return { id: `bs-${Math.random().toString(36).slice(2)}`, letter, points: TILE_DISTRIBUTION[letter].points };
+  return { id: `bs-${Math.random().toString(36).slice(2)}`, letter, points: TILE_DISTRIBUTION[letter]?.points ?? 0 };
 };
 const isVowel = (t: Tile) => 'AEIOU'.includes(t.letter);
 /** A fresh stage hand: 4 vowels and the rest consonants, mixed. */
