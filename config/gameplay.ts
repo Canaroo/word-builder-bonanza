@@ -410,6 +410,9 @@ export const TIME_BONUS = {
 };
 
 export const CHARM_BONUS = {
+  /** 🪙 Insert Coin (id strikeBank): flawless points (no strike) for the 4th strike, then more for the 5th. */
+  insertCoinFirst: 500,
+  insertCoinSecond: 1000,
   theValve: 20,            // per vowel tile...
   theValveSeconds: 1,      // ...but every word costs this many seconds (v7.29: it was +61/word for free; 2 s in v7.29.0)
   oneRing: 15,             // per E tile (was 30: about +31 a word, now about +15)

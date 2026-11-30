@@ -1135,6 +1135,17 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   was one line in the carved font, too wide for the heads-up card. Now the action is on top and the cost on a smaller second
   line ("costs 5 sec"; `pw-light` in `GameScreenView.tsx`, `!h-auto` so the button grows). Measured at 390x844 and 360x640:
   nothing spills past the button's edges.
+- **Insert Coin shows its progress (v7.108.4, a player thought it wasn't working).** The charm (id `strikeBank`) worked:
+  browser-checked 490 flawless points + GRAVITY → 4 strike bubbles, 995 + GRAVITY with the 4th held → 5. But nothing showed
+  the count: Gear said it "changes the rules... no total to show", the unlock was only a 4-second stage message, and a
+  strike reset the count silently. Now one helper, `insertCoinStatus` in `services/rules.ts` (goals from
+  `CHARM_BONUS.insertCoinFirst` 500 / `insertCoinSecond` 1,000, which the description reads too), drives: dashed gold
+  bubbles after the strike bubbles for the strikes it can still unlock (`coin-bubble`), the next one filling like a pie;
+  Gear's row "🪙 342/500" (`progressFor`) and "Right now: 342 of 500 points toward your 4th strike..."; event log entries
+  on each unlock; and a message when a strike wipes the count ("the strike reset your count (342/500). Back to 0."). With
+  more than 3 bubbles the row shrinks under 375 px (`bubbleCount`, `bubbleSize`) so it never runs under the clock (it did
+  with 5 strikes before too). Measured at 390/360/320 px. Extra strikes earned stay for the run (`maxStrikesFor` reads
+  `charmUses`), as before. Tests in `insertCoin.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

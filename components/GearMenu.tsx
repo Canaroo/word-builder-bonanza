@@ -5,7 +5,7 @@ import { GENRES, starsOf, perStar, playsPerStar, collectorInfo, COLLECTOR_RULE, 
 import TileComponent from './Tile';
 import { CHARMS_LIST, CHARM_TIME_SECONDS, UPGRADABLE_CHARM_IDS } from '../data/charms';
 import { CHARM_SETS, setPayFor } from '../data/charmSets';
-import { clockSpeedFor, hammerClockFor, prizeScaleFor, wordTimeScaleFor } from '../services/rules';
+import { clockSpeedFor, hammerClockFor, prizeScaleFor, wordTimeScaleFor, insertCoinStatus } from '../services/rules';
 import { hitsBoard } from '../services/greatestHits';
 import { GREATEST_HITS } from '../config/gameplay';
 import ArcadeButton from './ArcadeButton';
@@ -194,7 +194,7 @@ const GearMenu: React.FC<{
                 label={<>{c.name}{up ? ' ⭐' : ''}{c.breaks ? ' 💔' : ''}{prog ? <span className="osd-text text-base text-neon-yellow"> {prog}</span> : null}</>}
                 right={earned}
                 onClick={() => choose(c.id, { icon: c.icon, name: c.name, tag: tags || undefined,
-                  text: `${c.description}${c.finePrint ? `\n\n${c.finePrint}` : ''}${earnedText ? `\n\nThis run: ${earnedText}.` : paysDirectly(c) ? '\n\nNothing earned from it yet this run.' : "\n\nIt changes the rules instead of paying points or time, so there's no total to show."}`, flavor: c.flavorText })} />
+                  text: `${c.description}${c.finePrint ? `\n\n${c.finePrint}` : ''}${c.id === 'strikeBank' ? `\n\nRight now: ${insertCoinStatus(gs).sentence}` : earnedText ? `\n\nThis run: ${earnedText}.` : paysDirectly(c) ? '\n\nNothing earned from it yet this run.' : "\n\nIt changes the rules instead of paying points or time, so there's no total to show."}`, flavor: c.flavorText })} />
             );
           })}
         </Box>

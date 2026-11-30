@@ -41,7 +41,7 @@ import { dealScratch, type ScratchPrize } from '../scratch';
 import { dealShelf, storeOpensAt, restockCost, canAfford, tradeInValue, genreById, collectorInfo, earlierKeys, genrePay, countGenrePlays, playsPerStar, GENRES, COLLECTOR_RULE, canTakeBack, returnBlock, type Tape, type StoreLine } from '../../data/videoStore';
 import { introSeen, markIntro } from '../intros';
 import { VIDEO_STORE, GENRE_VALUES, COLLECTOR } from '../../config/gameplay';
-import { gemMultiplierFor, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
+import { gemMultiplierFor, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, insertCoinStatus, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
 import { findPowerWordHint, powerWordHintStands, canLightPowerWord } from '../powerWordHint';
 import { BOSSES, bossById, pickBoss } from '../../data/bosses';
 import { sendStat, statId } from '../stats';
@@ -1583,6 +1583,11 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
               lastPowerPlayResult = { message: "💸 Plot Armor was consumed, saving you from a strike for 150 points.", scoreChange: -150 };
           } else {
             strikes++;
+            // v7.108.4: say so when a strike wipes Insert Coin's progress (it used to reset silently).
+            const coin = insertCoinStatus(gameState);
+            if (activeCharms.some(c => c.id === 'strikeBank') && !coin.maxed && coin.have > 0) {
+                lastPowerPlayResult = { message: `🪙 Insert Coin: the strike reset your count (${coin.have.toLocaleString()}/${coin.goal.toLocaleString()}). Back to 0.`, scoreChange: 0 };
+            }
             flawlessScore = 0; // Reset flawless score on strike
             actuallyGotAStrike = true;
             if (activePowerPlays.lifeFindsAWay && strikes >= maxStrikesFor(gameState)) {
@@ -5847,14 +5852,17 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           const currentUses = newState.charmUses['strikeBank'] || 0;
   
           // Check for the first upgrade
-          if (currentUses === 0 && newState.flawlessScore >= 500) {
+          if (currentUses === 0 && newState.flawlessScore >= CHARM_BONUS.insertCoinFirst) {
               newState.charmUses = { ...newState.charmUses, 'strikeBank': 1 };
-              newState.flawlessScore -= 500; // Carry over any excess points.
-              showMessage("🪙 Insert Coin: 4th Strike Unlocked! Next goal: 1000 flawless points.", 4000);
+              newState.flawlessScore -= CHARM_BONUS.insertCoinFirst; // Carry over any excess points.
+              // v7.108.4: an unlock is logged too (it was only a 4-second message, easy to miss).
+              eventLogQueue.push({ type: 'event', id: `charm-insertCoin-${now}`, name: 'Insert Coin', icon: '🪙', description: `${CHARM_BONUS.insertCoinFirst.toLocaleString()} points without a strike: you now have 4 strikes. ${CHARM_BONUS.insertCoinSecond.toLocaleString()} more for a 5th.`, scoreChange: 0, cumulativeScore: runningScore });
+              showMessage(`🪙 Insert Coin: a 4th strike! ${CHARM_BONUS.insertCoinSecond.toLocaleString()} more points without a strike for a 5th.`, 4000);
               soundService.playMilestone();
           // Check for the second upgrade, ONLY if the first is already unlocked
-          } else if (currentUses === 1 && newState.flawlessScore >= 1000) {
+          } else if (currentUses === 1 && newState.flawlessScore >= CHARM_BONUS.insertCoinSecond) {
               newState.charmUses = { ...newState.charmUses, 'strikeBank': 2 };
+              eventLogQueue.push({ type: 'event', id: `charm-insertCoin2-${now}`, name: 'Insert Coin', icon: '🪙', description: `${CHARM_BONUS.insertCoinSecond.toLocaleString()} more points without a strike: you now have 5 strikes, the most it gives.`, scoreChange: 0, cumulativeScore: runningScore });
               
               // Find the buff and update its description to reflect it's maxed out.
               const buffIndex = newState.activeBuffs.findIndex(b => b.id === 'strikeBank');
@@ -5865,7 +5873,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
   
               // Do NOT remove the charm. This keeps it from being offered again.
   
-              showMessage("🪙 Insert Coin: 5th Strike Unlocked! Maximum strikes reached.", 4000);
+              showMessage("🪙 Insert Coin: a 5th strike! That's the most it gives.", 4000);
               soundService.playMilestone();
           }
       }
