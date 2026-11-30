@@ -109,12 +109,6 @@ describe('Sophomore Year (v7.111.0)', () => {
     expect(flairForRun(run({ log }))).toContain('coolHand');
     expect(flairForRun(run({ log, firstShuffleLevel: 2 }))).not.toContain('coolHand');
   });
-  test('older saves with a 100,000 run get Richie Rich, also after the first check already ran', () => {
-    migrateFlair({ best: 5_000, highestLevel: 3, runs: 2, bosses: 0, secrets: 0, dailyWins: 0, owned: [], badge: null });
-    localStorage.setItem('wordNerdFlair', JSON.stringify({ ...JSON.parse(localStorage.getItem('wordNerdFlair')!), migrated: true }));
-    expect(migrateFlair({ best: 120_000, highestLevel: 3, runs: 2, bosses: 0, secrets: 0, dailyWins: 0, owned: [], badge: null })).toEqual(['richieRich']);
-    expect(migrateFlair({ best: 120_000, highestLevel: 3, runs: 2, bosses: 0, secrets: 0, dailyWins: 0, owned: [], badge: null })).toEqual([]);
-  });
 });
 
 describe('the locker', () => {
@@ -134,11 +128,27 @@ describe('the locker', () => {
     expect(getProfile().badge).toBe('f_baller');
     expect(publicFlair().flair).toEqual(['baller']);
   });
-  test('older saves: what they prove is awarded once and queued for the reveal', () => {
-    const fresh = migrateFlair({ best: 31_000, highestLevel: 12, runs: 40, bosses: 2, secrets: 5, dailyWins: 0, owned: ['b_quackPack'], badge: null });
-    expect(fresh).toEqual(expect.arrayContaining(['hallPass', 'showMoney', 'baller', 'meltdown', 'firstBlood', 'xMarks', 'quackPack']));
-    expect(fresh).not.toContain('seventyK');
-    expect(migrateFlair({ best: 99_000, highestLevel: 30, runs: 1, bosses: 0, secrets: 0, dailyWins: 1, owned: [], badge: null })).toEqual([]);
+  test('locker setup (v7.112): only the three old run badges carry over, once', () => {
+    const fresh = migrateFlair({ owned: ['b_quackPack', 'b_blueSteel', 'b_vhs'], badge: null });
+    expect(fresh.sort()).toEqual(['blueSteel', 'quackPack']);
+    expect(pendingFlair().sort()).toEqual(['blueSteel', 'quackPack']);
+    expect(migrateFlair({ owned: ['b_seventyKClub'], badge: null })).toEqual([]);
+  });
+  test('flair handed out from old stats in v7.110-7.111 is taken back; the old badges stay', () => {
+    localStorage.setItem('wordNerdFlair', JSON.stringify({
+      earned: { hallPass: 1, showMoney: 1, meltdown: 1, richieRich: 2, quackPack: 1, seventyK: 1 },
+      pending: ['richieRich'], bling: { magneto: { level: 6, hits: 6, need: 6 } }, migrated: 2,
+    }));
+    expect(migrateFlair({ owned: [], badge: null })).toEqual([]);
+    expect(earnedFlair().sort()).toEqual(['quackPack', 'seventyK']);
+    expect(pendingFlair()).toEqual([]);
+    expect(blingFacts('magneto')).toEqual({ level: 6, hits: 6, need: 6 }); // Boss Bling isn't flair: kept
+  });
+  test('a worn flair that was taken back comes off; a worn old badge stays on as its flair', () => {
+    localStorage.setItem('wordNerdProfile', JSON.stringify({ owned: [], badge: 'f_meltdown' }));
+    expect(getProfile().badge).toBeNull();
+    localStorage.setItem('wordNerdProfile', JSON.stringify({ owned: [], badge: 'b_quackPack' }));
+    expect(getProfile().badge).toBe('f_quackPack');
   });
   test('a Boss Bling button keeps how it was won (the first time)', () => {
     recordBlingWin({ id: 'magneto', level: 6, hits: 6, need: 6 }, 1000);
