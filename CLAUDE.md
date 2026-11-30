@@ -1295,6 +1295,13 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   check per thousand, each thousand once (a dip and recovery doesn't pay twice), a "The Final Frontier" log entry each time
   (also when the bank is full: "the most it banks") and the stage message, appended to any result message. Tests in
   `finalFrontier.test.ts`.
+- **L Train Shuffle pays again (v8.0.2, the owner's ask to check it).** Every valid word with both an L and a T earns a
+  free shuffle, but the cap (`CHARM_BONUS.maxBankedShuffles`) was 2 while a run starts with 3 shuffles
+  (`INITIAL_SHUFFLES`), so it did nothing until two were spent, and Golden words (their own branch) never counted. The cap
+  is 5 now (like Final Frontier's checks) and `payLTrain` in the `gameReducer` wrapper reads every valid word an action
+  logged, Golden or not, logs each shuffle ("free shuffle (you have 4)") or that the bank is full, and adds to the stage
+  message. Word-list stats: 8.4% of common 3-8 letter words have both letters (4 letters 3%, 6 letters 7%, 8 letters 13%),
+  about 6 words in a median 72-word run. Tests in `lTrainShuffle.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

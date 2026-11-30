@@ -478,7 +478,7 @@ export const CHARM_BONUS = {
   fluxCapacitorEvery: 8,
   philsosophyWin: 100,
   philsosophyLoss: 25,
-  maxBankedShuffles: 2,    // L Train Shuffle stops adding shuffles at this many
+  maxBankedShuffles: 5,    // L Train Shuffle stops adding shuffles at this many (v8.0.2: was 2, under the 3 a run starts with)
   maxBankedChallenges: 5,  // The Final Frontier stops adding Challenges at this many
   gottaCatchEmAll: 300,    // once, for catching all five vowels
   finishHimBelow: 15,      // Flawless Victory: words played with this many seconds or fewer left...
