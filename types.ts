@@ -326,6 +326,8 @@ export interface GameState {
   firstPowerPlayLevel?: number;
   levelMs?: Record<number, number>;
   maxCompleteSets?: number;
+  /** v8.0.1: The Final Frontier's last counted thousand (score / 1000), set when it's equipped. */
+  frontierMark?: number;
   collectorKinds?: string[];
   /** Boss Bling seconds waiting for the next round (they skip the per-level shrink). */
   pendingBadgeTime?: number;
