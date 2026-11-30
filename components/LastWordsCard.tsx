@@ -128,38 +128,43 @@ const LastWordsCard: React.FC<{
         <p className="osd-text text-base tracking-[0.25em] text-slate-200">{reason === 'strikes' ? 'STRUCK OUT' : "TIME'S UP"} · ONE LAST CHANCE</p>
         <h2 className="font-display text-3xl leading-none"><span aria-hidden="true">💡 </span><span className="carved-title">FINAL JEOPARDY</span><span className="carved-rule" aria-hidden="true" /></h2>
         {piggyLost > 0 && <p className="text-sm text-neon-red leading-snug" data-testid="piggy-lost">🐷 Time ran out before you smashed Hamm: his {piggyLost.toLocaleString()} in savings are gone.</p>}
-        <ol className="parchment-panel w-full text-left text-[16px] leading-snug flex flex-col gap-1.5 p-3" data-testid="fj-steps">
-          <li><span className="text-neon-yellow font-bold">1.</span> Bet some of your score, or skip it.</li>
-          <li><span className="text-neon-yellow font-bold">2.</span> A secret <strong>category</strong> is revealed, like "5+ letters".</li>
-          <li><span className="text-neon-yellow font-bold">3.</span> Spell your last word from these tiles. It scores x{LAST_WORDS.multiplier}, and if it fits the category you win the bet. Miss and you lose it.</li>
-        </ol>
-        <div className="w-full grid grid-cols-2 gap-2 text-left" data-testid="fj-choice">
-          <div className="rounded-lg bg-neon-yellow/15 ring-1 ring-neon-yellow px-2.5 py-2">
-            <p className="osd-text text-base leading-none text-neon-yellow">⏱ BET</p>
-            <p className="text-[13px] text-white leading-snug mt-1">You get <strong>{FINAL_JEOPARDY.betSeconds} seconds</strong> to spell it.</p>
-          </div>
-          <div className="rounded-lg bg-white/5 ring-1 ring-white/25 px-2.5 py-2">
-            <p className="osd-text text-base leading-none text-slate-200">🛋️ NO BET</p>
-            <p className="text-[13px] text-white leading-snug mt-1">No clock. Take all the time you want.</p>
+        {/* v7.109.0 (the owner: players tapped the tiles before choosing, and the category came as a surprise): beat 1 is
+            only the choice. Each option is a box that says what it means, with its own button(s) inside it. The tiles show
+            small, dimmed and locked, so nothing here looks tappable but the buttons. */}
+        <p className="text-[15px] text-slate-200 leading-snug">Your last word scores <strong className="text-neon-yellow">x{LAST_WORDS.multiplier}</strong> either way. First, choose:</p>
+        <div className="w-full rounded-xl ring-2 ring-neon-yellow bg-neon-yellow/10 p-3 text-left flex flex-col gap-2" data-testid="fj-choice">
+          <p className="font-display text-xl leading-none text-neon-yellow">⏱ Bet some points</p>
+          <ul className="fj-steps text-[15px] text-white leading-snug flex flex-col gap-1" data-testid="fj-steps">
+            <li>💡 A secret <strong>category</strong> flips over, like "5+ LETTERS".</li>
+            <li>⏱ You get <strong>{FINAL_JEOPARDY.betSeconds} seconds</strong> to spell a word that fits it.</li>
+            <li>✔ Fits: <strong className="text-neon-green">you win the bet</strong>. ✘ Misses or time runs out: <strong className="text-neon-red">you lose it</strong>.</li>
+          </ul>
+          <p className="fj-always text-[13px] text-neon-cyan leading-snug">Your tiles can always make a word that fits.</p>
+          {(!armed || dealing) && <ArmBar />}
+          <div className={`grid gap-2 ${bets.length > 1 ? 'grid-cols-2' : ''}`}>
+            {bets.map(b => (
+              <ArcadeButton key={b.percent} color="yellow" variant={b.percent === bets[bets.length - 1].percent ? undefined : 'outline'} disabled={!armed || dealing}
+                data-testid="fj-bet" className="!h-auto !py-2 !px-2"
+                onClick={() => { if (!armed || dealing) return; soundService.playPowerUp(); onBet!(b.amount); }}>
+                <span className="flex flex-col items-center leading-tight"><span>Bet {b.amount.toLocaleString()}</span><span className="text-[0.7em] opacity-80 normal-case tracking-normal">{b.percent}% of your score{b.amount === FINAL_JEOPARDY.cap ? ', max' : ''}</span></span>
+              </ArcadeButton>
+            ))}
           </div>
         </div>
-        <p className="text-sm text-neon-cyan leading-snug">Your tiles can always make a word that fits.</p>
-        <div className="grid grid-cols-4 gap-1.5 w-full" aria-label="Your final hand">
-          {tiles.map(t => (
-            <div key={t.id} className="relative h-11 rounded-lg grid place-items-center font-tile font-extrabold text-xl bg-[#f6e7c1] text-crt-900">
-              {t.letter}<span className="absolute bottom-0.5 right-1 font-osd text-xs">{t.points}</span>
-            </div>
-          ))}
+        <div className="w-full rounded-xl ring-1 ring-white/25 bg-white/5 px-3 py-2.5 text-left flex items-center gap-3">
+          <div className="flex-1 min-w-0">
+            <p className="font-display text-lg leading-none text-slate-100">🛋️ No bet</p>
+            <p className="text-[14px] text-white leading-snug mt-1">No category, no clock.</p>
+          </div>
+          <ArcadeButton color="slate" variant="outline" size="sm" className="shrink-0" disabled={!armed || dealing} data-testid="fj-no-bet" onClick={() => { if (armed && !dealing) onBet!(0); }}>Just spell</ArcadeButton>
         </div>
-        {(!armed || dealing) && <ArmBar />}
-        <div className="w-full grid gap-2">
-          {bets.map(b => (
-            <ArcadeButton key={b.percent} color="yellow" variant={b.percent === bets[bets.length - 1].percent ? undefined : 'outline'} disabled={!armed || dealing}
-              onClick={() => { if (!armed || dealing) return; soundService.playPowerUp(); onBet!(b.amount); }}>
-              ⏱ Bet {b.amount.toLocaleString()} ({b.percent}%{b.amount === FINAL_JEOPARDY.cap ? ', max' : ''}) · {FINAL_JEOPARDY.betSeconds} sec
-            </ArcadeButton>
-          ))}
-          <ArcadeButton color="slate" variant="outline" disabled={!armed || dealing} onClick={() => { if (armed && !dealing) onBet!(0); }}>No bet, no clock</ArcadeButton>
+        <div className="w-full" aria-label="Your final hand, locked until you choose">
+          <p className="osd-text text-sm text-slate-400 tracking-wider mb-1">🔒 YOUR TILES · YOU SPELL AFTER YOU CHOOSE</p>
+          <div className="flex justify-center gap-1 opacity-70 pointer-events-none select-none" data-testid="fj-locked-tiles">
+            {tiles.map(t => (
+              <span key={t.id} className="w-8 h-8 rounded grid place-items-center font-tile font-extrabold text-base bg-[#3a2715] text-[#e8d7b0] ring-1 ring-white/10">{t.letter}</span>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -200,29 +205,34 @@ const LastWordsCard: React.FC<{
           </>
         ) : betting ? null : (
           <>
+            {/* v7.109.0: the category flips in as a big banner pinned at the top, the bet and the clock inside it, so what to
+                do and how long is left are read together. */}
             {placed > 0 && (
-              <div className="w-full rounded-lg bg-[#0b2a6b] ring-2 ring-neon-cyan px-3 py-2 level-stage-in" data-testid="fj-category">
-                <p className="osd-text text-base text-neon-cyan leading-none">💡 CATEGORY</p>
-                <p className="font-display text-xl text-white leading-tight">{cat!.label}</p>
-                <p className="text-xs text-slate-200 leading-snug">Your bet: {placed.toLocaleString()}. Fit the category to win it, miss and lose it.</p>
+              <div className="w-full rounded-xl bg-[#0b2a6b] ring-2 ring-neon-cyan px-3 py-2.5 fj-reveal shadow-[0_0_22px_rgba(92,214,236,0.35)]" data-testid="fj-category">
+                <p className="osd-text text-sm text-neon-cyan leading-none tracking-[0.2em]">💡 THE CATEGORY IS</p>
+                <p className="font-display text-[1.9rem] text-white leading-tight mt-1" data-testid="fj-category-label">{cat!.label}</p>
+                <p className="text-[14px] text-slate-100 leading-snug mt-1">Spell a word that fits: <strong className="text-neon-green">win +{placed.toLocaleString()}</strong>. Miss: <strong className="text-red-300">lose {placed.toLocaleString()}</strong>.</p>
                 {secsLeft !== null && (
-                  <div className="mt-1.5" data-testid="fj-clock" aria-live="polite">
-                    <p className={`font-display text-2xl leading-none ${secsLeft <= 10 ? 'text-neon-red animate-pulse' : 'text-neon-yellow'}`}>⏱ {secsLeft} sec</p>
-                    <div className="h-1.5 rounded-full bg-crt-950 overflow-hidden mt-1">
-                      <div className={`h-full transition-[width] duration-200 ${secsLeft <= 10 ? 'bg-neon-red' : 'bg-neon-yellow'}`} style={{ width: `${Math.min(100, (secsLeft / FINAL_JEOPARDY.betSeconds) * 100)}%` }} />
+                  <div className="mt-2" data-testid="fj-clock" aria-live="polite">
+                    <div className="flex items-center gap-2">
+                      <p className={`font-display text-2xl leading-none shrink-0 ${secsLeft <= 10 ? 'text-neon-red animate-pulse' : 'text-neon-yellow'}`}>⏱ {secsLeft} sec</p>
+                      <div className="h-2 flex-1 rounded-full bg-crt-950 overflow-hidden">
+                        <div className={`h-full transition-[width] duration-200 ${secsLeft <= 10 ? 'bg-neon-red' : 'bg-neon-yellow'}`} style={{ width: `${Math.min(100, (secsLeft / FINAL_JEOPARDY.betSeconds) * 100)}%` }} />
+                      </div>
                     </div>
                   </div>
                 )}
               </div>
             )}
-            <p className="text-slate-200 leading-snug">
-              {placed > 0 ? '' : 'The clock is stopped. '}Play <strong className="text-white">one more word</strong> from your final hand and it scores{' '}
-              <strong className="text-neon-yellow">x{LAST_WORDS.multiplier}</strong>. {placed > 0 ? 'Beat the clock to win your bet; a wrong guess costs only time.' : 'No clock, no rush, and a wrong guess costs nothing.'}
+            <p className="text-slate-200 leading-snug text-[15px]">
+              {placed > 0 ? <>Tap your tiles to spell it. A fake word costs only time. It scores <strong className="text-neon-yellow">x{LAST_WORDS.multiplier}</strong> too.</>
+                : <>No bet, no clock. Spell <strong className="text-white">one more word</strong> from your final hand: it scores <strong className="text-neon-yellow">x{LAST_WORDS.multiplier}</strong>.</>}
             </p>
-            <div className="w-full min-h-[3rem] rounded-lg bg-crt-950 ring-1 ring-white/15 flex items-center justify-center gap-1 px-2 font-tile font-extrabold text-2xl tracking-widest text-white">
-              {word || <span className="text-slate-600 text-base font-sans font-normal">Tap tiles to build a word</span>}
+            {/* v7.109.0: the word row itself says whether it fits the category, in green or red. */}
+            <div className={`w-full min-h-[3rem] rounded-lg bg-crt-950 flex items-center justify-center gap-1 px-2 font-tile font-extrabold text-2xl tracking-widest text-white transition-shadow ${fits === true ? 'ring-2 ring-neon-green shadow-[0_0_14px_rgba(111,224,140,0.45)]' : fits === false ? 'ring-2 ring-neon-red/80' : 'ring-1 ring-white/15'}`} data-testid="fj-word" data-fits={fits === null ? undefined : String(fits)}>
+              {word || <span className="text-slate-500 text-base font-sans font-normal">{placed > 0 ? `Spell a word for ${cat!.label}` : 'Tap tiles to build a word'}</span>}
             </div>
-            <p className="osd-text text-lg text-neon-yellow min-h-[1.5rem]" aria-live="polite">{!armed ? 'GET READY…' : busy ? 'Checking…' : flash ?? (fits === true ? '✔ FITS THE CATEGORY' : fits === false ? "✘ DOESN'T FIT THE CATEGORY" : '')}</p>
+            <p className={`osd-text text-lg min-h-[1.5rem] ${fits === true && !flash && !busy ? 'text-neon-green' : fits === false && !flash && !busy ? 'text-neon-red' : 'text-neon-yellow'}`} aria-live="polite">{!armed ? 'GET READY…' : busy ? 'Checking…' : flash ?? (fits === true ? `✔ FITS ${cat!.label} · SUBMIT TO WIN +${placed.toLocaleString()}` : fits === false ? `✘ DOESN'T FIT ${cat!.label} YET` : '')}</p>
             {!armed && <ArmBar />}
             <div className="grid grid-cols-4 gap-1.5 w-full">
               {tiles.map((t, i) => (

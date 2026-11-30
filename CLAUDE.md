@@ -1156,6 +1156,21 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   a quote (`boss-taunt`; for a grudge match, the line built from the player's own numbers). Button "⚔️ Fight!"
   (`boss-fight`). Under 760 px tall the villain's picture hides so the button stays on screen. Browser-checked at 390x844
   (boss and grudge) and 360x640 (grudge, button on screen).
+- **Final Jeopardy in three clear beats (v7.109.0, the owner: players tapped the tiles before choosing, and the
+  category was a surprise; their picks: three beats, tiles shown but locked, the clock starts when the category shows).**
+  `components/LastWordsCard.tsx`. **1. The choice** (`fj-bet-card`): "Your last word scores x3 either way. First, choose:",
+  then a gold "⏱ Bet some points" box (`fj-choice`) that says what a bet means in three lines (a secret category flips
+  over; 30 sec to spell a word that fits; fits wins the bet, a miss or the clock loses it) with its bet buttons inside it
+  side by side (`fj-bet`: "Bet 620 / 5% of your score"), and a slim "🛋️ No bet: no category, no clock" row with "Just
+  spell" (`fj-no-bet`). The final hand shows under them as small, dimmed, untappable letters ("🔒 YOUR TILES · YOU SPELL
+  AFTER YOU CHOOSE", `fj-locked-tiles`, `pointer-events: none`): they used to be keycaps, and players tapped them.
+  **2. The category** flips in (`.fj-reveal`) as a big banner pinned at the top of the board (`fj-category`, "💡 THE
+  CATEGORY IS" + `fj-category-label`), with "win +620 / lose 620" and the clock inside it (`fj-clock`, a bar beside the
+  seconds). **3. Spelling:** the word row glows green when the word fits and red when it doesn't (`fj-word`,
+  `data-fits`), and the line under it says "✔ FITS B, C, M OR P · SUBMIT TO WIN +620" or "✘ DOESN'T FIT ... YET".
+  Under 700 px tall the bet box's text shrinks and the "always a word" line hides, so both choices fit on screen.
+  Browser-checked at 390x844 and 360x640 (both choices on screen, tiles untappable, TACO lit green); payouts unchanged
+  (12,345 + 644 = 12,989 on a fit, 11,749 on a miss).
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
