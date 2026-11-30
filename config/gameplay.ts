@@ -116,6 +116,11 @@ export const POWER_PLAY_VALUES = {
   comboBreakerMinLength: 4,
   comboBreakerMultiplier: 3,
   comboBreakerWords: 3,
+  // 🎲 Board Game Night (v8.5.0, the owner's pick of the Hot Spots idea): for the next `words` valid words
+  // the word row is a board of 8 squares. The tile on square `goldSquare` pays `goldPerPoint` for each
+  // point it shows (a prize, grows with the level); a word that reaches square `starSquare` scores
+  // x`starMultiplier` (added to the length bonus like any word multiplier, charm points too).
+  boardGameNight: { words: 10, goldSquare: 3, goldPerPoint: 10, starSquare: 6, starMultiplier: 2 },
   // Continue?: when the clock hits 0, keep playing for this share of your score.
   // v7.89.0 (the owner: flat numbers over percents): Continue? costs a flat amount, never below 0. It was 20% of
   // the score capped at 2,000: 1,528 on average over 113 clock-out run ends.

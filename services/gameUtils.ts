@@ -3,7 +3,7 @@ import { CHARM_BONUS, CHARM_SLOTS, POWER_PLAY_VALUES, POWER_WORD_EFFECTS, QUACK_
 import { TILE_DISTRIBUTION, VOWELS, RACK_SIZE, HAND_SIZE, BALANCE_REPLACE_COUNT, COMBO_TILES, COMBO_TILE_CHANCE, OFFER_RECENCY_WINDOW, OFFER_EXPLORATION_BOOST, OFFER_REPEAT_PENALTY, OFFER_MAX_RECENCY_PENALTY, OFFER_MAX_PER_SUBTHEME } from '../constants';
 import { dictionaryService } from './dictionaryService';
 import { canBeMadeFromLetters } from './rackMatch';
-import { combineMultipliers, lengthMultiplier, UPSIDE_DOWN_POINTS, levelFor, stonksPoints, freakyFridayMatch } from './rules';
+import { combineMultipliers, lengthMultiplier, reachesBoardStar, UPSIDE_DOWN_POINTS, levelFor, stonksPoints, freakyFridayMatch } from './rules';
 
 // A simple seeded pseudo-random number generator for reproducible results.
 class SeededRNG {
@@ -589,6 +589,13 @@ export const calculateScore = (word: string, tiles: Tile[], gameState: GameState
     }
 
     // PowerPlay: Combo Breaker (a short word scores 0; handled after scoring)
+    // PowerPlay: Board Game Night (v8.5.0): a word that reaches the ★ square scores x2, added to the length bonus.
+    if (gameState.activePowerPlays.boardGameNight && !isGoldenRound && reachesBoardStar(tiles.length)) {
+        const x = POWER_PLAY_VALUES.boardGameNight.starMultiplier;
+        wordMultipliers.push(x);
+        bonuses.push({ name: '🎲 Board Game Night ★', description: `x${x} Word Score (reached the ★ square)`, source: 'word' });
+    }
+
     if (gameState.activePowerPlays.comboBreaker && word.length >= POWER_PLAY_VALUES.comboBreakerMinLength) {
         wordMultipliers.push(POWER_PLAY_VALUES.comboBreakerMultiplier);
         bonuses.push({ name: 'Combo Breaker', description: `x${POWER_PLAY_VALUES.comboBreakerMultiplier} Word Score`, source: 'word' });

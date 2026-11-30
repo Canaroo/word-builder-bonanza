@@ -43,7 +43,7 @@ import { dealScratch, type ScratchPrize } from '../scratch';
 import { dealShelf, storeOpensAt, restockCost, canAfford, tradeInValue, genreById, collectorInfo, earlierKeys, genrePay, countGenrePlays, playsPerStar, GENRES, COLLECTOR_RULE, canTakeBack, returnBlock, type Tape, type StoreLine } from '../../data/videoStore';
 import { introSeen, markIntro } from '../intros';
 import { VIDEO_STORE, GENRE_VALUES, COLLECTOR } from '../../config/gameplay';
-import { gemMultiplierFor, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, insertCoinStatus, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
+import { gemMultiplierFor, boardGoldSquare, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, insertCoinStatus, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
 import { findPowerWordHint, powerWordHintStands, canLightPowerWord } from '../powerWordHint';
 import { BOSSES, bossById, pickBoss } from '../../data/bosses';
 import { sendStat, statId } from '../stats';
@@ -339,7 +339,7 @@ export const maxStrikesFor = (gs: (Pick<GameState, 'charmUses'> & Partial<Pick<G
 };
 
 // Multi-word PowerPlays: activePowerPlays[id] = { words } counts down one valid word at a time.
-const WORD_COUNTDOWN_POWER_PLAYS = ['konamiCode', 'bigHeadMode', 'letterUpgrade', 'polish', 'comboBreaker', 'redrum', 'over9000', 'quackAttack', 'blueSteel'];
+const WORD_COUNTDOWN_POWER_PLAYS = ['konamiCode', 'bigHeadMode', 'letterUpgrade', 'polish', 'comboBreaker', 'redrum', 'over9000', 'quackAttack', 'blueSteel', 'boardGameNight'];
 
 // Time bank (config/gameplay.ts): the clock never resets between words. A Golden Round runs on
 // its own short clock; the bank is set aside when it starts and given back when it ends.
@@ -2990,6 +2990,11 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                 });
                 newBag = remainingBag;
                 newModalContent = { type: 'info', title: '🦾 Go-Go-Gadget Hands!', content: 'Wowsers! +2 tiles now, and your hand refills to 10 for 2 rounds.' };
+                shouldPause = true;
+            }
+            if (powerPlay.id === 'boardGameNight') {
+                // The board is new to most players, so it explains itself (an auto-opened card: tap guard).
+                newModalContent = { type: 'board-game-night', title: 'Board Game Night' };
                 shouldPause = true;
             }
             if (powerPlay.id === 'warpZone') {
@@ -5699,6 +5704,16 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           newState.skillShot = { ...shot, streak, tileId: '' };
       }
 
+      // 🎲 Board Game Night (v8.5.0): the tile on the gold square pays for each point it shows (a prize).
+      // The ★ square's x2 is already in the word's multipliers (calculateScore).
+      if (newState.activePowerPlays.boardGameNight && newState.roundType === 'normal' && !wordLocked) {
+          const gold = boardGoldSquare(submittedTiles, levelFor(totalWords));
+          if (gold && gold.points > 0) {
+              runningScore += gold.points;
+              scoreResult.bonuses.push({ name: `🎲 Gold square (${gold.letter})`, description: `+${gold.points} pts (${gold.letter} is worth ${gold.value})` });
+          }
+      }
+
       // Gem Tiles (v7.42): a long word puts a gem (a word-multiplier tile) in the next hand.
       const gem = gemMultiplierFor(word.length, newState.activeCharms.some(c => c.id === 'shineBright'));
       if (gem > 0) newState.pendingGem = Math.max(newState.pendingGem ?? 0, gem);
@@ -6333,6 +6348,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           }
           delete (consumedPPs as any)[id];
           consumedBuffs = consumedBuffs.filter(b => b.id !== id);
+          if (id === 'boardGameNight') showMessage('🎲 Board Game Night is over. Good game!', 3000);
           if (id === 'letterUpgrade' && entry.letter) {
               const { [entry.letter]: _gone, ...rest } = newState.letterMultipliers;
               newState.letterMultipliers = rest;

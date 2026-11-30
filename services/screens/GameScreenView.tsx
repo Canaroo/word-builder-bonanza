@@ -2,6 +2,7 @@ import { assignTilesToWord } from '../rackMatch';
 import { Sec, withSec } from '../../components/Seconds';
 import EndRunCard from '../../components/EndRunCard';
 import EventCard, { EventRows } from '../../components/EventCard';
+import { BoardRow, BoardPreview } from '../../components/BoardGameNight';
 import { eventLook } from '../eventLook';
 import GearMenu from '../../components/GearMenu';
 import { FRAGILE } from '../../config/gameplay';
@@ -54,7 +55,7 @@ import BossBurst from '../../components/BossBurst';
 import RunOverCard from '../../components/RunOverCard';
 
 export type ModalContent = {
-  type: 'milestone' | 'blue-steel' | 'charm-selection' | 'powerplay-selection' | 'word-log' | 'info' | 'powerplay-activation' | 'word-bonus' | 'charm-activation' | 'buff-info' | 'easter-egg' | 'super-hand' | 'save-confirmation' | 'game-over-summary' | 'milestone-info' | 'event-log' | 'slot-machine' | 'level-up' | 'outcome' | 'gamble' | 'minigame' | 'continue-offer' | 'last-words' | 'fork' | 'scratch' | 'bones' | 'skill-intro' | 'gem-intro' | 'croc' | 'greatest-hit' | 'quack' | 'triforce' | 'gear' | 'heads-up' | 'video-store' | 'static-tile' | 'genre-up' | 'boss-intro';
+  type: 'milestone' | 'blue-steel' | 'charm-selection' | 'powerplay-selection' | 'word-log' | 'info' | 'powerplay-activation' | 'word-bonus' | 'charm-activation' | 'buff-info' | 'easter-egg' | 'super-hand' | 'save-confirmation' | 'game-over-summary' | 'milestone-info' | 'event-log' | 'slot-machine' | 'level-up' | 'outcome' | 'gamble' | 'minigame' | 'continue-offer' | 'last-words' | 'fork' | 'scratch' | 'bones' | 'skill-intro' | 'gem-intro' | 'croc' | 'greatest-hit' | 'quack' | 'triforce' | 'gear' | 'heads-up' | 'video-store' | 'static-tile' | 'genre-up' | 'boss-intro' | 'board-game-night';
   title: string;
   content?: React.ReactNode;
   data?: any;
@@ -760,6 +761,25 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             // word, genre level, Collector's Tile) fell through into the boss card and crashed on data.reward.points.
             case 'boss-intro':
                 return <BossIntroCard data={data} onClose={handleCloseModal} />;
+
+            case 'board-game-night': {
+                // 🎲 v8.5.0: explains the board when the PowerPlay is used (auto-opened, so it gets the tap guard).
+                const B = POWER_PLAY_VALUES.boardGameNight;
+                const ord = (k: number) => `${k}${k === 1 ? 'st' : k === 2 ? 'nd' : k === 3 ? 'rd' : 'th'}`;
+                return (
+                    <EventCard theme="gold" testId="board-game-night" kicker={`PowerPlay · your next ${B.words} words`}
+                        title="Board Game Night" label="Board Game Night" compactArt
+                        hero={<BoardPreview />}
+                        actions={<ArcadeButton color="yellow" size="lg" className="w-full" data-testid="board-game-night-go" onClick={handleCloseModal}>Roll the dice ▶</ArcadeButton>}>
+                        <p className="text-center bgn-intro">Your word row is a game board tonight.</p>
+                        <EventRows rows={[
+                            { icon: '◆', text: <><strong>Gold square (your {ord(B.goldSquare)} letter):</strong> that letter pays +{B.goldPerPoint} for every point it's worth. E +{B.goldPerPoint} · K +{B.goldPerPoint * 5} · Z +{B.goldPerPoint * 10}.</> },
+                            { icon: '★', text: <><strong>{B.starMultiplier}× WORD (your {ord(B.starSquare)} letter):</strong> spell {B.starSquare} or more letters and the whole word scores x{B.starMultiplier}, charms too.</> },
+                            { icon: '💡', text: <>Put your best letter {ord(B.goldSquare)}. Go long when you can.</> },
+                        ]} />
+                    </EventCard>
+                );
+            }
 
             case 'heads-up':
             case 'genre-up':
@@ -1491,6 +1511,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
         const nextMult = nextLen ? lengthMultiplier(nextLen) : 1;
         const nextSecs = nextLen ? timeForWordAtLevel(nextLen, level) : 0;
         const nextPays = !!nextLen && (nextMult > lengthMultiplier(n) || nextSecs > secs);
+        // 🎲 v8.5.0: while Board Game Night runs, the word row is a fixed board of 8 squares.
+        const boardWords = normal ? (gameState?.activePowerPlays?.boardGameNight?.words ?? 0) : 0;
         const tileW = `min(var(--stage-tile-max, 3.6rem), calc((100% - ${Math.max(0, n) * 6}px) / ${Math.max(1, n + (n < BUILD_ROW_SIZE ? 0.55 : 0))}))`;
         return (
           <div className="stage-panel relative flex-1 min-h-[9rem] w-full max-w-sm mx-auto rounded-2xl flex flex-col px-2 pt-1.5 pb-2 overflow-y-auto overscroll-contain" data-testid="stage">
@@ -1557,6 +1579,13 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                   </div>
                 </div>
               )}
+              {boardWords > 0 ? (
+                <div className="w-full" data-testid="word-stage" aria-label={n ? `Your word: ${wordFromBuildRow}` : 'Your word: empty'}>
+                  <BoardRow placed={placed} wordsLeft={boardWords} level={level}
+                    renderTile={item => <TileComponent tile={item.tile} onClick={() => handleReturnToHand(item.index)} packTileClass={tileClass} isGolden={item.tile.id === gameState?.goldenTileId} skillShot={item.tile.id === skillShotTileId ? skillShotPrize : undefined} powerLit={powerLitIds.has(item.tile.id)} />} />
+                </div>
+              ) : (
+              <>
               <div className="w-full flex justify-center items-end gap-1.5 min-h-[3.9rem]" data-testid="word-stage" aria-label={n ? `Your word: ${wordFromBuildRow}` : 'Your word: empty'}>
                 {n === 0 && !message && !landedShown && <p className="osd-text text-xl leading-none text-slate-500 tracking-wider self-center">TAP TILES TO SPELL A WORD</p>}
                 {placed.map(item => (
@@ -1579,6 +1608,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     </span>
                   </div>
                 </div>
+              )}
+              </>
               )}
               {n > 0 && (
                 <div className="stage-readout text-center" data-testid="stage-readout">

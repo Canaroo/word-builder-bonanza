@@ -45,7 +45,7 @@ tap ▶ Continue (wait out the 3-2-1 countdown before tapping tiles).
 | Scoring | `services/gameUtils.ts` `calculateScore` |
 | Game state, reducer, turn logic | `services/screens/GameScreen.tsx` (large) |
 | Game UI and pop-ups | `services/screens/GameScreenView.tsx` |
-| PowerPlays / charms (106 / 112) | `data/powerPlays.ts`, `data/charms.ts` |
+| PowerPlays / charms (107 / 112) | `data/powerPlays.ts`, `data/charms.ts` |
 | Charm sets, Mystery Tape, Phoenix Down, power word hint (v7.41) | `data/charmSets.ts`, `CHARM_SET_BONUS` and `MYSTERY_TAPE` in `config/gameplay.ts`, `PHOENIX_DOWN` in `config/progression.ts`, `services/powerWordHint.ts` |
 | Borrowed mechanics (v7.42-7.44): Last Words, Head Start, Skill Shot, Gem Tiles, Hold Slot, Grudge Match, Bones; the scratch-off ticket (v7.66, where the Fork was) | `LAST_WORDS`, `HEAD_START`, `SKILL_SHOT`, `GEM_TILES`, `SCRATCH`, `HOLD_SLOT`, `GRUDGE`, `BONES` in `config/gameplay.ts`; `services/headStart.ts`, `services/grudges.ts`, `services/bones.ts`, `services/scratch.ts`; cards in `components/` (`LastWordsCard`, `ScratchCard`, `BonesCard`) |
 | Video Store, Genre Levels, Collector's Tiles (v7.96) | `data/videoStore.ts` (genres, tiles, shelf), `VIDEO_STORE`, `GENRE_VALUES`, `COLLECTOR` in `config/gameplay.ts`, `components/VideoStore.tsx`, `STORE_*` and `landCollectors` in `GameScreen.tsx`, `services/intros.ts` |
@@ -1400,6 +1400,24 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   clue are slimmer; the shared `WordPad` (hooks `wp-word`, `wp-flash`, `wp-tile`) uses 2.6rem tiles in these two cards
   only. Measured at 360x640: no scrolling, SUBMIT at 539 px (Squares) and 525 px (Winner's Circle); 390x844 unchanged
   (SUBMIT at 769 / 699).
+- **🎲 Board Game Night (v8.5.0, the owner's pick of the "Hot Spots" idea from a study of Wordatro, Word Play and
+  Cursed Words; the simulation and mockup are the "Word Nerd Hot Spots" artifact).** A pocket PowerPlay (▶ USE; the owner
+  wanted it chosen, not dealt) for the next 10 valid words (`WORD_COUNTDOWN_POWER_PLAYS`; fake words, strikes and Golden
+  words don't use a turn; it runs on the normal clock). The stage's word row becomes a fixed board of 8 squares filled from
+  the left (`components/BoardGameNight.tsx`, `BoardRow`, `.bgn-*` in `index.css`): the ◆ gold square (the 3rd tile, fixed,
+  the owner's call: simplest to explain) pays `goldPerPoint` (10) for each point the tile shows (`boardGoldSquare` in
+  `services/rules.ts`; a prize, grows with the level; paid in `completeSubmission` after Skill Shot, 0 means 0), and a
+  word that reaches the ★ 6th square scores x2, added to the length bonus and covering charm points (`reachesBoardStar`,
+  the "🎲 Board Game Night ★" line, in `ITEM_MULTIPLIER_LINES`). Using it opens a gold explainer card
+  (`board-game-night` modal, tap guard; under 760 px tall it drops its picture). Values in
+  `POWER_PLAY_VALUES.boardGameNight`. Simulated on 4,000 hands (mid-run, ~+120 charm points a word), over its 10 words:
+  about +190 for a player who ignores the board, +480 trying, +910 for a strong player aiming; the gold square changes a
+  strong player's word in about 60% of hands. Scrabble-style 3× LETTER was too small (+3-10 a word: tile points are tiny
+  here), and 2× WORD on the 4th or 5th square was free points. Browser-checked: LIZARD 32 → 174 at level 2 (x4 and Z
+  +110), RAZED gold +110 with no x2, the board ends after its 10th word. Tests in `boardGameNight.test.ts`. The skill's
+  `playtest.mjs` now skips the new-player tour offer. Next: two 30-second mini-game PowerPlays, 🐠 Fish Are Friends,
+  Not Food (hook letter-fish, spell with the catch) and 🍝 Cloudy with a Chance of Letters (letters rain into an
+  8-column board; any tiles can be used), both approved, to be simulated first.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

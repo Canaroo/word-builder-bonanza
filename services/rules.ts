@@ -163,6 +163,7 @@ export const ITEM_MULTIPLIER_LINES = [
     "Let's Get Ready to Rumble!", '🌶️ Spice It Up', 'Nuclear Option', 'Extreme Makeover', "Cassie's Clue",
     'Tetris Touch', 'Wordionaire: Double Down', 'Pinky and the Brain', 'Jackass', 'Bird Box',
     "Let's Get Dangerous", 'Space Invader (Win)', 'REDRUM', 'More Than Meets the Eye', '🦆 Quack Attack',
+    '🎲 Board Game Night',
 ] as const;
 
 /** The combined item multiplier on a word (x2 and x3 make x5, like word multipliers do); 1 when there is none. */
@@ -840,3 +841,17 @@ export const nextSpeedStreak = (streak: number, letters: number, secondsSinceLas
 /** What the speed streak pays on a word: nothing for the first, then +25, +50... up to speedMax. */
 export const speedStreakPoints = (streak: number): number =>
     streak >= 2 ? Math.min(CHARM_BONUS.speedMax, CHARM_BONUS.speedStep * (streak - 1)) : 0;
+
+/** 🎲 Board Game Night (v8.5.0): the tile on the gold square (squares count from the left, one per
+ * tile) pays goldPerPoint for each point it shows, as a prize that grows with the level. 0 when the
+ * word doesn't reach the square. */
+export const boardGoldSquare = (tiles: { letter: string; points: number; tempPoints?: number }[], level: number): { letter: string; value: number; points: number } | null => {
+    const B = POWER_PLAY_VALUES.boardGameNight;
+    const tile = tiles[B.goldSquare - 1];
+    if (!tile) return null;
+    const value = tile.tempPoints ?? tile.points ?? 0;
+    return { letter: tile.letter, value, points: prizeFor(B.goldPerPoint * value, level) };
+};
+
+/** Does a word of this many tiles reach Board Game Night's 2× WORD square? */
+export const reachesBoardStar = (tileCount: number): boolean => tileCount >= POWER_PLAY_VALUES.boardGameNight.starSquare;

@@ -93,6 +93,9 @@ const baseSave = async (browser) => {
   // v7.90.0: the Play button pulses, so Playwright never sees it 'stable'; click it anyway.
   await page.locator('button', { hasText: /^\W*(PLAY|NEW GAME)/i }).first().click({ force: true });
   await page.waitForTimeout(1500);
+  // v7.78.0: a new name is offered the 1-minute tour first.
+  const skipTour = page.locator('button:visible', { hasText: 'Skip, just play' });
+  if (await skipTour.count()) { await skipTour.first().click(); await page.waitForTimeout(1500); }
   const regular = page.locator('button:visible', { hasText: 'Regular game' });
   if (await regular.count()) await regular.first().click();
   await page.waitForTimeout(2000);
