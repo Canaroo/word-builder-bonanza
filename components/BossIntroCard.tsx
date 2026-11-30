@@ -20,7 +20,10 @@ const Box: React.FC<{ big: React.ReactNode; small: string; tone?: string; testId
   </div>
 );
 
-const BossIntroCard: React.FC<{ data: BossIntroData; onClose: () => void }> = ({ data: d, onClose }) => (
+const BossIntroCard: React.FC<{ data: BossIntroData; onClose: () => void }> = ({ data, onClose }) => {
+  // Never crash on a card saved with missing fields: fall back to plain values.
+  const d: BossIntroData = { ...data, reward: data?.reward ?? { points: 0, seconds: 0 }, hits: data?.hits ?? 0, words: data?.words ?? 0 };
+  return (
   <div className="boss-intro-wrap contents"><EventCard theme="red" testId="boss-intro" label={`${d.grudge ? 'Grudge match' : 'Boss fight'}: ${d.name}`}
     kicker={`${d.grudge ? '⚔️ Grudge match' : 'Boss fight'} · Level ${d.level}`}
     title={d.name} hero={d.icon} compactArt
@@ -47,6 +50,7 @@ const BossIntroCard: React.FC<{ data: BossIntroData; onClose: () => void }> = ({
     </div>
     <p className="text-[0.95rem] leading-snug mt-2 text-[#5d4a30]">A word that breaks the rule still scores. It just doesn't count as a hit.</p>
   </EventCard></div>
-);
+  );
+};
 
 export default BossIntroCard;

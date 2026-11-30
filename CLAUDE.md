@@ -1181,6 +1181,15 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   instead of reading `r.points` when a gamble ends with no result, and the Bonus Stage's tiles (`MiniGames.tsx`) read an
   unknown letter's points as 0. If it happens again, ask for the copied details and where the PowerPlay came from (offer,
   pocket, Video Store, scratch-off, Mystery Tape, Multiplicity).
+- **The "reading 'points'" crash was the boss intro (v7.109.2, found with v7.109.1's copied crash details).** The owner's
+  report pointed at `GameScreen-*.js` line 4, col 16405; a local `npx vite build --sourcemap` of the same commit put that
+  on `BossIntroCard`'s `reward.points`. v7.108.5 had slotted `case 'boss-intro':` into the stacked `case 'heads-up': case
+  'genre-up':` group in `renderModal`, so every heads-up card (the power word in your hand, a genre level, a Collector's
+  Tile intro) fell through into the boss card and crashed, which is why it hit fresh runs and the moment after choosing
+  Deal or No Deal. The boss card has its own case again, `BossIntroCard` falls back to 0 for missing fields, and
+  `modalSwitch.test.ts` fails if a case ever stacks above `'boss-intro'` again. Browser-checked: the power word heads-up
+  opens and closes, the boss and grudge intros still show their goals. Lesson: when adding a `case`, check the line
+  above it isn't another bare `case` label.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
