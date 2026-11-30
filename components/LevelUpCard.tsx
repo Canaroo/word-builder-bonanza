@@ -1,5 +1,5 @@
 import { withSec } from './Seconds';
-import { EventFrame } from './EventCard';
+import { EventFrame, EvSparks } from './EventCard';
 import React from 'react';
 import ArcadeButton, { type ArcadeButtonColor } from './ArcadeButton';
 import type { LevelUpInfo } from '../services/rules';
@@ -71,9 +71,9 @@ const LevelUpCard: React.FC<{ info: LevelUpInfo; onClose: () => void }> = ({ inf
   }
 
   return (
-    <EventFrame theme="gold" kicker="New level" title="Level up!" label={`Level ${info.level}`}>
+    <EventFrame motion theme="gold" kicker="New level" title="Level up!" label={`Level ${info.level}`}>
         {/* v7.106.0: the level in a gold art window that fills the card, its tier on the plaque. */}
-        <div className="ev-art ev-scene-gold ev-grow"><span className="ev-level">LV {info.level}</span><div className="ev-stat"><b className="!text-[1.1rem] tracking-widest">{info.tier}</b></div></div>
+        <div className="ev-art ev-scene-gold ev-grow"><EvSparks burst /><span className="ev-medal" data-testid="level-medal"><span className="ev-level">LV {info.level}</span></span><div className="ev-stat"><b className="!text-[1.1rem] tracking-widest">{info.tier}</b></div></div>
         <Changes info={info} text={t.text} />
         <ArcadeButton color={t.button} className="w-full" onClick={onClose}>Continue</ArcadeButton>
     </EventFrame>

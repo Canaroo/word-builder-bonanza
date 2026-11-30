@@ -74,7 +74,7 @@ const BonesCard: React.FC<{ bone: Bone; heldCharmIds: string[]; onDone: (word: s
   const secs = Math.ceil(left / 1000);
 
   return (
-    <EventFrame theme="arcane" kicker={`Level ${bone.level} · Bones`} title={`${bone.name.toUpperCase()} fell here`} label={`Bones: ${bone.name}`}>
+    <EventFrame motion theme="arcane" kicker={`Level ${bone.level} · Bones`} title={`${bone.name.toUpperCase()} fell here`} label={`Bones: ${bone.name}`}>
         <p className="text-slate-400 text-sm">{ago(bone.timestamp)}, with {bone.score.toLocaleString()} points</p>
         {phase === 'intro' && (
           <>

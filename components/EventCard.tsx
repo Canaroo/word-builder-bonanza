@@ -1,4 +1,42 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+
+// v7.108.0 (the owner's picks: lively, all pop-up cards): the motion kit. Entrances finish inside the 1 s tap guard, then
+// only slow idle loops run. The CSS lives under "v7.108.0: card motion" in index.css; reduced motion turns it all off.
+const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** A plaque number that counts up from 0 as the plaque stamps down ("+1,000", "−300", "x5"; anything else shows as is). */
+export const CountUp: React.FC<{ value: React.ReactNode; delay?: number; ms?: number }> = ({ value, delay = 620, ms = 600 }) => {
+  const m = typeof value === 'string' ? value.match(/^([+−-]?)(\d[\d,]*)$/) : null;
+  const to = m ? Number(m[2].replace(/,/g, '')) : 0;
+  const [n, setN] = useState(() => (m && !reduceMotion() ? 0 : to));
+  useEffect(() => {
+    if (!m || reduceMotion()) { setN(to); return; }
+    let raf = 0; const t0 = performance.now() + delay;
+    const step = (now: number) => {
+      const p = Math.min(1, Math.max(0, (now - t0) / ms));
+      setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+  if (!m) return <>{value}</>;
+  return <>{m[1]}{n.toLocaleString()}</>;
+};
+
+/** Sparkles in an art window: a few drift up slowly; `burst` adds a coin-sparkle burst from the middle on entry. */
+export const EvSparks: React.FC<{ burst?: boolean }> = ({ burst }) => (
+  <div className="ev-sparks" aria-hidden="true">
+    {Array.from({ length: 6 }, (_, i) => (
+      <i key={`d${i}`} className="ev-spark ev-drift" style={{ ['--i' as string]: i, ['--x' as string]: `${(i % 2 ? 1 : -1) * (8 + i * 3)}px`, left: `${15 + ((i * 37) % 70)}%` }} />
+    ))}
+    {burst && Array.from({ length: 10 }, (_, i) => {
+      const a = (i / 10) * Math.PI * 2;
+      return <i key={`b${i}`} className="ev-spark ev-burst" style={{ ['--x' as string]: `${Math.round(Math.cos(a) * 70)}px`, ['--y' as string]: `${Math.round(Math.sin(a) * 60)}px` }} />;
+    })}
+  </div>
+);
 
 // v7.105.0 (the owner's design, the "Word Nerd Event Cards" artifact): every pop-up is a real card on the table.
 // A metal frame whose colour says what kind of card it is, a leather face with filigree corners, a carved title, an
@@ -41,7 +79,7 @@ interface EventCardProps {
 
 const EventCard: React.FC<EventCardProps> = ({ theme, kicker, title, hero, stat, children, extra, actions, label, testId, compactArt }) => (
   <div className="absolute inset-0 z-50 flex items-center justify-center bg-crt-950/90 backdrop-blur-sm p-3 sm:p-6 animate-fade-in" role="dialog" aria-modal="true" aria-label={label}>
-    <div className={`ev ev-${theme} level-stage-in`} data-testid={testId}>
+    <div className={`ev ev-motion ev-${theme} level-stage-in`} data-testid={testId}>
       <div className="ev-in">
         <Corner at="tl" /><Corner at="tr" /><Corner at="bl" /><Corner at="br" />
         <div className="ev-head">
@@ -51,8 +89,9 @@ const EventCard: React.FC<EventCardProps> = ({ theme, kicker, title, hero, stat,
         </div>
         {(hero || stat) && (
           <div className={`ev-art ev-scene-${theme} ${compactArt ? 'ev-art-compact' : ''}`}>
+            <EvSparks burst={theme === 'green' || theme === 'gold'} />
             {typeof hero === 'string' ? <span className="ev-hero" aria-hidden="true">{hero}</span> : hero}
-            {stat && <div className="ev-stat"><b>{stat.value}</b>{stat.label && <span>{stat.label}</span>}</div>}
+            {stat && <div className="ev-stat"><b><CountUp value={stat.value} /></b>{stat.label && <span>{stat.label}</span>}</div>}
           </div>
         )}
         {children && <div className="ev-body parchment-panel">{children}</div>}
@@ -69,9 +108,9 @@ export default EventCard;
  * v7.106.0: the same card frame for game cards (gambles, arcade games): the frame, corners and carved title, then the
  * game itself as the centrepiece. Children sit in a centred column; `.ev-art` and `.ev-body` work inside it too.
  */
-export const EventFrame: React.FC<{ theme: EventTheme; kicker?: React.ReactNode; title: React.ReactNode; label: string; testId?: string; z?: string; children: React.ReactNode }> = ({ theme, kicker, title, label, testId, z = 'z-50', children }) => (
+export const EventFrame: React.FC<{ theme: EventTheme; kicker?: React.ReactNode; title: React.ReactNode; label: string; testId?: string; z?: string; motion?: boolean; children: React.ReactNode }> = ({ theme, kicker, title, label, testId, z = 'z-50', motion, children }) => (
   <div className={`absolute inset-0 ${z} flex items-center justify-center bg-crt-950/90 backdrop-blur-sm p-3 sm:p-6 animate-fade-in`} role="dialog" aria-modal="true" aria-label={label}>
-    <div className={`ev ev-${theme} level-stage-in`} data-testid={testId}>
+    <div className={`ev ${motion ? 'ev-motion' : ''} ev-${theme} level-stage-in`} data-testid={testId}>
       <div className="ev-in">
         <Corner at="tl" /><Corner at="tr" /><Corner at="bl" /><Corner at="br" />
         <div className="ev-head">
