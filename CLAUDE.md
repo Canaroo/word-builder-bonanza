@@ -1171,6 +1171,16 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   Under 700 px tall the bet box's text shrinks and the "always a word" line hides, so both choices fit on screen.
   Browser-checked at 390x844 and 360x640 (both choices on screen, tiles untappable, TACO lit green); payouts unchanged
   (12,345 + 644 = 12,989 on a fit, 11,749 on a miss).
+- **Crash reports you can copy (v7.109.1, the owner hit "Cannot read properties of undefined (reading 'points')" after
+  choosing Deal or No Deal; it couldn't be reproduced).** Checked in the browser, all fine: the card on its own (three "No
+  deal" rounds, then the case; and taking the Banker's 245), picking it from an offer (empty pocket, and with a swap), and
+  ▶ USE from the pocket. `ErrorBoundary` now keeps which components broke (`components`, from React's component stack)
+  with the message, stack and version in `wordNerdLastError`, and the TRACKING ERROR screen has "📋 COPY CRASH DETAILS"
+  (`copy-crash`; clipboard, else a prompt to copy from). The stack's minified positions map back to source with a
+  sourcemap built from the same version (`npx vite build --sourcemap`). Two guards: `handleResolveGamble` closes the card
+  instead of reading `r.points` when a gamble ends with no result, and the Bonus Stage's tiles (`MiniGames.tsx`) read an
+  unknown letter's points as 0. If it happens again, ask for the copied details and where the PowerPlay came from (offer,
+  pocket, Video Store, scratch-off, Mystery Tape, Multiplicity).
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

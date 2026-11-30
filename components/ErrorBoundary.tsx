@@ -8,6 +8,9 @@ interface ErrorBoundaryProps {
 
 interface ErrorBoundaryState {
   error: Error | null;
+  /** v7.109.1: what to copy for a report (version, message, stack, which components). */
+  details?: string;
+  copied?: boolean;
 }
 
 const LAST_ERROR_KEY = 'wordNerdLastError';
@@ -25,14 +28,17 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('Game screen crashed:', error, info.componentStack);
-    try {
-      localStorage.setItem(LAST_ERROR_KEY, JSON.stringify({
-        at: new Date().toISOString(),
-        version: __APP_VERSION__,
-        message: String(error?.message ?? error),
-        stack: String(error?.stack ?? '').slice(0, 2000),
-      }));
-    } catch { /* storage unavailable */ }
+    // v7.109.1 (the owner hit a crash we couldn't reproduce): keep where it happened, both in code and on screen, so
+    // a player can copy it and send it. The stack lines map back to the source with a sourcemap built from the same version.
+    const record = {
+      at: new Date().toISOString(),
+      version: __APP_VERSION__,
+      message: String(error?.message ?? error),
+      stack: String(error?.stack ?? '').slice(0, 2000),
+      components: String(info?.componentStack ?? '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 12).join(' < '),
+    };
+    try { localStorage.setItem(LAST_ERROR_KEY, JSON.stringify(record)); } catch { /* storage unavailable */ }
+    this.setState({ details: `Word Nerd ${record.version} · ${record.at}\n${record.message}\n\nWhere: ${record.components}\n\n${record.stack}` });
   }
 
   private recover = () => {
@@ -62,6 +68,17 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
         <button type="button" onClick={() => location.reload()} className="osd-text text-lg text-neon-cyan underline">
           RELOAD THE GAME
         </button>
+        {this.state.details && (
+          <button type="button" data-testid="copy-crash" className="osd-text text-sm text-slate-400 underline mt-2"
+            onClick={() => {
+              const text = this.state.details!;
+              const done = () => this.setState({ copied: true });
+              try { navigator.clipboard.writeText(text).then(done, () => { window.prompt('Copy these crash details:', text); }); }
+              catch { window.prompt('Copy these crash details:', text); }
+            }}>
+            {this.state.copied ? '✓ COPIED: PASTE IT TO THE DEVELOPER' : '📋 COPY CRASH DETAILS'}
+          </button>
+        )}
       </div>
     );
   }
