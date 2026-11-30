@@ -6,7 +6,7 @@ import { dictionaryService } from '../services/dictionaryService';
 import { calculateScore } from '../services/gameUtils';
 import { assignTilesToWord } from '../services/rackMatch';
 import { LAST_WORDS, FINAL_JEOPARDY } from '../config/gameplay';
-import { FINAL_CATEGORIES, finalBet, finalCategoryFor, finalCategorySolution } from '../services/rules';
+import { FINAL_CATEGORIES, finalBet, finalCategoryFor, finalCategorySolution, finalJeopardyTotal } from '../services/rules';
 import { useArmDelay, END_CARD_ARM_MS } from './useArmDelay';
 
 // Last Words (v7.42): the run is over, but the clock is stopped and the final hand is still on the
@@ -68,6 +68,7 @@ const LastWordsCard: React.FC<{
   const dealing = !!category && catId === undefined;
   const betting = (!!cat || dealing) && !!onBet && bet === undefined && bets.length > 0;
   const placed = cat && bet && bet > 0 ? bet : 0;
+  const fj = result && placed > 0 && cat ? finalJeopardyTotal(gameState.score, result.points, placed, cat.test(result.word)) : null;
   const fits = placed && word.length >= 3 ? cat!.test(word) : null;
   // v7.77.1: after a lost bet, show a word from these tiles that would have fit. Since v7.92.0 there
   // always is one: the category was picked because a word in this hand fits it.
@@ -177,8 +178,17 @@ const LastWordsCard: React.FC<{
             <p className="text-slate-200">A parting shot at x{LAST_WORDS.multiplier}. Mic dropped.</p>
             {placed > 0 && (cat!.test(result.word)
               ? <p className="font-display text-2xl text-neon-green" data-testid="fj-result">💡 FINAL JEOPARDY: +{placed.toLocaleString()}</p>
-              : <><p className="font-display text-2xl text-neon-red" data-testid="fj-result">💡 FINAL JEOPARDY: -{placed.toLocaleString()}</p>{fitReveal}</>)}
-            <ArcadeButton color="green" className="w-full" onClick={() => onDone(result)}>Take the {result.points.toLocaleString()}</ArcadeButton>
+              : <><p className="font-display text-2xl text-neon-red" data-testid="fj-result">💡 FINAL JEOPARDY: −{(-fj!.betChange).toLocaleString()}</p>{fitReveal}</>)}
+            {/* v7.108.2 (the owner's report): the button showed only the word's points. With a bet it now shows the sum,
+                worked out by the same helper that pays it (finalJeopardyTotal). */}
+            {placed > 0 && (
+              <p className="osd-text text-base text-slate-300" data-testid="fj-total">
+                WORD +{result.points.toLocaleString()} · BET {fj!.betChange >= 0 ? '+' : '−'}{Math.abs(fj!.betChange).toLocaleString()} = {fj!.total >= 0 ? '+' : '−'}{Math.abs(fj!.total).toLocaleString()}
+              </p>
+            )}
+            <ArcadeButton color={fj && fj.total < 0 ? 'slate' : 'green'} className="w-full" data-testid="fj-take" onClick={() => onDone(result)}>
+              {fj ? (fj.total >= 0 ? `Take the +${fj.total.toLocaleString()}` : `Accept the −${(-fj.total).toLocaleString()}`) : `Take the ${result.points.toLocaleString()}`}
+            </ArcadeButton>
           </>
         ) : skipped ? (
           // No last word after a bet: the bet is lost, but show a word that would have fit first.
