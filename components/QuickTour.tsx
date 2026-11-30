@@ -46,7 +46,7 @@ const CARDS = [
     back: `Chain enough good words and you get one Golden word: it scores x${GAMEPLAY.goldenRound.multiplier}, or x${GAMEPLAY.goldenRound.tileMultiplier} with the glowing ★ tile.` },
   { icon: '📼', name: 'Video Store', tone: 'text-neon-pink ring-neon-pink/60',
     back: `Every other level you go shopping, and your seconds are the money. Check out charms, PowerPlays, genre posters and Collector's Tiles to keep, while the clock waits.` },
-  { icon: '🎬', name: 'Genres', tone: 'text-neon-cyan ring-neon-cyan/60',
+  { icon: '🎬', name: 'Genres', tone: 'text-[#e8c98a] ring-[#d8b26a]/60',
     back: `Short words, long words, double letters... each genre earns stars as you play it. Every ★ makes those words pay more for the rest of the run.` },
 ];
 
@@ -221,7 +221,7 @@ const QuickTour: React.FC<QuickTourProps> = ({ tileClass, hasSavedRun, onPlay, o
       <header className="shrink-0 flex items-center justify-between px-4 pt-4 pb-2">
         <div className="flex items-center gap-1.5" aria-label={`Step ${step} of ${STEPS}`}>
           {Array.from({ length: STEPS }, (_, i) => (
-            <span key={i} className={`h-2 rounded-full transition-all ${i + 1 === step ? 'w-6 bg-neon-cyan' : i + 1 < step ? 'w-2 bg-neon-cyan/60' : 'w-2 bg-white/15'}`} />
+            <span key={i} className={`h-2 rounded-full transition-all ${i + 1 === step ? 'w-6 bg-[#d8b26a]' : i + 1 < step ? 'w-2 bg-[#d8b26a]/60' : 'w-2 bg-white/15'}`} />
           ))}
           <span className="osd-text text-base leading-none text-slate-400 ml-2">{step}/{STEPS}</span>
         </div>
@@ -230,7 +230,7 @@ const QuickTour: React.FC<QuickTourProps> = ({ tileClass, hasSavedRun, onPlay, o
 
       <div className="flex-1 min-h-0 overflow-y-auto px-4 flex flex-col gap-3">
         <div className="text-center">
-          <h1 className="font-display text-2xl min-[375px]:text-3xl leading-none text-neon-cyan">{title}</h1>
+          <h1 className="font-display text-2xl min-[375px]:text-3xl leading-none text-[#e8c98a]">{title}</h1>
           <p className="text-slate-200 text-[15px] leading-snug mt-2">
             {step === 1 && <>Tap tiles to spell a word, then hit <b className="text-neon-green">SUBMIT</b>. Let's spell <b className="text-neon-yellow">CAT</b>.</>}
             {step === 2 && <>Longer words pay twice: more points <i>and</i> more time. Spell <b className="text-neon-yellow">CLOSET</b> and compare.</>}
@@ -263,7 +263,7 @@ const QuickTour: React.FC<QuickTourProps> = ({ tileClass, hasSavedRun, onPlay, o
             </div>
 
             {/* Word row. */}
-            <div className={`grid grid-cols-8 gap-1.5 rounded-xl bg-crt-950/50 ring-1 ring-neon-cyan/30 p-2 ${shake ? 'screen-shake' : ''}`} aria-label={`Word row: ${spelled || 'empty'}`} data-testid="tour-row">
+            <div className={`grid grid-cols-8 gap-1.5 rounded-xl bg-crt-950/50 ring-1 ring-[#d8b26a]/30 p-2 ${shake ? 'screen-shake' : ''}`} aria-label={`Word row: ${spelled || 'empty'}`} data-testid="tour-row">
               {Array.from({ length: 8 }, (_, i) => (
                 <div key={i} ref={el => { rowRefs.current[i] = el; }} className="aspect-square">
                   {row[i] ? <TileComponent tile={row[i]} onClick={() => {}} packTileClass={tileClass} /> : <div className="w-full h-full rounded-lg bg-crt-950/60 ring-1 ring-white/5" />}
@@ -303,7 +303,7 @@ const QuickTour: React.FC<QuickTourProps> = ({ tileClass, hasSavedRun, onPlay, o
                 <div key={i} ref={el => { slotRefs.current[i] = el; }} className="relative aspect-square">
                   {t ? (
                     <>
-                      <div className={`w-full h-full ${i === nextIndex ? 'rounded-lg ring-4 ring-neon-cyan shadow-[0_0_14px_rgba(0,229,255,0.7)]' : ''}`}>
+                      <div className={`w-full h-full ${i === nextIndex ? 'rounded-lg ring-4 ring-[#d8b26a] shadow-[0_6px_18px_rgba(0,0,0,0.5)]' : ''}`}>
                         <TileComponent tile={t} onClick={() => tapHand(i)} packTileClass={tileClass} />
                       </div>
                       {i === nextIndex && !flight && (
@@ -408,8 +408,8 @@ const GearDemo: React.FC<{ onOpened: () => void }> = ({ onOpened }) => {
           <div className="osd-text text-base leading-none text-neon-yellow">SCORE</div>
           <div className="font-display text-2xl leading-none text-white mt-1">1,250</div>
         </div>
-        <div className={`rounded-lg ring-2 px-3 py-1 text-center ${open ? 'ring-neon-cyan bg-neon-cyan/10' : 'ring-neon-cyan/60'}`} data-testid="tour-gear-clock">
-          <div className="font-digital text-4xl leading-none text-neon-cyan">{clock}</div>
+        <div className={`rounded-lg ring-2 px-3 py-1 text-center ${open ? 'ring-[#d8b26a] bg-[#d8b26a]/10' : 'ring-[#d8b26a]/60'}`} data-testid="tour-gear-clock">
+          <div className="font-digital text-4xl leading-none text-[#e8c98a]">{clock}</div>
           <div className={`osd-text text-sm leading-none mt-0.5 ${open ? 'text-neon-yellow' : 'text-slate-400'}`}>{open ? '⏸ PAUSED' : 'SEC'}</div>
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -430,7 +430,7 @@ const GearDemo: React.FC<{ onOpened: () => void }> = ({ onOpened }) => {
         <div className="rounded-xl ring-2 ring-white/40 bg-crt-950 p-3 flex flex-col gap-2 message-pop" data-testid="tour-gear-menu">
           <div className="flex items-center justify-between">
             <span className="font-display text-xl text-white tracking-wider">🎒 YOUR GEAR</span>
-            <button type="button" onClick={toggle} className="osd-text text-lg text-neon-cyan">✕ BACK</button>
+            <button type="button" onClick={toggle} className="osd-text text-lg text-[#e8c98a]">✕ BACK</button>
           </div>
           <p className="osd-text text-sm leading-none text-neon-yellow">⏸ GAME PAUSED · THE CLOCK WAITS FOR YOU</p>
           <div className="rounded-lg ring-1 ring-white/15 p-2 text-[13.5px] leading-snug text-slate-100 flex flex-col gap-1">

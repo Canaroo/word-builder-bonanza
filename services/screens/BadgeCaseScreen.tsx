@@ -16,7 +16,7 @@ interface BadgeCaseScreenProps {
 
 // Shelves, in the order bosses show up in a run.
 const TIERS: { tier: BossTier; title: string; when: string; tone: string; ring: string }[] = [
-  { tier: 'early', title: 'Rookie Bosses', when: `LEVEL ${BOSS.everyLevels}`, tone: 'text-neon-cyan', ring: 'ring-neon-cyan/60' },
+  { tier: 'early', title: 'Rookie Bosses', when: `LEVEL ${BOSS.everyLevels}`, tone: 'text-[#e8c98a]', ring: 'ring-[#d8b26a]/60' },
   { tier: 'mid', title: 'Rival Bosses', when: `LEVELS ${BOSS.everyLevels * 2} & ${BOSS.everyLevels * 3}`, tone: 'text-neon-purple', ring: 'ring-neon-purple/60' },
   { tier: 'late', title: 'Final Bosses', when: `LEVEL ${BOSS.everyLevels * 4}+`, tone: 'text-neon-pink', ring: 'ring-neon-pink/60' },
 ];

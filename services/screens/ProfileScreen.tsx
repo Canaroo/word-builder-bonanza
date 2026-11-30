@@ -76,7 +76,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack, onTab, onEditBlin
             </li>
           ))}
         </ul>
-        <p className="osd-text text-center text-neon-cyan/60 text-base">VER {__APP_VERSION__}</p>
+        <p className="osd-text text-center text-[#e8c98a]/60 text-base">VER {__APP_VERSION__}</p>
       </div>
       {lockerOpen && <MyLocker onClose={() => setLockerOpen(false)} onChanged={() => setVersion(v => v + 1)} />}
     </ScreenShell>

@@ -69,7 +69,7 @@ const VhsCover: React.FC<{ icon: string; title: string; source?: string }> = ({ 
       <div className="flex-1 flex items-center justify-center text-7xl drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]">{icon}</div>
       <div className="bg-crt-950/80 px-2 py-2 text-center">
         <div className="font-display text-neon-yellow text-sm leading-tight break-words">{title}</div>
-        {source && <div className="osd-text text-neon-cyan text-base leading-none mt-1">{source}</div>}
+        {source && <div className="osd-text text-[#e8c98a] text-base leading-none mt-1">{source}</div>}
       </div>
       <div className="absolute top-9 -right-7 rotate-45 bg-neon-yellow text-crt-900 text-[9px] font-bold px-8 py-0.5 tracking-widest">BE KIND REWIND</div>
       <div className="vhs-tracking" />
@@ -106,7 +106,7 @@ const Disc: React.FC<{ icon: string; title: string; source?: string }> = ({ icon
     {/* v7.108.1 (the owner: the song title and artist were lost on the sunburst): a dark label plate, like the tape's. */}
     <div className="text-center rounded-lg bg-crt-950/90 ring-1 ring-white/20 px-4 py-2 shadow-[0_6px_14px_rgba(0,0,0,0.6)]" data-testid="disc-label">
       <div className="font-display text-neon-yellow text-base leading-tight">{title}</div>
-      {source && <div className="osd-text text-neon-cyan text-lg leading-none mt-1">♪ {source}</div>}
+      {source && <div className="osd-text text-[#e8c98a] text-lg leading-none mt-1">♪ {source}</div>}
     </div>
   </div>
 );
@@ -133,7 +133,7 @@ const PowerWordPanel: React.FC<{ effect: NonNullable<EasterEgg['reward']['effect
     <div className="w-full rounded-xl bg-neon-purple/15 ring-2 ring-neon-purple px-3 py-2.5 text-left">
       <div className="osd-text text-lg leading-none text-neon-purple">⚡ POWER WORD · {info.label}</div>
       <p className="text-white text-base leading-snug mt-1.5">{info.does}</p>
-      <p className="text-neon-cyan text-sm leading-snug mt-1">🔁 {info.again}</p>
+      <p className="text-[#e8c98a] text-sm leading-snug mt-1">🔁 {info.again}</p>
     </div>
   );
 };

@@ -55,7 +55,7 @@ export interface DailyResult {
 }
 
 const TIME_SOURCES = [
-  { key: 'words', label: 'Words', icon: '📝', bar: 'bg-neon-cyan' },
+  { key: 'words', label: 'Words', icon: '📝', bar: 'bg-[#d8b26a]' },
   { key: 'powerUps', label: 'PowerPlays & charms', icon: '⚡', bar: 'bg-neon-pink' },
   { key: 'shuffles', label: 'Shuffles', icon: '🔀', bar: 'bg-neon-yellow' },
 ] as const;
@@ -67,7 +67,7 @@ const TimeRecap: React.FC<{ ledger?: TimeLedger }> = ({ ledger }) => {
   return (
     <div className="py-2 border-b border-dashed border-white/10 text-left" aria-label="Where your time came from">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="osd-text text-lg leading-none text-neon-cyan/90">⏱ TIME EARNED</span>
+        <span className="osd-text text-lg leading-none text-[#e8c98a]/90">⏱ TIME EARNED</span>
         <span className="font-osd text-2xl leading-none text-white">{total}<Sec /></span>
       </div>
       <div className="mt-2 flex h-2.5 rounded-full overflow-hidden bg-crt-700">
@@ -100,7 +100,7 @@ const StatRow: React.FC<{ label: string; value: React.ReactNode; icon: string; i
     <div className="grid grid-cols-[auto,1fr] items-center py-2 border-b border-dashed border-white/10 gap-2">
       <div className="flex items-center gap-2">
         <span className="text-xl w-6 text-center">{finalIcon}</span>
-        <span className="osd-text text-lg leading-none text-neon-cyan/90 uppercase">{label}</span>
+        <span className="osd-text text-lg leading-none text-[#e8c98a]/90 uppercase">{label}</span>
       </div>
       <span className={`font-osd text-2xl leading-none ${valueColor} text-right truncate`}>{value}</span>
     </div>
@@ -127,7 +127,7 @@ const RunReviewBox: React.FC<{ gameState: GameOverScreenProps['gameState']; isNe
           <li key={l.kind} className="flex gap-2 items-start" data-testid={`run-review-${l.kind}`}>
             <span className="text-lg leading-none mt-0.5" aria-hidden="true">{l.icon}</span>
             <span className="min-w-0">
-              <span className="block osd-text text-sm leading-none text-neon-cyan">{l.label}</span>
+              <span className="block osd-text text-sm leading-none text-[#e8c98a]">{l.label}</span>
               <span className="block text-[14px] leading-snug text-slate-100">{l.text}</span>
             </span>
           </li>
@@ -262,7 +262,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
       
       {showSubmitModal && (
         <div className="sheet-overlay absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="sheet-box bg-crt-900 border-2 border-neon-cyan shadow-glow-cyan rounded-2xl p-6 max-w-sm w-full bonus-insert">
+          <div className="sheet-box bg-crt-900 border-2 border-[#d8b26a] shadow-glow-cyan rounded-2xl p-6 max-w-sm w-full bonus-insert">
             <h2 className="font-display text-2xl carved-title mb-1">Enter Initials</h2>
             <form onSubmit={handleConfirmSubmit}>
               <p className="osd-text text-lg text-slate-300 mb-3">YOUR NAME FOR THE TOP 50</p>
@@ -273,7 +273,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
                 placeholder="Enter Your Name"
                 maxLength={12}
                 aria-label="Name for the leaderboard"
-                className="w-full px-4 py-2 font-osd text-3xl uppercase tracking-widest text-center bg-crt-950/80 border-2 border-neon-cyan/50 rounded-lg focus:outline-none focus:border-neon-cyan focus:shadow-glow-cyan text-neon-cyan placeholder:text-neon-cyan/40 placeholder:normal-case"
+                className="w-full px-4 py-2 font-osd text-3xl uppercase tracking-widest text-center bg-crt-950/80 border-2 border-[#d8b26a]/50 rounded-lg focus:outline-none focus:border-[#d8b26a] focus:shadow-glow-cyan text-[#e8c98a] placeholder:text-[#e8c98a]/40 placeholder:normal-case"
               />
               <ArcadeButton type="submit" color="yellow" className="w-full mt-4" disabled={!submissionName.trim() || isActionLocked || isSaving}>
                 {isSaving ? <span className="blink">Saving…</span> : 'Confirm'}
@@ -288,7 +288,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
 
       {showMilestones && streak && (
         <div className="sheet-overlay absolute inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Streak milestone">
-          <div className="sheet-box bg-crt-900 border-2 border-neon-orange rounded-2xl p-5 max-w-sm w-full text-center bonus-insert shadow-[0_0_24px_rgba(255,140,40,0.5)]">
+          <div className="sheet-box bg-crt-900 border-2 border-neon-orange rounded-2xl p-5 max-w-sm w-full text-center bonus-insert shadow-[0_6px_18px_rgba(0,0,0,0.5)]">
             <div className="text-6xl" aria-hidden="true">🔥</div>
             <h2 className="font-display text-3xl carved-title leading-none mt-1">{streak.count}-DAY STREAK!</h2>
             <p className="osd-text text-lg text-slate-300 mt-1">MILESTONE REWARD{streak.milestones.length > 1 ? 'S' : ''} UNLOCKED</p>
@@ -324,11 +324,11 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
             <p className="osd-text text-xl text-slate-400 mt-1">BEST {personalBest.toLocaleString()}</p>
           ) : null}
           <div className={`font-osd leading-none text-neon-yellow drop-shadow-glow-yellow mt-2 tabular-nums ${gameState.score >= 100000 ? 'text-6xl' : 'text-7xl'}`}>{gameState.score.toLocaleString()}</div>
-          <p className="osd-text text-lg text-neon-cyan/80">FINAL SCORE</p>
+          <p className="osd-text text-lg text-[#e8c98a]/80">FINAL SCORE</p>
           <button type="button" className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-crt-950/80 ring-1 ring-neon-yellow/60 px-3 py-1 osd-text text-base text-neon-yellow" data-testid="gameover-locker"
             onClick={() => { soundService.playUIClick(); setLockerOpen(true); }}>🔒 MY LOCKER{hasReveal ? ` · ${shownFlair.length + reveal!.bling.length} NEW` : ''}</button>
           {daily && (
-            <p className={`osd-text text-lg leading-tight mt-1 ${daily.run.practice ? 'text-slate-400' : 'text-neon-cyan'}`} aria-live="polite">
+            <p className={`osd-text text-lg leading-tight mt-1 ${daily.run.practice ? 'text-slate-400' : 'text-[#e8c98a]'}`} aria-live="polite">
               📅 DAILY #{daily.run.number}{daily.run.practice
                 ? ' · PRACTICE (NOT POSTED)'
                 : daily.posting ? ' · POSTING…' : `${daily.rank ? ` · #${daily.rank} TODAY` : ''} · 🪙 +${daily.credits}`}
@@ -345,7 +345,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
       </div>
 
       {/* Stats Panel */}
-      <div className="my-4 bg-crt-950/70 ring-1 ring-neon-cyan/30 px-4 py-2 rounded-xl flex-grow min-h-0 overflow-y-auto">
+      <div className="my-4 bg-crt-950/70 ring-1 ring-[#d8b26a]/30 px-4 py-2 rounded-xl flex-grow min-h-0 overflow-y-auto">
           <RunReviewBox gameState={gameState} isNewBest={isNewBest} />
           {recap && (
             <div className="text-left pb-2 border-b border-dashed border-white/10 space-y-2">
@@ -367,7 +367,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
                 <p className="text-sm text-slate-400">None this time.</p>
               )}
               {recap.nextHint && (
-                <p className="text-sm text-slate-300"><span className="osd-text text-lg leading-none text-neon-cyan">NEXT SECRET?</span> {recap.nextHint}</p>
+                <p className="text-sm text-slate-300"><span className="osd-text text-lg leading-none text-[#e8c98a]">NEXT SECRET?</span> {recap.nextHint}</p>
               )}
               {bestGap > 0 && (
                 <p className="osd-text text-lg leading-none text-neon-yellow">ONLY {bestGap.toLocaleString()} PTS FROM YOUR BEST</p>

@@ -553,7 +553,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
       {showSound && <SoundMenu isMuted={isMuted} onToggleMute={handleMuteToggle} onClose={() => setShowSound(false)} onShop={() => { setShowSound(false); onShowVibez('music'); }} />}
       {showTourOffer && (
         <div className="absolute inset-0 z-50 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="New here?" data-testid="tour-offer">
-          <div className="bg-crt-900 border-2 border-neon-cyan shadow-glow-cyan rounded-2xl p-5 max-w-sm w-full text-center flex flex-col gap-3 bonus-insert">
+          <div className="bg-crt-900 border-2 border-[#d8b26a] shadow-glow-cyan rounded-2xl p-5 max-w-sm w-full text-center flex flex-col gap-3 bonus-insert">
             <p className="osd-text text-lg tracking-[0.3em] text-slate-300">INSERT COIN... OR NOT</p>
             <div className="text-5xl leading-none" aria-hidden="true">🕹️</div>
             <h2 className="font-display text-2xl carved-title leading-tight">New here?</h2>
@@ -570,10 +570,10 @@ const StartScreen: React.FC<StartScreenProps> = ({
             <p className="osd-text text-lg tracking-[0.3em] text-slate-300">FIRST GAME TODAY</p>
             <h2 className="font-display text-2xl carved-title leading-tight">Which game?</h2>
             <button type="button" onClick={() => answerChooser('daily')} aria-label={`Daily Challenge number ${today.number}`}
-              className="w-full text-left rounded-xl p-3 ring-2 ring-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 flex gap-3 items-start outline-none focus-visible:ring-white">
+              className="w-full text-left rounded-xl p-3 ring-2 ring-[#d8b26a] bg-[#d8b26a]/10 hover:bg-[#d8b26a]/20 flex gap-3 items-start outline-none focus-visible:ring-white">
               <span className="text-3xl leading-none" aria-hidden="true">🏆</span>
               <span className="flex-1">
-                <span className="block font-display text-lg text-neon-cyan leading-tight">Daily Challenge #{today.number}</span>
+                <span className="block font-display text-lg text-[#e8c98a] leading-tight">Daily Challenge #{today.number}</span>
                 <span className="block text-sm text-slate-200 leading-snug mt-0.5">
                   <strong className="text-white">Same tiles for everyone today.</strong> Your one shot at today's Daily board, +{DAILY_RUN.finishCredits} Credits (+{DAILY_RUN.topCredits} more for a top {DAILY_RUN.topRank}).
                 </span>
@@ -594,7 +594,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
       )}
       {showDailyIntro && (
         <div className="absolute inset-0 z-50 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label={`Daily Challenge #${today.number}`}>
-          <div className="bg-crt-900 border-2 border-neon-cyan shadow-glow-cyan rounded-2xl p-5 max-w-sm w-full text-center flex flex-col gap-3 bonus-insert">
+          <div className="bg-crt-900 border-2 border-[#d8b26a] shadow-glow-cyan rounded-2xl p-5 max-w-sm w-full text-center flex flex-col gap-3 bonus-insert">
             <p className="osd-text text-lg tracking-[0.3em] text-slate-300">HEADS UP, WORD NERD</p>
             <div className="text-5xl leading-none" aria-hidden="true">📅</div>
             <h2 className="font-display text-2xl carved-title leading-tight">Daily Challenge #{today.number}</h2>
@@ -643,7 +643,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
       
       {champCard && (
         <div className="fixed inset-0 z-[55] flex items-center justify-center p-4 bg-crt-950/90 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true" aria-label="You won the Daily Challenge" data-testid="champ-card">
-          <div className="w-full max-w-sm rounded-2xl bg-crt-900 ring-2 ring-neon-yellow shadow-[0_0_28px_rgba(255,210,63,0.45)] p-5 flex flex-col items-center gap-2 text-center bonus-insert">
+          <div className="w-full max-w-sm rounded-2xl bg-crt-900 ring-2 ring-neon-yellow shadow-[0_6px_18px_rgba(0,0,0,0.5)] p-5 flex flex-col items-center gap-2 text-center bonus-insert">
             <div className="text-6xl leading-none" aria-hidden="true">🏆</div>
             <p className="osd-text text-lg leading-none tracking-widest text-neon-yellow">DAILY CHAMP!</p>
             <h2 className="font-display text-2xl leading-tight carved-title text-balance">
@@ -662,7 +662,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
 
       {showSwitcher && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-crt-950/85 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true" aria-label="Who's playing?">
-          <div className="w-full max-w-sm rounded-2xl bg-crt-900 ring-2 ring-neon-cyan/60 p-4 flex flex-col gap-3">
+          <div className="w-full max-w-sm rounded-2xl bg-crt-900 ring-2 ring-[#d8b26a]/60 p-4 flex flex-col gap-3">
             <h2 className="font-display text-2xl text-center neon-text-cyan">WHO'S PLAYING?</h2>
             <p className="osd-text text-base text-center text-slate-400 leading-tight">EACH PLAYER HAS THEIR OWN ID, STREAK AND BADGES. CREDITS ARE SHARED.</p>
             <ul className="flex flex-col gap-2 max-h-[45vh] overflow-y-auto">
@@ -673,9 +673,9 @@ const StartScreen: React.FC<StartScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => { soundService.playUIClick(); choosePlayer(p.name); setShowSwitcher(false); }}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg ring-1 ${isCurrent ? 'bg-neon-cyan/15 ring-neon-cyan' : 'bg-crt-950/80 ring-white/10 hover:ring-neon-cyan/50'}`}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg ring-1 ${isCurrent ? 'bg-[#d8b26a]/15 ring-[#d8b26a]' : 'bg-crt-950/80 ring-white/10 hover:ring-[#d8b26a]/50'}`}
                     >
-                      <span className="font-osd text-2xl uppercase tracking-wider text-neon-cyan truncate">{p.name}</span>
+                      <span className="font-osd text-2xl uppercase tracking-wider text-[#e8c98a] truncate">{p.name}</span>
                       {isCurrent && <span className="osd-text text-base text-neon-yellow">PLAYING</span>}
                     </button>
                   </li>

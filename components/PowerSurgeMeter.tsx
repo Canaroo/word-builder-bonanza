@@ -13,7 +13,7 @@ const PowerSurgeMeter: React.FC<PowerSurgeMeterProps> = ({ progress }) => {
 
   return (
     <div className="text-center w-full">
-      <h3 className="osd-text text-base leading-none text-neon-cyan/80 uppercase tracking-widest mb-1">
+      <h3 className="osd-text text-base leading-none text-[#e8c98a]/80 uppercase tracking-widest mb-1">
         Word Combo
       </h3>
       <div 
@@ -31,7 +31,7 @@ const PowerSurgeMeter: React.FC<PowerSurgeMeterProps> = ({ progress }) => {
               <div 
                 key={i} 
                 className={`flex-1 h-2 rounded-full transition-all duration-300
-                  ${isActive ? (isReady ? 'bg-neon-yellow shadow-glow-yellow' : 'bg-neon-cyan shadow-glow-cyan') : 'bg-crt-600'}
+                  ${isActive ? (isReady ? 'bg-neon-yellow shadow-glow-yellow' : 'bg-[#d8b26a] shadow-glow-cyan') : 'bg-crt-600'}
                   ${isReady && isActive ? 'animate-pulse' : ''}
                 `}
                 style={{animationDelay: `${i * 100}ms`}}

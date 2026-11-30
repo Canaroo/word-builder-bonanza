@@ -44,7 +44,7 @@ const Badge: React.FC<{ tone: 'ok' | 'warn' | 'bad' | 'idle'; children: React.Re
 const Card: React.FC<{ onClick?: () => void; children: React.ReactNode }> = ({ onClick, children }) => {
   const className = 'w-full text-left bg-crt-950/70 ring-1 ring-white/10 rounded-xl p-3 space-y-1';
   return onClick ? (
-    <button type="button" onClick={onClick} className={`${className} hover:ring-neon-cyan/60 focus-visible:ring-2 focus-visible:ring-neon-cyan outline-none`}>
+    <button type="button" onClick={onClick} className={`${className} hover:ring-[#d8b26a]/60 focus-visible:ring-2 focus-visible:ring-[#d8b26a] outline-none`}>
       {children}
     </button>
   ) : (
@@ -126,7 +126,7 @@ const BonusCatalog: React.FC = () => {
           )}
         </div>
         <div className="flex flex-wrap gap-x-3 gap-y-0.5 osd-text text-lg leading-none">
-          <span className="text-neon-cyan">{b.word ? `"${b.word.toUpperCase()}"` : describeScore(b.score!)}</span>
+          <span className="text-[#e8c98a]">{b.word ? `"${b.word.toUpperCase()}"` : describeScore(b.score!)}</span>
           <span className="text-neon-yellow">{rewardText(b)}</span>
           <span className="text-neon-pink">{MEDIA_LABEL[media]}{source ? ` · ${source}` : ''}</span>
         </div>
@@ -137,7 +137,7 @@ const BonusCatalog: React.FC = () => {
           <p className="text-sm text-neon-purple leading-snug">⚡ POWER WORD: {powerWordInfo(b.effect).does} 🔁 Repeats once per level.</p>
         )}
         <p className="text-sm text-slate-300 leading-snug">{b.hint ?? b.message}</p>
-        <p className="text-xs text-neon-cyan/80 leading-snug">CLUE: {hintFor(b)}</p>
+        <p className="text-xs text-[#e8c98a]/80 leading-snug">CLUE: {hintFor(b)}</p>
       </Card>
     );
   };
@@ -156,7 +156,7 @@ const BonusCatalog: React.FC = () => {
               <Badge tone={problemsById.has(w.id) ? 'bad' : 'ok'}>{problemsById.has(w.id) ? '⚠️ FIX' : '✅ OK'}</Badge>
             </div>
             <div className="flex gap-3 osd-text text-lg leading-none">
-              <span className="text-neon-cyan">{w.wordCount} WORDS</span>
+              <span className="text-[#e8c98a]">{w.wordCount} WORDS</span>
               <span className="text-neon-yellow">+{w.reward.points} PTS</span>
             </div>
             {(problemsById.get(w.id) ?? []).map(p => <p key={p} className="text-xs text-neon-red">{p}</p>)}
@@ -209,8 +209,8 @@ const BonusCatalog: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-4 osd-text text-lg leading-none">
-          <a href={GUIDE_URL} target="_blank" rel="noreferrer" className="text-neon-cyan underline">HOW TO EDIT</a>
-          <a href={EDIT_URL} target="_blank" rel="noreferrer" className="text-neon-cyan underline">EDIT ON GITHUB</a>
+          <a href={GUIDE_URL} target="_blank" rel="noreferrer" className="text-[#e8c98a] underline">HOW TO EDIT</a>
+          <a href={EDIT_URL} target="_blank" rel="noreferrer" className="text-[#e8c98a] underline">EDIT ON GITHUB</a>
           <a href="./?stats" className="text-neon-pink underline">STATS</a>
           <a href="./" className="text-neon-yellow underline">▶ PLAY</a>
         </div>
@@ -248,7 +248,7 @@ const BonusCatalog: React.FC = () => {
         value={search}
         onChange={e => setSearch(e.target.value)}
         placeholder="Search words, names, messages, ids…"
-        className="flex-1 min-w-[16rem] rounded-lg bg-crt-950/80 ring-1 ring-white/15 px-3 py-2 text-base text-white placeholder:text-slate-500 outline-none focus:ring-neon-cyan"
+        className="flex-1 min-w-[16rem] rounded-lg bg-crt-950/80 ring-1 ring-white/15 px-3 py-2 text-base text-white placeholder:text-slate-500 outline-none focus:ring-[#d8b26a]"
       />
 
       </div>

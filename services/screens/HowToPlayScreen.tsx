@@ -44,7 +44,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
   return (
     <ScreenShell title="HOW TO PLAY" onBack={onBack}>
       <div className="space-y-2 max-w-lg mx-auto">
-        <Section title="The Basics" icon="🎯" tone="text-neon-cyan" open>
+        <Section title="The Basics" icon="🎯" tone="text-[#e8c98a]" open>
           <p>
             Tap tiles to spell words of <Key>3+ letters</Key>, then hit <Key>Submit</Key>. Your hand always refills to{' '}
             <Key>{GAMEPLAY.handSize} tiles</Key>. Rare letters (J, Q, X, Z) score big, and using every tile earns a{' '}
@@ -236,7 +236,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="Your Toolkit" icon="🛠️" tone="text-neon-cyan">
+        <Section title="Your Toolkit" icon="🛠️" tone="text-[#e8c98a]">
           <p><Key>Shuffle:</Key> a fresh hand plus <Key>+{timeBank.shuffleTimeBonus}s</Key>, and your streaks keep going. Uses are limited: some charms, PowerPlays and secret bonuses give you more.</p>
           <p>
             <Key>🤔 STUCK?:</Key> tap it when you think your tiles can't make any word. The game checks: if there's no
@@ -328,7 +328,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="Daily Challenge" icon="📅" tone="text-neon-cyan">
+        <Section title="Daily Challenge" icon="📅" tone="text-[#e8c98a]">
           <p>
             One shared deal a day: everyone gets the <Key>same tiles, offers and bosses</Key>. Your first Play of the day asks
             whether you want the Daily Challenge or a regular game; the 📅 chip on the main screen gets you back to it later.
