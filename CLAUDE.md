@@ -1117,6 +1117,12 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   fade and the plaque stamp so nothing moves under timing taps. **The level number sits on a dark, brass-rimmed
   medallion** (`.ev-medal`, `level-medal`; the owner: it was hard to read on the bright sunburst). Browser-checked at
   390x844: Squid Game mid-entrance and settled (+1,000 counted), Pop Idol, a level-up card.
+- **Two readability fixes (v7.108.1, the owner's screenshots).** The CD secret's song title and artist sat on the pink
+  sunburst and got lost; they're on a dark label plate under the disc now (`disc-label` in `BonusReveal.tsx`, like the tape's
+  label band). On the Top 50's RECENT tab, "yesterday" ran into the player's icon: the time column is wider and one size
+  smaller (`time-ago`, `w-16 text-sm`, no wrapping), and `timeAgo` says "1d ago" instead of "yesterday" (the column
+  holds "just now", "59m ago", "23h ago", "6d ago" or "Nov 27"). Browser-checked at 390x844 and 360x640 with a faked board:
+  no time label overflows.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
