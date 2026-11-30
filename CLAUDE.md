@@ -1131,6 +1131,10 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   "Accept the −596" (slate) when a missed bet costs more than the word made. Without a bet the button is unchanged.
   Browser-checked from 12,345 with a 620 bet: TACO fit → +644, Game Over 12,989; COAT missed → −596, Game Over 11,749.
   Tests in `finalJeopardyTotal.test.ts`.
+- **Power word light button fits (v7.108.3, the owner: the label ran past the button).** "💡 Light up its tiles · −5 sec"
+  was one line in the carved font, too wide for the heads-up card. Now the action is on top and the cost on a smaller second
+  line ("costs 5 sec"; `pw-light` in `GameScreenView.tsx`, `!h-auto` so the button grows). Measured at 390x844 and 360x640:
+  nothing spills past the button's edges.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
