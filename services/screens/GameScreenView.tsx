@@ -80,7 +80,7 @@ const LetterPicker: React.FC<{ onConfirm: (letter: string) => void; tone?: 'gree
               onClick={() => setPicked(selected ? null : letter)}
               className={`relative w-full h-12 text-xl font-bold rounded-lg shadow-lg transition ${
                 selected
-                  ? 'bg-neon-green text-crt-900 ring-4 ring-neon-green/60 scale-110 shadow-[0_0_14px_rgba(61,255,140,0.7)]'
+                  ? 'bg-neon-green text-crt-900 ring-4 ring-neon-green/60 scale-110 shadow-[0_0_10px_rgba(111,200,130,0.45)]'
                   : picked ? 'bg-slate-700 text-slate-100 opacity-45' : 'bg-slate-700 text-slate-100 hover:bg-slate-600'
               }`}
             >
@@ -151,7 +151,7 @@ interface Notice { id: string; icon: string; title: React.ReactNode; text: strin
 const NOTICE_TONES: Record<Notice['tone'], { box: string; title: string; btn: string }> = {
   yellow: { box: 'bg-neon-yellow/10 ring-neon-yellow/60', title: 'text-neon-yellow', btn: 'bg-neon-yellow text-crt-900' },
   pink: { box: 'bg-neon-pink/10 ring-neon-pink/60', title: 'text-neon-pink', btn: 'bg-neon-pink text-white' },
-  sky: { box: 'bg-[#4dd2ff]/10 ring-[#4dd2ff]/60', title: 'text-[#9be8ff]', btn: 'bg-[#4dd2ff] text-crt-900' },
+  sky: { box: 'bg-[#4dd2ff]/10 ring-[#4dd2ff]/60', title: 'text-[#e8c98a]', btn: 'bg-[#4dd2ff] text-crt-900' },
   green: { box: 'bg-neon-green/10 ring-neon-green/50', title: 'text-neon-green', btn: 'bg-neon-green text-crt-900' },
 };
 /**
@@ -268,7 +268,7 @@ const ScoreTally: React.FC<{ word: string; total: number; base: number; onShown:
     <div className={`absolute inset-0 z-20 flex items-center justify-center px-3 pointer-events-none transition-opacity duration-200 ${phase === 'fade' ? 'opacity-0' : 'opacity-100'}`} role="status" aria-live="polite" data-testid="score-tally">
       <div className="flex flex-col items-center text-center" data-testid="landed-pop">
         <div className="osd-text text-2xl leading-none text-slate-300 tracking-widest">{word.toUpperCase()}</div>
-        <div className={`font-display leading-none mt-2 tabular-nums text-7xl ${landed ? 'tally-slam' : ''} ${total > 0 ? 'text-neon-green drop-shadow-[0_0_18px_rgba(61,255,140,0.7)]' : 'text-slate-400'}`} data-testid="tally-total">
+        <div className={`font-display leading-none mt-2 tabular-nums text-7xl ${landed ? 'tally-slam' : ''} ${total > 0 ? 'text-neon-green drop-shadow-[0_2px_2px_rgba(0,0,0,0.6)]' : 'text-slate-400'}`} data-testid="tally-total">
           +{value.toLocaleString()}
         </div>
         {total !== base && landed && (
@@ -292,7 +292,7 @@ const StageSounds: React.FC<{ effects: string[] }> = ({ effects }) => {
 // A hand tile inside a "pick a tile" pop-up. Picked tiles lift, get a green ring and a check mark;
 // once something is picked, the rest dim so the choice is obvious before Confirm.
 const PickTile: React.FC<{ tile: Tile; selected: boolean; dimmed?: boolean; onClick: () => void; tileClass: string }> = ({ tile, selected, dimmed, onClick, tileClass }) => (
-  <div className={`relative w-full h-full rounded-lg transition-transform duration-150 ${selected ? '-translate-y-1 scale-105 ring-4 ring-neon-green shadow-[0_0_14px_rgba(61,255,140,0.7)]' : dimmed ? 'opacity-45' : ''}`} aria-pressed={selected}>
+  <div className={`relative w-full h-full rounded-lg transition-transform duration-150 ${selected ? '-translate-y-1 scale-105 ring-4 ring-neon-green shadow-[0_0_10px_rgba(111,200,130,0.45)]' : dimmed ? 'opacity-45' : ''}`} aria-pressed={selected}>
     <TileComponent tile={tile} onClick={onClick} packTileClass={tileClass} />
     {selected && (
       <span className="absolute -top-2 -right-2 z-20 w-6 h-6 rounded-full bg-neon-green text-crt-900 font-bold text-sm leading-6 text-center shadow-md pointer-events-none" aria-hidden="true">✓</span>
@@ -503,7 +503,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
     const speedOn = (gameState?.activeCharms ?? []).some(c => c.id === 'needForSpeed');
     const speedStreak = gameState?.speedStreak ?? 0;
     const speedChip = speedOn ? (
-      <span data-testid="speed-chip" className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs text-white whitespace-nowrap ring-1 ${speedStreak >= 1 ? 'ring-neon-cyan bg-neon-cyan/15' : 'ring-white/20 bg-crt-950/70'}`}
+      <span data-testid="speed-chip" className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs text-white whitespace-nowrap ring-1 ${speedStreak >= 1 ? 'ring-[#d8b26a] bg-[#d8b26a]/15' : 'ring-white/20 bg-crt-950/70'}`}
         aria-label={`Speed streak: ${speedStreak}. Next fast ${CB.speedLetters}+ letter word pays ${speedStreakPoints(speedStreak + 1)}.`}>
         <span aria-hidden="true">🛩️</span>{speedStreak >= 1 ? `SPEED x${speedStreak} · NEXT +${speedStreakPoints(speedStreak + 1)} IF ≤${CB.speedSeconds}` : `${CB.speedLetters}+ LETTERS FAST TO START`}{speedStreak >= 1 && <span className="font-sans text-[10px] lowercase">sec</span>}
       </span>
@@ -706,7 +706,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     <EventCard theme="gold" kicker="QUA · QUA · QUA · QUACK!" title="Quack Attack!" label="Quack Attack"
                         hero={<div className="flex gap-1 text-6xl leading-none" aria-hidden="true">{[0, 1, 2, 3].map(i => <span key={i} className="inline-block animate-bounce" style={{ animationDelay: `${i * 0.12}s` }}>🦆</span>)}</div>}
                         stat={{ value: `x${QUACK_ATTACK.multiplier}`, label: `${QUACK_ATTACK.words} words` }}
-                        extra={<>{data?.badgeNew && <p className="text-neon-cyan">🦆 Quack Pack flair earned! It goes on your locker when the run ends.</p>}<p className="italic text-slate-400">"Ducks fly together!"</p></>}
+                        extra={<>{data?.badgeNew && <p className="text-[#e8c98a]">🦆 Quack Pack flair earned! It goes on your locker when the run ends.</p>}<p className="italic text-slate-400">"Ducks fly together!"</p></>}
                         actions={<ArcadeButton color="yellow" size="lg" className="w-full" onClick={handleCloseModal}>Quack on</ArcadeButton>}>
                         <p>You played <strong>QUA</strong> four times. Your <strong>next {QUACK_ATTACK.words} words</strong> score <strong>x{QUACK_ATTACK.multiplier}</strong>, charm points too.</p>
                     </EventCard>
@@ -732,8 +732,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             case 'static-tile':
                 return (
                     <div className="sheet-overlay absolute inset-0 z-50 bg-crt-950/85 flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Static Tile">
-                        <div className="sheet-box w-full max-w-sm rounded-2xl bg-crt-900 ring-2 ring-neon-cyan p-4 flex flex-col gap-2" data-testid="static-picker">
-                            <h2 className="font-display text-xl text-neon-cyan text-center leading-tight">📺 STATIC TILE</h2>
+                        <div className="sheet-box w-full max-w-sm rounded-2xl wood-panel ring-4 ring-[#c99a5a] p-4 flex flex-col gap-2" data-testid="static-picker">
+                            <h2 className="font-display text-xl text-[#e8c98a] text-center leading-tight">📺 STATIC TILE</h2>
                             <p className="text-slate-100 text-[15px] leading-snug text-center">Wild card! Pick any letter you need. It's worth 0 points itself. The clock waits.</p>
                             <LetterPicker key={String(data?.tileId)} tone="green" onConfirm={l => handleStaticLetter?.(l)} />
                             <button type="button" onClick={handleCloseModal} className="w-full mt-1 text-sm text-slate-400 hover:text-white">Not now</button>
@@ -1253,9 +1253,9 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
       {endRun && <EndRunCard summary={endRun.summary} onCancel={endRun.onCancel} onConfirm={endRun.onConfirm} />}
       {onLostSave && (
         <div className="sheet-overlay absolute inset-0 z-[80] bg-crt-950/95 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="This run is open in another window">
-          <div className="sheet-box bg-crt-900 border-4 border-neon-cyan rounded-2xl px-5 py-6 max-w-sm w-full flex flex-col items-center text-center gap-3">
+          <div className="sheet-box wood-panel ring-4 ring-[#c99a5a] rounded-2xl px-5 py-6 max-w-sm w-full flex flex-col items-center text-center gap-3">
             <div className="text-5xl leading-none" aria-hidden="true">📼</div>
-            <h2 className="font-display text-xl text-neon-cyan leading-tight">THIS TAPE WAS RECORDED OVER</h2>
+            <h2 className="font-display text-xl text-[#e8c98a] leading-tight">THIS TAPE WAS RECORDED OVER</h2>
             <p className="text-slate-200 text-sm leading-snug">Word Nerd is open in another window or tab, and a newer game is using the save. This copy has stopped saving so it can't overwrite it.</p>
             <ArcadeButton color="cyan" className="w-full" onClick={onLostSave}>Back to the start screen</ArcadeButton>
           </div>
@@ -1328,7 +1328,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             )}
           </div>
           {gameState?.daily && (
-            <p className={`osd-text text-sm leading-none mt-0.5 ${gameState.daily.practice ? 'text-slate-400' : 'text-neon-cyan'}`} aria-label={gameState.daily.practice ? `Daily Challenge ${gameState.daily.number}, practice` : `Daily Challenge ${gameState.daily.number}`}>
+            <p className={`osd-text text-sm leading-none mt-0.5 ${gameState.daily.practice ? 'text-slate-400' : 'text-[#e8c98a]'}`} aria-label={gameState.daily.practice ? `Daily Challenge ${gameState.daily.number}, practice` : `Daily Challenge ${gameState.daily.number}`}>
               📅 DAILY #{gameState.daily.number}{gameState.daily.practice ? ' · PRACTICE' : ''}
             </p>
           )}
@@ -1343,14 +1343,14 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             <div className="osd-text text-base leading-none text-neon-red text-right whitespace-nowrap">
               {/* v7.65.0: a shield (Hylian Shield, RINGS, Plot Armor) shows right by the strikes it protects. */}
               {(gameState?.activePowerPlays?.strikeShield || gameState?.activePowerPlays?.plotArmor) && (
-                <span className="mr-1 text-neon-cyan" data-testid="shield-badge" aria-label="Shield up: your next strike is blocked">{gameState.activeBuffs.find(b => b.id === 'strikeShield')?.icon ?? '🛡️'}</span>
+                <span className="mr-1 text-[#e8c98a]" data-testid="shield-badge" aria-label="Shield up: your next strike is blocked">{gameState.activeBuffs.find(b => b.id === 'strikeShield')?.icon ?? '🛡️'}</span>
               )}
               STRIKES
             </div>
             {/* v7.108.4: with more than 3 bubbles (Insert Coin), they shrink on narrow phones so the row never runs under the clock. */}
             <div className={`flex justify-end items-center mt-1 ${bubbleCount > 3 ? 'gap-0.5 min-[375px]:gap-1.5' : 'gap-1.5'}`}>
               {[...Array(maxStrikes ?? 3)].map((_, i) => (
-                <div key={i} className={`${bubbleSize} rounded-full transition-colors ${(i < (gameState?.strikes ?? 0)) ? 'bg-neon-red shadow-[0_0_8px_#ff4757]' : 'bg-crt-600'}`}></div>
+                <div key={i} className={`${bubbleSize} rounded-full transition-colors ${(i < (gameState?.strikes ?? 0)) ? 'bg-neon-red shadow-[0_1px_3px_rgba(0,0,0,0.6)]' : 'bg-crt-600'}`}></div>
               ))}
               {/* v7.108.4 (a player thought Insert Coin did nothing): the strikes it can still unlock show as dashed bubbles,
                   the next one filling up like a pie as flawless points come in. */}
@@ -1368,7 +1368,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
           <button type="button" data-testid="gear-button" data-glow={gearGlow ? '1' : undefined}
             onClick={() => dispatch({ type: 'SET_MODAL_CONTENT', payload: { type: 'gear', title: 'Your Gear' } })}
             aria-label={`Your gear, sound, event log and save: ${gameState?.activeCharms?.length ?? 0} of ${CHARM_SLOTS} charms. Tap to open; the game pauses.`}
-            className={`relative w-11 h-11 rounded-xl grid place-items-center text-2xl bg-crt-950/80 transition-shadow ${gearGlow ? 'ring-2 ring-neon-yellow shadow-[0_0_16px_rgba(255,216,77,0.7)] animate-pulse' : 'ring-1 ring-white/20 hover:ring-neon-cyan/60'}`}>
+            className={`relative w-11 h-11 rounded-xl grid place-items-center text-2xl bg-crt-950/80 transition-shadow ${gearGlow ? 'ring-2 ring-neon-yellow shadow-[0_0_16px_rgba(255,216,77,0.7)] animate-pulse' : 'ring-1 ring-white/20 hover:ring-[#d8b26a]/60'}`}>
             <span aria-hidden="true">🎒</span>
             <span className={`absolute -bottom-1.5 -right-1.5 rounded-full px-1 min-w-[1.25rem] osd-text text-sm leading-[1.1rem] text-center ${gearGlow ? 'bg-neon-yellow text-crt-900' : 'bg-neon-purple text-white'}`} data-testid="gear-count">{gameState?.activeCharms?.length ?? 0}/{CHARM_SLOTS}</span>
           </button>
@@ -1439,16 +1439,16 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             )}
             <div className="min-w-0" aria-label={`PowerPlay meter ${letters} of ${needed} letters`}>
               <span className={`${label} flex justify-between ${ppFull ? 'text-neon-green animate-pulse' : stageLen ? 'text-[#d9b6ff]' : 'text-neon-purple'}`}><span>⚡ PWRPLAY</span><span className="text-slate-300 tabular-nums">{letters}/{needed}</span></span>
-              <div className={`relative h-1.5 mt-1 rounded-full bg-crt-600 overflow-hidden ${stageLen ? 'shadow-[0_0_8px_rgba(180,92,255,0.7)]' : ''}`}>
+              <div className={`relative h-1.5 mt-1 rounded-full bg-crt-600 overflow-hidden ${stageLen ? 'shadow-[0_0_8px_rgba(201,162,74,0.55)]' : ''}`}>
                 {ghost(((letters + stageLen) / needed) * 100, 'bg-neon-purple')}
                 <div className={`relative h-full rounded-full transition-all duration-500 ${ppFull ? 'bg-neon-green animate-pulse' : 'bg-neon-purple'}`} style={{ width: `${ppPct}%` }} />
               </div>
             </div>
             <div className="min-w-0" role="meter" aria-valuenow={combo} aria-valuemin={0} aria-valuemax={5} aria-valuetext={`Word Combo ${combo} of 5${comboReady ? ', next word scores x2' : ''}`}>
-              <span className={`${label} flex justify-between ${comboReady ? 'text-neon-yellow animate-pulse' : 'text-neon-cyan'}`}><span>{comboReady ? 'NEXT x2!' : '🔗 COMBO'}</span><span className="text-slate-300 tabular-nums">{chain > 0 ? '4️⃣'.repeat(chain) : `${combo}/5`}</span></span>
+              <span className={`${label} flex justify-between ${comboReady ? 'text-neon-yellow animate-pulse' : 'text-[#e8c98a]'}`}><span>{comboReady ? 'NEXT x2!' : '🔗 COMBO'}</span><span className="text-slate-300 tabular-nums">{chain > 0 ? '4️⃣'.repeat(chain) : `${combo}/5`}</span></span>
               <div className="flex gap-0.5 mt-1">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className={`flex-1 h-1.5 rounded-full transition-all duration-300 ${i < combo ? (comboReady ? 'bg-neon-yellow shadow-glow-yellow' : 'bg-neon-cyan') : 'bg-crt-600'}`} />
+                  <div key={i} className={`flex-1 h-1.5 rounded-full transition-all duration-300 ${i < combo ? (comboReady ? 'bg-neon-yellow shadow-glow-yellow' : 'bg-[#d8b26a]') : 'bg-crt-600'}`} />
                 ))}
               </div>
             </div>
@@ -1481,7 +1481,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
           const needed = meterLettersFor(level, gameState);
           if (letters + n >= needed) effects.push({ text: '⚡ FILLS YOUR POWERPLAY METER!', tone: 'text-neon-purple' });
           if ((gameState?.consecutiveValidWords ?? 0) + 1 >= (gameState?.goldenRoundThreshold ?? 11)) effects.push({ text: '★ STARTS A GOLDEN ROUND!', tone: 'text-neon-yellow' });
-          if ((gameState?.powerSurgeProgress ?? 0) >= 4) effects.push({ text: '🔗 COMBO x2 ON THIS WORD!', tone: 'text-neon-cyan' });
+          if ((gameState?.powerSurgeProgress ?? 0) >= 4) effects.push({ text: '🔗 COMBO x2 ON THIS WORD!', tone: 'text-[#e8c98a]' });
           // v7.86.0 (the owner's ask): this play completes a Greatest Hits record.
           const record = hitIfPlayed(gameState?.log ?? [], gameState?.hitsClaimed ?? [], wordFromBuildRow ?? '');
           if (record) effects.unshift({ text: `${record.icon} ${(wordFromBuildRow ?? '').toUpperCase()} GOES ${record.title}: +${record.points.toLocaleString()}!`, tone: 'text-neon-yellow' });
@@ -1552,7 +1552,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                   stage; while you're spelling it sits under the word's chips instead (see below). */}
               {message && n === 0 && !landedShown && (
                 <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-center pointer-events-none z-20" role="status" aria-live="polite">
-                  <div key={message} className="message-pop max-w-full px-3 py-1.5 rounded-lg bg-crt-950/95 ring-1 ring-neon-cyan/60 shadow-glow-cyan osd-text text-xl leading-tight text-neon-cyan text-center whitespace-pre-line">
+                  <div key={message} className="message-pop max-w-full px-3 py-1.5 rounded-lg bg-crt-950/95 ring-1 ring-[#d8b26a]/60 shadow-glow-cyan osd-text text-xl leading-tight text-[#e8c98a] text-center whitespace-pre-line">
                     {withSec(message ?? '')}
                   </div>
                 </div>
@@ -1612,7 +1612,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
               )}
               {message && n > 0 && (
                 <div className="w-full flex justify-center pointer-events-none" role="status" aria-live="polite" data-testid="stage-message">
-                  <div key={message} className="message-pop max-w-full px-3 py-1 rounded-lg bg-crt-950/95 ring-1 ring-neon-cyan/60 osd-text text-lg leading-tight text-neon-cyan text-center whitespace-pre-line">
+                  <div key={message} className="message-pop max-w-full px-3 py-1 rounded-lg bg-crt-950/95 ring-1 ring-[#d8b26a]/60 osd-text text-lg leading-tight text-[#e8c98a] text-center whitespace-pre-line">
                     {withSec(message ?? '')}
                   </div>
                 </div>
@@ -1632,7 +1632,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                 <button type="button" data-testid="clear-word" onClick={handleClear}
                   disabled={n === 0 || isChallengeLock || isLoading || isPaused}
                   aria-label="Clear: send every letter back to your tiles"
-                  className={`shrink-0 w-[4.25rem] rounded-xl flex flex-col items-center justify-center gap-0.5 py-1.5 bg-crt-950/85 ring-2 ring-neon-cyan/70 text-neon-cyan active:translate-y-0.5 select-none disabled:opacity-40 ${n === 0 ? 'invisible' : ''}`}>
+                  className={`shrink-0 w-[4.25rem] rounded-xl flex flex-col items-center justify-center gap-0.5 py-1.5 bg-crt-950/85 ring-2 ring-[#d8b26a]/70 text-[#e8c98a] active:translate-y-0.5 select-none disabled:opacity-40 ${n === 0 ? 'invisible' : ''}`}>
                   <span className="text-lg leading-none" aria-hidden="true">⤓</span>
                   <span className="osd-text text-lg leading-none tracking-wider">CLEAR</span>
                 </button>

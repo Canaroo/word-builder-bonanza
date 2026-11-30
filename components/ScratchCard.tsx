@@ -81,7 +81,7 @@ const ScratchCard: React.FC<{
         {info !== null && infoItem ? (
           <div className="parchment-panel w-full px-3 py-2 text-left relative" data-testid="scratch-info" aria-live="polite">
             <button type="button" onClick={() => setInfo(null)} className="absolute top-1 right-2 text-slate-300 text-lg leading-none px-1" aria-label="Close the description">✕</button>
-            <p className="osd-text text-sm leading-none text-neon-cyan">{infoItem.kind}</p>
+            <p className="osd-text text-sm leading-none text-[#e8c98a]">{infoItem.kind}</p>
             <p className="font-display text-base text-white leading-tight mt-1 pr-5">{infoItem.icon} {infoItem.name}</p>
             <p className="font-book text-[17px] text-slate-200 leading-snug mt-1">{infoItem.description}</p>
             {infoItem.flavor && <p className="pc-flavor text-[14.5px] leading-snug mt-1">{infoItem.flavor}</p>}
@@ -125,7 +125,7 @@ const ScratchCard: React.FC<{
                       ? <span className="text-[10px] leading-tight text-white line-clamp-2 mt-0.5">{lbl.big}</span>
                       : <span className="font-display text-sm leading-tight text-white mt-0.5">{lbl.big}</span>)}
                     {missed && <span className="osd-text text-xs leading-none text-slate-400 mt-0.5">{sq.kind === 'skull' ? 'DODGED' : 'MISSED'}</span>}
-                    {readable && <span className={`osd-text text-xs leading-none mt-0.5 ${info === i ? 'text-neon-cyan' : 'text-neon-cyan/80'}`}>ⓘ READ</span>}
+                    {readable && <span className={`osd-text text-xs leading-none mt-0.5 ${info === i ? 'text-[#e8c98a]' : 'text-[#e8c98a]/80'}`}>ⓘ READ</span>}
                   </>
                 )}
               </button>

@@ -24,7 +24,7 @@ const Overlay: React.FC<{ tone: 'green' | 'purple'; children: React.ReactNode }>
   <div className="sheet-overlay absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in">
     <div
       className={`sheet-box relative wood-panel border-2 rounded-2xl p-4 w-full max-w-md flex flex-col modal-max-h bonus-insert ${
-        tone === 'green' ? 'border-[#6f8fc9] shadow-[0_0_18px_rgba(111,143,201,0.35)]' : 'border-[#c9a24a] shadow-[0_0_18px_rgba(201,162,74,0.35)]'
+        tone === 'green' ? 'border-[#6f8fc9] shadow-[0_10px_24px_rgba(0,0,0,0.55)]' : 'border-[#c9a24a] shadow-[0_10px_24px_rgba(0,0,0,0.55)]'
       }`}
       role="dialog"
       aria-modal="true"
@@ -99,7 +99,7 @@ export const PowerPlayOffer: React.FC<{
           <p className="text-sm text-slate-300">It will be replaced by</p>
           {confirming.id === mysteryId
             ? <p className="font-display text-lg text-neon-pink leading-tight">📼 A Mystery Tape <span className="block font-sans text-sm text-slate-200 normal-case">+{prizeFor(MYSTERY_TAPE.points, level ?? 1)} points now, a face-down PowerPlay, and +{prizeFor(MYSTERY_TAPE.usePoints, level ?? 1)} more when you use it</span></p>
-            : <p className="font-display text-lg text-white leading-tight">{confirming.icon} {confirming.name}{INSTANT_POWER_PLAY_IDS.has(confirming.id) && <span className="block font-sans text-sm text-neon-cyan normal-case">⚡ Instant: it fires right away</span>}</p>}
+            : <p className="font-display text-lg text-white leading-tight">{confirming.icon} {confirming.name}{INSTANT_POWER_PLAY_IDS.has(confirming.id) && <span className="block font-sans text-sm text-[#e8c98a] normal-case">⚡ Instant: it fires right away</span>}</p>}
         </div>
         <p className="text-sm text-slate-400">{held.name} will be gone for good.</p>
         <div className="w-full grid grid-cols-2 gap-2">
@@ -108,7 +108,7 @@ export const PowerPlayOffer: React.FC<{
         </div>
       </div>
     )}
-    <h2 className="font-rpg font-black text-2xl tracking-wide text-[#cfe2ff] text-center leading-none">{title}</h2>
+    <h2 className="font-rpg font-black text-2xl tracking-wide text-[#f3e2b8] text-center leading-none">{title}</h2>
     {reason && <p className="osd-text text-lg text-slate-300 text-center leading-tight mt-1">{reason}</p>}
 
     {held ? (
@@ -116,7 +116,7 @@ export const PowerPlayOffer: React.FC<{
         <p className="osd-text text-lg leading-none text-neon-yellow mb-1">🎒 IN YOUR POCKET · YOU CAN HOLD ONE</p>
         <ItemCard item={held} powerPlay tag={<Tag tone="yellow">HOLDING</Tag>} />
         <p className="text-sm text-slate-300 text-center mt-2">
-          Tap a card to swap it in, or keep what you've got. <span className="text-neon-cyan">INSTANT</span> cards fire right away.
+          Tap a card to swap it in, or keep what you've got. <span className="text-[#e8c98a]">INSTANT</span> cards fire right away.
         </p>
       </div>
     ) : (
@@ -141,7 +141,7 @@ export const PowerPlayOffer: React.FC<{
         const instant = INSTANT_POWER_PLAY_IDS.has(pp.id);
         const tag = instant ? <Tag tone="cyan">INSTANT</Tag> : held ? <Tag tone="green">SWAP</Tag> : <Tag tone="green">TAKE</Tag>;
         const swapNote = !held ? null : instant
-          ? <span className="text-neon-cyan">⚡ FIRES NOW · REPLACES {held.icon} {held.name.toUpperCase()}</span>
+          ? <span className="text-[#e8c98a]">⚡ FIRES NOW · REPLACES {held.icon} {held.name.toUpperCase()}</span>
           : <span className="text-neon-green">🔄 REPLACES {held.icon} {held.name.toUpperCase()}</span>;
         const prizeNote = prizeScale > 1 && PRIZE_POWER_PLAY_IDS.has(pp.id)
           ? <span className="text-neon-yellow">⬆ LEVEL {level}: PRIZES x{prizeScale}</span>
@@ -247,9 +247,9 @@ export const SetNote: React.FC<{ charmId: string; after: readonly string[]; drop
         if (pays > 0) return box(set.id, 'ring-neon-green/60 bg-neon-green/10 text-green-100',
           <>{title} ({p.held.length} of {n}): every word earns <strong className="text-neon-green">+{pays}</strong> right away. Add {names(p.missing, ' or ')} later for <strong className="text-neon-green">+{setBonusFor(set)}</strong>.</>);
         const next = setPayFor(set, p.held.length + 1);
-        return box(set.id, 'ring-neon-cyan/40 bg-crt-950/60 text-slate-200', n - p.held.length > 1
-          ? <>Part of the {title} set (this makes {p.held.length} of {n}). Also hold {names(p.missing, ' or ')} and every word earns <strong className="text-neon-cyan">+{next}</strong>; all {n} earn <strong className="text-neon-cyan">+{setBonusFor(set)}</strong>.</>
-          : <>Part of the {title} set (this makes {p.held.length} of {n}). Also hold {names(p.missing, ' and ')} and every word earns <strong className="text-neon-cyan">+{next}</strong>.</>);
+        return box(set.id, 'ring-[#d8b26a]/40 bg-crt-950/60 text-slate-200', n - p.held.length > 1
+          ? <>Part of the {title} set (this makes {p.held.length} of {n}). Also hold {names(p.missing, ' or ')} and every word earns <strong className="text-[#e8c98a]">+{next}</strong>; all {n} earn <strong className="text-[#e8c98a]">+{setBonusFor(set)}</strong>.</>
+          : <>Part of the {title} set (this makes {p.held.length} of {n}). Also hold {names(p.missing, ' and ')} and every word earns <strong className="text-[#e8c98a]">+{next}</strong>.</>);
       })}
     </span>
   );

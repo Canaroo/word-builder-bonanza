@@ -46,15 +46,16 @@ export default {
         rpg: ['Cinzel', 'Georgia', 'serif'], // v7.101.0: carved titles on cards, plaques and menus
         book: ['"Crimson Pro"', 'Georgia', 'serif'], // v7.101.0: card rules and flavor text
       },
+      // v8.4.2 (the owner: no neon): the glow tokens are soft lamp-light halos now, not electric rims.
       boxShadow: {
-        'glow-cyan': '0 0 6px #22e4ff, 0 0 18px rgba(34, 228, 255, 0.45)',
-        'glow-pink': '0 0 6px #ff3ea5, 0 0 18px rgba(255, 62, 165, 0.45)',
-        'glow-yellow': '0 0 6px #ffd23f, 0 0 18px rgba(255, 210, 63, 0.45)',
+        'glow-cyan': '0 0 0 1px rgba(216, 178, 106, 0.35), 0 2px 10px rgba(0, 0, 0, 0.45)',
+        'glow-pink': '0 0 0 1px rgba(201, 119, 74, 0.4), 0 0 12px rgba(201, 119, 74, 0.25)',
+        'glow-yellow': '0 0 0 1px rgba(232, 199, 102, 0.45), 0 0 12px rgba(232, 199, 102, 0.3)',
       },
       dropShadow: {
-        'glow-cyan': ['0 0 2px #22e4ff', '0 0 10px rgba(34, 228, 255, 0.7)'],
-        'glow-pink': ['0 0 2px #ff3ea5', '0 0 10px rgba(255, 62, 165, 0.7)'],
-        'glow-yellow': ['0 0 2px #ffd23f', '0 0 10px rgba(255, 210, 63, 0.7)'],
+        'glow-cyan': ['0 1px 1px rgba(0, 0, 0, 0.6)', '0 0 6px rgba(216, 178, 106, 0.3)'],
+        'glow-pink': ['0 1px 1px rgba(0, 0, 0, 0.6)', '0 0 6px rgba(201, 119, 74, 0.35)'],
+        'glow-yellow': ['0 1px 1px rgba(0, 0, 0, 0.6)', '0 0 6px rgba(232, 199, 102, 0.4)'],
       },
     },
   },
