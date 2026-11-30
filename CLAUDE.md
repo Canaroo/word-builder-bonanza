@@ -1321,6 +1321,17 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   main button once it wakes). With 3+ items the done card lists every item as chips (`locker-reveal-list`) above the
   locker link. 1-2 items play as before. Browser-checked at 390x844 and 360x640 with 11 items (Firebase blocked): Cool
   Hand Luke first, stick-all 3.6 sec, watch one then skip. Tests in `components/__tests__/lockerRevealOrder.test.ts`.
+- **Boss fights hit back (v8.2.0, the owner's ask: make the 8 fight words feel like a fight; their picks).** Each fight
+  word sets `gameState.bossFx` in `completeSubmission` (`{ kind, word, line, at }`), and `components/BossBurst.tsx`
+  (mounted in `GameScreenView`, `boss-burst`, `data-kind`) flashes an original comic-book starburst over everything for
+  `BOSS_BURST_MS` (800 ms; K.O. 1.1 s): jagged outline (`burstPoints`), halftone dots, speed lines. A hit rotates
+  `BOSS_HIT_WORDS` (POW!, BAM!, WHAM!, ZAP!, KAPOW!, HIT!) by hit number in red on yellow with "HIT 3/6", shakes the board
+  (`.boss-shake` on `#main-container`) and plays `soundService.playPunch`; a dodge is a smaller gray MISS! that swishes in
+  from the side with the reason ("Used E", "Broke NO S") and `playWhoosh`, no shake; the winning hit is a big red K.O.!
+  ("Mojo Jojo is down!"), a bigger shake and a punch with a fanfare. It never blocks taps (`pointer-events: none`) or
+  pauses the clock, a burst older than 1.5 s doesn't replay on resume, and reduced motion fades it with no shake. The
+  stage message and log lines are unchanged. No Batman art: generic comic sound effects only. Browser-checked at 390x844
+  and 360x640: POW! 1/6, WHAM! 3/6, MISS! "Broke NO S" (Cobra Commander), K.O.!. Tests in `bossBurst.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

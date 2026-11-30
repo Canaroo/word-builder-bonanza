@@ -50,6 +50,7 @@ import { nextGateFor, previousGateFor, powerWordInfo, prizeFor, speedStreakPoint
 import ModalTapGuard, { GUARDLESS_MODALS } from '../../components/ModalTapGuard';
 import { POWER_PLAY_VALUES, POWER_WORD_EFFECTS } from '../../config/gameplay';
 import { canLightPowerWord } from '../powerWordHint';
+import BossBurst from '../../components/BossBurst';
 
 export type ModalContent = {
   type: 'milestone' | 'blue-steel' | 'charm-selection' | 'powerplay-selection' | 'word-log' | 'info' | 'powerplay-activation' | 'word-bonus' | 'charm-activation' | 'buff-info' | 'easter-egg' | 'super-hand' | 'save-confirmation' | 'game-over-summary' | 'milestone-info' | 'event-log' | 'slot-machine' | 'level-up' | 'outcome' | 'gamble' | 'minigame' | 'continue-offer' | 'last-words' | 'fork' | 'scratch' | 'bones' | 'skill-intro' | 'gem-intro' | 'croc' | 'greatest-hit' | 'quack' | 'triforce' | 'gear' | 'heads-up' | 'video-store' | 'static-tile' | 'genre-up' | 'boss-intro';
@@ -1255,6 +1256,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
           </div>
         </div>
       )}
+      {/* v8.2.0: boss fight comic bursts (POW!, MISS!, K.O.!), over everything, never blocking taps. */}
+      <BossBurst fx={gameState?.bossFx} />
       {/* v7.59.0: cards that open on their own swallow taps for a moment (keyed per card, not per save of its state). */}
       {modalContent && !GUARDLESS_MODALS.has(modalContent.type) && (
         <ModalTapGuard key={`${modalContent.type}|${modalContent.title ?? ''}|${(modalContent.data as any)?.id ?? ''}|${(modalContent.data as any)?.level ?? ''}`} />

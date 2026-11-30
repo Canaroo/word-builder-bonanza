@@ -311,6 +311,8 @@ export interface GameState {
   /** Bosses beaten (6 hits) this run, for the run's stats. */
   bossesBeaten?: number;
   /** v7.110.0: Boss Bling won this run, for the locker reveal at the end. */
+  /** v8.2.0: the comic burst for the last boss fight word (BossBurst). `at` keeps a resume from replaying it. */
+  bossFx?: { kind: 'hit' | 'miss' | 'ko'; word: string; line: string; at: number };
   blingWon?: { id: string; level: number; hits: number; need: number; grudge?: boolean; words?: number }[];
   /** v7.110.0: the level the run's first strike landed on (Perfect Attendance flair). */
   firstStrikeLevel?: number;
