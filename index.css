@@ -1534,6 +1534,8 @@ body {
 .parchment-panel .text-slate-600 { color: #8a7350 !important; }
 .parchment-panel [class*="text-neon-yellow"] { color: #7a4f06 !important; }
 .parchment-panel [class*="text-neon-cyan"] { color: #135468 !important; }
+/* v8.4.4: the brass accents from the neon clean-up need dark ink on parchment too (they were pale there). */
+.parchment-panel :is([class*="text-[#e8c98a]"], [class*="text-[#f3e2b8]"]) { color: #6b4a14 !important; }
 .parchment-panel [class*="text-neon-green"] { color: #1d6128 !important; }
 .parchment-panel [class*="text-neon-red"] { color: #9a1d22 !important; }
 .parchment-panel [class*="text-neon-pink"] { color: #8f1d5e !important; }
