@@ -728,7 +728,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     <div className="sheet-overlay absolute inset-0 z-50 bg-crt-950/85 flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Static Tile">
                         <div className="sheet-box w-full max-w-sm rounded-2xl bg-crt-900 ring-2 ring-neon-cyan p-4 flex flex-col gap-2" data-testid="static-picker">
                             <h2 className="font-display text-xl text-neon-cyan text-center leading-tight">📺 STATIC TILE</h2>
-                            <p className="text-slate-100 text-[15px] leading-snug text-center">Pick any letter for your blank. It scores 0 points itself. The clock waits.</p>
+                            <p className="text-slate-100 text-[15px] leading-snug text-center">Wild card! Pick any letter you need. It's worth 0 points itself. The clock waits.</p>
                             <LetterPicker key={String(data?.tileId)} tone="green" onConfirm={l => handleStaticLetter?.(l)} />
                             <button type="button" onClick={handleCloseModal} className="w-full mt-1 text-sm text-slate-400 hover:text-white">Not now</button>
                         </div>

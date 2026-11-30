@@ -72,14 +72,16 @@ export type CollectorKind = 'chrome' | 'holo' | 'static' | 'rewind';
 /** `short` fits a Gear row; `look` says how to spot its frame in the hand (v7.98.0, the owner's ask). */
 export interface CollectorInfo { kind: CollectorKind; name: string; icon: string; text: string; short: string; look: string; flavor: string }
 export const COLLECTOR_TILES: CollectorInfo[] = [
-  { kind: 'chrome', name: 'Chrome Tile', icon: '💿', text: `A word that uses it scores x${COLLECTOR.chromeMultiplier}.`, short: `Word scores x${COLLECTOR.chromeMultiplier}`, look: 'a polished silver frame with a shine that sweeps across it', flavor: 'Shiny side up.' },
-  { kind: 'holo', name: 'Holo Tile', icon: '✨', text: `A word that uses it earns +${COLLECTOR.holoPoints} points.`, short: `+${COLLECTOR.holoPoints} points a word`, look: 'a rainbow frame that shifts colors', flavor: 'Tilt it in the light.' },
-  { kind: 'static', name: 'Static Tile', icon: '📺', text: `A blank: tap it and pick any letter. It scores 0 points itself, and after you play it, it comes back only about 1 hand in ${Math.round(1 / COLLECTOR.returnChance.static)}.`, short: 'Pick any letter', look: 'a cyan frame of TV-snow stripes, and a ? until you pick its letter', flavor: 'Snow on channel 3.' },
-  { kind: 'rewind', name: 'Rewind Tile', icon: '⏪', text: `A word that uses it earns +${COLLECTOR.rewindSeconds} seconds.`, short: `+${COLLECTOR.rewindSeconds} seconds a word`, look: 'an orange frame, like a VHS tape label', flavor: 'Back to the start of the tape.' },
+  { kind: 'chrome', name: 'Chrome Tile', icon: '💿', text: `A word that uses it scores x${COLLECTOR.chromeMultiplier}. After you play it, it comes back about every other hand.`, short: `Word scores x${COLLECTOR.chromeMultiplier}`, look: 'a polished silver frame with a shine that sweeps across it', flavor: 'Shiny side up.' },
+  { kind: 'holo', name: 'Holo Tile', icon: '✨', text: `A word that uses it earns +${COLLECTOR.holoPoints} points. After you play it, it comes back about every other hand.`, short: `+${COLLECTOR.holoPoints} points a word`, look: 'a rainbow frame that shifts colors', flavor: 'Tilt it in the light.' },
+  { kind: 'static', name: 'Static Tile', icon: '📺', text: `A wild card! Tap it and it becomes any letter you need. It's worth 0 points, and once you play it, it only tunes back in about 1 hand in ${Math.round(1 / COLLECTOR.returnChance.static)}, so save it for a big word.`, short: 'Wild card: any letter', look: 'a cyan frame of TV-snow stripes, and a ? until you pick its letter', flavor: 'Snow on channel 3.' },
+  { kind: 'rewind', name: 'Rewind Tile', icon: '⏪', text: `A word that uses it earns +${COLLECTOR.rewindSeconds} seconds. After you play it, it comes back about every other hand.`, short: `+${COLLECTOR.rewindSeconds} seconds a word`, look: 'an orange frame, like a VHS tape label', flavor: 'Back to the start of the tape.' },
 ];
 export const collectorInfo = (kind: string) => COLLECTOR_TILES.find(c => c.kind === kind);
 /** How Collector's Tiles are explained everywhere (store, How to Play, the first-time card). */
-export const COLLECTOR_RULE = "It's yours for the rest of the run: it shows up on a tile in your next hand, and after you play it, it comes back on a later hand.";
+// v7.109.3 (the owner: the Static card was confusing): the shared line is short and never says how often a tile comes
+// back; each tile's own text does (the old line said "it comes back on a later hand" right after Static's "1 hand in 7").
+export const COLLECTOR_RULE = "It's yours for the whole run, starting with your next hand.";
 
 // ---------- The store ----------
 
