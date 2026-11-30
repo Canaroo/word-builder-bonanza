@@ -4,6 +4,9 @@ import { labelize } from '../services/durationTags';
 import { TIME_BONUS, POWER_PLAY_VALUES } from '../config/gameplay';
 import { tamagotchiPot, dailyDoubleWager, levelFor, prizeFor, jengaPot } from '../services/rules';
 
+const BGN = POWER_PLAY_VALUES.boardGameNight;
+const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
+
 // The 'activate' function is for declaring the state change that should happen upon activation.
 // The actual logic is handled in the GameScreen reducer based on the power play's `effectType` and ID.
 
@@ -1493,6 +1496,18 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
     durationTag: 'ONE_TIME',
     activate: () => ({}), // Handled in GameScreen (fires on pick: the quiz card)
   },
+  {
+    id: 'boardGameNight',
+    name: 'Board Game Night',
+    description: `For your next ${BGN.words} words, your word row becomes a game board. Your ${ordinal(BGN.goldSquare)} letter pays +${BGN.goldPerPoint} for each point it's worth, and a word that reaches the ${ordinal(BGN.starSquare)} square scores x${BGN.starMultiplier}.`,
+    finePrint: `An E on the gold square pays +${BGN.goldPerPoint}, a Z pays +${BGN.goldPerPoint * 10}. The x${BGN.starMultiplier} adds to your length bonus and doubles charm points too. Only real words use up a turn, and Golden Round words don't count.`,
+    flavorText: 'Max and Annie never play just for fun. (Game Night)',
+    icon: '🎲',
+    subtheme: 'score',
+    effectType: 'next_word',
+    durationTag: 'LIMITED',
+    activate: arm('boardGameNight', { words: BGN.words }),
+  },
 ];
 
 /** PowerPlays that pay a flat point prize, which grows with the run level (PRIZE_GROWTH, prizeFor).
@@ -1506,4 +1521,5 @@ export const PRIZE_POWER_PLAY_IDS: ReadonlySet<string> = new Set([
   'shakeItLikeAPolaroid', 'duckHunt', 'missionImpossible',
   'inception', 'jenga', // v7.62.0
   'fifthGrader', // v7.65.0
+  'boardGameNight', // v8.5.0: the gold square's points
 ]);
