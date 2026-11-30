@@ -466,7 +466,7 @@ export const CHARMS_LIST: Charm[] = [
   {
     id: 'duckHuntCombo',
     name: 'Ditto!',
-    description: `3 words in a row that share a letter (CAT, TOP, STEM) earn +350 points.`,
+    description: `3 words in a row that share a letter (CAT, TOP, STEM) earn +${CHARM_BONUS.ditto} points.`,
     flavorText: 'Ditto used Transform!',
     icon: '🟣',
     subtheme: 'utility',

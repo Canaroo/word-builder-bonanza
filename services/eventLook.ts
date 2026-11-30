@@ -57,7 +57,11 @@ export const eventLook = (rawTitle: string, content: unknown, data?: { reward?: 
     else if (sec && !golden) stat = { value: sec[1], label: 'sec' };
   }
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-  const rows = lines.filter(l => l.startsWith('- ')).map(l => ({ icon: rowIcon(l), text: l.slice(2) }));
+  // v8.0.3: a row that starts with its own emoji ("- ⭐ Upgraded: +175") uses it as the icon.
+  const rows = lines.filter(l => l.startsWith('- ')).map(l => {
+    const t = l.slice(2), lead = /^(\p{Extended_Pictographic}(?:\uFE0F)?)\s+/u.exec(t);
+    return lead ? { icon: lead[1], text: t.slice(lead[0].length) } : { icon: rowIcon(l), text: t };
+  });
   const intro = lines.filter(l => !l.startsWith('- ')).join(' ');
   const action = golden ? '★ Go for Gold' : stat?.label === 'points' && stat.value.startsWith('+') ? `Collect ${stat.value}` : 'Continue';
   return { theme, kicker: type === 'word-bonus' ? 'Secret word' : KICKER[theme], hero, title, stat, intro, rows, action, golden };

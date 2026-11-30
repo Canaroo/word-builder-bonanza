@@ -1302,6 +1302,14 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   logged, Golden or not, logs each shuffle ("free shuffle (you have 4)") or that the bank is full, and adds to the stage
   message. Word-list stats: 8.4% of common 3-8 letter words have both letters (4 letters 3%, 6 letters 7%, 8 letters 13%),
   about 6 words in a median 72-word run. Tests in `lTrainShuffle.test.ts`.
+- **Charm cards show the upgraded total (v8.0.3, the owner's ask).** Ditto! (id `duckHuntCombo`, now
+  `CHARM_BONUS.ditto` 350) and Golden Ticket (250) open a card when they fire, and it always said the base amount, even
+  when an upgrade (+50%), a long word or a multiplier made the word pay more. The cards are now queued in `charmCards`
+  and written after those boosts are known: `charmCardPay` in `services/rules.ts` gives the total and its parts, the
+  plaque and button read it ("Collect +700"), and rows list the base and each boost ("⭐ Upgraded +175", "📏 6-letter word
+  +175"). A wiped word (0 means 0) shows the base only. Event-card rows that start with an emoji now use it as their icon
+  (`eventLook`). Gear's description of an upgraded charm adds "⭐ Upgraded: +350 → +525 each time it pays"
+  (`charmUpgradePreview`). Another charm card can use `charmCards` the same way. Tests in `charmCardPay.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

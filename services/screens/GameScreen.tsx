@@ -23,7 +23,7 @@ import { showToast } from '../toast';
 import { assignTilesToWord } from '../rackMatch';
 import { useDocumentVisible } from '../useDocumentVisible';
 import { explainScoreBonus } from '../scoreBonus';
-import { addWordMultiplier, lengthMultiplier, refillCount, clampTime, advancePowerPlayMeter, bankMax, handSizeFor, levelFor, bossCloseHits, charmUpgradePoints, charmLengthPoints, charmLengthBoostFor, charmMultiplierPoints, itemMultiplierIn, prizeFor, prizeScaleFor, tickMsFor, clockSpeedFor, timeForWordAtLevel, taxWordTime, snitchTargetFor, catchVowels, slotPayout, powerWordReady, bossNumberFor, bossRewardFor, advanceBoss, bossHitsToWin, levelUpInfo, powerWordInfo, continueCost, plinkoPayout, hotTubSeconds, dailyDoubleWager, bonusTime, charmTimeAt, wordTimeScaleFor, meterLettersFor, levelTierFor, tamagotchiFeed, tamagotchiPot, blackjackPayout, blackjackCard, rivalScore, rivalRateFor, redrumReverse , missionById } from '../rules';
+import { addWordMultiplier, lengthMultiplier, refillCount, clampTime, advancePowerPlayMeter, bankMax, handSizeFor, levelFor, bossCloseHits, charmUpgradePoints, charmLengthPoints, charmLengthBoostFor, charmMultiplierPoints, itemMultiplierIn, prizeFor, prizeScaleFor, charmCardPay, tickMsFor, clockSpeedFor, timeForWordAtLevel, taxWordTime, snitchTargetFor, catchVowels, slotPayout, powerWordReady, bossNumberFor, bossRewardFor, advanceBoss, bossHitsToWin, levelUpInfo, powerWordInfo, continueCost, plinkoPayout, hotTubSeconds, dailyDoubleWager, bonusTime, charmTimeAt, wordTimeScaleFor, meterLettersFor, levelTierFor, tamagotchiFeed, tamagotchiPot, blackjackPayout, blackjackCard, rivalScore, rivalRateFor, redrumReverse , missionById } from '../rules';
 import { GAMEPLAY, CHARM_BONUS, CHARM_SLOTS, CHARM_UPGRADE, POWER_GLOVE_BANK_MAX, TIME_BONUS, POWER_PLAY_VALUES, BOSS, POWER_WORD_EFFECTS, GATES, GEM_INTRO_SHOWS, QUACK_ATTACK, BLUE_STEEL , FRAGILE } from '../../config/gameplay';
 import { GameScreenView, GameScreenViewProps, ModalContent } from './GameScreenView';
 import { recordMissionEvent } from '../missions';
@@ -4504,6 +4504,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       const rawBaseScore = rawBaseScoreParam;
       const now = Date.now();
       const modalQueue: ModalContent[] = [];
+      // Charm cards whose numbers are filled in once the word's boosts are known (charmCardPay, v8.0.3).
+      const charmCards: { id: string; base: number; title: string; intro: string }[] = [];
       if (infoMessage) {
         modalQueue.push(typeof infoMessage === 'string' ? { type: 'info', title: 'PowerPlay Result', content: infoMessage } : infoMessage);
       }
@@ -4796,7 +4798,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       if (newState.activeCharms.some(c => c.id === 'goldenTicket') && Math.random() < CHARM_BONUS.goldenTicketChance) {
         scoreResult.totalScore += CHARM_BONUS.goldenTicket;
         scoreResult.bonuses.push({ name: 'Golden Ticket!', description: `+${CHARM_BONUS.goldenTicket} pts` });
-        modalQueue.push({ type: 'info', title: '🎟️ Golden Ticket!', content: `You found it! +${CHARM_BONUS.goldenTicket} points!` });
+        charmCards.push({ id: 'goldenTicket', base: CHARM_BONUS.goldenTicket, title: '🎟️ Golden Ticket!', intro: 'You found it!' });
       }
       if (newState.activeCharms.some(c => c.id === 'philsosophy')) {
           const rand = Math.random();
@@ -5529,10 +5531,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           }
 
           if (newState.duckHuntComboState.streakCount >= 3) {
-              const duckHuntBonus = 350;
+              const duckHuntBonus = CHARM_BONUS.ditto;
               runningScore += duckHuntBonus;
               scoreResult.bonuses.push({ name: 'Ditto!', description: `+${duckHuntBonus} pts` });
-              modalQueue.push({ type: 'info', title: '🟣 Ditto!', content: 'You used the same letter in 3 straight words! +350 points.' });
+              charmCards.push({ id: 'duckHuntCombo', base: duckHuntBonus, title: '🟣 Ditto!', intro: 'You used the same letter in 3 straight words!' });
               newState.duckHuntComboState = { streakLetters: null, streakCount: 0 };
           }
       }
@@ -5574,6 +5576,17 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       if (multiplierBonus > 0) {
           runningScore += multiplierBonus;
           scoreResult.bonuses.push({ name: '✖️ Multiplier on charms', description: `+${multiplierBonus} pts (x${itemMultiplierIn(scoreResult.bonuses)} covers charm points too)` });
+      }
+
+      // v8.0.3: charm cards show what the charm really paid on this word, boosts included.
+      for (const card of charmCards) {
+          const charm = newState.activeCharms.find(c => c.id === card.id);
+          const pay = charmCardPay(card.base, {
+              upgraded: (newState.charmUpgrades ?? []).includes(card.id), lengthBoost: !NO_LENGTH_BOOST_CHARM_IDS.has(card.id),
+              length: word.length, multiplier: itemMultiplierIn(scoreResult.bonuses), locked: wordLocked,
+          });
+          const rows = pay.lines.length ? `\n- ${charm?.icon ?? '🍀'} ${charm?.name ?? 'Charm'}: +${card.base.toLocaleString()}\n${pay.lines.map(l => `- ${l.icon} ${l.label}: +${l.points.toLocaleString()}`).join('\n')}` : '';
+          modalQueue.push({ type: 'info', title: card.title, content: `${card.intro} +${pay.total.toLocaleString()} points.${rows}`, data: { reward: { points: pay.total } } });
       }
 
       // Charm sets (v7.41): every set held in full pays on each valid word (0 means 0 still holds).

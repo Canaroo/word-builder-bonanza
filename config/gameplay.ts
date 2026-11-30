@@ -470,6 +470,7 @@ export const CHARM_BONUS = {
   recycler: 40,            // WALL-E (v7.35): a word that reuses recyclerLetters+ letters from your last word
   recyclerLetters: 2,
   goldenTicket: 250,
+  ditto: 350,              // Ditto! (id duckHuntCombo): 3 words in a row that share a letter
   goldenTicketChance: 0.1,
   finisher: 15,            // added to the last tile's points
   italianRestaurant: 50,   // v7.58: words ending in A, I or O (68% of hands can make one; was ending in AN, 0.4% of words, +100)
