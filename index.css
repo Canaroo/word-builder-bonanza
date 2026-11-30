@@ -2126,3 +2126,49 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-height: 760px) {
   [data-testid=board-game-night] .ev-art, [data-testid=board-game-night] .bgn-intro { display: none; }
 }
+
+/* 🐠 Fish Are Friends, Not Food (v8.6.0): the pond (FishPond in GambleCard.tsx). */
+.pond { background: linear-gradient(#2f6f86, #1f4e63 55%, #163848); box-shadow: inset 0 0 0 2px rgba(216,178,106,.55), inset 0 6px 18px rgba(0,0,0,.45); }
+.pond-lane { position: absolute; left: 0; right: 0; height: 2px; transform: translateY(-1px); background: rgba(255,255,255,.08); }
+.pond-lane-on { background: rgba(232,201,138,.35); }
+.pond-fish { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; gap: 1px;
+  min-width: 2.9rem; height: 1.9rem; padding: 0 .55rem 0 .7rem; border-radius: 45% 30% 30% 45%; background: #e3c99a; color: #2b1d0c;
+  box-shadow: inset 0 -2px 0 #a88a5a, 0 2px 4px rgba(0,0,0,.4); font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: 1.05rem; line-height: 1; pointer-events: none; }
+.pond-fish::before { content: ''; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); border-left: 11px solid #e3c99a; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+.pond-fish::after { content: ''; position: absolute; left: 7px; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: #2b1d0c; }
+.pond-fish-ltr { flex-direction: row; }
+.pond-fish:not(.pond-fish-ltr) { border-radius: 30% 45% 45% 30%; }
+.pond-fish:not(.pond-fish-ltr)::before { right: auto; left: -9px; border-left: 0; border-right: 11px solid #e3c99a; }
+.pond-fish:not(.pond-fish-ltr)::after { left: auto; right: 7px; }
+.pond-fish sub { font: 600 .55rem/1 'Poppins', system-ui, sans-serif; color: #6b5332; vertical-align: -2px; }
+.pond-gold { background: #f2c14e; box-shadow: inset 0 -2px 0 #b8892a, 0 0 10px rgba(242,193,78,.8); }
+.pond-gold.pond-fish-ltr::before { border-left-color: #f2c14e; }
+.pond-gold:not(.pond-fish-ltr)::before { border-right-color: #f2c14e; }
+.pond-puffer, .pond-boot { background: none; box-shadow: none; min-width: 0; padding: 0; font-size: 1.7rem; }
+.pond-puffer::before, .pond-puffer::after, .pond-boot::before, .pond-boot::after { display: none; }
+.pond-line { position: absolute; top: 0; width: 1px; background: rgba(255,255,255,.7); pointer-events: none; }
+.pond-hook { position: absolute; transform: translate(-50%, -20%); font-size: 1.5rem; line-height: 1; pointer-events: none; }
+.pond-tangled { animation: pond-shake .25s linear infinite; }
+@keyframes pond-shake { 50% { transform: translate(-46%, -20%) rotate(8deg); } }
+
+/* 🍝 Cloudy with a Chance of Letters (v8.6.0): the storm board (LetterRain in GambleCard.tsx). */
+.rain-sky { background: linear-gradient(#3a4a63, #24304a); box-shadow: inset 0 0 0 2px rgba(216,178,106,.55); }
+.rain-cell { position: relative; aspect-ratio: 1 / 1; border-radius: 6px; display: grid; place-items: center; user-select: none; touch-action: none; }
+.rain-empty { background: rgba(10,14,24,.45); box-shadow: inset 0 2px 4px rgba(0,0,0,.6); }
+.rain-lane { background: rgba(232,201,138,.12); }
+.rain-tile { background: #f6e7c1; color: #2b1d0c; font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: 1.15rem; line-height: 1; box-shadow: inset 0 -3px 0 #c9b28a, 0 2px 3px rgba(0,0,0,.5); }
+.rain-gold { background: #f2c14e; box-shadow: inset 0 -3px 0 #b8892a, 0 0 8px rgba(242,193,78,.8); }
+.rain-meatball { background: #e9b08a; }
+.rain-picked { background: #8fd18f; transform: translateY(-2px); }
+.rain-pts { position: absolute; right: 2px; bottom: 1px; font: 600 .5rem/1 'Poppins', system-ui, sans-serif; color: #6b5332; }
+.rain-badge { position: absolute; left: -2px; top: -4px; font-size: .7rem; }
+.rain-falling { position: absolute; z-index: 2; pointer-events: none; opacity: .95; }
+@media (max-height: 700px) {
+  [data-testid=fish-pond] { min-height: 9.5rem; }
+  .rain-tile { font-size: 1rem; }
+}
+@media (max-height: 700px) {
+  .ev:has([data-testid=fish-pond]) .ev-chips, .ev:has([data-testid=rain-board]) .ev-chips { display: none; }
+  [data-testid=fish-rules], [data-testid=rain-rules] { font-size: .9rem !important; line-height: 1.3 !important; }
+}
+@media (max-height: 700px) { .rain-cell { aspect-ratio: 1 / 0.86; } }
