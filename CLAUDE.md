@@ -1283,6 +1283,9 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   `shownFlair`) and the ID card's rarest three skip locked sheets. `rateNote` replaces the rate line for done-on-purpose
   flair. Browser-checked at 390x844 and 360x640: four tabs fit, Senior locked at 12 flair, Junior door, a Senior clue at 26.
   Tests in `flair.test.ts` (each rule with a near miss).
+- **Version 8.0.0 (the owner's call):** the locker (flair, Boss Bling, the four school years, the student ID) starts
+  Word Nerd 8. Same code as v7.112.0; only the version moved. Keep the usual rules from here: patch for fixes, minor for
+  features and content drops (8.1.0, 8.2.0...).
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
