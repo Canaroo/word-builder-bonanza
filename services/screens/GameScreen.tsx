@@ -546,17 +546,21 @@ const startBossRound = (gs: GameState, wordsBefore: number, logQueue?: EventLogE
         scoreChange: 0, cumulativeScore: scoreNow,
     } as EventLogEntry;
     if (logQueue) logQueue.push(startEntry); else gs.log = [...gs.log, startEntry];
-    const rules = `Rule: ${boss.description}\n\nLand ${bossHitsToWin(gs, boss)} hits in your next ${BOSS.words} words to win the Boss Badge: +${reward.points} points and +${reward.seconds}s. Words that break the rule still score; they just don't count as hits.`;
+    // v7.108.5 (the owner: the goal got lost in a block of text): the intro is its own card, the rule and the win
+    // condition up front, the taunt (and a grudge's memory of you) underneath. Rendered by BossIntroCard.
+    const hits = bossHitsToWin(gs, boss);
+    let taunt = boss.taunt;
+    let stakes: { multiplier: number; points: number } | undefined;
     if (grudge.streak > 0) {
         const words = gs.log.filter((e): e is WordLogEntry => e.type === 'word' && e.status === 'valid').map(e => e.word);
-        const taunt = grudgeTaunt(boss, grudge, { words, strikes: gs.strikes, level });
-        const stakes = grudgePays(gs) ? `\n\n⚔️ Settle the grudge: beat ${boss.name} and the badge points pay x${GRUDGE.multiplier} (+${reward.points * GRUDGE.multiplier}).` : '';
-        return { type: 'info', title: `${boss.icon} GRUDGE MATCH: ${boss.name}!`, content: `“${taunt}”\n\n${rules}${stakes}` };
+        taunt = grudgeTaunt(boss, grudge, { words, strikes: gs.strikes, level });
+        if (grudgePays(gs)) stakes = { multiplier: GRUDGE.multiplier, points: reward.points * GRUDGE.multiplier };
     }
     return {
-        type: 'info',
-        title: `${boss.icon} BOSS: ${boss.name}!`,
-        content: `“${boss.taunt}”\n\n${rules}`,
+        type: 'boss-intro',
+        title: `${grudge.streak > 0 ? 'GRUDGE MATCH' : 'BOSS'}: ${boss.name}`,
+        data: { icon: boss.icon, name: boss.name, rule: boss.rule, description: boss.description, hits, words: BOSS.words,
+            reward, taunt, level, grudge: grudge.streak > 0 ? grudge.streak : 0, stakes },
     };
 };
 
@@ -574,7 +578,7 @@ const levelUpModal = (wordsBefore: number, gs?: GameState): ModalContent | null 
  * stuck in the old round: v7.19.0's level-up card was, so a word whose only pop-up was a
  * level-up lost its word time, and Groundhog's Day saw a word "already played" and didn't fire.
  */
-export const POST_WORD_MODALS: NonNullable<ModalContent>['type'][] = ['blue-steel', 'milestone', 'easter-egg', 'minigame', 'word-bonus', 'powerplay-selection', 'charm-selection', 'super-hand', 'info', 'slot-machine', 'level-up', 'outcome', 'fork', 'scratch', 'bones', 'croc', 'greatest-hit', 'quack', 'video-store', 'genre-up'];
+export const POST_WORD_MODALS: NonNullable<ModalContent>['type'][] = ['blue-steel', 'milestone', 'easter-egg', 'minigame', 'word-bonus', 'powerplay-selection', 'charm-selection', 'super-hand', 'info', 'slot-machine', 'level-up', 'outcome', 'fork', 'scratch', 'bones', 'croc', 'greatest-hit', 'quack', 'video-store', 'genre-up', 'boss-intro'];
 
 /**
  * A chance PowerPlay's result (a roll, a coin flip, a random tile): a centered card that waits
