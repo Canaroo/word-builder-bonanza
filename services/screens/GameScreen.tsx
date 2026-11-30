@@ -424,6 +424,9 @@ const bonesModal = (gs: GameState, wordsBefore: number): ModalContent | null => 
  */
 const GATE_LIST = [['password', GATES.password], ['winners', GATES.winners], ['bonusStage', GATES.bonusStage], ['ladder', GATES.ladder], ['bigOne', GATES.bigOne]] as const;
 const GATE_NAMES = { password: 'the password challenge', winners: "the Winner's Circle", bonusStage: 'the bonus stage', ladder: 'the Word Ladder', bigOne: 'the Big One' } as const;
+/** v8.2.0: the words a boss hit flashes, in turn (comic-book sound effects). */
+export const BOSS_HIT_WORDS = ['POW!', 'BAM!', 'WHAM!', 'ZAP!', 'KAPOW!', 'HIT!'] as const;
+
 const openGates = (gs: GameState, modalQueue: ModalContent[], logQueue: EventLogEntry[], now: number): void => {
     for (const [kind, gate] of GATE_LIST) {
         if (gs.score >= gate.score && !(gs.gatesPassed ?? []).includes(gate.score)) {
@@ -5469,6 +5472,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           // Grudge Match: beating a boss that had got away before pays the badge points again.
           const grudgeBonus = outcome === 'won' && (bossRound.grudge ?? 0) > 0 && grudgePays(newState) ? bossRewardFor(bossRound.number).points * (GRUDGE.multiplier - 1) : 0;
           if (outcome === 'won') newState.bossesBeaten = (newState.bossesBeaten ?? 0) + 1;
+          // v8.2.0: a comic-book burst over the board: POW!/BAM!... on a hit, a gray MISS! on a dodge, K.O.! on the win.
+          newState.bossFx = outcome === 'won'
+              ? { kind: 'ko', word: 'K.O.!', line: `${boss.name} is down!`, at: now }
+              : hit
+                  ? { kind: 'hit', word: BOSS_HIT_WORDS[(hits - 1) % BOSS_HIT_WORDS.length], line: `HIT ${hits}/${need}`, at: now }
+                  : { kind: 'miss', word: 'MISS!', line: missWhy || `broke ${boss.rule}`, at: now };
           if (round) showMessage(hit ? `👊 HIT! ${hits}/${need} on ${boss.name}` : `💨 Dodged! ${missWhy ? missWhy.charAt(0).toUpperCase() + missWhy.slice(1) : boss.rule} · ${round.wordsLeft} left`, 1800);
           const reward = bossRewardFor(bossRound.number);
           if (outcome === 'won') {

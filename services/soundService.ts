@@ -202,6 +202,26 @@ export const soundService = {
         [0, 4, 7, 11, 14].forEach((n, k) => playNote(ctx, semi(n + 12, 659), now + k * 0.04, 0.25, 0.05, 'sine'));
     }),
 
+    /** v8.2.0: a boss hit: a low thump with a crack of noise on top. */
+    playPunch: (big = false) => playSound(ctx => {
+        const now = ctx.currentTime;
+        tock(ctx, now, big ? 70 : 95, big ? 0.35 : 0.22, 300, 0.9);
+        playWhiteNoise(ctx, now, big ? 0.14 : 0.08, big ? 0.16 : 0.1);
+        if (big) [0, 4, 7, 12].forEach((n, k) => playNote(ctx, semi(n, 392), now + 0.12 + k * 0.07, 0.18, 0.12, 'square'));
+    }),
+
+    /** v8.2.0: a boss dodge: an airy swish that falls away. */
+    playWhoosh: () => playSound(ctx => {
+        const now = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.type = 'triangle';
+        g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.12, now + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+        o.frequency.setValueAtTime(700, now); o.frequency.exponentialRampToValueAtTime(160, now + 0.3);
+        o.start(now); o.stop(now + 0.32);
+        playWhiteNoise(ctx, now, 0.22, 0.05);
+    }),
+
     playMilestone: () => playSound(ctx => {
         // A celebratory major arpeggio.
         const now = ctx.currentTime;
