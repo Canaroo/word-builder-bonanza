@@ -53,7 +53,7 @@ export const grudgeTaunt = (boss: Pick<Boss, 'id' | 'name'>, grudge: Grudge, run
   if (career.longestWord && career.longestWord.length >= 6) jabs.push(`${career.longestWord} is the longest word you've ever played. Bring something like that, or don't bother.`);
   if (career.highestLevel > 0 && run.level >= career.highestLevel) jabs.push(`Level ${run.level}: as far as you've ever been. The air gets thin up here.`);
   else if (career.highestLevel > run.level) jabs.push(`You've seen level ${career.highestLevel} before. Not today.`);
-  if (career.runs >= 10) jabs.push(`${career.runs} runs and I'm still not in your Badge Case${grudge.won > 0 ? ' twice' : ''}.`);
+  if (career.runs >= 10) jabs.push(`${career.runs} runs and I'm still not pinned to your jacket${grudge.won > 0 ? ' twice' : ''}.`);
   if (jabs.length === 0) jabs.push('This will be quick.');
   // The same boss on the same streak says the same thing; a new streak picks a new jab.
   let h = grudge.streak * 31 + grudge.faced * 7;

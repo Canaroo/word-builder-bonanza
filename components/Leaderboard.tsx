@@ -7,6 +7,8 @@ import { BadgeIcon, TitleText, StreakFlame, BossBadgeCount, ChampCount } from '.
 import { useDailyChamps } from '../services/dailyChamps';
 import IdCard from './IdCard';
 import IdCompare from './IdCompare';
+import LockerView from './Locker';
+import { entryLocker } from '../services/lockerData';
 import { idCardStats } from '../services/career';
 import { getProfile, currentStreak } from '../services/progression';
 import { currentPlayer } from '../services/players';
@@ -43,6 +45,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ data, isLoading, source = 'lo
   const [currentPage, setCurrentPage] = useState(0);
   const [viewing, setViewing] = useState<LeaderboardEntry | null>(null);
   const [comparing, setComparing] = useState(false);
+  const [visiting, setVisiting] = useState<LeaderboardEntry | null>(null);
   const openId = (entry: LeaderboardEntry | null) => { setViewing(entry); setComparing(false); };
   const me = () => {
     const profile = getProfile();
@@ -135,7 +138,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ data, isLoading, source = 'lo
                       : 'bg-crt-800/60'
                   } ${isOwnScore ? 'highlight-own-score' : ''}`}
                   >
-                  {/* Left: rank, badge, name, and streak / Boss Badges / title under the name. */}
+                  {/* Left: rank, badge, name, and streak / Boss Bling / title under the name. */}
                   <div className="flex items-center min-w-0 flex-1">
                     {recent ? (
                       // Recent board: when it was played, where the rank would be.
@@ -150,7 +153,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ data, isLoading, source = 'lo
                       <span className={`block font-rpg font-bold text-xl leading-tight uppercase tracking-wide truncate ${isFirst ? 'text-neon-yellow' : 'text-slate-100'}`}>
                         {entry.name}
                       </span>
-                      {/* Streak, Boss Badges and title share the second line, so the name always fits. */}
+                      {/* Streak, Boss Bling and title share the second line, so the name always fits. */}
                       {(entry.streak || entry.bosses || entry.title || winsFor(entry.name)) ? (
                         <span className="flex items-center gap-1.5 min-w-0 mt-0.5">
                           <ChampCount count={winsFor(entry.name)} className="text-sm shrink-0" />
@@ -204,6 +207,8 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ data, isLoading, source = 'lo
               bosses={viewing.bosses ?? 0}
               dailyWins={winsFor(viewing.name)}
               card={viewing.card}
+              flair={viewing.flair}
+              onLocker={viewing.flair || viewing.bling ? () => { soundService.playUIClick(); setVisiting(viewing); } : undefined}
               stamp={`THIS SCORE ${viewing.score.toLocaleString()}${viewing.date ? ` · ${formatDate(viewing.date).toUpperCase()}` : ''}`}
             />
             )}
@@ -213,9 +218,13 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ data, isLoading, source = 'lo
               {comparing ? '🪪 Back to their ID' : '⚖️ Compare with my ID'}
             </ArcadeButton>
           )}
+          {!viewing.flair && !viewing.bling && !comparing && (
+            <p className="text-sm text-slate-400 text-center max-w-sm">Locker not posted yet: this score is from before lockers. Their next score brings it.</p>
+          )}
           <ArcadeButton color="slate" variant="outline" className="w-full max-w-sm" onClick={() => { soundService.playUIClick(); openId(null); }}>Close</ArcadeButton>
         </div>
       )}
+      {visiting && <LockerView locker={entryLocker(visiting)} onClose={() => setVisiting(null)} />}
     </div>
   );
 };

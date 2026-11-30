@@ -688,7 +688,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                 return (
                     <EventCard theme="ice" kicker="ZOO · ZOO · ZOO · ZOO" title="Blue Steel" label="Blue Steel"
                         hero="😗" stat={{ value: `x${BLUE_STEEL.multiplier}`, label: 'next word' }}
-                        extra={<>{data?.badgeNew && <p className="text-neon-yellow">💙 Ridiculously Good-Looking badge earned!</p>}<p className="italic text-slate-400">"Really, really ridiculously good-looking."</p></>}
+                        extra={<>{data?.badgeNew && <p className="text-neon-yellow">💙 Ridiculously Good-Looking flair earned! It goes on your locker when the run ends.</p>}<p className="italic text-slate-400">"Really, really ridiculously good-looking."</p></>}
                         actions={<ArcadeButton color="yellow" size="lg" className="w-full" onClick={handleCloseModal}>Strike the pose</ArcadeButton>}>
                         <p>You played <strong>ZOO</strong> four times. Your <strong>next word</strong> scores <strong>x{BLUE_STEEL.multiplier}</strong> on everything it earns.</p>
                         <span className="small">Make it a big one. Once a run.</span>
@@ -700,7 +700,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     <EventCard theme="gold" kicker="QUA · QUA · QUA · QUACK!" title="Quack Attack!" label="Quack Attack"
                         hero={<div className="flex gap-1 text-6xl leading-none" aria-hidden="true">{[0, 1, 2, 3].map(i => <span key={i} className="inline-block animate-bounce" style={{ animationDelay: `${i * 0.12}s` }}>🦆</span>)}</div>}
                         stat={{ value: `x${QUACK_ATTACK.multiplier}`, label: `${QUACK_ATTACK.words} words` }}
-                        extra={<>{data?.badgeNew && <p className="text-neon-cyan">🦆 Quack Pack badge earned!</p>}<p className="italic text-slate-400">"Ducks fly together!"</p></>}
+                        extra={<>{data?.badgeNew && <p className="text-neon-cyan">🦆 Quack Pack flair earned! It goes on your locker when the run ends.</p>}<p className="italic text-slate-400">"Ducks fly together!"</p></>}
                         actions={<ArcadeButton color="yellow" size="lg" className="w-full" onClick={handleCloseModal}>Quack on</ArcadeButton>}>
                         <p>You played <strong>QUA</strong> four times. Your <strong>next {QUACK_ATTACK.words} words</strong> score <strong>x{QUACK_ATTACK.multiplier}</strong>, charm points too.</p>
                     </EventCard>

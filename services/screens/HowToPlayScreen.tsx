@@ -1,5 +1,6 @@
 import { Sec } from '../../components/Seconds';
 import React from 'react';
+import { FLAIR } from '../../data/flair';
 import { soundService } from '../soundService';
 import { VIDEO_STORE, GENRE_VALUES, COLLECTOR, SCRATCH, GAMEPLAY, CHARM_BONUS, CHARM_SLOTS, CHARM_UPGRADE, CHARM_LENGTH_BOOST, PRIZE_GROWTH, BOSS, CHARM_SET_BONUS, MYSTERY_TAPE, LAST_WORDS, FINAL_JEOPARDY, HEAD_START, SKILL_SHOT, GEM_TILES, HOLD_SLOT, GRUDGE, BONES, GATES, GREATEST_HITS , FRAGILE } from '../../config/gameplay';
 import { PHOENIX_DOWN } from '../../config/progression';
@@ -266,7 +267,22 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           <p>
             Every <Key>{BOSS.everyLevels}rd level</Key> a villain shows up with a rule (like <Key>no E</Key>) for your next{' '}
             <Key>{BOSS.words} words</Key>. Land <Key>{BOSS.hitsToWin} hits</Key> (words that follow the rule) to win their{' '}
-            <Key>Boss Badge</Key>, worth points and time (the toughest rules need fewer hits). Breaking the rule never costs you: the word still scores.
+            <Key>Boss Bling</Key>: points, time, and a pinback button for the denim jacket in your locker (the toughest rules need fewer hits). Breaking the rule never costs you: the word still scores.
+          </p>
+        </Section>
+
+        <Section title="Your Locker" icon="🔒" tone="text-neon-yellow">
+          <p>
+            Your locker shows off what you've done. <Key>Flair</Key> are {FLAIR.length} stickers you earn by playing, never by buying:{' '}
+            {FLAIR.filter(f => f.tier === 'easy').length} easy, {FLAIR.filter(f => f.tier === 'mid').length} mid and {FLAIR.filter(f => f.tier === 'hard').length} hard (holo foil).
+            They're checked when a run ends: anything new gets slapped onto your locker door.
+          </p>
+          <p>
+            Tap an empty spot on the door to see how to earn it. Hard flair only give a clue. Tap a sticker you have to <Key>wear it by your name</Key> in the badge spot.
+          </p>
+          <p>
+            Open the door for your <Key>Boss Bling</Key>: one button for every villain you've beaten, pinned to your jacket. Tap a name on the Top 50 to visit a friend's locker,
+            and share a picture of yours from <Key>🪪 Me → Visit locker</Key>.
           </p>
         </Section>
 
@@ -307,7 +323,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           <p>
             <Key>{GATES.bigOne.score.toLocaleString()}</Key> 💎 The Big One: the hand hides an 8-letter word. Find it in {GATES.bigOne.seconds}<Sec /> for{' '}
             <Key>+{GATES.bigOne.prizes[8].toLocaleString()}</Key> (7 letters +{GATES.bigOne.prizes[7].toLocaleString()}, 6 +{GATES.bigOne.prizes[6].toLocaleString()}).
-            Just getting there earns the <Key>💎 70K Club</Key> badge for good.
+            Just getting there earns the <Key>💎 70K Club</Key> flair for your locker.
           </p>
         </Section>
 

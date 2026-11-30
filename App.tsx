@@ -44,6 +44,9 @@ import type { StartOpen } from './services/screens/StartScreen';
 import { todaysRun, markScoredRunStarted, recordScoredRun, dailyCredits, type DailyRun } from './services/daily';
 import type { DailyResult } from './services/screens/GameOverScreen';
 import { recordCareerRun } from './services/career';
+import { settleRun, type BlingWin } from './services/flair';
+import { ensureFlairMigrated } from './services/lockerData';
+import { cachedWinsFor } from './services/dailyChamps';
 import { soundService } from './services/soundService';
 import { musicService } from './services/musicService';
 import { buyTrack, selectTrack } from './services/music';
@@ -103,6 +106,7 @@ const App: React.FC = () => {
   // The Daily Run being played (or just finished), and how the finished one went.
   const [dailyRun, setDailyRun] = useState<DailyRun | null>(null);
   const [lastDaily, setLastDaily] = useState<DailyResult | null>(null);
+  const [lastReveal, setLastReveal] = useState<{ flair: string[]; bling: BlingWin[] } | null>(null);
   const [isTimeLow, setIsTimeLow] = useState(false);
   const [isGoldenRound, setIsGoldenRound] = useState(false);
   const [isBossRound, setIsBossRound] = useState(false);
@@ -347,6 +351,10 @@ const App: React.FC = () => {
       upgrades: (gameState.charmUpgrades ?? []).length,
       ...runEndExtras(gameState as any),
     });
+    // v7.110.0: flair this run proved (plus anything waiting) and the Boss Bling it won, for the locker reveal.
+    // Settled before anything posts, so the posted locker includes it.
+    ensureFlairMigrated();
+    setLastReveal({ flair: settleRun(gameState, cachedWinsFor(currentPlayer().name)), bling: gameState.blingWon ?? [] });
     // A scored Daily Run posts to the day's board, then pays Credits (more for a top-10 finish).
     if (daily) {
       const run: DailyRun = { key: daily.key, number: daily.number, seed: daily.seed, practice: daily.practice };
@@ -641,6 +649,7 @@ const App: React.FC = () => {
             onGoToMenu={handleGoToMenu}
             daily={lastDaily}
             autoPost={autoPost}
+            reveal={lastReveal}
           />
         );
       case Screen.HowToPlay:

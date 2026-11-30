@@ -31,7 +31,7 @@ const BossIntroCard: React.FC<{ data: BossIntroData; onClose: () => void }> = ({
       <div className="flex flex-col gap-2 text-left">
         {d.stakes && (
           <p className="rounded-lg bg-[#3a1d0a] ring-1 ring-neon-yellow/60 px-3 py-2 text-[14px] leading-snug text-neon-yellow" data-testid="boss-stakes">
-            ⚔️ Settle the grudge: win and the badge pays x{d.stakes.multiplier}, <strong>+{d.stakes.points.toLocaleString()}</strong> points.
+            ⚔️ Settle the grudge: win and the Boss Bling pays x{d.stakes.multiplier}, <strong>+{d.stakes.points.toLocaleString()}</strong> points.
           </p>
         )}
         <p className="italic text-[14.5px] leading-snug text-slate-300 border-l-2 border-neon-red/60 pl-3" data-testid="boss-taunt">
@@ -46,7 +46,7 @@ const BossIntroCard: React.FC<{ data: BossIntroData; onClose: () => void }> = ({
     <div className="grid grid-cols-3 gap-1.5 mt-2.5" data-testid="boss-goal">
       <Box big={d.hits} small={d.hits === 1 ? 'hit to win' : 'hits to win'} tone="text-[#6a1414]" testId="boss-hits" />
       <Box big={d.words} small="words" />
-      <Box big={`+${d.reward.points.toLocaleString()}`} small={`badge +${d.reward.seconds} sec`} tone="text-[#1f5a2c]" />
+      <Box big={`+${d.reward.points.toLocaleString()}`} small={`bling +${d.reward.seconds} sec`} tone="text-[#1f5a2c]" />
     </div>
     <p className="text-[0.95rem] leading-snug mt-2 text-[#5d4a30]">A word that breaks the rule still scores. It just doesn't count as a hit.</p>
   </EventCard></div>

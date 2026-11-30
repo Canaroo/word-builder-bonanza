@@ -72,7 +72,7 @@ describe('cosmetics and shop', () => {
   test('at least 10 shop items, every one priced; streak items are never sold', () => {
     expect(SHOP_BADGES.length + SHOP_TITLES.length).toBeGreaterThanOrEqual(10);
     // Each cosmetic is bought, a streak reward, or earned in a run: exactly one.
-    COSMETICS.forEach(c => expect([c.cost, c.streakDay, c.earnedBy].filter(v => v !== undefined)).toHaveLength(1));
+    COSMETICS.forEach(c => expect([c.cost, c.streakDay].filter(v => v !== undefined)).toHaveLength(1));
   });
 
   test('every id passes the live leaderboard rules (docs/LEADERBOARD.md)', () => {
@@ -163,16 +163,12 @@ describe('daily missions', () => {
   });
 });
 
-describe('earned cosmetics (v7.49)', () => {
-  test('reaching 70,000 earns the 70K Club badge once, and wears it if no badge is worn', async () => {
-    const { earnCosmetic, getProfile } = await import('../progression');
-    const { GATES } = await import('../../config/gameplay');
+describe('the old run badges are flair (v7.110)', () => {
+  test('a profile wearing b_seventyKClub now wears the 70K Club flair', async () => {
+    const { getProfile } = await import('../progression');
     localStorage.clear();
-    expect(earnCosmetic(GATES.bigOne.badgeId)).toBe(true);
-    expect(getProfile().owned).toContain(GATES.bigOne.badgeId);
-    expect(getProfile().badge).toBe(GATES.bigOne.badgeId);
-    expect(earnCosmetic(GATES.bigOne.badgeId)).toBe(false);
-    // A shop badge can't be earned this way.
-    expect(earnCosmetic('b_joystick')).toBe(false);
+    localStorage.setItem('wordNerdProfile', JSON.stringify({ owned: ['b_seventyKClub'], badge: 'b_seventyKClub' }));
+    expect(getProfile().badge).toBe('f_seventyK');
+    expect(getProfile().owned).toEqual([]);
   });
 });

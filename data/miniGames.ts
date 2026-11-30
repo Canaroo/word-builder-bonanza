@@ -155,7 +155,7 @@ export const MINI_GAMES: Record<MiniGameId, MiniGameInfo> = {
   },
   bigOne: {
     name: 'The Big One', icon: '💎',
-    rules: `This hand hides an 8-letter word. You have ${G.bigOne.seconds} seconds: find the longest word you can. Reaching this gate earns the 💎 70K Club badge for good.`,
+    rules: `This hand hides an 8-letter word. You have ${G.bigOne.seconds} seconds: find the longest word you can. Reaching this gate earns the 💎 70K Club flair for your locker.`,
     prize: `8 letters +${G.bigOne.prizes[8].toLocaleString()} · 7 +${G.bigOne.prizes[7].toLocaleString()} · 6 +${G.bigOne.prizes[6].toLocaleString()}`,
   },
 };

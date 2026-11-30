@@ -1,3 +1,4 @@
+import { flairById } from '../../../data/flair';
 // @vitest-environment jsdom
 // Charm slots, PowerPlay keep-or-swap, and the PowerPlays/charms added or moved in v6.8.
 import { describe, test, expect, vi, afterEach } from 'vitest';
@@ -949,11 +950,9 @@ describe('Blue Steel (v7.57.0)', () => {
         expect(screenInitialState.gameState!.blueSteelDone).toBe(false);
         expect(POST_WORD_MODALS).toContain('blue-steel');
     });
-    test('the badge is a run reward, never sold', () => {
-        const badge = COSMETICS.find(c => c.id === BLUE_STEEL.badgeId)!;
-        expect(badge).toMatchObject({ kind: 'badge', icon: '💙', earnedBy: 'zoo' });
-        expect(badge.cost).toBeUndefined();
-        expect(badge.id).toMatch(/^b_[A-Za-z]+$/);
+    test('Ridiculously Good-Looking is flair now, never sold', () => {
+        expect(flairById(BLUE_STEEL.flairId)).toMatchObject({ icon: '💙', tier: 'mid' });
+        expect(COSMETICS.some(c => c.id === 'b_blueSteel')).toBe(false);
     });
 });
 
@@ -972,10 +971,9 @@ describe('Quack Attack (v7.54.0)', () => {
     test('once a run: every new run starts with it unused', () => {
         expect(screenInitialState.gameState!.quackDone).toBe(false);
     });
-    test('the Quack Pack badge is a run reward, never sold', () => {
-        const badge = COSMETICS.find(c => c.id === QUACK_ATTACK.badgeId)!;
-        expect(badge).toMatchObject({ kind: 'badge', icon: '🦆', earnedBy: 'quack' });
-        expect(badge.cost).toBeUndefined();
+    test('Quack Pack is flair now, never sold', () => {
+        expect(flairById(QUACK_ATTACK.flairId)).toMatchObject({ icon: '🦆', tier: 'mid' });
+        expect(COSMETICS.some(c => c.id === 'b_quackPack')).toBe(false);
     });
 });
 

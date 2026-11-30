@@ -93,6 +93,9 @@ export const loadDailyChamps = (force = false): Promise<Snapshot | null> => {
     return pending;
 };
 
+/** Daily wins for a name from the last loaded boards (0 before they load), for flair at the end of a run. */
+export const cachedWinsFor = (name?: string | null): number => (name ? snapshot?.wins[champKey(name)] ?? 0 : 0);
+
 /** The Daily Champ wins table for any screen; it fills in once the boards load. */
 export const useDailyChamps = () => {
     const [snap, setSnap] = useState<Snapshot | null>(snapshot);

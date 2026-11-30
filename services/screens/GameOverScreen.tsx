@@ -1,6 +1,10 @@
 
 import { Sec } from '../../components/Seconds';
 import React, { useState, useEffect, useMemo } from 'react';
+import LockerReveal from '../../components/LockerReveal';
+import MyLocker from '../../components/MyLocker';
+import { myLocker } from '../lockerData';
+import { markRevealed, type BlingWin } from '../flair';
 import { FinalGameState, WordLogEntry, TimeLedger } from '../../types';
 import { soundService } from '../soundService';
 import EventLogDisplay from '../../components/EventLogDisplay';
@@ -33,6 +37,8 @@ interface GameOverScreenProps {
   streak?: StreakUpdate | null;
   /** A Daily Run's result (v7.30): its board rank once posted, and the Credits it paid. */
   daily?: DailyResult | null;
+  /** v7.110.0: flair and Boss Bling to reveal in the locker (after any streak milestone card). */
+  reveal?: { flair: string[]; bling: BlingWin[] } | null;
 }
 
 export interface DailyResult {
@@ -130,8 +136,19 @@ const RunReviewBox: React.FC<{ gameState: GameOverScreenProps['gameState']; isNe
   );
 };
 
-const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, onPlayAgain, onSubmitScore, onGoToMenu, isNewBest = false, personalBest = 0, recap = null, streak = null, daily = null, autoPost = { status: 'none' } }) => {
+const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, onPlayAgain, onSubmitScore, onGoToMenu, isNewBest = false, personalBest = 0, recap = null, streak = null, daily = null, autoPost = { status: 'none' }, reveal = null }) => {
   const [showMilestones, setShowMilestones] = useState(() => (streak?.milestones.length ?? 0) > 0);
+  // v7.110.0: the locker reveal opens once the numbers have settled (and after a streak milestone card).
+  const hasReveal = !!reveal && (reveal.flair.length + reveal.bling.length) > 0;
+  const [revealState, setRevealState] = useState<'waiting' | 'open' | 'done'>(hasReveal ? 'waiting' : 'done');
+  const [lockerOpen, setLockerOpen] = useState(false);
+  const [revealLocker] = useState(() => (hasReveal ? myLocker() : null));
+  useEffect(() => {
+    if (revealState !== 'waiting' || showMilestones) return;
+    const t = setTimeout(() => setRevealState('open'), 1400);
+    return () => clearTimeout(t);
+  }, [revealState, showMilestones]);
+  const finishReveal = () => { if (reveal) markRevealed(reveal.flair); setRevealState('done'); };
   const next = streak ? nextMilestone(streak.count) : undefined;
   const [showWordLog, setShowWordLog] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
@@ -287,6 +304,12 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
         </div>
       )}
 
+      {revealState === 'open' && reveal && revealLocker && (
+        <LockerReveal locker={revealLocker} newFlair={reveal.flair} newBling={reveal.bling}
+          onDone={finishReveal} onOpenLocker={() => { finishReveal(); setLockerOpen(true); }} />
+      )}
+      {lockerOpen && <MyLocker onClose={() => setLockerOpen(false)} />}
+
       {/* Header */}
       <div className="flex-shrink-0 pt-2">
           <h1 className="font-display text-4xl min-[375px]:text-5xl whitespace-nowrap carved-title">GAME OVER</h1><span className="carved-rule" aria-hidden="true" />
@@ -297,6 +320,8 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
           ) : null}
           <div className={`font-osd leading-none text-neon-yellow drop-shadow-glow-yellow mt-2 tabular-nums ${gameState.score >= 100000 ? 'text-6xl' : 'text-7xl'}`}>{gameState.score.toLocaleString()}</div>
           <p className="osd-text text-lg text-neon-cyan/80">FINAL SCORE</p>
+          <button type="button" className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-crt-950/80 ring-1 ring-neon-yellow/60 px-3 py-1 osd-text text-base text-neon-yellow" data-testid="gameover-locker"
+            onClick={() => { soundService.playUIClick(); setLockerOpen(true); }}>🔒 MY LOCKER{hasReveal ? ` · ${reveal!.flair.length + reveal!.bling.length} NEW` : ''}</button>
           {daily && (
             <p className={`osd-text text-lg leading-tight mt-1 ${daily.run.practice ? 'text-slate-400' : 'text-neon-cyan'}`} aria-live="polite">
               📅 DAILY #{daily.run.number}{daily.run.practice

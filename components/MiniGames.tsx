@@ -1222,7 +1222,7 @@ const BigOne: React.FC<GameProps> = ({ finish, extra }) => {
   const end = (w: string) => {
     if (ended.current) return; ended.current = true;
     const pts = prizeFor(w.length);
-    finish({ points: pts, headline: w.length >= 8 ? `FOUND IT! +${pts.toLocaleString()}` : pts ? `${w}: +${pts.toLocaleString()}` : 'TIME!', detail: `The hidden word was ${deal.word}.${w ? ` Your longest: ${w} (${w.length} letters).` : ''}${extra?.badgeNew ? ' 💎 70K Club badge earned: it\'s in your Collection for good.' : ''}` });
+    finish({ points: pts, headline: w.length >= 8 ? `FOUND IT! +${pts.toLocaleString()}` : pts ? `${w}: +${pts.toLocaleString()}` : 'TIME!', detail: `The hidden word was ${deal.word}.${w ? ` Your longest: ${w} (${w.length} letters).` : ''}${extra?.badgeNew ? ' 💎 70K Club flair earned: it goes on your locker door when the run ends.' : ''}` });
   };
   useEffect(() => {
     let last = performance.now();
@@ -1246,7 +1246,7 @@ const BigOne: React.FC<GameProps> = ({ finish, extra }) => {
   };
   return (
     <>
-      {extra?.badgeNew && <p className="osd-text text-lg text-neon-cyan leading-tight">💎 70K CLUB BADGE EARNED!</p>}
+      {extra?.badgeNew && <p className="osd-text text-lg text-neon-cyan leading-tight">💎 70K CLUB FLAIR EARNED!</p>}
       <div className="w-full flex justify-between items-baseline"><span className="osd-text text-lg text-white">BEST: {best || '—'}</span><Secs ms={left} warnBelow={10000} /></div>
       <TimeBar ms={left} total={B.seconds * 1000} warnBelow={10000} />
       <WordPad tiles={tiles} busy={busy} flash={flash} onSubmit={submit} />

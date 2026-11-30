@@ -1125,7 +1125,7 @@ export const CHARMS_LIST: Charm[] = [
   {
     id: 'littleMac',
     name: 'Little Mac',
-    description: `Boss fights need ${BOSS.hitsToWin - CHARM_BONUS.littleMacHits} hits for the Boss Badge instead of ${BOSS.hitsToWin}.`,
+    description: `Boss fights need ${BOSS.hitsToWin - CHARM_BONUS.littleMacHits} hits for the Boss Bling instead of ${BOSS.hitsToWin}.`,
     flavorText: 'Join the Nintendo Fun Club today, Mac!',
     icon: '💚',
     subtheme: 'game',
