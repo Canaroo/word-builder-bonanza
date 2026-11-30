@@ -1840,3 +1840,6 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   box-shadow: 0 0 0 2px #2a1804, 0 0 0 5px #e6b54c, 0 0 0 6px #6b4512, 0 10px 22px rgba(0,0,0,.6), 0 0 22px rgba(255, 226, 122, .5); }
 .ev-medal .ev-level { font-size: clamp(2.4rem, 12vw, 3.2rem); }
 @media (max-height: 700px) { .ev-medal { width: 6.5rem; } .ev-medal .ev-level { font-size: 2.2rem; } }
+
+/* v7.108.5: the boss intro leads with the goal; on short phones the villain's picture steps aside so ⚔️ Fight! stays on screen. */
+@media (max-height: 760px) { .boss-intro-wrap .ev-art { display: none; } }

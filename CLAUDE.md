@@ -1146,6 +1146,16 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   more than 3 bubbles the row shrinks under 375 px (`bubbleCount`, `bubbleSize`) so it never runs under the clock (it did
   with 5 strikes before too). Measured at 390/360/320 px. Extra strikes earned stay for the run (`maxStrikesFor` reads
   `charmUses`), as before. Tests in `insertCoin.test.ts`.
+- **Boss intro leads with the goal (v7.108.5, the owner: the stipulations got lost in a block of text; keep the grudge
+  stats).** The intro was a plain `info` card: taunt, rule and win condition in one paragraph. It's its own card now
+  (`boss-intro` modal, `components/BossIntroCard.tsx`, built in `startBossRound`; in `POST_WORD_MODALS`): a red event
+  card, kicker "Boss fight · Level N" / "⚔️ Grudge match · Level N", the villain's name, then parchment that reads "TO BEAT
+  X", the rule as a big headline (`boss-rule`, e.g. NO REPEATS), its one-line description, three boxes (`boss-goal`: hits
+  to win · words · +badge points and seconds) and "A word that breaks the rule still scores. It just doesn't count as a
+  hit." Under it: the grudge stakes in gold (`boss-stakes`, "win and the badge pays x2, +400 points") and the taunt as
+  a quote (`boss-taunt`; for a grudge match, the line built from the player's own numbers). Button "⚔️ Fight!"
+  (`boss-fight`). Under 760 px tall the villain's picture hides so the button stays on screen. Browser-checked at 390x844
+  (boss and grudge) and 360x640 (grudge, button on screen).
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

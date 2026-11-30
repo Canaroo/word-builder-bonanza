@@ -13,6 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ArcadeButton, { NamedLabel } from '../../components/ArcadeButton';
 import ShuffleButton from '../../components/ShuffleButton';
 import BonusReveal from '../../components/BonusReveal';
+import BossIntroCard from '../../components/BossIntroCard';
 import SlotMachine from '../../components/SlotMachine';
 import { PowerPlayOffer, CharmOffer, SetNote } from '../../components/OfferModals';
 import { PRIZE_POWER_PLAY_IDS, POWER_PLAYS_LIST } from '../../data/powerPlays';
@@ -51,7 +52,7 @@ import { POWER_PLAY_VALUES, POWER_WORD_EFFECTS } from '../../config/gameplay';
 import { canLightPowerWord } from '../powerWordHint';
 
 export type ModalContent = {
-  type: 'milestone' | 'blue-steel' | 'charm-selection' | 'powerplay-selection' | 'word-log' | 'info' | 'powerplay-activation' | 'word-bonus' | 'charm-activation' | 'buff-info' | 'easter-egg' | 'super-hand' | 'save-confirmation' | 'game-over-summary' | 'milestone-info' | 'event-log' | 'slot-machine' | 'level-up' | 'outcome' | 'gamble' | 'minigame' | 'continue-offer' | 'last-words' | 'fork' | 'scratch' | 'bones' | 'skill-intro' | 'gem-intro' | 'croc' | 'greatest-hit' | 'quack' | 'triforce' | 'gear' | 'heads-up' | 'video-store' | 'static-tile' | 'genre-up';
+  type: 'milestone' | 'blue-steel' | 'charm-selection' | 'powerplay-selection' | 'word-log' | 'info' | 'powerplay-activation' | 'word-bonus' | 'charm-activation' | 'buff-info' | 'easter-egg' | 'super-hand' | 'save-confirmation' | 'game-over-summary' | 'milestone-info' | 'event-log' | 'slot-machine' | 'level-up' | 'outcome' | 'gamble' | 'minigame' | 'continue-offer' | 'last-words' | 'fork' | 'scratch' | 'bones' | 'skill-intro' | 'gem-intro' | 'croc' | 'greatest-hit' | 'quack' | 'triforce' | 'gear' | 'heads-up' | 'video-store' | 'static-tile' | 'genre-up' | 'boss-intro';
   title: string;
   content?: React.ReactNode;
   data?: any;
@@ -750,6 +751,9 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     onDone={r => handleLastWords?.(r)} />;
 
             case 'heads-up':
+            case 'boss-intro':
+                return <BossIntroCard data={data} onClose={handleCloseModal} />;
+
             case 'genre-up':
                 // v7.91.0: a "look here" card for the power word hint; OK flashes the notice. v7.96.5: the board behind is
                 // fully dark, so the tiles can't be read while it says a power word is hiding in them. v7.105.0: an event card.
