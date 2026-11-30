@@ -1105,13 +1105,13 @@ export const WordPad: React.FC<{ tiles: Tile[]; disabled?: boolean; onSubmit: (w
   const word = picked.map(i => tiles[i].letter).join('');
   return (
     <>
-      <div className="w-full min-h-[3rem] rounded-lg bg-crt-950 ring-1 ring-white/15 flex items-center justify-center px-2 font-tile font-extrabold text-2xl tracking-widest text-white">{word || <span className="text-slate-600 text-base font-sans font-normal">Tap tiles to build a word</span>}</div>
-      <p className="osd-text text-lg text-neon-yellow min-h-[1.5rem]" aria-live="polite">{busy ? 'Checking…' : flash ?? ''}</p>
+      <div className="wp-word w-full min-h-[3rem] rounded-lg bg-crt-950 ring-1 ring-white/15 flex items-center justify-center px-2 font-tile font-extrabold text-2xl tracking-widest text-white">{word || <span className="text-slate-600 text-base font-sans font-normal">Tap tiles to build a word</span>}</div>
+      <p className="wp-flash osd-text text-lg text-neon-yellow min-h-[1.5rem]" aria-live="polite">{busy ? 'Checking…' : flash ?? ''}</p>
       <div className="grid grid-cols-5 gap-1.5 w-full">
         {tiles.map((t, i) => (
           <button key={t.id} type="button" disabled={disabled} onPointerDown={e => { e.preventDefault(); if (disabled) return; tick(); setPicked(p => (p.includes(i) ? p.filter(x => x !== i) : [...p, i])); }}
             aria-label={`Tile ${t.letter} with ${t.points} points`}
-            className={`relative aspect-square rounded-lg grid place-items-center font-tile font-extrabold text-2xl tile-3d select-none touch-none ${picked.includes(i) ? 'bg-neon-yellow text-crt-900 -translate-y-1' : 'bg-[#f6e7c1] text-crt-900'}`}>
+            className={`wp-tile relative aspect-square rounded-lg grid place-items-center font-tile font-extrabold text-2xl tile-3d select-none touch-none ${picked.includes(i) ? 'bg-neon-yellow text-crt-900 -translate-y-1' : 'bg-[#f6e7c1] text-crt-900'}`}>
             {t.letter}<span className="absolute bottom-0.5 right-1 font-osd text-xs">{t.points}</span>
           </button>
         ))}
@@ -1975,7 +1975,7 @@ const Winners: React.FC<GameProps> = ({ finish }) => {
       <div className="flex flex-col items-center gap-1 w-full" data-testid="winners-pyramid" aria-label={`Clue ${Math.min(s.idx + 1, W.rungs.length)} of ${W.rungs.length}`}>
         {[...W.rungs.keys()].reverse().map(i => (
           <div key={i} style={{ width: `${45 + (W.rungs.length - 1 - i) * 18}%` }}
-            className={`rounded-md py-1 text-center font-display text-sm ${s.solved[i] === true ? 'bg-neon-green text-crt-900' : s.solved[i] === false ? 'bg-crt-950 text-slate-500 ring-1 ring-white/10 line-through' : i === s.idx ? 'bg-neon-yellow text-crt-900 animate-pulse' : 'bg-crt-950 text-slate-400 ring-1 ring-white/15'}`}>
+            className={`wc-rung rounded-md py-1 text-center font-display text-sm ${s.solved[i] === true ? 'bg-neon-green text-crt-900' : s.solved[i] === false ? 'bg-crt-950 text-slate-500 ring-1 ring-white/10 line-through' : i === s.idx ? 'bg-neon-yellow text-crt-900 animate-pulse' : 'bg-crt-950 text-slate-400 ring-1 ring-white/15'}`}>
             {i === W.rungs.length - 1 ? '🔺 ' : ''}+{W.rungs[i]}
           </div>
         ))}

@@ -1391,6 +1391,15 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   the Lucky Charms box and the Wildcard clip frame are copper instead of neon pink/purple. Known, not neon: at 360x640
   Hollywood Squares and Winner's Circle are taller than the screen and scroll inside the card (the frame's bottom corners
   sit over the buttons while scrolled).
+- **Hollywood Squares and Winner's Circle fit short phones (v8.4.5, the owner's ask).** At 360x640 both were taller
+  than the screen and scrolled inside the card (the frame's corners sat over the buttons). Under 700 px tall (CSS at the end
+  of `index.css`, scoped with `.ev:has([data-testid=squares-board])` / `.ev:has([data-testid=winners-clue])`): a smaller
+  header (kicker .62rem, title 1.3rem, no rule), tighter gaps; Hollywood Squares shows a one-line rules strip
+  (`sq-rules-short`: "9 WORDS · 60 SEC · +60 A SQUARE · +50 A LINE") instead of the paragraph (`sq-rules`), and its
+  squares (`sq-square`, `sq-label`) are 2.5rem tall with 11.5px labels; Winner's Circle's pyramid rungs (`wc-rung`) and
+  clue are slimmer; the shared `WordPad` (hooks `wp-word`, `wp-flash`, `wp-tile`) uses 2.6rem tiles in these two cards
+  only. Measured at 360x640: no scrolling, SUBMIT at 539 px (Squares) and 525 px (Winner's Circle); 390x844 unchanged
+  (SUBMIT at 769 / 699).
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
