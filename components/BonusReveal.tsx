@@ -5,7 +5,7 @@ import { EasterEgg } from '../types';
 import { getBonusMedia, BonusMedia } from '../data/bonusMedia';
 import ArcadeButton from './ArcadeButton';
 import { powerWordInfo } from '../services/rules';
-import { EventFrame } from './EventCard';
+import { EventFrame, EvSparks, CountUp } from './EventCard';
 
 interface BonusRevealProps {
   /** triggerScore: the score that matched, for score-number bonuses. */
@@ -24,7 +24,7 @@ const PlayedWord: React.FC<{ word: string }> = ({ word }) => (
     <div className="osd-text text-sm leading-none tracking-widest text-slate-500">YOU PLAYED</div>
     <div className="flex gap-1" aria-label={`You played ${word}`}>
       {word.split('').map((ch, i) => (
-        <span key={i} className="tile-3d w-9 h-10 rounded-md grid place-items-center font-tile font-extrabold text-2xl bg-gradient-to-b from-[#fff4d6] to-[#f5d48a] text-crt-900" aria-hidden="true">
+        <span key={i} style={{ ['--i' as string]: i }} className="ev-flip tile-3d w-9 h-10 rounded-md grid place-items-center font-tile font-extrabold text-2xl bg-gradient-to-b from-[#fff4d6] to-[#f5d48a] text-crt-900" aria-hidden="true">
           {ch}
         </span>
       ))}
@@ -59,7 +59,7 @@ export const splitName = (name: string) => {
 };
 
 const VhsCover: React.FC<{ icon: string; title: string; source?: string }> = ({ icon, title, source }) => (
-  <div className="relative mx-auto w-48 h-64 rounded-md bg-crt-950 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.6)] border border-black">
+  <div className="bonus-vhs relative mx-auto w-48 h-64 rounded-md bg-crt-950 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.6)] border border-black">
     {/* Printed sleeve */}
     <div className="relative h-full rounded-sm overflow-hidden bg-gradient-to-br from-neon-pink via-neon-purple to-crt-800 flex flex-col">
       <div className="flex justify-between items-center px-2 pt-1.5 osd-text text-white text-lg leading-none">
@@ -78,13 +78,13 @@ const VhsCover: React.FC<{ icon: string; title: string; source?: string }> = ({ 
 );
 
 const Cartridge: React.FC<{ icon: string; title: string; source?: string }> = ({ icon, title, source }) => (
-  <div className="relative mx-auto w-52 h-56 rounded-t-xl rounded-b-md bg-gradient-to-b from-slate-400 to-slate-500 p-3 pt-6 shadow-[0_12px_30px_rgba(0,0,0,0.6)] border-b-8 border-slate-600">
+  <div className="bonus-cart relative mx-auto w-52 h-56 rounded-t-xl rounded-b-md bg-gradient-to-b from-slate-400 to-slate-500 p-3 pt-6 shadow-[0_12px_30px_rgba(0,0,0,0.6)] border-b-8 border-slate-600">
     {/* Grip ridges */}
     <div className="absolute top-1.5 left-1/2 -translate-x-1/2 flex gap-1">
       {Array.from({ length: 9 }).map((_, i) => <span key={i} className="w-1.5 h-3 rounded-sm bg-slate-600/70" />)}
     </div>
     {/* Label */}
-    <div className="relative h-full rounded-md overflow-hidden border-4 border-slate-700 bg-gradient-to-br from-neon-cyan via-[#3a7bff] to-neon-purple flex flex-col">
+    <div className="bonus-cart-label relative h-full rounded-md overflow-hidden border-4 border-slate-700 bg-gradient-to-br from-neon-cyan via-[#3a7bff] to-neon-purple flex flex-col">
       <div className="flex-1 flex items-center justify-center text-6xl">{icon}</div>
       <div className="bg-crt-950/85 px-2 py-1.5 text-center">
         <div className="font-display text-white text-sm leading-tight break-words">{title}</div>
@@ -95,7 +95,7 @@ const Cartridge: React.FC<{ icon: string; title: string; source?: string }> = ({
 );
 
 const Disc: React.FC<{ icon: string; title: string; source?: string }> = ({ icon, title, source }) => (
-  <div className="mx-auto w-56 flex flex-col items-center gap-3">
+  <div className="bonus-disc mx-auto w-56 flex flex-col items-center gap-3">
     <div
       className="cd-spin relative w-44 h-44 rounded-full shadow-[0_12px_30px_rgba(0,0,0,0.6)] flex items-center justify-center"
       style={{ background: 'conic-gradient(from 0deg, #d9d9e8, #ff3ea5, #ffd23f, #3dff8c, #22e4ff, #b45cff, #d9d9e8)' }}
@@ -159,20 +159,21 @@ const BonusReveal: React.FC<BonusRevealProps> = ({ egg, onClose }) => {
   // (a secret), the tape, cartridge or disc in the art window with the prize on a plaque, the word and the clue on
   // parchment, and Continue at the foot.
   return (
-    <EventFrame theme="pink" kicker={media === 'arcade' ? 'Secret found' : `${MEDIA_LABEL[media]} · Secret found`} title={title} label={`Bonus: ${title}`} testId="bonus-reveal">
+    <EventFrame motion theme="pink" kicker={media === 'arcade' ? 'Secret found' : `${MEDIA_LABEL[media]} · Secret found`} title={title} label={`Bonus: ${title}`} testId="bonus-reveal">
       {egg.firstFind && (
-        <p className="tab-on rounded-full px-3 py-1 text-[13px] font-bold tracking-wider" data-testid="bonus-new">
+        <p className="ev-ribbon tab-on rounded-full px-3 py-1 text-[13px] font-bold tracking-wider" data-testid="bonus-new">
           ★ NEW FOR YOUR COLLECTION{egg.collection ? ` · ${egg.collection.found}/${egg.collection.total}` : ''}
         </p>
       )}
       <div className={`ev-art ev-grow ev-scene-pink ${stat ? '' : 'pb-2'}`}>
+        <EvSparks burst={media === 'arcade'} />
         <div className="bonus-art-item">
           {media === 'vhs' && <VhsCover {...props} />}
           {media === 'cartridge' && <Cartridge {...props} />}
           {media === 'cd' && <Disc {...props} />}
           {media === 'arcade' && <span className="ev-hero" aria-hidden="true">{icon}</span>}
         </div>
-        {stat && <div className="ev-stat" data-testid="bonus-stat"><b>{stat.value}</b><span>{stat.label}</span></div>}
+        {stat && <div className="ev-stat" data-testid="bonus-stat"><b><CountUp value={stat.value} /></b><span>{stat.label}</span></div>}
       </div>
       <div className="ev-body parchment-panel flex flex-col items-center gap-2.5">
         {egg.word && <PlayedWord word={egg.word} />}
@@ -180,7 +181,7 @@ const BonusReveal: React.FC<BonusRevealProps> = ({ egg, onClose }) => {
         <p className="pc-flavor text-[1.15rem] leading-snug">{egg.reward.message}</p>
       </div>
       {egg.reward.effect && <PowerWordPanel effect={egg.reward.effect} />}
-      <ArcadeButton color="yellow" size="lg" className="w-full mt-auto" onClick={onClose} autoFocus>
+      <ArcadeButton color="yellow" size="lg" className="ev-wake w-full mt-auto" onClick={onClose} autoFocus>
         {points ? <>▶ Collect +{points.toLocaleString()}</> : '▶ Continue'}
       </ArcadeButton>
     </EventFrame>

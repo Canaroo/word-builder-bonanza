@@ -1102,6 +1102,21 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   "N CHARMS TO LOOT" on the plaque; the charms are listed by name under the rules. The 👻 left the title (the carved
   gradient turned it into a gold blob). Under 700 px tall the dirt and glints hide. Browser-checked at 390x844 and
   360x640: Pop Idol Audition, Squid Game, The GOAT and a Bones intro.
+- **Card motion (v7.108.0, the owner's picks: lively, every pop-up card, the media acts it out; the approved mockup is
+  the "Word Nerd Card Motion" artifact).** The card redesigns had dropped the old tape-insert, blink and glow effects.
+  One motion kit now lives in `index.css` ("v7.108.0: card motion", all inside `prefers-reduced-motion: no-preference`)
+  plus `CountUp` and `EvSparks` in `components/EventCard.tsx`. Entrances finish inside the 1 s tap guard: the art
+  fades up (0.12 s), the plaque stamps down (0.62 s) and its number counts up (`CountUp`, "+1,000", "−300"), the
+  parchment rises (0.7 s), word tiles flip in 70 ms apart (`.ev-flip`), the main button wakes at 0.9 s and breathes
+  (`.ev-wake`, or the first button in `.ev-foot`, or the last in `.ev-content`). Then only slow loops: the gold and pink
+  sunbursts turn once every 40 s (`@property --ev-turn`), frost/stars/pond twinkle, teal and bronze patterns drift,
+  red embers rise, sparkles drift up (`EvSparks`, a burst on gold/green cards and arcade secrets), a shine crosses the
+  plaque every 5 s, big emoji bob. Secrets act out their media: the VHS slides in and flickers (`.bonus-vhs`), the
+  cartridge drops and powers on (`.bonus-cart`, `.bonus-cart-label`), the disc spins up (`.bonus-disc`). `.ev-motion`
+  (EventCard always; `EventFrame motion` on secrets, level-up, Bones) marks reading cards; game cards get only the art
+  fade and the plaque stamp so nothing moves under timing taps. **The level number sits on a dark, brass-rimmed
+  medallion** (`.ev-medal`, `level-medal`; the owner: it was hard to read on the bright sunburst). Browser-checked at
+  390x844: Squid Game mid-entrance and settled (+1,000 counted), Pop Idol, a level-up card.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

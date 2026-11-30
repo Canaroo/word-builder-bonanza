@@ -1771,3 +1771,72 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @keyframes bones-glint { 0%, 100% { filter: drop-shadow(0 0 2px rgba(255,226,160,.3)); opacity: .75; } 50% { filter: drop-shadow(0 0 10px rgba(255,226,160,1)); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bones-ghost, .bones-glint { animation: none; } }
 @media (max-height: 700px) { .bones-dirt, .bones-glint { display: none; } .bones-grave { font-size: 3.6rem; } .bones-ghost { font-size: 1.8rem; top: 8%; } }
+
+/* ---------- v7.108.0: card motion (the owner's picks: lively, every pop-up card; mockup "Word Nerd Card Motion") ----------
+   Entrances finish inside the 1 s tap guard (ModalTapGuard); after that only slow idle loops run. All of it stops with
+   reduced motion. `.ev-motion` marks the reading cards (EventCard, secrets, level-up, Bones, outcomes); game cards keep
+   only the art fade and the plaque stamp, so nothing moves under a player's timing taps. */
+@property --ev-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes ev-art-in { from { opacity: 0; filter: brightness(2); } to { opacity: 1; filter: none; } }
+@keyframes ev-turn { to { --ev-turn: 360deg; } }
+@keyframes ev-twinkle { from { opacity: .25; } to { opacity: .75; } }
+@keyframes ev-drift-x { to { background-position: 46px 0, -46px 0; } }
+@keyframes ev-embers { to { background-position: 0 -120px; } }
+@keyframes ev-stamp { 0% { opacity: 0; scale: 1.6; rotate: -4deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+@keyframes ev-shine { 0%, 70% { translate: -120% 0; } 90%, 100% { translate: 120% 0; } }
+@keyframes ev-rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes ev-breathe { 50% { filter: drop-shadow(0 0 10px rgba(255, 213, 122, .8)); } }
+@keyframes ev-pop { from { scale: 0; rotate: -20deg; } to { scale: 1; rotate: 0deg; } }
+@keyframes ev-bob { 50% { translate: 0 -6px; } }
+@keyframes ev-flip { from { transform: rotateX(-95deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ev-drift-up { 0% { opacity: 0; translate: 0 0; } 15% { opacity: .9; } 100% { opacity: 0; translate: var(--x) -150px; } }
+@keyframes ev-burst { 0% { opacity: 1; translate: 0 0; scale: 1; } 100% { opacity: 0; translate: var(--x) var(--y); scale: .3; } }
+@keyframes ev-medal-glow { 50% { box-shadow: 0 0 0 2px #2a1804, 0 0 0 5px #e6b54c, 0 0 0 6px #6b4512, 0 10px 22px rgba(0,0,0,.6), 0 0 34px rgba(255, 226, 122, .9); } }
+@keyframes ev-vhs-in { from { translate: 140% 0; rotate: 8deg; } to { translate: 0 0; rotate: 0deg; } }
+@keyframes ev-flick { 50% { filter: brightness(1.6) hue-rotate(25deg); } }
+@keyframes ev-drop { from { translate: 0 -160%; } to { translate: 0 0; } }
+@keyframes ev-power { 0% { filter: brightness(.2) saturate(0); } 40% { filter: brightness(1.8); } 70% { filter: brightness(.6); } 100% { filter: none; } }
+@keyframes ev-disc-in { from { opacity: 0; scale: .5; rotate: -900deg; } to { opacity: 1; scale: 1; rotate: 0deg; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The art window fades up; its scene keeps moving slowly. */
+  .ev-art { animation: ev-art-in .35s .12s ease-out both; }
+  .ev-art.ev-scene-gold { background: repeating-conic-gradient(from var(--ev-turn) at 50% 50%, #ffcf4a 0 9deg, #c98a1a 9deg 18deg);
+    animation: ev-art-in .35s .12s ease-out both, ev-turn 40s linear infinite; }
+  .ev-scene-pink::before { background: repeating-conic-gradient(from var(--ev-turn) at 50% 45%, #fff 0 3deg, transparent 3deg 20deg); animation: ev-turn 40s linear infinite; }
+  .ev-scene-gold::before, .ev-scene-ice::before, .ev-scene-arcane::before, .ev-scene-green::before { animation: ev-twinkle 3.2s ease-in-out infinite alternate; }
+  .ev-scene-teal::before, .ev-scene-bronze::before { animation: ev-drift-x 9s linear infinite; }
+  .ev-scene-red::before { animation: ev-embers 6s linear infinite; }
+  /* The plaque stamps down (CountUp counts its number), then a shine crosses it every few seconds. */
+  .ev-stat { overflow: hidden; animation: ev-stamp .38s .62s cubic-bezier(.3, 1.5, .5, 1) both; }
+  .ev-stat::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 240, 200, .5) 50%, transparent 65%); translate: -120% 0; animation: ev-shine 5s 1.6s ease-in-out infinite; }
+  .ev-ribbon { position: relative; overflow: hidden; }
+  .ev-ribbon::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .8) 50%, transparent 65%); translate: -120% 0; animation: ev-shine 5s 1.6s ease-in-out infinite; }
+  /* Reading cards: the parchment rises, a big emoji pops then bobs, word tiles flip in, the main button wakes and breathes. */
+  .ev-motion .ev-body { animation: ev-rise .35s .7s ease-out both; }
+  .ev-motion .ev-hero { animation: ev-pop .5s .25s cubic-bezier(.2, .9, .3, 1.4) both, ev-bob 3.2s 1.2s ease-in-out infinite; }
+  .ev-flip { animation: ev-flip .4s both; animation-delay: calc(.78s + var(--i, 0) * 70ms); }
+  .ev-motion .ev-foot > button.arcade-btn:first-child, .ev-motion .ev-content > button.arcade-btn:last-child, .ev-wake {
+    animation: ev-rise .3s .9s ease-out both, ev-breathe 2.4s 1.4s ease-in-out infinite; }
+  .ev-motion .ev-medal { animation: ev-pop .55s .25s cubic-bezier(.2, .9, .3, 1.4) both, ev-medal-glow 2.6s 1.2s ease-in-out infinite; }
+  /* Secrets: the media acts it out. */
+  .bonus-vhs { animation: ev-vhs-in .55s .22s cubic-bezier(.2, .9, .3, 1.15) both, ev-flick .3s .77s steps(2) 2; }
+  .bonus-cart { animation: ev-drop .5s .22s cubic-bezier(.3, 1.4, .5, 1) both; }
+  .bonus-cart-label { animation: ev-power .5s .7s steps(3) both; }
+  .bonus-disc { animation: ev-disc-in .9s .2s cubic-bezier(.1, .7, .3, 1) both; }
+  /* Sparkles: a few drift up out of the art; a burst on wins and arcade secrets. */
+  .ev-spark.ev-drift { animation: ev-drift-up 4.5s linear infinite; animation-delay: calc(1.2s + var(--i) * .75s); }
+  .ev-spark.ev-burst { animation: ev-burst .7s .45s ease-out both; }
+}
+.ev-sparks { position: absolute !important; inset: 0; z-index: 1; pointer-events: none; }
+.ev-spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; opacity: 0; bottom: 30%;
+  background: #fff6d0; box-shadow: 0 0 8px 2px color-mix(in srgb, var(--m1) 80%, white); }
+.ev-spark.ev-burst { left: calc(50% - 3px); bottom: 50%; }
+@media (prefers-reduced-motion: reduce) { .ev-sparks { display: none; } }
+
+/* v7.108.0 (the owner: the level number was hard to read on the bright sunburst): it sits on a dark, brass-rimmed medallion. */
+.ev-medal { display: grid; place-items: center; width: clamp(7.5rem, 36vw, 9.5rem); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #4a2e14, #1c1108 70%);
+  box-shadow: 0 0 0 2px #2a1804, 0 0 0 5px #e6b54c, 0 0 0 6px #6b4512, 0 10px 22px rgba(0,0,0,.6), 0 0 22px rgba(255, 226, 122, .5); }
+.ev-medal .ev-level { font-size: clamp(2.4rem, 12vw, 3.2rem); }
+@media (max-height: 700px) { .ev-medal { width: 6.5rem; } .ev-medal .ev-level { font-size: 2.2rem; } }
