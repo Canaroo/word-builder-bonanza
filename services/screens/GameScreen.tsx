@@ -798,7 +798,7 @@ export const wearFragile = (gs: GameState): { gameState: GameState; card: ModalC
 
 /** The game reducer, plus the time ledger: clock gains from shuffles and power-ups are recorded by source. */
 export function gameReducer(state: GameScreenState, action: GameAction): GameScreenState {
-    const next = payFinalFrontier(state, trackFlair(state, action, shatterFragile(state, payTapeUse(state, payBackpack(state, logPowerPlayUse(state, baseGameReducer(state, action), action), action), action), action)));
+    const next = payLTrain(state, payFinalFrontier(state, trackFlair(state, action, shatterFragile(state, payTapeUse(state, payBackpack(state, logPowerPlayUse(state, baseGameReducer(state, action), action), action), action), action))));
     const source = TIME_GAIN_SOURCE[action.type];
     const gained = next.time - state.time;
     if (!source || gained <= 0 || !next.gameState || state.gameState?.roundType === 'golden' || next.gameState.roundType === 'golden') return next;
@@ -963,6 +963,42 @@ export function payFinalFrontier(state: GameScreenState, next: GameScreenState):
                 scoreChange: 0, cumulativeScore: gs.score,
             } as EventLogEntry],
             ...(note ? { lastPowerPlayResult: prev && prev !== state.gameState?.lastPowerPlayResult ? { message: `${prev.message} ${note}`, scoreChange: prev.scoreChange } : { message: note, scoreChange: 0 } } : {}),
+        },
+    };
+}
+
+/**
+ * L Train Shuffle (v8.0.2, the owner's ask to check it): every valid word with both an L and a T earns a free shuffle,
+ * up to CHARM_BONUS.maxBankedShuffles. The cap was 2 while a run starts with 3 shuffles, so it did nothing until two
+ * were spent; and a Golden word (its own branch) never counted. It now reads every valid word the action logged,
+ * Golden or not, and logs each shuffle, or that the bank was full.
+ */
+export function payLTrain(state: GameScreenState, next: GameScreenState): GameScreenState {
+    const gs = next.gameState, before = state.gameState;
+    if (!gs || !before || next === state || gs.log.length <= before.log.length) return next;
+    const charm = gs.activeCharms.find(c => c.id === 'lTrainShuffle');
+    if (!charm) return next;
+    const words = gs.log.slice(before.log.length).filter(e => e.type === 'word' && e.status === 'valid' && /L/i.test(e.word) && /T/i.test(e.word)) as { word: string }[];
+    if (!words.length) return next;
+    let shuffleCount = gs.shuffleCount;
+    const entries: EventLogEntry[] = words.map((w, i) => {
+        const full = shuffleCount >= CHARM_BONUS.maxBankedShuffles;
+        if (!full) shuffleCount += 1;
+        return {
+            type: 'event', id: `charm-lTrain-${Date.now()}-${i}`, name: charm.name, icon: '🚆',
+            description: full ? `L and T in "${w.word.toUpperCase()}", but you already hold ${CHARM_BONUS.maxBankedShuffles} shuffles, the most it banks.`
+                : `L and T in "${w.word.toUpperCase()}": free shuffle (you have ${shuffleCount}).`,
+            scoreChange: 0, cumulativeScore: gs.score,
+        } as EventLogEntry;
+    });
+    const added = shuffleCount - gs.shuffleCount;
+    const prev = gs.lastPowerPlayResult;
+    const note = added > 0 ? `🚆 L Train Shuffle! +${added} free ${added > 1 ? 'shuffles' : 'shuffle'}.` : null;
+    return {
+        ...next,
+        gameState: {
+            ...gs, shuffleCount, log: [...gs.log, ...entries],
+            ...(note ? { lastPowerPlayResult: prev && prev !== before.lastPowerPlayResult ? { message: `${prev.message} ${note}`, scoreChange: prev.scoreChange } : { message: note, scoreChange: 0 } } : {}),
         },
     };
 }
@@ -5911,13 +5947,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       
       newState.pianoManEncoreActive = newState.activeCharms.some(c => c.id === 'pianoManEncore') && scoreBeforeEncore >= CHARM_BONUS.pianoManAbove;
 
-      // L Train Shuffle: a word with both L and T earns a free shuffle, up to a banked maximum.
-      const lTrainCharm = newState.activeCharms.find(c => c.id === 'lTrainShuffle');
-      if (lTrainCharm && /L/i.test(word) && /T/i.test(word) && newState.shuffleCount < CHARM_BONUS.maxBankedShuffles) {
-          newState.shuffleCount += 1;
-          eventLogQueue.push({ type: 'event', id: `charm-lTrain-${now}`, name: lTrainCharm.name, icon: '🚆', description: `L and T in "${word.toUpperCase()}": free shuffle.`, scoreChange: 0, cumulativeScore: runningScore });
-          showMessage('🚆 L Train Shuffle! Free shuffle.', 2500);
-      }
+      // L Train Shuffle pays in the reducer wrapper (payLTrain, v8.0.2), so Golden words count too.
       
       if (newState.activeCharms.some(c => c.id === 'strikeBank')) {
           newState.flawlessScore += turnScore;
