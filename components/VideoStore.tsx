@@ -18,7 +18,7 @@ const KIND: Record<Tape['kind'], { label: string; ring: string; text: string; bg
   charm: { label: 'NEW RELEASE', ring: 'ring-neon-green', text: 'text-neon-green', bg: 'bg-[#0d2a1e]' },
   powerPlay: { label: 'POWERPLAY', ring: 'ring-neon-purple', text: 'text-neon-purple', bg: 'bg-[#22113a]' },
   poster: { label: 'POSTER', ring: 'ring-neon-yellow', text: 'text-neon-yellow', bg: 'bg-[#2a2208]' },
-  tile: { label: "COLLECTOR'S", ring: 'ring-neon-cyan', text: 'text-neon-cyan', bg: 'bg-[#0b2433]' },
+  tile: { label: "COLLECTOR'S", ring: 'ring-[#c9cfd6]', text: 'text-[#e3e7ec]', bg: 'bg-[#22252b]' },
 };
 
 /** v7.102.0: the card frame and type line for a tape. */
@@ -66,7 +66,7 @@ const StoreIntro: React.FC<{ onOk: () => void }> = ({ onOk }) => (
       <ul className="text-[14px] text-slate-200 leading-snug space-y-1.5">
         <li><b className="text-neon-yellow">⏱ Your seconds are your money.</b> Every price comes off your clock. You can't spend below {VIDEO_STORE.keepAtLeast} seconds.</li>
         <li><b className="text-neon-green">📼 Tap a tape</b> to read the back of the box, then check it out. It's yours for the rest of the run: a charm, a PowerPlay, a genre poster or a Collector's Tile.</li>
-        <li><b className="text-neon-cyan">🔄 Restock</b> for a new shelf, or <b className="text-neon-cyan">💵 trade in</b> a charm for seconds back.</li>
+        <li><b className="text-[#e8c98a]">🔄 Restock</b> for a new shelf, or <b className="text-[#e8c98a]">💵 trade in</b> a charm for seconds back.</li>
         <li><b className="text-neon-pink">🚪 Walk out</b> with nothing for +{VIDEO_STORE.walkOut} points.</li>
       </ul>
       <ArcadeButton color="pink" className="w-full mt-1" data-testid="store-intro-ok" onClick={onOk}>Got it, let me shop</ArcadeButton>
@@ -138,7 +138,7 @@ const VideoStore: React.FC<{
               <h2 className="font-display text-[1.35rem] min-[375px]:text-[1.7rem] leading-tight carved-title mt-0.5 whitespace-nowrap">📼 Video Store</h2>
               <p className="text-[13px] text-slate-300 leading-snug">Prices come off your clock. It's paused while you shop.</p>
             </div>
-            <div className={`shrink-0 rounded-xl ring-2 px-3 py-1.5 text-center bg-crt-950/80 ${clock < 20 ? 'ring-neon-red text-neon-red' : 'ring-neon-cyan text-neon-cyan'}`} data-testid="store-clock">
+            <div className={`shrink-0 rounded-xl ring-2 px-3 py-1.5 text-center bg-crt-950/80 ${clock < 20 ? 'ring-neon-red text-neon-red' : 'ring-[#d8b26a] text-[#e8c98a]'}`} data-testid="store-clock">
               <p className="osd-text text-xs leading-none tracking-widest text-slate-400">YOUR CLOCK</p>
               <p className="font-osd text-4xl leading-none mt-0.5 tabular-nums">{clock}<Sec /></p>
             </div>
@@ -179,7 +179,7 @@ const VideoStore: React.FC<{
           </div>
 
           {trading && (
-            <div className="rounded-xl bg-crt-900 ring-1 ring-neon-cyan/50 p-3 flex flex-col gap-1.5" data-testid="store-trade-list">
+            <div className="rounded-xl bg-crt-900 ring-1 ring-[#d8b26a]/50 p-3 flex flex-col gap-1.5" data-testid="store-trade-list">
               <p className="text-slate-200 text-[14px] leading-snug">Sell a charm for seconds back: half its price, or all of it if it's upgraded ⭐. Its slot opens up.</p>
               {charms.map((c: Charm) => {
                 const up = (gs.charmUpgrades ?? []).includes(c.id);

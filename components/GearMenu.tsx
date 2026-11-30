@@ -163,15 +163,15 @@ const GearMenu: React.FC<{
     <div className="absolute inset-0 z-50 bg-crt-950 flex flex-col p-2.5 gap-2 animate-fade-in" role="dialog" aria-modal="true" aria-label="Your gear">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-2xl carved-title tracking-wider">🎒 YOUR GEAR</h2>
-        <button type="button" onClick={onClose} className="osd-text text-xl text-neon-cyan px-2" aria-label={backLabel ? 'Back to the Video Store' : 'Close and keep playing'} data-testid="gear-close">{backLabel ?? '✕ BACK'}</button>
+        <button type="button" onClick={onClose} className="osd-text text-xl text-[#e8c98a] px-2" aria-label={backLabel ? 'Back to the Video Store' : 'Close and keep playing'} data-testid="gear-close">{backLabel ?? '✕ BACK'}</button>
       </div>
       <p className="osd-text text-sm leading-none text-slate-400 -mt-1">GAME PAUSED · TAP ANYTHING FOR DETAILS</p>
       {note && <p className="text-[13px] leading-snug text-neon-yellow rounded-lg ring-1 ring-neon-yellow/40 bg-[#2a2208] px-2.5 py-1.5" data-testid="gear-note">{note}</p>}
       {(onSound || onLog || onSave) && (
         <div className="grid grid-cols-3 gap-1.5" data-testid="gear-actions">
-          {onSound && <button type="button" onClick={onSound} className="rounded-lg ring-1 ring-white/30 bg-[#24160b] py-1.5 flex flex-col items-center gap-0.5 hover:ring-neon-cyan" aria-label="Sound and music"><span className="text-xl leading-none" aria-hidden="true">🔊</span><span className="osd-text text-sm leading-none text-white">SOUND</span></button>}
-          {onLog && <button type="button" onClick={onLog} className="rounded-lg ring-1 ring-white/30 bg-[#24160b] py-1.5 flex flex-col items-center gap-0.5 hover:ring-neon-cyan" aria-label="Event log"><span className="text-xl leading-none" aria-hidden="true">📖</span><span className="osd-text text-sm leading-none text-white">EVENT LOG</span></button>}
-          {onSave && <button type="button" onClick={onSave} className="rounded-lg ring-1 ring-white/30 bg-[#24160b] py-1.5 flex flex-col items-center gap-0.5 hover:ring-neon-cyan" aria-label="Save and quit"><span className="text-xl leading-none" aria-hidden="true">💾</span><span className="osd-text text-sm leading-none text-white">SAVE & QUIT</span></button>}
+          {onSound && <button type="button" onClick={onSound} className="rounded-lg ring-1 ring-white/30 bg-[#24160b] py-1.5 flex flex-col items-center gap-0.5 hover:ring-[#d8b26a]" aria-label="Sound and music"><span className="text-xl leading-none" aria-hidden="true">🔊</span><span className="osd-text text-sm leading-none text-white">SOUND</span></button>}
+          {onLog && <button type="button" onClick={onLog} className="rounded-lg ring-1 ring-white/30 bg-[#24160b] py-1.5 flex flex-col items-center gap-0.5 hover:ring-[#d8b26a]" aria-label="Event log"><span className="text-xl leading-none" aria-hidden="true">📖</span><span className="osd-text text-sm leading-none text-white">EVENT LOG</span></button>}
+          {onSave && <button type="button" onClick={onSave} className="rounded-lg ring-1 ring-white/30 bg-[#24160b] py-1.5 flex flex-col items-center gap-0.5 hover:ring-[#d8b26a]" aria-label="Save and quit"><span className="text-xl leading-none" aria-hidden="true">💾</span><span className="osd-text text-sm leading-none text-white">SAVE & QUIT</span></button>}
         </div>
       )}
 
@@ -391,7 +391,7 @@ const GearMenu: React.FC<{
         {pick ? (
           <>
             <p className="font-display text-base text-white leading-tight">{pick.icon} {pick.name}</p>
-            {pick.tag && <p className="osd-text text-base leading-none text-neon-cyan mt-0.5">{pick.tag.toUpperCase()}</p>}
+            {pick.tag && <p className="osd-text text-base leading-none text-[#e8c98a] mt-0.5">{pick.tag.toUpperCase()}</p>}
             <p className="font-book text-[17px] text-slate-100 leading-snug mt-1 whitespace-pre-line">{pick.text}</p>
             {pick.flavor && <p className="pc-flavor text-[14.5px] leading-snug mt-1">{pick.flavor}</p>}
           </>

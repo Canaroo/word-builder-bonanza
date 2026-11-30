@@ -106,10 +106,10 @@ const LastWordsCard: React.FC<{
     onDone(null, { timedOut, fitWord: fitWord ?? undefined });
   }, [skipped, words]); // eslint-disable-line react-hooks/exhaustive-deps
   const fitReveal = cat && (
-    <div className="w-full rounded-lg bg-crt-950/80 ring-1 ring-neon-cyan/50 px-3 py-2" data-testid="fj-fit">
+    <div className="w-full rounded-lg bg-crt-950/80 ring-1 ring-[#d8b26a]/50 px-3 py-2" data-testid="fj-fit">
       {fitWord === undefined ? <p className="text-sm text-slate-300">Checking your tiles…</p>
         : fitWord ? (<>
-          <p className="osd-text text-base text-neon-cyan leading-none">A WORD THAT FIT {cat.label}</p>
+          <p className="osd-text text-base text-[#e8c98a] leading-none">A WORD THAT FIT {cat.label}</p>
           <p className="font-tile font-extrabold text-2xl tracking-widest text-white">{fitWord}</p>
         </>) : <p className="text-sm text-slate-200 leading-snug">No word in these tiles fit {cat.label}.</p>}
     </div>
@@ -151,7 +151,7 @@ const LastWordsCard: React.FC<{
             <li>⏱ You get <strong>{FINAL_JEOPARDY.betSeconds} seconds</strong> to spell a word that fits it.</li>
             <li>✔ Fits: <strong className="text-neon-green">you win the bet</strong>. ✘ Misses or time runs out: <strong className="text-neon-red">you lose it</strong>.</li>
           </ul>
-          <p className="fj-always text-[13px] text-neon-cyan leading-snug">Your tiles can always make a word that fits.</p>
+          <p className="fj-always text-[13px] text-[#e8c98a] leading-snug">Your tiles can always make a word that fits.</p>
           {(!armed || dealing) && <ArmBar />}
           <div className={`grid gap-2 ${bets.length > 1 ? 'grid-cols-2' : ''}`}>
             {bets.map(b => (
@@ -184,7 +184,7 @@ const LastWordsCard: React.FC<{
 
   return (
     <div className="sheet-overlay absolute inset-0 bg-crt-950/90 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in" role="dialog" aria-modal="true" aria-label="Last Words">
-      <div className="sheet-box bg-crt-900 border-4 border-neon-orange shadow-[0_0_28px_rgba(255,140,60,0.5)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
+      <div className="sheet-box wood-panel ring-4 ring-[#c99a5a] shadow-[0_10px_28px_rgba(0,0,0,0.6)] rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in">
         <p className="osd-text text-lg tracking-[0.3em] text-neon-red">{reason === 'strikes' ? 'STRUCK OUT' : "TIME'S UP"}</p>
         <h2 className="font-display text-3xl leading-none"><span aria-hidden="true">🎤 </span><span className="carved-title">LAST WORDS</span><span className="carved-rule" aria-hidden="true" /></h2>
         {piggyLost > 0 && <p className="text-sm text-neon-red leading-snug" data-testid="piggy-lost">🐷 Time ran out before you smashed Hamm: his {piggyLost.toLocaleString()} in savings are gone.</p>}
@@ -220,8 +220,8 @@ const LastWordsCard: React.FC<{
             {/* v7.109.0: the category flips in as a big banner pinned at the top, the bet and the clock inside it, so what to
                 do and how long is left are read together. */}
             {placed > 0 && (
-              <div className="w-full rounded-xl bg-[#0b2a6b] ring-2 ring-neon-cyan px-3 py-2.5 fj-reveal shadow-[0_0_22px_rgba(92,214,236,0.35)]" data-testid="fj-category">
-                <p className="osd-text text-sm text-neon-cyan leading-none tracking-[0.2em]">💡 THE CATEGORY IS</p>
+              <div className="w-full rounded-xl parchment-panel ring-2 ring-[#c99a5a] px-3 py-2.5 fj-reveal shadow-[0_6px_16px_rgba(0,0,0,0.45)]" data-testid="fj-category">
+                <p className="osd-text text-sm text-[#7a5a1e] leading-none tracking-[0.2em]">💡 THE CATEGORY IS</p>
                 <p className="font-display text-[1.9rem] text-white leading-tight mt-1" data-testid="fj-category-label">{cat!.label}</p>
                 <p className="text-[14px] text-slate-100 leading-snug mt-1">Spell a word that fits: <strong className="text-neon-green">win +{placed.toLocaleString()}</strong>. Miss: <strong className="text-red-300">lose {placed.toLocaleString()}</strong>.</p>
                 {secsLeft !== null && (

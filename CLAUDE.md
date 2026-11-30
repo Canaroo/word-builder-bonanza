@@ -1364,6 +1364,16 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   frame and the Wheel are soft drop shadows. Kept on purpose: a game's own colours (the Riff's four pads, Whammy and
   Plinko lights, the 8-Ball's blue triangle) and green/red for win/lose. Browser-checked at 390x844: Survey Says, No
   Whammies!, Fortune's Favor, Deal or No Deal, Let's Make a Deal, Plinko, Chicken Dinner, Mathletes, Mini Golf.
+- **Neon clean-up, batch 2: the in-run UI (v8.4.2).** The `glow-cyan` / `glow-pink` / `glow-yellow` shadow and
+  drop-shadow tokens (`tailwind.config.js`, 20 uses) are soft lamp-light halos now (a thin brass rim and a warm blur),
+  not electric rims. In `PowerPlayTrackers`, `OfferModals`, `GameScreenView`, `LastWordsCard`, `ScratchCard`, `VideoStore`,
+  `GearMenu` and `CrocCard`: cyan accents are brass (`text-[#e8c98a]`, `ring-[#d8b26a]`); bright green/purple/red glows are
+  soft shadows; the Last Words board is a `wood-panel` with a brass ring (it had a neon-orange border); the Final Jeopardy
+  category banner is parchment (it was navy with a cyan glow; its kicker is dark ink `#7a5a1e`); the "tape was recorded
+  over" card and the Static letter picker are oak; Collector's Tile tapes in the store are silver like their cards.
+  Kept on purpose: the clock and level badge tier colours (cyan at WARM-UP), `LevelUpCard`'s tier tones, green/red
+  meanings, the Arcade theme. Browser-checked at 390x844: the board with a word and a pocket PowerPlay, the Final
+  Jeopardy bet card and category board.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

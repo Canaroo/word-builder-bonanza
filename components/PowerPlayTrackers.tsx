@@ -34,7 +34,7 @@ const PiggyBar: React.FC<{ bank: number; full: boolean; ms: number; onHold?: () 
     <button type="button" data-testid="piggy-chip" aria-label={label} onContextMenu={e => e.preventDefault()}
       onPointerDown={e => { e.preventDefault(); setEarly(false); setHolding(true); timer.current = setTimeout(() => { timer.current = null; setHolding(false); onHold?.(); }, ms); }}
       onPointerUp={() => stop(true)} onPointerLeave={() => stop(false)} onPointerCancel={() => stop(false)}
-      className="relative w-full overflow-hidden flex items-center gap-2 rounded-xl bg-neon-yellow/15 ring-2 ring-neon-yellow shadow-[0_0_14px_rgba(255,210,63,0.45)] pl-2 pr-1.5 py-1 select-none touch-none piggy-bar">
+      className="relative w-full overflow-hidden flex items-center gap-2 rounded-xl bg-neon-yellow/15 ring-2 ring-neon-yellow shadow-[0_4px_10px_rgba(0,0,0,0.45)] pl-2 pr-1.5 py-1 select-none touch-none piggy-bar">
       {holding && <span className="absolute inset-y-0 left-0 bg-neon-pink/45 arm-fill" style={{ animationDuration: `${ms}ms` }} aria-hidden="true" />}
       <span className={`relative text-3xl leading-none ${holding ? 'piggy-shake' : 'piggy-wobble'}`} aria-hidden="true">🐷</span>
       <span className="relative flex-1 min-w-0 text-left leading-none">
@@ -57,7 +57,7 @@ import { hitInProgress } from '../services/greatestHits';
 // Tamagotchi's pot, a buried Time Capsule, the rival race, the blackjack count (tap to stand),
 // Hadouken charges, a Price Is Right bid, and the Psychic Friends Network's call (v7.54.0).
 const Chip: React.FC<{ icon: string; label: string; children: React.ReactNode }> = ({ icon, label, children }) => (
-  <span className="flex items-center gap-1 rounded-full bg-crt-950/80 ring-1 ring-neon-cyan/50 px-2 py-0.5 text-xs text-white whitespace-nowrap" aria-label={label}>
+  <span className="flex items-center gap-1 rounded-full bg-crt-950/80 ring-1 ring-[#d8b26a]/50 px-2 py-0.5 text-xs text-white whitespace-nowrap" aria-label={label}>
     <span aria-hidden="true">{icon}</span>{children}
   </span>
 );
@@ -73,13 +73,13 @@ const CenterSquareBoard: React.FC<{ board: string[]; got: boolean[]; words: numb
     <div className="w-full flex flex-col items-center gap-1">
       <button type="button" data-testid="center-square-chip" onClick={() => setOpen(o => !o)}
         aria-label={`Center Square: ${got.filter(Boolean).length} of 9 squares, ${lines} lines, ${words} words left. Tap to ${open ? 'hide' : 'show'} the board.`}
-        className="flex items-center gap-1 rounded-full bg-crt-950/80 ring-1 ring-neon-cyan/50 px-2 py-0.5 text-xs text-white whitespace-nowrap">
+        className="flex items-center gap-1 rounded-full bg-crt-950/80 ring-1 ring-[#d8b26a]/50 px-2 py-0.5 text-xs text-white whitespace-nowrap">
         <span aria-hidden="true">⭕</span>{got.filter(Boolean).length}/9 · {lines} {lines === 1 ? 'LINE' : 'LINES'} +{V.centerSquareLine} EACH · {words} {words === 1 ? 'WORD' : 'WORDS'} LEFT · {open ? 'HIDE ▲' : 'BOARD ▼'}
       </button>
       {open && (
         <div className="grid grid-cols-3 gap-1 w-full max-w-[22rem]" data-testid="center-square-board">
           {board.map((id, i) => (
-            <div key={i} className={`rounded-md px-1 py-1 text-center text-[10px] leading-tight font-semibold ${got[i] ? 'bg-neon-cyan/25 ring-1 ring-neon-cyan text-white' : i === 4 ? 'bg-neon-yellow/15 ring-1 ring-neon-yellow/70 text-neon-yellow' : 'bg-crt-950/80 ring-1 ring-white/15 text-slate-300'}`}>
+            <div key={i} className={`rounded-md px-1 py-1 text-center text-[10px] leading-tight font-semibold ${got[i] ? 'bg-[#d8b26a]/25 ring-1 ring-[#d8b26a] text-white' : i === 4 ? 'bg-neon-yellow/15 ring-1 ring-neon-yellow/70 text-neon-yellow' : 'bg-crt-950/80 ring-1 ring-white/15 text-slate-300'}`}>
               {got[i] ? '⭕ ' : ''}{CENTER_SQUARES[id]?.label ?? id}
             </div>
           ))}

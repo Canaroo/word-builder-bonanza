@@ -40,7 +40,7 @@ const CrocCard: React.FC<{ win: boolean; level: number; saved?: Record<string, u
             : win ? <span>It coughs up the clock: <strong className="text-neon-green">+{secs}<Sec /></strong></span>
             : <span>Chomp! It bites <strong className="text-neon-red">{TIME_BONUS.crocLoss} points</strong>.</span>}
         </p>
-        <div className="w-full grid grid-cols-3 gap-3 rounded-2xl bg-gradient-to-b from-[#0b3a5c] to-[#062033] p-3 ring-2 ring-neon-cyan/40">
+        <div className="w-full grid grid-cols-3 gap-3 rounded-2xl bg-gradient-to-b from-[#0b3a5c] to-[#062033] p-3 ring-2 ring-[#d8b26a]/40">
           {[0, 1, 2].map(i => {
             const mine = picked === i;
             const face = shown && mine ? (win ? '⏰' : '🐊') : '⏰';
