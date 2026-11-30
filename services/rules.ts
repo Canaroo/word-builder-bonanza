@@ -602,6 +602,17 @@ export const finalBet = (score: number, percent: number): number =>
     Math.min(FINAL_JEOPARDY.cap, Math.round((Math.max(0, score) * percent / 100) / FINAL_JEOPARDY.roundTo) * FINAL_JEOPARDY.roundTo);
 
 /**
+ * 💡 Final Jeopardy (v7.108.2, the owner's report: the button showed only the word's points): what the last word pays in all.
+ * The word's points, then the bet: won adds it, lost takes it off (never below 0). The card's button and the payout both
+ * use this, so they always agree.
+ */
+export const finalJeopardyTotal = (score: number, wordPoints: number, bet: number, won: boolean): { betChange: number; total: number } => {
+    const afterWord = Math.max(0, score) + Math.max(0, wordPoints);
+    const betChange = bet > 0 ? (won ? bet : -Math.min(bet, afterWord)) : 0;
+    return { betChange, total: Math.max(0, wordPoints) + betChange };
+};
+
+/**
  * ⭕ Center Square (v7.74.0): the squares. The center is always 6+ letters; the other 8 are dealt
  * from the outer pool. Each condition matches roughly 10-35% of the words players play (simulated).
  */

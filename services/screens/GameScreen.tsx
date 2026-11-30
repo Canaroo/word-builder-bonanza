@@ -41,7 +41,7 @@ import { dealScratch, type ScratchPrize } from '../scratch';
 import { dealShelf, storeOpensAt, restockCost, canAfford, tradeInValue, genreById, collectorInfo, earlierKeys, genrePay, countGenrePlays, playsPerStar, GENRES, COLLECTOR_RULE, canTakeBack, returnBlock, type Tape, type StoreLine } from '../../data/videoStore';
 import { introSeen, markIntro } from '../intros';
 import { VIDEO_STORE, GENRE_VALUES, COLLECTOR } from '../../config/gameplay';
-import { gemMultiplierFor, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
+import { gemMultiplierFor, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
 import { findPowerWordHint, powerWordHintStands, canLightPowerWord } from '../powerWordHint';
 import { BOSSES, bossById, pickBoss } from '../../data/bosses';
 import { sendStat, statId } from '../stats';
@@ -3989,7 +3989,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
     const category = FINAL_CATEGORIES[String(typeof savedCat === 'string' ? savedCat : card.data?.category ?? '')];
     if (bet > 0 && category) {
       const won = !!r && category.test(r.word);
-      const change = won ? bet : -Math.min(bet, score);
+      const change = finalJeopardyTotal(gameState.score, r?.points ?? 0, bet, won).betChange;
       score += change;
       log.push({ type: 'event', id: `final-jeopardy-${Date.now()}`, name: 'Final Jeopardy', icon: '💡',
           description: won ? `Bet ${bet.toLocaleString()} on ${category.label}: ${r!.word} fits. +${bet.toLocaleString()}.` : `Bet ${bet.toLocaleString()} on ${category.label}: ${r ? `${r.word} doesn't fit` : 'no last word'}. -${bet.toLocaleString()}.`,
