@@ -1346,6 +1346,17 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   saves) the plain card still renders. Browser-checked at 390x844 and 360x640: TACO with no bet → one card, +24, then
   Game Over; a 620 bet left to time out → "The Final Jeopardy clock ran out on B, C, M OR P...", EXACT, Accept −620; the
   button fits on screen (609 of 640 px). Tests in `components/__tests__/runOverCard.test.tsx`.
+- **Gump Luck unwraps on the first tap (v8.4.0, the owner: it took more than one tap and looked old and unfinished).**
+  The extra taps were the 1 s READ ME guard: gamble cards are now in `GUARDLESS_MODALS` (the owner's call: the player
+  opened them, and every game needs a deliberate tap on a piece). `GumpBox` (`GambleCard.tsx`, `.gump-*` in `index.css`):
+  a sampler box ("ASSORTED · 6 PIECES") of six foil-wrapped chocolates in fluted paper cups, foils in six colours with a
+  slow shine; the first touch (`onPointerDown`) tears the foil in two (0.38 s, `soundService.playUnwrap`, a buzz), the
+  prize pops up, a parchment plaque says what it was (`gump-result`), and after 0.9 s the other five turn over (dealt
+  for show, `others` saved; the pick is still one `gumpRoll`, 25% each). Rule chips on top, and the points shown are the
+  level's real prize (`prizeFor`, the level passed in `extra.level`). "Take +75" resolves with `shown: true`
+  (`GambleResult.shown`), so `handleResolveGamble` closes the card instead of opening the repeat "You got" outcome card.
+  The empty wrapper's line is original now (it quoted the film). Browser-checked at 390x844 and 360x640: one immediate
+  tap, the plaque up in about 0.6 s, the button on screen, no second card. Tests in `gumpLuck.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

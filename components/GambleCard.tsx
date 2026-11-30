@@ -1,4 +1,4 @@
-import { hotTubIndex, wildcardIndex, MISSIONS, missionById } from '../services/rules';
+import { hotTubIndex, wildcardIndex, MISSIONS, missionById, prizeFor } from '../services/rules';
 import { Sec } from './Seconds';
 import { EventFrame, EventChips } from './EventCard';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
@@ -18,6 +18,8 @@ import { soundService } from '../services/soundService';
 // result to the game, which applies it and shows the outcome card.
 export interface GambleResult {
   points?: number; seconds?: number; strike?: boolean; headline: string; detail: string; tone: 'win' | 'lose' | 'neutral';
+  /** v8.4.0: the card already showed its result, so no "You got" card follows it (Gump Luck). */
+  shown?: boolean;
   /** Arms the PowerPlay for a later word (The Price Is Right's bid). */
   arm?: { value: unknown; description: string };
   /** Draft Day: letters that replace the lowest-value tiles in the hand. */
@@ -1370,38 +1372,80 @@ const Blackjack: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResol
  */
 const GUMP_SHOW: Record<GumpPrize, { icon: string; label: React.ReactNode }> = {
   time: { icon: '⏱️', label: <>+{TIME_BONUS.rescue}<Sec /></> },
-  points: { icon: '💰', label: `+${V.gumpLuckPoints}` },
+  points: { icon: '💰', label: 'POINTS' },
   shuffle: { icon: '🔀', label: '+1 SHUFFLE' },
   empty: { icon: '🫥', label: 'EMPTY' },
 };
-const GumpBox: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve }) => {
+const GUMP_FOIL = ['gump-foil-gold', 'gump-foil-ruby', 'gump-foil-violet', 'gump-foil-teal', 'gump-foil-rose', 'gump-foil-copper'];
+/**
+ * v8.4.0 (the owner: it took more than one tap, and it looked unfinished and old): a sampler box on the table, six
+ * foil-wrapped chocolates in paper cups. The first touch tears the foil open (pointerdown, about 0.4 sec, a crinkle
+ * and a buzz), the prize pops up on a plaque, and the other five turn over to show what was in them. The picked
+ * prize is still rolled once when the card opens (gumpRoll, 25% each) and saved; the other five are dealt for show.
+ */
+const GumpBox: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Record<string, unknown> }> = ({ onResolve, extra }) => {
+  // Point prizes grow with the level (prizeFor); the box shows what it really pays.
+  const pts = prizeFor(V.gumpLuckPoints, Number(extra?.level) || 1);
   const [prize] = useSaved<GumpPrize>('prize', () => gumpRoll());
+  const [others] = useSaved<GumpPrize[]>('others', () => Array.from({ length: V.gumpLuckChocolates }, () => gumpRoll()));
   const [picked, setPicked] = useSaved<number | null>('picked', null);
-  const pick = (i: number) => { if (picked !== null) return; soundService.playTileClick(); try { navigator.vibrate?.(15); } catch { /* */ } setPicked(i); };
+  const [tearing, setTearing] = useState<number | null>(null);
+  const [revealAll, setRevealAll] = useState(picked !== null);
+  const pick = (i: number) => {
+    if (picked !== null || tearing !== null) return;
+    soundService.playUnwrap?.(); soundService.haptic?.([12, 30, 18]);
+    setTearing(i);
+    setPicked(i);
+    setTimeout(() => { setTearing(null); prize === 'empty' ? soundService.playInvalidWord() : soundService.playMilestone(); }, 380);
+    setTimeout(() => setRevealAll(true), 900);
+  };
+  const prizeAt = (i: number): GumpPrize => i === picked ? prize : others[i] ?? 'empty';
   const result: GambleResult =
     prize === 'time' ? { seconds: TIME_BONUS.rescue, headline: `+${TIME_BONUS.rescue} SECONDS`, detail: 'A clock-shaped chocolate. Tastes like extra time.', tone: 'win' }
-    : prize === 'points' ? { points: V.gumpLuckPoints, headline: `+${V.gumpLuckPoints} POINTS`, detail: 'A gold-foil truffle. Sweet!', tone: 'win' }
+    : prize === 'points' ? { points: V.gumpLuckPoints, headline: `+${pts} POINTS`, detail: 'A gold-foil truffle. Sweet!', tone: 'win' }
     : prize === 'shuffle' ? { shuffles: 1, headline: '+1 SHUFFLE', detail: 'A nut cluster. Shake things up: you get one more shuffle.', tone: 'win' }
-    : { headline: 'EMPTY WRAPPER', detail: 'Somebody already ate this one. Stupid is as stupid does.', tone: 'lose' };
+    : { headline: 'EMPTY WRAPPER', detail: 'Somebody already ate this one. Just the paper cup and a smudge of cocoa.', tone: 'lose' };
+  const opened = picked !== null && tearing === null;
   return (
     <>
-      <p className="text-slate-200 text-sm leading-snug">Pick a chocolate and unwrap it: +{TIME_BONUS.rescue} seconds, +{V.gumpLuckPoints} points, +1 shuffle or an empty wrapper.</p>
-      <div className="grid grid-cols-3 gap-2 w-full max-w-[16rem] rounded-xl bg-[#5a2e1a] ring-4 ring-[#c9a227] p-2.5">
-        {Array.from({ length: V.gumpLuckChocolates }, (_, i) => {
-          const open = picked === i;
-          return (
-            <button key={i} type="button" data-testid="gump-chocolate" disabled={picked !== null} onClick={() => pick(i)}
-              aria-label={open ? `Chocolate ${i + 1}: ${prize}` : `Chocolate ${i + 1}`}
-              className={`aspect-square rounded-full flex flex-col items-center justify-center select-none transition-transform active:scale-90 ${open ? 'bg-crt-950 ring-2 ring-neon-yellow level-stage-in' : picked !== null ? 'bg-[#3b1d10] opacity-40' : 'bg-[radial-gradient(circle_at_35%_30%,#a0522d,#4a2511)] ring-2 ring-[#e8c766]/70 hover:scale-105'}`}>
-              {open ? (<><span className="text-2xl leading-none" aria-hidden="true">{GUMP_SHOW[prize].icon}</span><span className="font-display text-[11px] leading-tight text-white mt-0.5">{GUMP_SHOW[prize].label}</span></>)
-                : <span className="text-2xl leading-none" aria-hidden="true">🍬</span>}
-            </button>
-          );
-        })}
+      <EventChips chips={[
+        { icon: '⏱️', value: `+${TIME_BONUS.rescue}`, label: 'sec', tone: 'good' },
+        { icon: '💰', value: `+${pts}`, label: 'points', tone: 'good' },
+        { icon: '🔀', value: '+1', label: 'shuffle', tone: 'good' },
+        { icon: '🫥', value: '0', label: 'empty', tone: 'bad' },
+      ]} />
+      <div className="gump-box" data-testid="gump-box">
+        <div className="gump-lid-label" aria-hidden="true">ASSORTED · {V.gumpLuckChocolates} PIECES</div>
+        <div className="gump-tray">
+          {Array.from({ length: V.gumpLuckChocolates }, (_, i) => {
+            const mine = picked === i;
+            const showing = mine ? opened : revealAll;
+            const p = prizeAt(i);
+            return (
+              <button key={i} type="button" data-testid="gump-chocolate" data-open={showing ? 'true' : undefined}
+                disabled={picked !== null}
+                onPointerDown={e => { e.preventDefault(); pick(i); }}
+                onClick={() => pick(i)}
+                aria-label={showing ? `Chocolate ${i + 1}: ${p}` : `Chocolate ${i + 1}, wrapped`}
+                className={`gump-cup ${mine ? 'gump-mine' : ''} ${picked !== null && !mine ? 'gump-passed' : ''}`}>
+                <span className={`gump-choc ${showing ? 'gump-open' : ''} ${mine && tearing === i ? 'gump-tear' : ''}`}>
+                  {!showing && <span className={`gump-foil ${GUMP_FOIL[i % GUMP_FOIL.length]}`} aria-hidden="true"><i /><i /></span>}
+                  {showing && <span className="gump-prize" aria-hidden="true"><b>{GUMP_SHOW[p].icon}</b><small>{GUMP_SHOW[p].label}</small></span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
-      {picked === null
-        ? <p className="osd-text text-base text-slate-300">TAP A CHOCOLATE</p>
-        : <ArcadeButton color={prize === 'empty' ? 'pink' : 'green'} className="w-full" onClick={() => onResolve(result)}>{prize === 'empty' ? 'Continue' : 'Take it'}</ArcadeButton>}
+      {!opened
+        ? <p className="osd-text text-base text-slate-200" aria-live="polite">{tearing !== null ? 'UNWRAPPING…' : 'TAP A CHOCOLATE TO UNWRAP IT'}</p>
+        : <>
+            <div className={`gump-plaque ${prize === 'empty' ? 'gump-plaque-empty' : ''}`} data-testid="gump-result">
+              <span className="gump-plaque-icon" aria-hidden="true">{GUMP_SHOW[prize].icon}</span>
+              <span><b>{result.headline}</b><small>{result.detail}</small></span>
+            </div>
+            <ArcadeButton color={prize === 'empty' ? 'slate' : 'green'} className="w-full" data-testid="gump-take" onClick={() => onResolve({ ...result, shown: true })}>{prize === 'empty' ? 'Continue' : `Take ${prize === 'points' ? `+${pts}` : prize === 'time' ? `+${TIME_BONUS.rescue} sec` : '+1 shuffle'}`}</ArcadeButton>
+          </>}
     </>
   );
 };

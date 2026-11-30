@@ -15,6 +15,9 @@ export const MODAL_ARM_MS = 1000;
 export const GUARDLESS_MODALS = new Set([
   'last-words', 'continue-offer', 'event-log', 'milestone-info', 'buff-info', 'powerplay-activation',
   'charm-activation', 'save-confirmation', 'gear',
+  // v8.4.0 (the owner's call): game cards answer the first tap. The player opened them, and every game needs a
+  // deliberate tap on a piece (a chocolate, a door, a case), so nothing closes by accident.
+  'gamble',
 ]);
 
 const ModalTapGuard: React.FC<{ ms?: number }> = ({ ms = MODAL_ARM_MS }) => {
