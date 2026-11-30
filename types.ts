@@ -316,6 +316,10 @@ export interface GameState {
   firstStrikeLevel?: number;
   /** v7.110.0: a full charm trio was held at some point (Three Amigos flair). */
   fullTrioHeld?: boolean;
+  /** v7.111.0 (Sophomore Year flair): the most charms and Collector's Tiles held at once, and the first shuffle's level. */
+  maxCharmsHeld?: number;
+  maxCollectorTiles?: number;
+  firstShuffleLevel?: number;
   /** Boss Bling seconds waiting for the next round (they skip the per-level shrink). */
   pendingBadgeTime?: number;
   longestStreak: number;

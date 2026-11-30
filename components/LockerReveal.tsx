@@ -4,7 +4,7 @@
 // door (WHAM!). Hardest flair last. Every main button waits 1 s (the tap guard), so a player still
 // tapping the board can't skip it.
 import React, { useEffect, useRef, useState } from 'react';
-import { flairById, FLAIR_TIER_LABEL, rateText, FLAIR, type Flair } from '../data/flair';
+import { flairById, FLAIR_TIER_LABEL, rateText, flairForYear, yearOf, type Flair, type FlairYear } from '../data/flair';
 import { bossById, type Boss } from '../data/bosses';
 import { LockerDoor, type LockerData } from './Locker';
 import { FlairSticker, BlingFace, BlingCoin, RIM_LABEL, stickerSpot } from './LockerArt';
@@ -36,6 +36,8 @@ export const LockerReveal: React.FC<{
   const [hideFlair, setHideFlair] = useState<string[]>(() => newFlair.slice());
   const [hideBling, setHideBling] = useState<string[]>(() => newBling.map(b => b.id));
   const [index, setIndex] = useState(-1);
+  // The sticker sheet on the door: the one the current sticker belongs to (v7.111).
+  const [year, setYear] = useState<FlairYear>(1);
   const [phase, setPhase] = useState<'intro' | 'card' | 'flying' | 'done'>('intro');
   const [armed, setArmed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -66,6 +68,7 @@ export const LockerReveal: React.FC<{
     const s = steps[i];
     if (!s) { setPhase('done'); return; }
     setIndex(i); setPhase('intro'); setArmed(false);
+    if (s.kind === 'flair') setYear(yearOf(s.flair));
     await openDoor();
     if (!alive.current) return;
     present.current?.classList.remove('lk-up'); void present.current?.offsetWidth;
@@ -97,7 +100,7 @@ export const LockerReveal: React.FC<{
     present.current.classList.remove('lk-up');
     present.current.style.opacity = '0';
     const dx = (to.left + to.width / 2) - (from.left + from.width / 2), dy = (to.top + to.height / 2) - (from.top + from.width / 2), sc = to.width / Math.max(1, from.width);
-    const r = isBling ? 0 : stickerSpot(FLAIR.findIndex(f => f.id === step.flair.id)).r;
+    const r = isBling ? 0 : stickerSpot(flairForYear(yearOf(step.flair)).findIndex(f => f.id === step.flair.id)).r;
     const frames = isBling
       ? [{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 60}px) scale(${(1 + sc) / 1.4}) rotate(-20deg)`, offset: .55 }, { transform: `translate(${dx}px,${dy}px) scale(${sc})` }]
       : [{ transform: 'translate(0,0) scale(1) rotate(-4deg)' }, { transform: `translate(${dx * .6}px,${dy * .6 - 40}px) scale(${(1 + sc) / 1.6}) rotate(200deg)`, offset: .6 }, { transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(${360 + r}deg)` }];
@@ -147,7 +150,7 @@ export const LockerReveal: React.FC<{
       <div className="lk-kick">{phase === 'done' ? 'YOUR LOCKER' : step?.kind === 'bling' ? `BOSS BLING${count > 1 ? ` · ${index + 1} OF ${count}` : ''}` : `NEW FLAIR${count > 1 ? ` · ${index + 1} OF ${count}` : ''}`}</div>
       <div className="lk-big">{phase === 'done' ? 'All pinned and stuck!' : step?.kind === 'bling' ? 'You beat a boss!' : index > 0 && steps[index - 1]?.kind === 'flair' ? 'And another one!' : 'You earned flair!'}</div>
       <div ref={stage} className="lk-stage">
-        <LockerDoor locker={locker} hideFlair={hideFlair} hideBling={hideBling} />
+        <LockerDoor locker={locker} hideFlair={hideFlair} hideBling={hideBling} year={year} />
         <div ref={present} className="lk-present" aria-hidden="true">
           {step?.kind === 'bling' && <BlingCoin key={`b-${index}`} boss={step.boss} facts={{ ...step.win }} className="lk-flip" />}
           {step?.kind === 'flair' && <FlairSticker key={`f-${index}`} flair={step.flair} />}

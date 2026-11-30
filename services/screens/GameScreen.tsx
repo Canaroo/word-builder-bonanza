@@ -796,7 +796,7 @@ export const wearFragile = (gs: GameState): { gameState: GameState; card: ModalC
 
 /** The game reducer, plus the time ledger: clock gains from shuffles and power-ups are recorded by source. */
 export function gameReducer(state: GameScreenState, action: GameAction): GameScreenState {
-    const next = trackFlair(state, shatterFragile(state, payTapeUse(state, payBackpack(state, logPowerPlayUse(state, baseGameReducer(state, action), action), action), action), action));
+    const next = trackFlair(state, action, shatterFragile(state, payTapeUse(state, payBackpack(state, logPowerPlayUse(state, baseGameReducer(state, action), action), action), action), action));
     const source = TIME_GAIN_SOURCE[action.type];
     const gained = next.time - state.time;
     if (!source || gained <= 0 || !next.gameState || state.gameState?.roundType === 'golden' || next.gameState.roundType === 'golden') return next;
@@ -807,10 +807,15 @@ export function gameReducer(state: GameScreenState, action: GameAction): GameScr
  * Flair (v7.110.0) needs two things the run doesn't keep otherwise: the level of the first strike that
  * landed (any source: an invalid word, Jackass, a gamble) and whether a full charm trio was ever held.
  */
-function trackFlair(state: GameScreenState, next: GameScreenState): GameScreenState {
+function trackFlair(state: GameScreenState, action: GameAction, next: GameScreenState): GameScreenState {
     const before = state.gameState, gs = next.gameState;
-    if (!gs) return next;
+    // An action the reducer refused (or that changed nothing) stays the same state.
+    if (!gs || next === state || gs === before) return next;
     let out = gs;
+    // v7.111.0 (Sophomore Year): the most charms and Collector's Tiles held at once, and the first shuffle's level.
+    if (gs.activeCharms.length > (out.maxCharmsHeld ?? 0)) out = { ...out, maxCharmsHeld: gs.activeCharms.length };
+    if ((gs.collectorTiles?.length ?? 0) > (out.maxCollectorTiles ?? 0)) out = { ...out, maxCollectorTiles: gs.collectorTiles!.length };
+    if (action.type === 'PERFORM_SHUFFLE' && !action.payload.isFromChallengeWin && out.firstShuffleLevel === undefined && before) out = { ...out, firstShuffleLevel: runLevel(before) };
     if (out.firstStrikeLevel === undefined && before && gs.strikes > before.strikes) out = { ...out, firstStrikeLevel: runLevel(before) };
     if (!out.fullTrioHeld && gs.activeCharms !== before?.activeCharms && completedSets(gs.activeCharms.map(c => c.id)).some(set => set.members.length >= 3)) out = { ...out, fullTrioHeld: true };
     return out === gs ? next : { ...next, gameState: out };

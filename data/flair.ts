@@ -30,11 +30,25 @@ export interface Flair {
   /** Share of runs that do this (%), for "how rare". */
   rate: number;
   est?: boolean;
+  /** Which sticker sheet it's on (v7.111): 1 Freshman Year (the first 20), 2 Sophomore Year. */
+  year?: FlairYear;
 }
+
+export type FlairYear = 1 | 2;
+export const FLAIR_YEARS: { year: FlairYear; name: string; short: string }[] = [
+  { year: 1, name: 'Freshman Year', short: 'FRESHMAN' },
+  { year: 2, name: 'Sophomore Year', short: 'SOPHOMORE' },
+];
+export const yearOf = (f: Flair): FlairYear => f.year ?? 1;
 
 export const FLAIR_SCORE = { money: 10_000, baller: 30_000, club: GATES.bigOne.score } as const;
 export const FLAIR_LEVEL = { meltdown: 11, endgame: 18, attendance: 7 } as const;
 export const FLAIR_COUNTS = { tripleThreat: 3, deadeye: 5, powerWords: 2, platinumLength: 4, eightLetters: 8 } as const;
+/** v7.111.0, Sophomore Year. */
+export const FLAIR_TWO = {
+  charms: 5, sevenLetters: 7, marathonWords: 150, secrets: 3, gems: 3, gemLetters: 6, diamondLength: 5, upgrades: 3,
+  genreStars: 3, collectorTiles: 4, richie: 100_000, noShuffleLevel: 7, rareLetters: ['J', 'Q', 'X', 'Z'] as const,
+} as const;
 
 export const FLAIR: Flair[] = [
   // --- Easy: vinyl ---
@@ -80,7 +94,55 @@ export const FLAIR: Flair[] = [
     ref: 'The report card everyone wanted', rule: `Reach level ${FLAIR_LEVEL.attendance} without a single strike.`, clue: 'Get to Overdrive with a spotless record.', why: `You reached level ${FLAIR_LEVEL.attendance} without a single strike.`, rate: 3, est: true },
   { id: 'valedictorian', tier: 'hard', name: 'Valedictorian', short: 'DAILY #1', icon: '🎓', shape: 'shield', colors: ['#ffe8a3', '#c48a1f'], band: '#2b1d10',
     ref: 'Top of the class', rule: 'Win a Daily Challenge: the top score of the day.', clue: 'Same tiles as everyone. Top of the class.', why: 'You had the top score on a Daily Challenge. Top of the class.', rate: 0 },
+
+  // ===== Sophomore Year (v7.111.0) =====
+  // --- Easy: vinyl ---
+  { id: 'homeroom', year: 2, tier: 'easy', name: 'Homeroom', short: 'DAILY', icon: '🏫', shape: 'square', colors: ['#cdeccf', '#4f9a5a'], band: '#173f22',
+    ref: 'Every school morning, ever', rule: 'Finish a Daily Challenge run (practice runs count).', why: 'You finished a Daily Challenge. Present!', rate: 15 },
+  { id: 'fullHouse', year: 2, tier: 'easy', name: 'Full House', short: '5 CHARMS', icon: '🏠', shape: 'hex', colors: ['#ffd1a8', '#e0743a'], band: '#4a1f08',
+    ref: 'Full House, 1987', rule: `Hold ${FLAIR_TWO.charms} charms at once.`, why: `You held ${FLAIR_TWO.charms} charms at the same time. Every slot full.`, rate: 47 },
+  { id: 'lateFee', year: 2, tier: 'easy', name: 'Late Fee', short: 'CHECKED OUT', icon: '📼', shape: 'ticket', colors: ['#ffe08a', '#2f4fa3'], band: '#14204a',
+    ref: 'Every video store, ever', rule: 'Check out a tape at the Video Store.', why: 'You checked out a tape at the Video Store. Be kind.', rate: 20, est: true },
+  { id: 'magnificentSeven', year: 2, tier: 'easy', name: 'The Magnificent Seven', short: '7 LETTERS', icon: '🤠', shape: 'shield', colors: ['#f2d3a0', '#a8642a'], band: '#3e2008',
+    ref: 'The Magnificent Seven, 1960', rule: `Play a word of ${FLAIR_TWO.sevenLetters} or more letters.`, why: `You played a word of ${FLAIR_TWO.sevenLetters} letters or more.`, rate: 35, est: true },
+  { id: 'scratchSniff', year: 2, tier: 'easy', name: "Scratch 'n' Sniff", short: 'SCRATCHED', icon: '🍓', shape: 'circle', colors: ['#ffc2d6', '#e0457a'], band: '#4a0b22',
+    ref: "'80s scratch-and-sniff stickers", rule: 'Win a prize on a scratch-off ticket.', why: 'You scratched a ticket and walked away with a prize.', rate: 30, est: true },
+  // --- Mid: glossy ---
+  { id: 'marathonMan', year: 2, tier: 'mid', name: 'Marathon Man', short: '150 WORDS', icon: '🏃', shape: 'burst', colors: ['#b8ecff', '#2d86c4'], band: '#0b2c47',
+    ref: 'Marathon Man, 1976', rule: `Play ${FLAIR_TWO.marathonWords} words in one run.`, why: `You played ${FLAIR_TWO.marathonWords} words in one run. Long-distance champ.`, rate: 29 },
+  { id: 'readyPlayer', year: 2, tier: 'mid', name: 'Ready Player One', short: '3 SECRETS', icon: '🥚', shape: 'hex', colors: ['#d8f7ff', '#7a5cff'], band: '#22125a',
+    ref: 'Ready Player One, 2018', rule: `Find ${FLAIR_TWO.secrets} secret bonus words in one run.`, why: `You found ${FLAIR_TWO.secrets} secret bonus words in one run. Easter egg hunter.`, rate: 8, est: true },
+  { id: 'empireBack', year: 2, tier: 'mid', name: 'The Empire Strikes Back', short: 'REMATCH', icon: '🌌', shape: 'shield', colors: ['#c3c9ff', '#3a3f8f'], band: '#10123a',
+    ref: 'The Empire Strikes Back, 1980', rule: 'Beat a boss in a Grudge Match.', why: 'A boss got away once. Not twice.', rate: 8, est: true },
+  { id: 'romancingStone', year: 2, tier: 'mid', name: 'Romancing the Stone', short: '3 GEMS', icon: '🪨', shape: 'diamond', colors: ['#c8fff0', '#2aa88a'], band: '#0b3a2e',
+    ref: 'Romancing the Stone, 1984', rule: `Earn ${FLAIR_TWO.gems} Gem Tiles in one run (words of ${FLAIR_TWO.gemLetters}+ letters).`, why: `You earned ${FLAIR_TWO.gems} Gem Tiles in one run.`, rate: 4.2 },
+  { id: 'diamondsForever', year: 2, tier: 'mid', name: 'Diamonds Are Forever', short: 'DIAMOND', icon: '💠', shape: 'circle', colors: ['#f2fbff', '#7fc8ef'], band: '#0f3550',
+    ref: 'Diamonds Are Forever, 1971', rule: `Take a ${FLAIR_TWO.diamondLength}-letter word Diamond: play it ${FLAIR_TWO.diamondLength} times in one run.`, why: `You played one ${FLAIR_TWO.diamondLength}-letter word ${FLAIR_TWO.diamondLength} times in a run. It went Diamond.`, rate: 6, est: true },
+  { id: 'trickedOut', year: 2, tier: 'mid', name: 'Tricked Out', short: '3 UPGRADES', icon: '🔧', shape: 'square', colors: ['#ffe9a8', '#d9a020'], band: '#3e2a05',
+    ref: "2000s car-show slang", rule: `Upgrade ${FLAIR_TWO.upgrades} charms in one run.`, why: `You upgraded ${FLAIR_TWO.upgrades} charms in one run. Fully loaded.`, rate: 9.4 },
+  { id: 'imIn', year: 2, tier: 'mid', name: "I'm In", short: 'HACKED', icon: '🔐', shape: 'ticket', colors: ['#b6ffb0', '#1f7a3a'], band: '#062612',
+    ref: 'Hackers, 1995', rule: 'Open the Password Gate without the hint.', why: 'You cracked the Password Gate with no hint.', rate: 12, est: true },
+  { id: 'winnersCircle', year: 2, tier: 'mid', name: "Winner's Circle", short: 'PYRAMID', icon: '🔺', shape: 'burst', colors: ['#ffe0a3', '#d0533a'], band: '#3e1208',
+    ref: 'The $25,000 Pyramid', rule: "Solve all three clues in the Winner's Circle.", why: "You solved all three clues in the Winner's Circle.", rate: 4.2 },
+  { id: 'boxOffice', year: 2, tier: 'mid', name: 'Box Office Smash', short: 'GENRE ★3', icon: '🎬', shape: 'ticket', colors: ['#ffd36b', '#c2372b'], band: '#2b0a06',
+    ref: 'Opening weekend', rule: `Get any genre to ★${FLAIR_TWO.genreStars} in one run.`, why: `You got a genre to ★${FLAIR_TWO.genreStars}. Held over for another week.`, rate: 10, est: true },
+  { id: 'mintCondition', year: 2, tier: 'mid', name: 'Mint Condition', short: '4 RARE TILES', icon: '🏷️', shape: 'diamond', colors: ['#e9f0f5', '#9aaabb'], band: '#2a3540',
+    ref: "Every collector's dream", rule: `Hold ${FLAIR_TWO.collectorTiles} Collector's Tiles at once.`, why: `You held ${FLAIR_TWO.collectorTiles} Collector's Tiles at the same time.`, rate: 3, est: true },
+  // --- Hard: holo foil ---
+  { id: 'richieRich', year: 2, tier: 'hard', name: 'Richie Rich', short: '100K', icon: '🤑', shape: 'circle', colors: ['#d9ffb0', '#4f9a2a'], band: '#163a08',
+    ref: 'Richie Rich, 1994', rule: `Score ${FLAIR_TWO.richie.toLocaleString()} points in one run.`, clue: 'Six figures. The butler is impressed.', why: `You scored ${FLAIR_TWO.richie.toLocaleString()} points in one run.`, rate: 2.9 },
+  { id: 'topRung', year: 2, tier: 'hard', name: 'Top Rung', short: 'LADDER', icon: '🪜', shape: 'shield', colors: ['#ffe6c2', '#a8642a'], band: '#2e1805',
+    ref: 'The Word Ladder', rule: 'Climb the Word Ladder all the way to the top.', clue: "Don't look down. Don't stop climbing.", why: 'You climbed the Word Ladder all the way to the top.', rate: 0.3, est: true },
+  { id: 'bigKahuna', year: 2, tier: 'hard', name: 'The Big Kahuna', short: 'BIG ONE', icon: '🍔', shape: 'burst', colors: ['#ffe2a8', '#e07a2a'], band: '#3a1a05',
+    ref: 'Pulp Fiction, 1994', rule: 'Find the hidden 8-letter word at the 70,000 gate.', clue: 'Seventy grand gets you in. Eight letters gets you this.', why: 'You found the hidden 8-letter word at the 70,000 gate.', rate: 1 },
+  { id: 'coolHand', year: 2, tier: 'hard', name: 'Cool Hand Luke', short: 'NO SHUFFLE', icon: '🃏', shape: 'square', colors: ['#e6eef5', '#4a6a8a'], band: '#12233a',
+    ref: 'Cool Hand Luke, 1967', rule: `Reach level ${FLAIR_TWO.noShuffleLevel} without shuffling once.`, clue: "Play what you're dealt, all the way to Overdrive.", why: `You reached level ${FLAIR_TWO.noShuffleLevel} without a single shuffle.`, rate: 2, est: true },
+  { id: 'xanadu', year: 2, tier: 'hard', name: 'Xanadu', short: 'J·Q·X·Z', icon: '✨', shape: 'hex', colors: ['#ffd9f5', '#9a3fc4'], band: '#2a0a3e',
+    ref: 'Xanadu, 1980', rule: 'Play a J, a Q, an X and a Z in one run.', clue: 'The four rarest letters, one run.', why: 'You played a J, a Q, an X and a Z in one run.', rate: 3, est: true },
 ];
+
+/** The flair on one sticker sheet, in door order. */
+export const flairForYear = (year: FlairYear): Flair[] => FLAIR.filter(f => yearOf(f) === year);
 
 export const FLAIR_TIER_LABEL: Record<FlairTier, string> = { easy: 'EASY · VINYL', mid: 'MID · GLOSSY', hard: 'HARD · HOLO FOIL' };
 export const flairById = (id: string | null | undefined): Flair | undefined => (id ? FLAIR.find(f => f.id === id) : undefined);

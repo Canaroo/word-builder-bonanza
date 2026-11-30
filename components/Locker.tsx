@@ -2,7 +2,7 @@
 // jacket inside. LockerDoor draws it (also used by the end-of-run reveal); LockerView is the full-screen
 // browser for your own locker or a visited one; LockerDetail is the close-up of one sticker or button.
 import React, { useMemo, useState } from 'react';
-import { FLAIR, FLAIR_TIER_LABEL, flairById, flairBadgeId, rateText, type Flair } from '../data/flair';
+import { FLAIR, FLAIR_TIER_LABEL, FLAIR_YEARS, flairById, flairBadgeId, flairForYear, yearOf, rateText, type Flair, type FlairYear } from '../data/flair';
 import { BOSSES, bossById, type Boss } from '../data/bosses';
 import { FlairSticker, BlingFace, BlingCoin, JacketArt, stickerSpot, pinSpot, RIM_LABEL } from './LockerArt';
 import type { BlingFacts } from '../services/flair';
@@ -36,7 +36,9 @@ export const LockerDoor: React.FC<{
   onSticker?: (f: Flair) => void;
   onPin?: (b: Boss) => void;
   className?: string;
-}> = ({ locker, open = false, hideFlair = [], hideBling = [], onSticker, onPin, className = '' }) => {
+  /** Which sticker sheet is on the door (v7.111). */
+  year?: FlairYear;
+}> = ({ locker, open = false, hideFlair = [], hideBling = [], onSticker, onPin, className = '', year = 1 }) => {
   const owned = new Set(locker.flair.filter(id => !hideFlair.includes(id)));
   const pinned = new Set(locker.bling.filter(id => !hideBling.includes(id)));
   const worn = locker.worn?.startsWith('f_') ? locker.worn.slice(2) : null;
@@ -68,7 +70,7 @@ export const LockerDoor: React.FC<{
           <div className="lk-plate">{lockerNumber(locker.name)}</div>
           <div className="lk-lock" /><div className="lk-handle" />
           <div className="lk-slots">
-            {FLAIR.map((f, i) => {
+            {flairForYear(year).map((f, i) => {
               const p = stickerSpot(i), has = owned.has(f.id);
               return (
                 <button key={f.id} type="button" className={`lk-slot ${has ? '' : 'lk-empty'} ${worn === f.id ? 'lk-worn' : ''}`} data-flair={f.id} tabIndex={open ? -1 : 0}
@@ -154,12 +156,14 @@ export const LockerView: React.FC<{
   locker: LockerData;
   onClose: () => void;
   onWear?: (badge: string | null) => void;
-  onShare?: () => void;
+  onShare?: (year: FlairYear) => void;
 }> = ({ locker, onClose, onWear, onShare }) => {
   const [open, setOpen] = useState(false);
   const [flair, setFlair] = useState<Flair | null>(null);
   const [boss, setBoss] = useState<Boss | null>(null);
+  const [year, setYear] = useState<FlairYear>(1);
   const count = useMemo(() => locker.flair.filter(id => flairById(id)).length, [locker.flair]);
+  const inYear = (y: FlairYear) => locker.flair.filter(id => { const f = flairById(id); return f && yearOf(f) === y; }).length;
   const bling = useMemo(() => locker.bling.filter(id => bossById(id)).length, [locker.bling]);
   const click = (fn: () => void) => () => { soundService.playUIClick(); fn(); };
   return (
@@ -173,10 +177,19 @@ export const LockerView: React.FC<{
           <span data-testid="flair-count">✨ FLAIR {count} / {FLAIR.length}</span>
           <span>{locker.mine ? '' : 'VISITING · '}📌 BOSS BLING {bling} / {BOSSES.length}</span>
         </div>
-        <LockerDoor locker={locker} open={open} onSticker={f => setFlair(f)} onPin={b => setTimeout(() => setBoss(b), 220)} />
+        <div className="flex gap-1.5 mb-2" role="tablist" aria-label="Sticker sheets">
+          {FLAIR_YEARS.map(y => (
+            <button key={y.year} type="button" role="tab" aria-selected={year === y.year && !open} data-testid={`locker-year-${y.year}`}
+              className={`flex-1 rounded-lg px-2 py-1.5 font-display text-sm ring-1 ring-white/15 ${year === y.year && !open ? 'tab-on' : 'bg-crt-950/70 text-slate-300'}`}
+              onClick={click(() => { setYear(y.year); setOpen(false); })}>
+              {y.short} <span className="osd-text">{inYear(y.year)}/{flairForYear(y.year).length}</span>
+            </button>
+          ))}
+        </div>
+        <LockerDoor locker={locker} open={open} year={year} onSticker={f => setFlair(f)} onPin={b => setTimeout(() => setBoss(b), 220)} />
         <div className="flex gap-2 mt-3">
           <ArcadeButton className="flex-1" data-testid="locker-door" onClick={click(() => setOpen(o => !o))}>{open ? '🚪 Close · Flair' : '🚪 Open · Boss Bling'}</ArcadeButton>
-          {onShare && <ArcadeButton variant="outline" className="shrink-0" data-testid="locker-share" onClick={click(onShare)}>📤 Share</ArcadeButton>}
+          {onShare && <ArcadeButton variant="outline" className="shrink-0" data-testid="locker-share" onClick={click(() => onShare(year))}>📤 Share</ArcadeButton>}
         </div>
         <p className="text-sm text-slate-400 text-center mt-2 leading-snug">
           {open ? 'One button for every villain beaten. Tap one to see it up close.' : locker.mine ? 'Tap a sticker to see it, or wear it by your name. Empty spots say how to earn them.' : 'Tap a sticker or a button to see what it takes.'}
