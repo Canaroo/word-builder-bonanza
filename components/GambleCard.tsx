@@ -1707,7 +1707,9 @@ const CenterSquareCard: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ 
   const inLine = new Set(doneLines.flatMap(k => CENTER_SQUARE_LINES[k]));
   return (
     <>
-      <p className="text-slate-200 text-sm leading-snug [@media(max-height:700px)]:text-xs">{V.centerSquareTurns} words, {V.centerSquareSeconds} seconds, no shuffles (your clock waits). Each word fills one square it fits: +{V.centerSquarePerSquare} a square, +{V.centerSquareLineBonus} a line of three, +{V.centerSquareFullBonus} for the full board. A miss still uses a word.</p>
+      {/* v8.4.5: under 700 px tall the rules shrink to one line (sq-rules-short) so the board, tiles and buttons fit. */}
+      <p className="sq-rules-short osd-text text-sm text-slate-200 leading-tight">{V.centerSquareTurns} WORDS · {V.centerSquareSeconds} SEC · +{V.centerSquarePerSquare} A SQUARE · +{V.centerSquareLineBonus} A LINE</p>
+      <p className="sq-rules text-slate-200 text-sm leading-snug [@media(max-height:700px)]:text-xs">{V.centerSquareTurns} words, {V.centerSquareSeconds} seconds, no shuffles (your clock waits). Each word fills one square it fits: +{V.centerSquarePerSquare} a square, +{V.centerSquareLineBonus} a line of three, +{V.centerSquareFullBonus} for the full board. A miss still uses a word.</p>
       <div className="w-full flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
         <span className="font-display text-xl text-neon-yellow" data-testid="squares-pay">+{pay}</span>
         <span className="osd-text text-xl text-slate-200" data-testid="squares-turns">WORD {Math.min(s.turns + 1, V.centerSquareTurns)}/{V.centerSquareTurns}</span>
@@ -1719,14 +1721,14 @@ const CenterSquareCard: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ 
           const done = s.got[i];
           return (
             <div key={i} aria-label={`${CENTER_SQUARES[id].label}${done ? `: filled by ${s.words[i]}` : ': open'}`}
-              className={`min-w-0 min-h-[3.75rem] [@media(max-height:700px)]:min-h-[3rem] rounded-lg px-1 py-1.5 flex flex-col items-center justify-center text-center ring-2 transition-transform ${done ? (inLine.has(i) ? 'bg-neon-green/20 ring-neon-green shadow-[0_0_12px_rgba(61,255,140,0.6)]' : 'bg-neon-yellow/20 ring-neon-yellow') : i === 4 ? 'bg-[#3a1d14] ring-[#c9774a]/80' : 'bg-[#24160b] ring-[#8a6a3a]/80'} ${lit === i ? 'scale-105 level-stage-in' : ''}`}>
+              className={`sq-square min-w-0 min-h-[3.75rem] [@media(max-height:700px)]:min-h-[3rem] rounded-lg px-1 py-1.5 flex flex-col items-center justify-center text-center ring-2 transition-transform ${done ? (inLine.has(i) ? 'bg-neon-green/20 ring-neon-green shadow-[0_0_12px_rgba(61,255,140,0.6)]' : 'bg-neon-yellow/20 ring-neon-yellow') : i === 4 ? 'bg-[#3a1d14] ring-[#c9774a]/80' : 'bg-[#24160b] ring-[#8a6a3a]/80'} ${lit === i ? 'scale-105 level-stage-in' : ''}`}>
               {done ? (
                 <>
                   <span className="font-display text-2xl leading-none text-neon-yellow" aria-hidden="true">⭕</span>
                   <span className="font-tile font-extrabold text-xs leading-tight text-white mt-0.5 break-all">{s.words[i]}</span>
                 </>
               ) : (
-                <span className={`osd-text text-[15px] leading-[1.05] ${i === 4 ? 'text-[#f0a27a]' : 'text-[#f3e2b8]'}`}>{CENTER_SQUARES[id].label}</span>
+                <span className={`sq-label osd-text text-[15px] leading-[1.05] ${i === 4 ? 'text-[#f0a27a]' : 'text-[#f3e2b8]'}`}>{CENTER_SQUARES[id].label}</span>
               )}
             </div>
           );
