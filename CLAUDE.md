@@ -52,7 +52,7 @@ tap ▶ Continue (wait out the 3-2-1 countdown before tapping tiles).
 | Secret bonuses (122 words, 10 scores) | `data/secretBonuses.ts`; preview all at `/?bonuses` |
 | Hidden desktop pages | `/?stats` and `/?bonuses` (tabs: `&tab=words`, `scores`, `counts`, `charms`, `powerPlays`) render full-width outside the phone frame (`showToolPage` in `App.tsx`) |
 | Bosses (24) and Boss Bling | `data/bosses.ts` (villains, rules), `BOSS` in `config/gameplay.ts` (timing, rewards); Boss Bling in the profile (`recordBossBadge`) and the locker |
-| The locker: flair, Boss Bling, reveal (v7.110) | `data/flair.ts`, `services/flair.ts`, `services/lockerData.ts`, `components/LockerArt.tsx`, `Locker.tsx`, `LockerReveal.tsx`, `MyLocker.tsx`, `services/shareLocker.ts` |
+| The locker: flair (80 on 4 sheets), Boss Bling, reveal (v7.110-7.112) | `data/flair.ts`, `services/flair.ts`, `services/lockerData.ts`, `components/LockerArt.tsx`, `Locker.tsx`, `LockerReveal.tsx`, `MyLocker.tsx`, `services/shareLocker.ts` |
 | Cosmetics, streak milestones, themes, missions | `data/cosmetics.ts`, `data/packs.ts`, `data/missions.ts` |
 | Dictionary | `data/internalWords.ts` (words with definitions), `words/custom.txt`, `words/blocked.txt`, `words/no-suggest.txt` |
 | Online leaderboard | `services/onlineLeaderboard.ts` (Firebase REST, no SDK); rules in `docs/LEADERBOARD.md` |
@@ -1257,6 +1257,32 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   run earned in those few hours, since the two can't be told apart. Boss Bling isn't flair and is kept. A worn flair
   that was taken back comes off the name (`wornBadge` in `progression.ts` checks `hasFlair`); a worn old badge id stays on
   as its flair. Scores already posted with the old lists keep them until that player's next post. Tests in `flair.test.ts`.
+- **Junior and Senior Year: 80 flair on four sheets (v7.112.0, the owner's design: each year rarer than the last; their
+  picks: Junior shows rules like before, Senior is all clues, sheets unlock by progress, keep the luck flair).** Sheets in
+  `FLAIR_YEARS` (`data/flair.ts`): FROSH, SOPH, JUNIOR (`opensAt` 10 flair), SENIOR (25, `secret`: every rule hidden behind
+  its clue, `isSecret`). Values in `FLAIR_THREE` / `FLAIR_FOUR`, rules in `juniorSenior` (`services/flair.ts`). **Junior**
+  easy: Goldfinger (3 Golden words, 18.6%), Hang Ten (10 words in a row of 5+), Tubular! (a 500+ word), The Natural (level 6,
+  no PowerPlay), The Untouchables (beat a boss with no miss); mid: Pretty Woman (2 checkouts in one store visit), Gatekeeper
+  (points at 3 gates), Rudy (2 strikes before level 4, then level 10), Enter the Dragon (a late-tier boss, ~13%), Top of the
+  Pops (Gold and Platinum in a run), Road Runner (level 5 in under 4 min of play), Rain Man (100 words, no repeats), Alphabet
+  Soup (words starting with 20 letters), Ace in the Hole (7+ letter Last Words), Glass Case of Emotion (3 fragile charms
+  break); hard: Prince of Thieves (8 Skill Shots, 3.9%), King of the Hill (4 bosses, 5.5%), Max Power (5 upgrades, 1%), The
+  NeverEnding Story (300 words, 5.2%), Akeelah and the Bee (10 different 8+ letter words). **Senior** easy: Graveyard Shift
+  (finish a run midnight-4 AM local), Phil Connors (the same Daily 3 times in one game day; `dailyPlays` in the flair store,
+  counted in `settleRun`), Big (a 1,000+ word), The Midas Touch (5 Golden words, 6.8%), Window Shopper (5 store walk-outs);
+  mid: Teacher's Pet (level 10, no strike), Epic Fail (30,000 after flunking the Password Gate and the Winner's Circle), The
+  A-Team (2 complete sets at once), Inner Peace (level 8, no shuffle or PowerPlay), Stand and Deliver (win Final Jeopardy with
+  a 7+ letter word), Warp Speed (level 10 in under 8 min), Complete in Box (all 4 Collector's Tile kinds), Triple Feature (3
+  genres at ★3), Revenge of the Nerds (2 Grudge wins), Buzzer Beater (a boss won on fight word 8); hard: Double-O Seven (007
+  in the final score, 0.3%), The Gauntlet (points at all 5 gates), Great Scott! (125,000; the best ever is ~80k), Beyond
+  Thunderdome (level 22, 1%), Dynasty (3 Daily wins; reads the Daily Champ count since Nov 27 like Valedictorian). New
+  trackers in `trackFlair`: `strikeLevels`, `firstPowerPlayLevel` (a log event named like a PowerPlay, `POWER_PLAY_NAMES`),
+  `levelMs` (play time when each level was reached), `maxCompleteSets`, `collectorKinds`; boss wins record `words` (the
+  fight word). **Locks:** the door's tabs show `🔒 N` until a sheet opens and a padlocked door says how many flair are left
+  (`LockedYear`, `locker-locked`); flair earned early stays queued (the Game Over reveal shows only open sheets,
+  `shownFlair`) and the ID card's rarest three skip locked sheets. `rateNote` replaces the rate line for done-on-purpose
+  flair. Browser-checked at 390x844 and 360x640: four tabs fit, Senior locked at 12 flair, Junior door, a Senior clue at 26.
+  Tests in `flair.test.ts` (each rule with a near miss).
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

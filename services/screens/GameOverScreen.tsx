@@ -5,6 +5,7 @@ import LockerReveal from '../../components/LockerReveal';
 import MyLocker from '../../components/MyLocker';
 import { myLocker } from '../lockerData';
 import { markRevealed, type BlingWin } from '../flair';
+import { flairById, yearOf, yearOpen } from '../../data/flair';
 import { FinalGameState, WordLogEntry, TimeLedger } from '../../types';
 import { soundService } from '../soundService';
 import EventLogDisplay from '../../components/EventLogDisplay';
@@ -139,16 +140,20 @@ const RunReviewBox: React.FC<{ gameState: GameOverScreenProps['gameState']; isNe
 const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, onPlayAgain, onSubmitScore, onGoToMenu, isNewBest = false, personalBest = 0, recap = null, streak = null, daily = null, autoPost = { status: 'none' }, reveal = null }) => {
   const [showMilestones, setShowMilestones] = useState(() => (streak?.milestones.length ?? 0) > 0);
   // v7.110.0: the locker reveal opens once the numbers have settled (and after a streak milestone card).
-  const hasReveal = !!reveal && (reveal.flair.length + reveal.bling.length) > 0;
+  // v7.112: flair from a sheet that hasn't opened yet (Junior, Senior) stays queued until it opens.
+  const [revealLocker] = useState(() => (reveal && (reveal.flair.length + reveal.bling.length) > 0 ? myLocker() : null));
+  const shownFlair = useMemo(() => (reveal && revealLocker
+    ? reveal.flair.filter(id => { const f = flairById(id); return !!f && yearOpen(yearOf(f), revealLocker.flair.length); })
+    : []), [reveal, revealLocker]);
+  const hasReveal = !!reveal && (shownFlair.length + reveal.bling.length) > 0;
   const [revealState, setRevealState] = useState<'waiting' | 'open' | 'done'>(hasReveal ? 'waiting' : 'done');
   const [lockerOpen, setLockerOpen] = useState(false);
-  const [revealLocker] = useState(() => (hasReveal ? myLocker() : null));
   useEffect(() => {
     if (revealState !== 'waiting' || showMilestones) return;
     const t = setTimeout(() => setRevealState('open'), 1400);
     return () => clearTimeout(t);
   }, [revealState, showMilestones]);
-  const finishReveal = () => { if (reveal) markRevealed(reveal.flair); setRevealState('done'); };
+  const finishReveal = () => { markRevealed(shownFlair); setRevealState('done'); };
   const next = streak ? nextMilestone(streak.count) : undefined;
   const [showWordLog, setShowWordLog] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
@@ -305,7 +310,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
       )}
 
       {revealState === 'open' && reveal && revealLocker && (
-        <LockerReveal locker={revealLocker} newFlair={reveal.flair} newBling={reveal.bling}
+        <LockerReveal locker={revealLocker} newFlair={shownFlair} newBling={reveal.bling}
           onDone={finishReveal} onOpenLocker={() => { finishReveal(); setLockerOpen(true); }} />
       )}
       {lockerOpen && <MyLocker onClose={() => setLockerOpen(false)} />}
@@ -321,7 +326,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
           <div className={`font-osd leading-none text-neon-yellow drop-shadow-glow-yellow mt-2 tabular-nums ${gameState.score >= 100000 ? 'text-6xl' : 'text-7xl'}`}>{gameState.score.toLocaleString()}</div>
           <p className="osd-text text-lg text-neon-cyan/80">FINAL SCORE</p>
           <button type="button" className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-crt-950/80 ring-1 ring-neon-yellow/60 px-3 py-1 osd-text text-base text-neon-yellow" data-testid="gameover-locker"
-            onClick={() => { soundService.playUIClick(); setLockerOpen(true); }}>🔒 MY LOCKER{hasReveal ? ` · ${reveal!.flair.length + reveal!.bling.length} NEW` : ''}</button>
+            onClick={() => { soundService.playUIClick(); setLockerOpen(true); }}>🔒 MY LOCKER{hasReveal ? ` · ${shownFlair.length + reveal!.bling.length} NEW` : ''}</button>
           {daily && (
             <p className={`osd-text text-lg leading-tight mt-1 ${daily.run.practice ? 'text-slate-400' : 'text-neon-cyan'}`} aria-live="polite">
               📅 DAILY #{daily.run.number}{daily.run.practice

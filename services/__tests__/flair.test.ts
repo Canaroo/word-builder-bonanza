@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, test, expect, beforeEach } from 'vitest';
-import { FLAIR, flairById, flairFromBadge, byRarity, LEGACY_BADGES, FLAIR_LEVEL, flairForYear } from '../../data/flair';
+import { FLAIR, flairById, flairFromBadge, byRarity, LEGACY_BADGES, FLAIR_LEVEL, flairForYear, isSecret, yearOpen } from '../../data/flair';
 import { MINI_GAMES } from '../../data/miniGames';
 import { flairForRun, awardFlair, settleRun, pendingFlair, markRevealed, migrateFlair, earnedFlair, recordBlingWin, blingFacts, type FlairRun } from '../flair';
 import { getProfile, equipCosmetic, publicFlair } from '../progression';
@@ -15,17 +15,18 @@ const levelWords = (level: number) => (level - 1) * GAMEPLAY.levels.wordsPerLeve
 beforeEach(() => localStorage.clear());
 
 describe('the 20 flair (v7.110.0)', () => {
-  test('two sheets of 20 (Freshman, Sophomore), each 5 easy, 10 mid, 5 hard; unique ids; hard ones carry a clue', () => {
-    expect(FLAIR).toHaveLength(40);
-    for (const year of [1, 2] as const) {
+  test('four sheets of 20 (Freshman to Senior), each 5 easy, 10 mid, 5 hard; unique ids; every secret one carries a clue', () => {
+    expect(FLAIR).toHaveLength(80);
+    for (const year of [1, 2, 3, 4] as const) {
       const sheet = flairForYear(year);
       expect(sheet).toHaveLength(20);
       expect(sheet.filter(f => f.tier === 'easy')).toHaveLength(5);
       expect(sheet.filter(f => f.tier === 'mid')).toHaveLength(10);
       expect(sheet.filter(f => f.tier === 'hard')).toHaveLength(5);
     }
-    expect(new Set(FLAIR.map(f => f.id)).size).toBe(40);
-    expect(new Set(FLAIR.map(f => f.name)).size).toBe(40);
+    expect(new Set(FLAIR.map(f => f.id)).size).toBe(80);
+    expect(new Set(FLAIR.map(f => f.name)).size).toBe(80);
+    FLAIR.filter(isSecret).forEach(f => expect(f.clue, f.id).toBeTruthy());
     FLAIR.filter(f => f.tier === 'hard').forEach(f => expect(f.clue).toBeTruthy());
     FLAIR.forEach(f => expect(f.id).toMatch(/^[A-Za-z0-9]{1,24}$/));
   });
@@ -108,6 +109,102 @@ describe('Sophomore Year (v7.111.0)', () => {
     const log = words((7 - 1) * GAMEPLAY.levels.wordsPerLevel);
     expect(flairForRun(run({ log }))).toContain('coolHand');
     expect(flairForRun(run({ log, firstShuffleLevel: 2 }))).not.toContain('coolHand');
+  });
+});
+
+describe('Junior and Senior Year (v7.112.0)', () => {
+  const ev = (name: string, scoreChange = 0, description = '') => ({ type: 'event', name, scoreChange, description });
+  const w = (word: string, score = 10, bonuses: { name: string }[] = []) => ({ type: 'word', status: 'valid', word, score, bonuses });
+  const per = GAMEPLAY.levels.wordsPerLevel;
+  test('Junior and Senior open at 10 and 25 flair; every Senior flair keeps its rule secret', () => {
+    expect([yearOpen(3, 9), yearOpen(3, 10), yearOpen(4, 24), yearOpen(4, 25)]).toEqual([false, true, false, true]);
+    expect(flairForYear(4).every(isSecret)).toBe(true);
+    expect(flairForYear(3).filter(isSecret).every(f => f.tier === 'hard')).toBe(true);
+  });
+  test('Junior: words, streaks and letters', () => {
+    const ids = flairForRun(run({ log: [
+      ...Array.from({ length: 10 }, (_, i) => w('ABCDE'.slice(0, 5) + 'FGHIJKLMNOPQRSTUVWXYZ'[i])),
+      ...words(3, { bonuses: [{ name: '🌟 Golden Round' }] }), w('TUBULAR', 520),
+    ] }));
+    expect(ids).toEqual(expect.arrayContaining(['hangTen', 'goldfinger', 'tubular']));
+    expect(flairForRun(run({ log: words(9, { word: 'APPLE' }) }))).not.toContain('hangTen');
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVW'.split('').slice(0, 20).map((l, i) => w(`${l}AT${i}`.replace(/\d/g, '')));
+    expect(flairForRun(run({ log: letters }))).toContain('alphabetSoup');
+  });
+  test('Rain Man needs 100 words and not one repeat', () => {
+    const uniq = Array.from({ length: 100 }, (_, i) => w(`W${i.toString(36)}X`));
+    expect(flairForRun(run({ log: uniq }))).toContain('rainMan');
+    expect(flairForRun(run({ log: [...uniq.slice(0, 99), w('W0X')] }))).not.toContain('rainMan');
+  });
+  test('The Natural and Inner Peace: no PowerPlay (and for Peace no shuffle) before the level', () => {
+    const lv8 = words(7 * per);
+    expect(flairForRun(run({ log: words(5 * per) }))).toContain('theNatural');
+    expect(flairForRun(run({ log: words(5 * per), firstPowerPlayLevel: 3 }))).not.toContain('theNatural');
+    expect(flairForRun(run({ log: lv8 }))).toContain('innerPeace');
+    expect(flairForRun(run({ log: lv8, firstShuffleLevel: 8 }))).toContain('innerPeace');
+    expect(flairForRun(run({ log: lv8, firstShuffleLevel: 4 }))).not.toContain('innerPeace');
+  });
+  test('bosses: no miss, gold rim, the final word, two grudges', () => {
+    expect(flairForRun(run({ blingWon: [{ id: 'mojoJojo', hits: 6, words: 6 }] }))).toContain('untouchables');
+    expect(flairForRun(run({ blingWon: [{ id: 'mojoJojo', hits: 6, words: 7 }] }))).not.toContain('untouchables');
+    expect(flairForRun(run({ blingWon: [{ id: 'skeletor', hits: 6, words: 8 }] }))).toEqual(expect.arrayContaining(['enterDragon', 'buzzerBeater']));
+    expect(flairForRun(run({ blingWon: [{ grudge: true }, { grudge: true }] }))).toContain('nerdsRevenge');
+  });
+  test('Rudy and Teacher\'s Pet read when strikes landed', () => {
+    const lv10 = words(9 * per);
+    expect(flairForRun(run({ log: lv10, strikeLevels: [1, 3] }))).toContain('rudy');
+    expect(flairForRun(run({ log: lv10, strikeLevels: [1, 5] }))).not.toContain('rudy');
+    expect(flairForRun(run({ log: lv10 }))).toContain('teachersPet');
+    expect(flairForRun(run({ log: lv10, firstStrikeLevel: 9 }))).not.toContain('teachersPet');
+  });
+  test('speed: level 5 in under 4 minutes, level 10 in under 8', () => {
+    expect(flairForRun(run({ levelMs: { 5: 239_000 } }))).toContain('roadRunner');
+    expect(flairForRun(run({ levelMs: { 5: 241_000 } }))).not.toContain('roadRunner');
+    expect(flairForRun(run({ levelMs: { 10: 470_000 } }))).toContain('warpSpeed');
+  });
+  test('Video Store: 2 checkouts in one visit, 5 walk-outs', () => {
+    const shop = [ev('Video Store', 0, 'Checked out Glass Joe for 8s.'), ev('Video Store', 0, 'Checked out Holo for 6s.')];
+    expect(flairForRun(run({ log: [...words(1), ...shop] }))).toContain('prettyWoman');
+    expect(flairForRun(run({ log: [shop[0], ...words(1), shop[1]] }))).not.toContain('prettyWoman');
+    const walks = Array.from({ length: 5 }, () => [ev('Video Store', 150, 'Walked out with nothing: +150 points.'), ...words(1)]).flat();
+    expect(flairForRun(run({ log: walks }))).toContain('windowShopper');
+  });
+  test('gates: 3 paid, all 5 paid, and flunking two then reaching 30,000', () => {
+    const g = (name: string, pts: number) => ev(name, pts);
+    const three = [g(MINI_GAMES.password.name, 1000), g(MINI_GAMES.winners.name, 600), g(MINI_GAMES.bonusStage.name, 3000)];
+    expect(flairForRun(run({ log: [...words(1), ...three] }))).toContain('gatekeeper');
+    const five = [...three, g(MINI_GAMES.ladder.name, 500), g(MINI_GAMES.bigOne.name, 1000)];
+    expect(flairForRun(run({ log: [...words(1), ...five] }))).toContain('theGauntlet');
+    const flunk = [g(MINI_GAMES.password.name, 250), g(MINI_GAMES.winners.name, 0)];
+    expect(flairForRun(run({ score: 30_000, log: [...words(1), ...flunk] }))).toContain('epicFail');
+    expect(flairForRun(run({ score: 30_000, log: [...words(1), g(MINI_GAMES.password.name, 500), g(MINI_GAMES.winners.name, 0)] }))).not.toContain('epicFail');
+  });
+  test('last words, Final Jeopardy, charms, genres and tiles', () => {
+    const ids = flairForRun(run({
+      log: [...words(1), ev('Last Words', 90, 'ANTELOPE as a parting shot, at x3: +90 points.'), ev('Final Jeopardy', 620, 'Bet 620 on 6+ LETTERS: ANTELOPE fits. +620.')],
+      shatteredCharms: ['glassJoe', 'majorAward', 'crystalBall'], maxCompleteSets: 2, collectorKinds: ['chrome', 'holo', 'static', 'rewind'],
+      genreStars: { shorts: 3, epics: 3, sequels: 3 }, hitsClaimed: [3, 4], charmUpgrades: [1, 2, 3, 4, 5],
+    }));
+    expect(ids).toEqual(expect.arrayContaining(['aceHole', 'standDeliver', 'glassCase', 'aTeam', 'completeBox', 'tripleFeature', 'topOfPops', 'maxPower']));
+  });
+  test('score, level and Daily flair', () => {
+    expect(flairForRun(run({ score: 12_007 }))).toContain('doubleOSeven');
+    expect(flairForRun(run({ score: 12_070 }))).not.toContain('doubleOSeven');
+    expect(flairForRun(run({ score: 125_000 }))).toContain('greatScott');
+    expect(flairForRun(run({ log: words(21 * per) }))).toContain('thunderdome');
+    expect(flairForRun(run(), { dailyWins: 3 })).toContain('dynasty');
+    expect(flairForRun(run(), { dailyPlaysToday: 3 })).toContain('philConnors');
+  });
+  test('Graveyard Shift: midnight to 4 AM, local time', () => {
+    expect(flairForRun(run(), { now: new Date(2026, 11, 1, 2, 30).getTime() })).toContain('graveyardShift');
+    expect(flairForRun(run(), { now: new Date(2026, 11, 1, 4, 0).getTime() })).not.toContain('graveyardShift');
+  });
+  test('settling a Daily run counts the day\'s plays (Phil Connors on the 3rd)', () => {
+    const daily = { daily: { key: '2026-12-01' } };
+    settleRun({ ...run(), ...daily }); settleRun({ ...run(), ...daily });
+    expect(earnedFlair()).not.toContain('philConnors');
+    settleRun({ ...run(), ...daily });
+    expect(earnedFlair()).toContain('philConnors');
   });
 });
 

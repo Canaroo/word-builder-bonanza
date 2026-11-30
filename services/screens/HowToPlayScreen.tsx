@@ -1,6 +1,6 @@
 import { Sec } from '../../components/Seconds';
 import React from 'react';
-import { FLAIR } from '../../data/flair';
+import { FLAIR, FLAIR_YEARS } from '../../data/flair';
 import { soundService } from '../soundService';
 import { VIDEO_STORE, GENRE_VALUES, COLLECTOR, SCRATCH, GAMEPLAY, CHARM_BONUS, CHARM_SLOTS, CHARM_UPGRADE, CHARM_LENGTH_BOOST, PRIZE_GROWTH, BOSS, CHARM_SET_BONUS, MYSTERY_TAPE, LAST_WORDS, FINAL_JEOPARDY, HEAD_START, SKILL_SHOT, GEM_TILES, HOLD_SLOT, GRUDGE, BONES, GATES, GREATEST_HITS , FRAGILE } from '../../config/gameplay';
 import { PHOENIX_DOWN } from '../../config/progression';
@@ -273,12 +273,13 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
 
         <Section title="Your Locker" icon="🔒" tone="text-neon-yellow">
           <p>
-            Your locker shows off what you've done. <Key>Flair</Key> are {FLAIR.length} stickers you earn by playing, never by buying:{' '}
-            {FLAIR.filter(f => f.tier === 'easy').length} easy, {FLAIR.filter(f => f.tier === 'mid').length} mid and {FLAIR.filter(f => f.tier === 'hard').length} hard (holo foil).
+            Your locker shows off what you've done. <Key>Flair</Key> are {FLAIR.length} stickers you earn by playing, never by buying, on four sheets:{' '}
+            {FLAIR_YEARS.map(y => y.name).join(', ')}. Each sheet has easy, mid and hard (holo foil) stickers, and each year is harder than the last.
+            {FLAIR_YEARS.filter(y => y.opensAt > 0).map(y => ` ${y.name} opens at ${y.opensAt} flair.`).join('')}
             They're checked when a run ends: anything new gets slapped onto your locker door.
           </p>
           <p>
-            Tap an empty spot on the door to see how to earn it. Hard flair only give a clue. Tap a sticker you have to <Key>wear it by your name</Key> in the badge spot.
+            Tap an empty spot on the door to see how to earn it. Hard flair, and every Senior Year flair, only give a clue. Tap a sticker you have to <Key>wear it by your name</Key> in the badge spot.
           </p>
           <p>
             Open the door for your <Key>Boss Bling</Key>: one button for every villain you've beaten, pinned to your jacket. Tap a name on the Top 50 to visit a friend's locker,
