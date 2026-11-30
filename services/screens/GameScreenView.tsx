@@ -756,9 +756,13 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                         title={data?.headline} label={data?.headline ?? 'Heads up'} hero={data?.icon} compactArt
                         actions={data?.power ? (
                             <>
-                                <ArcadeButton color="yellow" size="lg" className="w-full" data-testid="pw-light" disabled={!canLight}
+                                {/* v7.108.3 (the owner: the label ran past the button): the cost sits on its own line under the action. */}
+                                <ArcadeButton color="yellow" size="lg" className="w-full !h-auto !py-2" data-testid="pw-light" disabled={!canLight}
                                     onClick={() => { lightPowerWord(); handleCloseModal(); setNoticeFlash({ id: 'power', key: Date.now() }); }}>
-                                    💡 Light up its tiles · −{data.power.cost} sec
+                                    <span className="flex flex-col items-center leading-tight">
+                                        <span>💡 Light up its tiles</span>
+                                        <span className="text-[0.72em] opacity-80 normal-case tracking-normal">costs {data.power.cost} sec</span>
+                                    </span>
                                 </ArcadeButton>
                                 {!canLight && <p className="text-neon-red text-[14px] leading-snug text-center">Not enough time on your clock to light it.</p>}
                                 <ArcadeButton color="slate" variant="outline" className="w-full" data-testid="pw-find"
