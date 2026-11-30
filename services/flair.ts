@@ -4,7 +4,9 @@
 // of the button are kept here. Everything is per player (playerKey).
 import { storage, STORAGE_KEYS } from './storage';
 import { playerKey, currentPlayer } from './players';
-import { FLAIR, FLAIR_COUNTS, FLAIR_LEVEL, FLAIR_SCORE, LEGACY_BADGES, flairById } from '../data/flair';
+import { FLAIR, FLAIR_COUNTS, FLAIR_LEVEL, FLAIR_SCORE, FLAIR_TWO, LEGACY_BADGES, flairById } from '../data/flair';
+import { MINI_GAMES } from '../data/miniGames';
+import { GATES } from '../config/gameplay';
 import { completedSets } from '../data/charmSets';
 import { levelFor } from './rules';
 
@@ -29,8 +31,8 @@ interface FlairStore {
   pending: string[];
   /** Boss id → how it was won (the first time). */
   bling: Record<string, BlingFacts>;
-  /** Flair already proven by older saves has been awarded. */
-  migrated?: boolean;
+  /** Flair already proven by older saves has been awarded (true: v7.110; 2: the Sophomore Year check too). */
+  migrated?: boolean | number;
 }
 
 const empty = (): FlairStore => ({ earned: {}, pending: [], bling: {} });
@@ -44,7 +46,7 @@ export const getFlairStore = (): FlairStore => {
     earned,
     pending: (Array.isArray(s.pending) ? s.pending : []).filter(id => earned[id] !== undefined),
     bling: s.bling && typeof s.bling === 'object' ? s.bling : {},
-    migrated: !!s.migrated,
+    migrated: s.migrated === true ? 1 : typeof s.migrated === 'number' ? s.migrated : 0,
   };
 };
 const save = (s: FlairStore) => storage.setJSON(playerKey(STORAGE_KEYS.flair), s);
@@ -78,7 +80,22 @@ export interface FlairRun {
   /** v7.110.0: a full charm trio was held at some point. */
   fullTrioHeld?: boolean;
   activeCharms?: { id: string }[];
+  // v7.111.0 (Sophomore Year):
+  daily?: unknown;
+  charmUpgrades?: unknown[];
+  genreStars?: Record<string, number>;
+  /** The most charms held at once. */
+  maxCharmsHeld?: number;
+  /** The most Collector's Tiles held at once. */
+  maxCollectorTiles?: number;
+  /** The level the first shuffle happened on (a correct STUCK? call doesn't count). */
+  firstShuffleLevel?: number;
+  blingWon?: { grudge?: boolean }[];
 }
+
+/** The payout of the gate mini-game with this name, from the log (0 if it wasn't played). */
+const gatePaid = (run: FlairRun, name: string) =>
+  Math.max(0, ...run.log.filter(e => e.type === 'event' && e.name === name).map(e => e.scoreChange ?? 0));
 
 /** Which flair this run proves (pure). `dailyWins` is the player's Daily Challenge wins so far. */
 export const flairForRun = (run: FlairRun, dailyWins = 0): string[] => {
@@ -107,6 +124,27 @@ export const flairForRun = (run: FlairRun, dailyWins = 0): string[] => {
     eightEnough: words.some(e => (e.word ?? '').length >= FLAIR_COUNTS.eightLetters),
     perfectAttendance: level >= FLAIR_LEVEL.attendance && (run.firstStrikeLevel === undefined || run.firstStrikeLevel >= FLAIR_LEVEL.attendance),
     valedictorian: dailyWins > 0,
+    // Sophomore Year (v7.111.0)
+    homeroom: !!run.daily,
+    fullHouse: Math.max(run.maxCharmsHeld ?? 0, (run.activeCharms ?? []).length) >= FLAIR_TWO.charms,
+    lateFee: run.log.some(e => e.type === 'event' && e.name === 'Video Store' && /^Checked out /.test((e as { description?: string }).description ?? '')),
+    magnificentSeven: words.some(e => (e.word ?? '').length >= FLAIR_TWO.sevenLetters),
+    scratchSniff: run.log.some(e => e.type === 'event' && e.name === 'Scratch-Off Ticket' && !/skull/i.test((e as { description?: string }).description ?? '')),
+    marathonMan: words.length >= FLAIR_TWO.marathonWords,
+    readyPlayer: (run.foundEasterEggs ?? []).length >= FLAIR_TWO.secrets,
+    empireBack: (run.blingWon ?? []).some(b => b.grudge),
+    romancingStone: words.filter(e => (e.word ?? '').length >= FLAIR_TWO.gemLetters).length >= FLAIR_TWO.gems,
+    diamondsForever: (run.hitsClaimed ?? []).includes(FLAIR_TWO.diamondLength),
+    trickedOut: (run.charmUpgrades ?? []).length >= FLAIR_TWO.upgrades,
+    imIn: gatePaid(run, MINI_GAMES.password.name) >= GATES.password.solve,
+    winnersCircle: gatePaid(run, MINI_GAMES.winners.name) >= GATES.winners.rungs.reduce((a, b) => a + b, 0) + GATES.winners.sweep,
+    boxOffice: Math.max(0, ...Object.values(run.genreStars ?? {})) >= FLAIR_TWO.genreStars,
+    mintCondition: (run.maxCollectorTiles ?? 0) >= FLAIR_TWO.collectorTiles,
+    richieRich: run.score >= FLAIR_TWO.richie,
+    topRung: gatePaid(run, MINI_GAMES.ladder.name) >= GATES.ladder.pots[GATES.ladder.pots.length - 1],
+    bigKahuna: gatePaid(run, MINI_GAMES.bigOne.name) >= GATES.bigOne.prizes[8],
+    coolHand: level >= FLAIR_TWO.noShuffleLevel && (run.firstShuffleLevel === undefined || run.firstShuffleLevel >= FLAIR_TWO.noShuffleLevel),
+    xanadu: FLAIR_TWO.rareLetters.every(l => words.some(e => (e.word ?? '').toUpperCase().includes(l))),
   };
   return FLAIR.filter(f => won[f.id]).map(f => f.id);
 };
@@ -149,8 +187,12 @@ export const migrateFlair = (old: {
   badge: string | null;
 }, now = Date.now()): string[] => {
   const s = getFlairStore();
-  if (s.migrated) return [];
+  const done = Number(s.migrated) || 0;
+  if (done >= 2) return [];
   const ids: string[] = [];
+  // v7.111.0: the Sophomore Year flair older saves prove.
+  if (old.best >= FLAIR_TWO.richie) ids.push('richieRich');
+  if (done >= 1) { s.migrated = 2; save(s); return awardFlair(ids, now); }
   if (old.runs > 0) ids.push('hallPass');
   if (old.best >= FLAIR_SCORE.money) ids.push('showMoney');
   if (old.best >= FLAIR_SCORE.baller) ids.push('baller');
@@ -164,7 +206,7 @@ export const migrateFlair = (old: {
   for (const [badge, id] of Object.entries(LEGACY_BADGES)) {
     if (old.owned.includes(badge) && (old.badge === badge || currentPlayer().slot === 0)) ids.push(id);
   }
-  s.migrated = true;
+  s.migrated = 2;
   save(s);
   return awardFlair(ids, now);
 };

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, test, expect, beforeEach } from 'vitest';
-import { FLAIR, flairById, flairFromBadge, byRarity, LEGACY_BADGES, FLAIR_LEVEL } from '../../data/flair';
+import { FLAIR, flairById, flairFromBadge, byRarity, LEGACY_BADGES, FLAIR_LEVEL, flairForYear } from '../../data/flair';
+import { MINI_GAMES } from '../../data/miniGames';
 import { flairForRun, awardFlair, settleRun, pendingFlair, markRevealed, migrateFlair, earnedFlair, recordBlingWin, blingFacts, type FlairRun } from '../flair';
 import { getProfile, equipCosmetic, publicFlair } from '../progression';
 import { toEntry } from '../onlineLeaderboard';
@@ -14,12 +15,17 @@ const levelWords = (level: number) => (level - 1) * GAMEPLAY.levels.wordsPerLeve
 beforeEach(() => localStorage.clear());
 
 describe('the 20 flair (v7.110.0)', () => {
-  test('5 easy, 10 mid, 5 hard, unique ids; hard ones carry a clue', () => {
-    expect(FLAIR).toHaveLength(20);
-    expect(FLAIR.filter(f => f.tier === 'easy')).toHaveLength(5);
-    expect(FLAIR.filter(f => f.tier === 'mid')).toHaveLength(10);
-    expect(FLAIR.filter(f => f.tier === 'hard')).toHaveLength(5);
-    expect(new Set(FLAIR.map(f => f.id)).size).toBe(20);
+  test('two sheets of 20 (Freshman, Sophomore), each 5 easy, 10 mid, 5 hard; unique ids; hard ones carry a clue', () => {
+    expect(FLAIR).toHaveLength(40);
+    for (const year of [1, 2] as const) {
+      const sheet = flairForYear(year);
+      expect(sheet).toHaveLength(20);
+      expect(sheet.filter(f => f.tier === 'easy')).toHaveLength(5);
+      expect(sheet.filter(f => f.tier === 'mid')).toHaveLength(10);
+      expect(sheet.filter(f => f.tier === 'hard')).toHaveLength(5);
+    }
+    expect(new Set(FLAIR.map(f => f.id)).size).toBe(40);
+    expect(new Set(FLAIR.map(f => f.name)).size).toBe(40);
     FLAIR.filter(f => f.tier === 'hard').forEach(f => expect(f.clue).toBeTruthy());
     FLAIR.forEach(f => expect(f.id).toMatch(/^[A-Za-z0-9]{1,24}$/));
   });
@@ -40,6 +46,7 @@ describe('what a run earns', () => {
     expect(flairForRun(run({ score: 10_000 }))).toContain('showMoney');
     expect(flairForRun(run({ score: 30_000 }))).toEqual(expect.arrayContaining(['showMoney', 'baller']));
     expect(flairForRun(run({ score: 70_000 }))).toContain('seventyK');
+    expect(flairForRun(run({ score: 100_000 }))).toContain('richieRich');
   });
   test('levels: Meltdown at 11, Endgame at 18', () => {
     expect(flairForRun(run({ log: words(levelWords(11)) }))).toContain('meltdown');
@@ -66,6 +73,47 @@ describe('what a run earns', () => {
     expect(flairForRun(won)).toContain('finalAnswer');
     expect(flairForRun(lost)).not.toContain('finalAnswer');
     expect(flairForRun(run(), 1)).toContain('valedictorian');
+  });
+});
+
+describe('Sophomore Year (v7.111.0)', () => {
+  const ev = (name: string, scoreChange = 0, description = '') => ({ type: 'event', name, scoreChange, description });
+  test('the easy five', () => {
+    const ids = flairForRun(run({
+      daily: { key: '2026-11-30' }, maxCharmsHeld: 5,
+      log: [...words(1, { word: 'ANTELOPE' }), ev('Video Store', 0, 'Checked out Glass Joe for 8s.'), ev('Scratch-Off Ticket', 250, 'Banked +250 points.')],
+    }));
+    expect(ids).toEqual(expect.arrayContaining(['homeroom', 'fullHouse', 'lateFee', 'magnificentSeven', 'scratchSniff']));
+    expect(flairForRun(run({ log: [...words(1), ev('Scratch-Off Ticket', 0, 'Hit a skull: no prize.')] }))).not.toContain('scratchSniff');
+  });
+  test('gates: the full payout only', () => {
+    const at = (name: string, pts: number) => flairForRun(run({ log: [...words(1), ev(name, pts)] }));
+    expect(at(MINI_GAMES.password.name, 1000)).toContain('imIn');
+    expect(at(MINI_GAMES.password.name, 500)).not.toContain('imIn');
+    expect(at(MINI_GAMES.winners.name, 2000)).toContain('winnersCircle');
+    expect(at(MINI_GAMES.winners.name, 1200)).not.toContain('winnersCircle');
+    expect(at(MINI_GAMES.ladder.name, 8000)).toContain('topRung');
+    expect(at(MINI_GAMES.bigOne.name, 5000)).toContain('bigKahuna');
+    expect(at(MINI_GAMES.bigOne.name, 2500)).not.toContain('bigKahuna');
+  });
+  test('the rest', () => {
+    const ids = flairForRun(run({
+      foundEasterEggs: [{}, {}, {}], blingWon: [{ grudge: true }], hitsClaimed: [5], charmUpgrades: [1, 2, 3],
+      genreStars: { shorts: 3 }, maxCollectorTiles: 4,
+      log: [...words(150), ...words(3, { word: 'JINXED' }), ...words(1, { word: 'QUIZ' })],
+    }));
+    expect(ids).toEqual(expect.arrayContaining(['marathonMan', 'readyPlayer', 'empireBack', 'romancingStone', 'diamondsForever', 'trickedOut', 'boxOffice', 'mintCondition', 'xanadu']));
+  });
+  test('Cool Hand Luke: level 7 with no shuffle before it (a correct STUCK? call is not tracked as one)', () => {
+    const log = words((7 - 1) * GAMEPLAY.levels.wordsPerLevel);
+    expect(flairForRun(run({ log }))).toContain('coolHand');
+    expect(flairForRun(run({ log, firstShuffleLevel: 2 }))).not.toContain('coolHand');
+  });
+  test('older saves with a 100,000 run get Richie Rich, also after the first check already ran', () => {
+    migrateFlair({ best: 5_000, highestLevel: 3, runs: 2, bosses: 0, secrets: 0, dailyWins: 0, owned: [], badge: null });
+    localStorage.setItem('wordNerdFlair', JSON.stringify({ ...JSON.parse(localStorage.getItem('wordNerdFlair')!), migrated: true }));
+    expect(migrateFlair({ best: 120_000, highestLevel: 3, runs: 2, bosses: 0, secrets: 0, dailyWins: 0, owned: [], badge: null })).toEqual(['richieRich']);
+    expect(migrateFlair({ best: 120_000, highestLevel: 3, runs: 2, bosses: 0, secrets: 0, dailyWins: 0, owned: [], badge: null })).toEqual([]);
   });
 });
 

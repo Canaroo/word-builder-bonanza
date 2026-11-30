@@ -1,7 +1,7 @@
 // "Share my locker" (v7.110.0): draws the locker door, its stickers and a row of Boss Bling into a picture
 // (1080 x 1350, a phone-friendly portrait) and hands it to the phone's share sheet, or saves it.
 // The stickers and buttons are the same SVGs the locker shows, copied from the page.
-import { FLAIR } from '../data/flair';
+import { FLAIR, FLAIR_YEARS, flairForYear, type FlairYear } from '../data/flair';
 import { BOSSES } from '../data/bosses';
 import { stickerSpot } from '../components/LockerArt';
 
@@ -24,7 +24,7 @@ const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 };
 
 /** Draws the picture from a rendered locker (`root` holds a LockerDoor). */
-export const drawLocker = async (root: HTMLElement, name: string, flairCount: number, blingCount: number): Promise<Blob | null> => {
+export const drawLocker = async (root: HTMLElement, name: string, flairCount: number, blingCount: number, year: FlairYear = 1): Promise<Blob | null> => {
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -41,6 +41,8 @@ export const drawLocker = async (root: HTMLElement, name: string, flairCount: nu
   ctx.font = "400 30px Bungee, Impact, sans-serif";
   ctx.fillStyle = '#f6ecd8';
   ctx.fillText(`✨ ${flairCount} / ${FLAIR.length} FLAIR   ·   📌 ${blingCount} / ${BOSSES.length} BOSS BLING`, W / 2, 148, W - 80);
+  ctx.font = "600 24px Poppins, sans-serif"; ctx.fillStyle = '#c9b48c';
+  ctx.fillText(`THE ${FLAIR_YEARS.find(y => y.year === year)!.name.toUpperCase()} STICKERS`, W / 2, 180, W - 80);
   // The door.
   const dx = 190, dy = 190, dw = 700, dh = 930;
   const steel = ctx.createLinearGradient(0, dy, 0, dy + dh);
@@ -56,8 +58,9 @@ export const drawLocker = async (root: HTMLElement, name: string, flairCount: nu
   // Stickers, where the door puts them.
   const area = { x: dx + dw * .04, y: dy + dh * .185, w: dw * .81, h: dh * .72 };
   const size = area.w * .27;
-  for (let i = 0; i < FLAIR.length; i++) {
-    const svg = root.querySelector(`.lk-slot[data-flair="${FLAIR[i].id}"]:not(.lk-empty) svg`) as SVGSVGElement | null;
+  const sheet = flairForYear(year);
+  for (let i = 0; i < sheet.length; i++) {
+    const svg = root.querySelector(`.lk-slot[data-flair="${sheet[i].id}"]:not(.lk-empty) svg`) as SVGSVGElement | null;
     if (!svg) continue;
     const img = await svgImage(svg);
     if (!img) continue;
@@ -83,8 +86,8 @@ export const drawLocker = async (root: HTMLElement, name: string, flairCount: nu
 };
 
 /** Shares the picture (or saves it where sharing files isn't supported). Returns what happened. */
-export const shareLocker = async (root: HTMLElement, name: string, flairCount: number, blingCount: number): Promise<'shared' | 'saved' | 'failed'> => {
-  const blob = await drawLocker(root, name, flairCount, blingCount);
+export const shareLocker = async (root: HTMLElement, name: string, flairCount: number, blingCount: number, year: FlairYear = 1): Promise<'shared' | 'saved' | 'failed'> => {
+  const blob = await drawLocker(root, name, flairCount, blingCount, year);
   if (!blob) return 'failed';
   const file = new File([blob], `${name.replace(/[^A-Za-z0-9]+/g, '-') || 'my'}-word-nerd-locker.png`, { type: 'image/png' });
   try {

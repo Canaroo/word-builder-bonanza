@@ -35,76 +35,75 @@ const IdCard: React.FC<{
     { label: 'Secrets', value: `${card.secrets}/${SECRET_BONUSES.length}`, hint: 'Secret bonuses found' },
   ] : [];
 
+  // v7.111.0: a Game Night student ID (it was the old neon arcade card): brass rim, an oak header,
+  // parchment with ink, and the flair strip as a little locker-blue door.
   return (
-    <div className="id-card relative w-full max-w-sm mx-auto rounded-2xl p-[3px]" role="group" aria-label={`${name || 'Player'}'s player ID`}>
-      {/* Lanyard slot */}
-      <div className="absolute left-1/2 -translate-x-1/2 top-2 w-14 h-2.5 rounded-full bg-crt-950 ring-1 ring-white/20 z-10" aria-hidden="true" />
-      <div className="relative rounded-[14px] bg-crt-900 overflow-hidden">
-        <div className="id-card-header px-3 pt-6 pb-1.5 flex items-center justify-between">
-          <span className="font-display text-sm text-crt-900 tracking-wider">WORD NERD</span>
-          <span className="osd-text text-sm leading-none text-crt-900/80">PLAYER ID 🪪</span>
+    <div className="sid-card relative w-full max-w-sm mx-auto" role="group" aria-label={`${name || 'Player'}'s player ID`} data-testid="id-card">
+      <div className="sid-slot" aria-hidden="true" />
+      <div className="sid-inner">
+        <div className="sid-head">
+          <span className="sid-school">WORD NERD HIGH</span>
+          <span className="sid-kind">STUDENT ID 🪪</span>
         </div>
 
-        <div className="p-3 flex gap-3 items-center">
-          <div className="shrink-0 w-[4.5rem] h-[4.5rem] rounded-xl bg-crt-950 ring-2 ring-neon-cyan/50 grid place-items-center">
-            {badge ? <BadgeIcon id={badge} size="lg" /> : <span className="text-4xl" aria-hidden="true">👾</span>}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="osd-text text-xs leading-none text-slate-500">NAME</div>
-            <div className="font-osd text-3xl uppercase tracking-wider text-neon-cyan leading-none truncate">{name || 'Player'}</div>
-            <div className="min-h-[1.25rem] mt-0.5">
-              {title ? <TitleText id={title} className="text-base leading-tight" /> : <span className="osd-text text-sm text-slate-600">NO TITLE YET</span>}
+        <div className="sid-body parchment-panel">
+          <div className="flex gap-3 items-center">
+            <div className="sid-photo" aria-label={badge ? 'Worn badge' : 'No badge worn'}>
+              {badge ? <BadgeIcon id={badge} size="lg" /> : <span className="text-4xl" aria-hidden="true">👾</span>}
             </div>
-            <div className="flex items-center gap-3 mt-0.5">
-              {streak > 0 ? <StreakFlame count={streak} className="text-lg" /> : <span className="osd-text text-sm text-slate-600">NO STREAK</span>}
-              <span className="osd-text text-sm text-slate-500">DAY STREAK</span>
+            <div className="min-w-0 flex-1">
+              <div className="sid-label">NAME</div>
+              <div className="sid-name truncate">{name || 'Player'}</div>
+              <div className="min-h-[1.25rem] mt-0.5">
+                {title ? <TitleText id={title} className="text-base leading-tight" /> : <span className="sid-hint">No title yet</span>}
+              </div>
+              <div className="flex items-center gap-2 mt-0.5">
+                {streak > 0 ? <><StreakFlame count={streak} className="text-lg" /><span className="sid-label">DAY STREAK</span></> : <span className="sid-hint">No streak yet</span>}
+              </div>
+              {dailyWins > 0 && (
+                <div className="sid-champ" data-testid="id-daily-champ">
+                  <span aria-hidden="true">🏆</span> {dailyWins}-TIME DAILY CHAMP
+                </div>
+              )}
             </div>
-            {dailyWins > 0 && (
-              <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-neon-yellow/15 ring-1 ring-neon-yellow px-2 py-0.5" data-testid="id-daily-champ">
-                <span className="text-base leading-none" aria-hidden="true">🏆</span>
-                <span className="osd-text text-base leading-none text-neon-yellow">{dailyWins}-TIME DAILY CHAMP</span>
-              </div>
-            )}
           </div>
-        </div>
 
-        {flair && (
-          <div className="mx-3 mb-3 rounded-xl bg-crt-950 ring-1 ring-neon-yellow/40 px-3 py-2" data-testid="id-flair">
-            <div className="flex justify-between items-center osd-text text-sm text-neon-yellow">
-              <span>✨ FLAIR {flair.length} / {FLAIR.length}</span>
-              <span className="text-slate-400 text-xs">{best.length ? 'RAREST FIRST' : 'NONE YET'}</span>
+          {flair && (
+            <div className="sid-flair" data-testid="id-flair">
+              <div className="flex justify-between items-center">
+                <span className="sid-flair-title">✨ FLAIR {flair.length} / {FLAIR.length}</span>
+                <span className="sid-flair-sub">{best.length ? 'RAREST FIRST' : 'NONE YET'}</span>
+              </div>
+              <div className="sid-bar"><i style={{ width: `${(flair.length / FLAIR.length) * 100}%` }} /></div>
+              {best.length > 0 && (
+                <div className="flex justify-around gap-2">
+                  {best.map(f => <span key={f.id} className="w-[28%] max-w-[5rem]" title={f.name}><FlairSticker flair={f} className="w-full h-auto overflow-visible" /></span>)}
+                </div>
+              )}
+              {onLocker && (
+                <button type="button" className="mt-2 w-full rounded-lg brass-btn font-display text-sm py-2" onClick={onLocker} data-testid="visit-locker">🔒 Visit locker</button>
+              )}
             </div>
-            <div className="h-1.5 rounded-full bg-crt-800 mt-1 mb-1.5 overflow-hidden"><div className="h-full bg-neon-yellow" style={{ width: `${(flair.length / FLAIR.length) * 100}%` }} /></div>
-            {best.length > 0 && (
-              <div className="flex justify-around gap-2">
-                {best.map(f => <span key={f.id} className="w-[28%] max-w-[5rem]" title={f.name}><FlairSticker flair={f} className="w-full h-auto overflow-visible" /></span>)}
-              </div>
-            )}
-            {onLocker && (
-              <button type="button" className="mt-2 w-full rounded-lg brass-btn font-display text-sm py-2" onClick={onLocker} data-testid="visit-locker">🔒 Visit locker</button>
-            )}
+          )}
+
+          {card ? (
+            <dl className="sid-stats">
+              {stats.map(st => (
+                <div key={st.label} className="sid-stat">
+                  <dt className="sid-label">{st.label}</dt>
+                  <dd className="sid-value truncate">{st.value}</dd>
+                  <dd className="sid-hint leading-tight">{st.hint}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="sid-none">No stats on file for this score. It was posted before player IDs existed.</p>
+          )}
+
+          <div className="sid-foot">
+            <span className="sid-barcode" aria-hidden="true" />
+            <span className="sid-stamp">{stamp}</span>
           </div>
-        )}
-
-        {card ? (
-          <dl className="grid grid-cols-2 gap-px bg-white/10 border-t border-white/10">
-            {stats.map(s => (
-              <div key={s.label} className="bg-crt-900 px-3 py-2 min-w-0">
-                <dt className="osd-text text-xs leading-none uppercase tracking-wider text-neon-pink">{s.label}</dt>
-                <dd className="font-osd text-2xl leading-tight text-neon-yellow truncate">{s.value}</dd>
-                <dd className="text-[11px] leading-tight text-slate-400 truncate">{s.hint}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : (
-          <p className="border-t border-white/10 px-3 py-4 text-sm text-slate-400 text-center">
-            No stats on file for this score. It was posted before player IDs existed.
-          </p>
-        )}
-
-        <div className="flex items-center justify-between px-3 py-2 border-t border-white/10">
-          <span className="id-card-barcode h-5 w-24" aria-hidden="true" />
-          <span className="osd-text text-xs leading-none text-slate-500">{stamp}</span>
         </div>
       </div>
     </div>

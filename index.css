@@ -867,23 +867,36 @@ body {
 @keyframes golden-frame-pulse {
   50% { box-shadow: inset 0 0 40px rgba(255, 210, 63, 0.95), inset 0 0 90px rgba(255, 210, 63, 0.35), 0 0 36px rgba(255, 210, 63, 0.8); }
 }
-/* Player ID card: a laminated, holographic edge like a retro membership card. */
-.id-card {
-  background: linear-gradient(135deg, #22d3ee, #a855f7 35%, #ff2e63 60%, #ffd23f 85%, #22d3ee);
-  background-size: 300% 300%;
-  animation: id-card-holo 8s ease-in-out infinite;
-  box-shadow: 0 0 22px rgba(168, 85, 247, 0.45);
-}
-@keyframes id-card-holo {
-  50% { background-position: 100% 100%; }
-}
-.id-card-header {
-  background: linear-gradient(90deg, #22d3ee, #a855f7 50%, #ff2e63);
-}
-.id-card-barcode {
-  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.55) 0 2px, transparent 2px 4px, rgba(255,255,255,0.55) 4px 5px, transparent 5px 8px);
-  border-radius: 2px;
-}
+/* Player ID card (v7.111.0): a Game Night student ID: brass rim, oak header, parchment and ink. */
+.sid-card { border-radius: 18px; padding: 4px; background: linear-gradient(145deg, #fff0b8, #d9a945 30%, #8a5a1c 60%, #e8c06a 85%, #7a4e14); box-shadow: 0 10px 26px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.5); }
+.sid-slot { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); width: 56px; height: 9px; border-radius: 99px; background: #1b130d; box-shadow: inset 0 1px 2px #000; z-index: 2; }
+.sid-inner { border-radius: 14px; overflow: hidden; background: #f3e7cc; }
+.sid-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 24px 12px 7px; background: repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 2px, transparent 2px 46px), linear-gradient(180deg, #5a3a1e, #3a2614); border-bottom: 2px solid #b88a3a; }
+.sid-school { font: 800 15px 'Cinzel', Georgia, serif; letter-spacing: .06em; color: #f3d27a; text-shadow: 0 1px 0 #000; }
+.sid-kind { font: 600 11px 'Poppins', sans-serif; letter-spacing: .08em; color: #e8d6b0; }
+.sid-body { padding: 12px; background: radial-gradient(ellipse at 30% 0%, #fbf3df, #f0e1bf 70%) !important; color: #2b1d10; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.sid-photo { flex-shrink: 0; width: 4.75rem; height: 4.75rem; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(180deg, #3d73a6, #234a70); box-shadow: inset 0 0 0 3px #b88a3a, 0 2px 4px rgba(0,0,0,.35); }
+.sid-label { font: 600 10.5px 'Poppins', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #8a5a1c; }
+.sid-name { font: 800 24px 'Cinzel', Georgia, serif; line-height: 1.1; text-transform: uppercase; color: #2b1d10; letter-spacing: .02em; }
+.sid-hint { font-size: 12px; color: #7a6446; }
+.sid-champ { margin-top: 4px; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 99px; background: #f6d98a; box-shadow: inset 0 0 0 1px #b88a3a; font: 700 12px 'Poppins', sans-serif; color: #5a3a08; }
+.sid-flair { margin-top: 12px; border-radius: 12px; padding: 9px 10px 10px; background: linear-gradient(180deg, #3d73a6, #2f5d8a 45%, #234a70); box-shadow: inset 0 0 0 2px #1b3a58, inset 0 0 0 4px rgba(255,255,255,.06); color: #fff; }
+.sid-flair-title { font: 800 14px 'Cinzel', Georgia, serif; color: #ffe2a0; letter-spacing: .04em; }
+.sid-flair-sub { font: 600 10px 'Poppins', sans-serif; letter-spacing: .08em; color: #cfe2f5; }
+.sid-bar { height: 6px; border-radius: 99px; background: rgba(0,0,0,.35); margin: 5px 0 7px; overflow: hidden; }
+.sid-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffe7a3, #d9a945); }
+.sid-stats { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; border-top: 1.5px solid #c9a86a; }
+.sid-stat { padding: 7px 8px 6px; min-width: 0; border-bottom: 1px dashed #c9a86a; }
+.sid-stat:nth-child(odd) { border-right: 1px dashed #c9a86a; }
+.sid-value { font: 400 24px 'VT323', monospace; line-height: 1.05; color: #2b1d10; }
+.sid-none { margin-top: 12px; padding: 10px; font-size: 13px; text-align: center; color: #5a4630; border-top: 1.5px solid #c9a86a; }
+.sid-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
+.sid-barcode { flex-shrink: 0; height: 18px; width: 84px; background: repeating-linear-gradient(90deg, #2b1d10 0 2px, transparent 2px 4px, #2b1d10 4px 5px, transparent 5px 8px); opacity: .8; }
+.sid-stamp { font: 600 10.5px 'Poppins', sans-serif; letter-spacing: .05em; color: #6b5636; text-align: right; }
+.sid-row { border-top: 1px dashed #c9a86a; }
+.sid-win { color: #1f6a2c; }
+.sid-lose { color: #8a7a62; }
+.sid-verdict { border-top: 1.5px solid #c9a86a; padding: 8px 12px; text-align: center; font: 800 16px 'Cinzel', Georgia, serif; color: #7a3e10; }
 .boss-frame {
   position: absolute;
   inset: 0;
@@ -1106,8 +1119,7 @@ body {
   .golden-frame,
   .golden-banner,
   .boss-frame,
-  .boss-banner,
-  .id-card {
+  .boss-banner {
     animation: none;
   }
   .message-pop {
@@ -1958,3 +1970,7 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @keyframes lk-card-in { from { opacity: 0; transform: translateY(20px); } }
 @keyframes lk-bang { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(.2); } 25% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1.25); } 70% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); } 100% { opacity: 0; transform: translate(-50%, -80%) rotate(-12deg) scale(1); } }
 @keyframes lk-fade { from { opacity: 0; } }
+/* v7.111.0: titles in ink on the student ID's parchment (the neon colors vanish on it). */
+.sid-body .bling-title { color: #5a2a6e !important; text-shadow: none !important; -webkit-text-fill-color: currentColor; background: none; animation: none; font-weight: 700; }
+.sid-body .bling-title-shine { color: #0f5a6e !important; }
+.sid-body .bling-title-gold, .sid-body .bling-title-legend { color: #7a4e0c !important; }

@@ -1230,6 +1230,26 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   buttons, through the share sheet or saved. Player text says Boss Bling everywhere (📌N on the Top 50). Fonts: Permanent
   Marker for the locker tape and clues. Browser-checked at 390x844 and 360x640 (Firebase faked): 7 items revealed and
   placed, wear, flip, a visited locker. Tests in `services/__tests__/flair.test.ts`.
+- **Sophomore Year flair and the student ID (v7.111.0, the owner's asks: "add 20 more, you decide"; "does the player card
+  match?").** **40 flair on two sticker sheets** (`year` on each flair, `FLAIR_YEARS`, `flairForYear`): Freshman Year (the
+  first 20) and Sophomore Year (20 new, again 5 easy / 10 mid / 5 hard, values in `FLAIR_TWO`). Easy: Homeroom (finish a
+  Daily, practice counts, 15% of runs), Full House (5 charms at once, 47%), Late Fee (check out a Video Store tape), The
+  Magnificent Seven (a 7+ letter word), Scratch 'n' Sniff (win on a scratch-off). Mid: Marathon Man (150 words, 29%),
+  Ready Player One (3 secrets in a run), The Empire Strikes Back (win a Grudge Match), Romancing the Stone (3 Gem Tiles,
+  4.2%), Diamonds Are Forever (a 5-letter word 5 times), Tricked Out (3 charm upgrades, 9.4%), I'm In (Password Gate, no
+  hint), Winner's Circle (all three clues, 4.2%), Box Office Smash (a genre at ★3), Mint Condition (4 Collector's Tiles at
+  once). Hard: Richie Rich (100,000, 2.9%), Top Rung (the Word Ladder's top pot), The Big Kahuna (the 8-letter word at
+  70,000), Cool Hand Luke (level 7 without a shuffle; a correct STUCK? call doesn't count), Xanadu (a J, Q, X and Z in one
+  run). Gate flair read the gate's log entry by `MINI_GAMES[...].name` and need the full payout. New trackers in
+  `trackFlair` (now given the action, and it leaves a refused or unchanged state alone, or tests comparing `toBe` break):
+  `maxCharmsHeld`, `maxCollectorTiles`, `firstShuffleLevel`. Migration step 2 (`migrated: 2`) gives Richie Rich to a best of
+  100,000+, also for players already migrated in v7.110. **The door** has FRESHMAN n/20 · SOPHOMORE n/20 tabs (`locker-year-1/2`,
+  `LockerDoor year`); the reveal flips the door to the sheet of the sticker being placed; Share draws the sheet on show.
+  **The ID card is a Game Night student ID** (`.sid-*` in `index.css`, it was the neon holographic card): a brass rim and
+  lanyard slot, an oak header "WORD NERD HIGH · STUDENT ID", parchment with ink (Cinzel name, VT323 numbers, dashed ledger
+  lines, titles re-inked with `.sid-body .bling-title`), the photo window and FLAIR strip in locker blue; the compare view
+  matches. Browser-checked at 390x844 and 360x640: a faked Top 50 card, a visited locker's Sophomore sheet, My ID, and a
+  reveal of 1 button and 8 stickers across both sheets. Tests in `flair.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

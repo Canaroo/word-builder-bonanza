@@ -35,31 +35,33 @@ const IdCompare: React.FC<{ them: ComparedPlayer; me: ComparedPlayer }> = ({ the
   const verdict = myWins > theirWins ? `YOU LEAD ${myWins}–${theirWins}` : theirWins > myWins ? `${them.name.toUpperCase()} LEADS ${theirWins}–${myWins}` : `DEAD EVEN ${myWins}–${theirWins}`;
   const cell = (v: number, card: IdCardStats, r: Row, win: boolean) => (
     <>
-      <span className={`block font-osd text-lg leading-tight truncate ${win ? 'text-neon-yellow' : 'text-slate-400'}`}>
+      <span className={`block font-osd text-xl leading-tight truncate ${win ? 'sid-win' : 'sid-lose'}`}>
         {win && <span aria-label="leads">▲ </span>}{r.show(v, card)}
       </span>
-      {r.sub?.(card) && <span className="block osd-text text-xs leading-none text-slate-500 truncate">{r.sub(card)}</span>}
+      {r.sub?.(card) && <span className="block sid-hint leading-none truncate">{r.sub(card)}</span>}
     </>
   );
 
   return (
-    <div className="id-card w-full max-w-sm mx-auto rounded-2xl p-[3px]" role="group" aria-label={`${them.name} compared with ${me.name}`}>
-      <div className="rounded-[14px] bg-crt-900 overflow-hidden">
-        <div className="id-card-header px-3 py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <span className="font-osd text-xl uppercase text-crt-900 truncate">{them.name}</span>
-          <span className="font-display text-sm text-crt-900">VS</span>
-          <span className="font-osd text-xl uppercase text-crt-900 truncate text-right">{me.name} (YOU)</span>
+    <div className="sid-card w-full max-w-sm mx-auto" role="group" aria-label={`${them.name} compared with ${me.name}`}>
+      <div className="sid-inner">
+        <div className="sid-head grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <span className="sid-school truncate">{them.name.toUpperCase()}</span>
+          <span className="sid-kind">VS</span>
+          <span className="sid-school truncate text-right">{me.name.toUpperCase()} (YOU)</span>
         </div>
-        <dl>
-          {rows.map(r => (
-            <div key={r.label} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-1.5 border-t border-white/10">
-              <dd className="min-w-0 text-left">{cell(r.them, them.card, r, r.winner === 'them')}</dd>
-              <dt className="osd-text text-xs uppercase tracking-wider text-neon-pink text-center w-20">{r.label}</dt>
-              <dd className="min-w-0 text-right">{cell(r.me, me.card, r, r.winner === 'me')}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="border-t border-white/10 px-3 py-2 text-center font-display text-base text-neon-cyan">{verdict}</p>
+        <div className="sid-body !p-0">
+          <dl>
+            {rows.map(r => (
+              <div key={r.label} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-1.5 sid-row">
+                <dd className="min-w-0 text-left">{cell(r.them, them.card, r, r.winner === 'them')}</dd>
+                <dt className="sid-label text-center w-20">{r.label}</dt>
+                <dd className="min-w-0 text-right">{cell(r.me, me.card, r, r.winner === 'me')}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="sid-verdict">{verdict}</p>
+        </div>
       </div>
     </div>
   );

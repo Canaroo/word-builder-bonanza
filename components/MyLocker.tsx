@@ -18,11 +18,11 @@ const MyLocker: React.FC<{ onClose: () => void; onChanged?: () => void }> = ({ o
         onChanged?.();
         showToast(badge ? '✨ Wearing it by your name' : 'Took it off');
       }}
-      onShare={async () => {
+      onShare={async year => {
         const root = document.querySelector('[data-testid="locker-view"] [data-testid="locker"]') as HTMLElement | null;
         if (!root) return;
         showToast('📸 Making your picture…', 1500);
-        const done = await shareLocker(root, locker.name, locker.flair.length, locker.bling.length);
+        const done = await shareLocker(root, locker.name, locker.flair.length, locker.bling.length, year);
         if (done === 'saved') showToast('📥 Saved a picture of your locker', 2500);
         if (done === 'failed') showToast("Couldn't make the picture", 2500);
       }}
