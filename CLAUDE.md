@@ -1190,6 +1190,13 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   `modalSwitch.test.ts` fails if a case ever stacks above `'boss-intro'` again. Browser-checked: the power word heads-up
   opens and closes, the boss and grudge intros still show their goals. Lesson: when adding a `case`, check the line
   above it isn't another bare `case` label.
+- **Static reads as a wild card (v7.109.3, the owner: its card was confusing; keep the vibe, show it's powerful).** The
+  scratch-off and store cards join a tile's `text` with `COLLECTOR_RULE`, and the old rule ("...after you play it, it comes
+  back on a later hand") contradicted Static's "about 1 hand in 7" in the next breath. Now Static reads "A wild card! Tap it
+  and it becomes any letter you need. It's worth 0 points, and once you play it, it only tunes back in about 1 hand in 7, so
+  save it for a big word." (Gear row: "Wild card: any letter"; the letter picker: "Wild card! Pick any letter you need...").
+  `COLLECTOR_RULE` is short and neutral ("It's yours for the whole run, starting with your next hand."), and each other tile
+  says its own return ("After you play it, it comes back about every other hand."). Numbers still come from `COLLECTOR`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
