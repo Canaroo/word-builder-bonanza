@@ -1,4 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import MyLocker from '../../components/MyLocker';
+import { myLocker } from '../lockerData';
 import IdCard from '../../components/IdCard';
 import { useDailyChamps } from '../dailyChamps';
 import ArcadeButton from '../../components/ArcadeButton';
@@ -23,12 +25,15 @@ interface ProfileScreenProps {
 /** The Me tab: the current player's ID card, then everything about you and the game. */
 const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack, onTab, onEditBling, onShowHowToPlay, onOpenOnHome, lexCoins }) => {
   const { winsFor } = useDailyChamps();
+  const [lockerOpen, setLockerOpen] = useState(false);
+  const [version, setVersion] = useState(0);
+  const locker = useMemo(() => myLocker(), [version]);
   const { player, profile, card, since } = useMemo(() => ({
     player: currentPlayer(),
     profile: getProfile(),
     card: idCardStats(),
     since: getCareer().since,
-  }), []);
+  }), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   const stamp = since
     ? `ISSUED ${new Date(since).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }).toUpperCase()}`
     : 'FINISH A RUN TO START YOUR RECORD';
@@ -53,9 +58,11 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack, onTab, onEditBlin
           dailyWins={winsFor(player.name)}
           card={card}
           stamp={stamp}
+          flair={locker.flair}
+          onLocker={() => { soundService.playUIClick(); setLockerOpen(true); }}
         />
         <p className="text-sm text-slate-400 text-center leading-snug">
-          Other players see this card when they tap your name on the Top 50. Each name on this device keeps its own ID.
+          Other players see this card, and can visit your locker, when they tap your name on the Top 50. Each name on this device keeps its own ID.
         </p>
         <ArcadeButton color="purple" variant="outline" className="w-full" onClick={click(onEditBling)}>🏷️ Change Badge &amp; Title</ArcadeButton>
         <ul className="flex flex-col divide-y divide-white/10 rounded-xl ring-1 ring-white/10 bg-crt-950/60 overflow-hidden">
@@ -71,6 +78,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ onBack, onTab, onEditBlin
         </ul>
         <p className="osd-text text-center text-neon-cyan/60 text-base">VER {__APP_VERSION__}</p>
       </div>
+      {lockerOpen && <MyLocker onClose={() => setLockerOpen(false)} onChanged={() => setVersion(v => v + 1)} />}
     </ScreenShell>
   );
 };

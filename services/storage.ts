@@ -54,6 +54,8 @@ export const STORAGE_KEYS = {
     grudges: 'wordNerdGrudges',
     /** Per player: early run endings in a row, for the Head Start (services/headStart.ts). */
     headStart: 'wordNerdHeadStart',
+    /** Per player (v7.110.0): flair earned, flair waiting for its locker reveal, and Boss Bling details. */
+    flair: 'wordNerdFlair',
 } as const;
 
 export type StorageKey = typeof STORAGE_KEYS[keyof typeof STORAGE_KEYS];

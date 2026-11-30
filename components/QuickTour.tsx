@@ -41,7 +41,7 @@ const CARDS = [
   { icon: '🍀', name: 'Charms', tone: 'text-neon-green ring-neon-green/60',
     back: `Perks that stay on and pay out on every word that fits them. Hold up to ${CHARM_SLOTS} at once, like a 5-disc changer.` },
   { icon: '👹', name: 'Boss Fights', tone: 'text-neon-red ring-neon-red/60',
-    back: `Every ${BOSS.everyLevels === 3 ? '3rd' : `${BOSS.everyLevels}th`} level a villain sets a rule for your next ${BOSS.words} words. Follow it enough times to win a Boss Badge. Breaking it costs you nothing.` },
+    back: `Every ${BOSS.everyLevels === 3 ? '3rd' : `${BOSS.everyLevels}th`} level a villain sets a rule for your next ${BOSS.words} words. Follow it enough times to win its Boss Bling, a button for your locker. Breaking it costs you nothing.` },
   { icon: '🌟', name: 'Golden Round', tone: 'text-neon-yellow ring-neon-yellow/60',
     back: `Chain enough good words and you get one Golden word: it scores x${GAMEPLAY.goldenRound.multiplier}, or x${GAMEPLAY.goldenRound.tileMultiplier} with the glowing ★ tile.` },
   { icon: '📼', name: 'Video Store', tone: 'text-neon-pink ring-neon-pink/60',

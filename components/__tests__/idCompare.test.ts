@@ -11,7 +11,7 @@ describe('IdCompare', () => {
             { name: 'Dad', card: card({ runs: 30 }), bosses: 2, streak: 4 },
         );
         const winner = Object.fromEntries(rows.map(r => [r.label, r.winner]));
-        expect(winner).toMatchObject({ 'Best score': 'them', 'Runs': 'me', 'Longest word': 'them', 'Boss Badges': 'tie', 'Day streak': 'me', 'Avg score': 'tie' });
+        expect(winner).toMatchObject({ 'Best score': 'them', 'Runs': 'me', 'Longest word': 'them', 'Boss Bling': 'tie', 'Day streak': 'me', 'Avg score': 'tie' });
         expect(rows.find(r => r.label === 'Best word')!.show(180, card())).toBe('180 pts');
         expect(rows.find(r => r.label === 'Best word')!.sub!(card())).toBe('JAZZ');
     });

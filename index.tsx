@@ -11,6 +11,7 @@ import '@fontsource/vt323/latin-400.css';
 import '@fontsource/cinzel/latin-700.css';
 import '@fontsource/cinzel/latin-800.css';
 import '@fontsource/cinzel/latin-900.css';
+import '@fontsource/permanent-marker/latin-400.css';
 import '@fontsource/crimson-pro/latin-500.css';
 import '@fontsource/crimson-pro/latin-700.css';
 import '@fontsource/crimson-pro/latin-500-italic.css';

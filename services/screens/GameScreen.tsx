@@ -27,9 +27,10 @@ import { addWordMultiplier, lengthMultiplier, refillCount, clampTime, advancePow
 import { GAMEPLAY, CHARM_BONUS, CHARM_SLOTS, CHARM_UPGRADE, POWER_GLOVE_BANK_MAX, TIME_BONUS, POWER_PLAY_VALUES, BOSS, POWER_WORD_EFFECTS, GATES, GEM_INTRO_SHOWS, QUACK_ATTACK, BLUE_STEEL , FRAGILE } from '../../config/gameplay';
 import { GameScreenView, GameScreenViewProps, ModalContent } from './GameScreenView';
 import { recordMissionEvent } from '../missions';
-import { currentStreak, powerWordBonusFor, recordBossBadge, earnCosmetic } from '../progression';
+import { currentStreak, powerWordBonusFor, recordBossBadge } from '../progression';
+import { recordBlingWin, hasFlair } from '../flair';
 import { PHOENIX_DOWN } from '../../config/progression';
-import { payingSets, setPullCandidates } from '../../data/charmSets';
+import { payingSets, setPullCandidates, completedSets } from '../../data/charmSets';
 import { CHARM_SET_BONUS, MYSTERY_TAPE, LAST_WORDS } from '../../config/gameplay';
 import { headStartSeconds } from '../headStart';
 import { grudgeFor, grudgeTaunt, recordBossResult } from '../grudges';
@@ -427,14 +428,14 @@ const openGates = (gs: GameState, modalQueue: ModalContent[], logQueue: EventLog
     for (const [kind, gate] of GATE_LIST) {
         if (gs.score >= gate.score && !(gs.gatesPassed ?? []).includes(gate.score)) {
             gs.gatesPassed = [...(gs.gatesPassed ?? []), gate.score];
-            // The 70K Club badge is earned by reaching the gate (v7.49).
-            const badgeNew = kind === 'bigOne' ? earnCosmetic(GATES.bigOne.badgeId) : false;
+            // Reaching this gate means 70,000 points: the 70K Club flair, revealed in the locker when the run ends (v7.110).
+            const badgeNew = kind === 'bigOne' && !hasFlair('seventyK');
             modalQueue.push({ type: 'minigame', title: `The ${gate.score.toLocaleString()} Gate`, data: {
                 id: kind, gate: gate.score,
                 ...(kind === 'password' ? { password: pickGatePassword(gs.daily) } : {}),
                 ...(kind === 'bigOne' ? { badgeNew } : {}),
             } });
-            logQueue.push({ type: 'event', id: `gate-${gate.score}-${now}`, name: `The ${gate.score.toLocaleString()} Gate`, icon: '🚪', description: `Crossed the gate: ${GATE_NAMES[kind]}.${badgeNew ? ' Earned the 💎 70K Club badge.' : ''}`, scoreChange: 0, cumulativeScore: gs.score } as EventLogEntry);
+            logQueue.push({ type: 'event', id: `gate-${gate.score}-${now}`, name: `The ${gate.score.toLocaleString()} Gate`, icon: '🚪', description: `Crossed the gate: ${GATE_NAMES[kind]}.${badgeNew ? ' Earned the 💎 70K Club flair.' : ''}`, scoreChange: 0, cumulativeScore: gs.score } as EventLogEntry);
         }
     }
 };
@@ -795,11 +796,24 @@ export const wearFragile = (gs: GameState): { gameState: GameState; card: ModalC
 
 /** The game reducer, plus the time ledger: clock gains from shuffles and power-ups are recorded by source. */
 export function gameReducer(state: GameScreenState, action: GameAction): GameScreenState {
-    const next = shatterFragile(state, payTapeUse(state, payBackpack(state, logPowerPlayUse(state, baseGameReducer(state, action), action), action), action), action);
+    const next = trackFlair(state, shatterFragile(state, payTapeUse(state, payBackpack(state, logPowerPlayUse(state, baseGameReducer(state, action), action), action), action), action));
     const source = TIME_GAIN_SOURCE[action.type];
     const gained = next.time - state.time;
     if (!source || gained <= 0 || !next.gameState || state.gameState?.roundType === 'golden' || next.gameState.roundType === 'golden') return next;
     return { ...next, gameState: creditTime(next.gameState, source, gained) };
+}
+
+/**
+ * Flair (v7.110.0) needs two things the run doesn't keep otherwise: the level of the first strike that
+ * landed (any source: an invalid word, Jackass, a gamble) and whether a full charm trio was ever held.
+ */
+function trackFlair(state: GameScreenState, next: GameScreenState): GameScreenState {
+    const before = state.gameState, gs = next.gameState;
+    if (!gs) return next;
+    let out = gs;
+    if (out.firstStrikeLevel === undefined && before && gs.strikes > before.strikes) out = { ...out, firstStrikeLevel: runLevel(before) };
+    if (!out.fullTrioHeld && gs.activeCharms !== before?.activeCharms && completedSets(gs.activeCharms.map(c => c.id)).some(set => set.members.length >= 3)) out = { ...out, fullTrioHeld: true };
+    return out === gs ? next : { ...next, gameState: out };
 }
 
 /**
@@ -5362,15 +5376,18 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           if (outcome === 'won') {
               runningScore += reward.points;
               newState.pendingBadgeTime = (newState.pendingBadgeTime ?? 0) + reward.seconds;
-              scoreResult.bonuses.push({ name: `🏅 Boss Badge: ${boss.name}`, description: `+${reward.points} pts, +${reward.seconds}s` });
+              scoreResult.bonuses.push({ name: `📌 Boss Bling: ${boss.name}`, description: `+${reward.points} pts, +${reward.seconds}s` });
               const { isNew, total } = recordBossBadge(boss.id);
-              eventLogQueue.push({ type: 'event', id: `boss-${boss.id}-${now}`, name: `Beat ${boss.name}`, icon: '🏅', description: `${hits}/${need} hits: Boss Badge earned (+${reward.seconds}s).`, scoreChange: reward.points, cumulativeScore: runningScore });
+              const win = { id: boss.id, level: runLevel(newState), hits, need, ...((bossRound.grudge ?? 0) > 0 ? { grudge: true } : {}) };
+              recordBlingWin(win, now);
+              newState.blingWon = [...(newState.blingWon ?? []), win];
+              eventLogQueue.push({ type: 'event', id: `boss-${boss.id}-${now}`, name: `Beat ${boss.name}`, icon: '📌', description: `${hits}/${need} hits: Boss Bling earned (+${reward.seconds}s).`, scoreChange: reward.points, cumulativeScore: runningScore });
               if (grudgeBonus > 0) {
                   runningScore += grudgeBonus;
                   scoreResult.bonuses.push({ name: `⚔️ Grudge settled: ${boss.name}`, description: `+${grudgeBonus} pts (badge points x${GRUDGE.multiplier})` });
               }
               const settled = (bossRound.grudge ?? 0) > 0;
-              modalQueue.push({ type: 'info', title: settled ? '⚔️ GRUDGE SETTLED!' : '🏅 BOSS DEFEATED!', content: `You beat ${boss.icon} ${boss.name}${settled ? `, after ${bossRound.grudge === 1 ? 'one escape' : `${bossRound.grudge} escapes`}` : ''}! Boss Badge earned: +${reward.points + grudgeBonus} points and +${reward.seconds}s.${grudgeBonus > 0 ? ` That's double for the grudge.` : ''}${isNew ? `\n\nNew badge for your Badge Case (${total}/${BOSSES.length})!` : ''}` });
+              modalQueue.push({ type: 'info', title: settled ? '⚔️ GRUDGE SETTLED!' : '🏅 BOSS DEFEATED!', content: `You beat ${boss.icon} ${boss.name}${settled ? `, after ${bossRound.grudge === 1 ? 'one escape' : `${bossRound.grudge} escapes`}` : ''}! Boss Bling earned: +${reward.points + grudgeBonus} points and +${reward.seconds}s.${grudgeBonus > 0 ? ` That's double for the grudge.` : ''}${isNew ? `\n\nA new button for your jacket (${total}/${BOSSES.length})! It gets pinned on in your locker when the run ends.` : ''}` });
               soundService.playMilestone();
           } else if (outcome === 'close') {
               runningScore += reward.closePoints;
@@ -5596,8 +5613,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       if (word.toUpperCase() === QUACK_ATTACK.word && !newState.quackDone && (playCounts(newState.log).get(QUACK_ATTACK.word) ?? 0) + 1 >= QUACK_ATTACK.plays) {
           quackStarts = true;
           newState.quackDone = true;
-          const badgeNew = earnCosmetic(QUACK_ATTACK.badgeId);
-          eventLogQueue.push({ type: 'event', id: `quack-${Date.now()}`, name: 'Quack Attack!', icon: '🦆', description: `QUA played ${QUACK_ATTACK.plays} times: the next ${QUACK_ATTACK.words} words score x${QUACK_ATTACK.multiplier}.${badgeNew ? ' Earned the 🦆 Quack Pack badge.' : ''}`, scoreChange: 0, cumulativeScore: runningScore });
+          const badgeNew = !hasFlair('quackPack');
+          eventLogQueue.push({ type: 'event', id: `quack-${Date.now()}`, name: 'Quack Attack!', icon: '🦆', description: `QUA played ${QUACK_ATTACK.plays} times: the next ${QUACK_ATTACK.words} words score x${QUACK_ATTACK.multiplier}.${badgeNew ? ' Earned the 🦆 Quack Pack flair.' : ''}`, scoreChange: 0, cumulativeScore: runningScore });
           modalQueue.push({ type: 'quack', title: 'Quack Attack!', data: { badgeNew } });
       }
 
@@ -5607,8 +5624,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       if (word.toUpperCase() === BLUE_STEEL.word && !newState.blueSteelDone && (playCounts(newState.log).get(BLUE_STEEL.word) ?? 0) + 1 >= BLUE_STEEL.plays) {
           blueSteelStarts = true;
           newState.blueSteelDone = true;
-          const badgeNew = earnCosmetic(BLUE_STEEL.badgeId);
-          eventLogQueue.push({ type: 'event', id: `bluesteel-${Date.now()}`, name: 'Blue Steel!', icon: '💙', description: `ZOO played ${BLUE_STEEL.plays} times: your next word scores x${BLUE_STEEL.multiplier}, everything included.${badgeNew ? ' Earned the 💙 Ridiculously Good-Looking badge.' : ''}`, scoreChange: 0, cumulativeScore: runningScore });
+          const badgeNew = !hasFlair('blueSteel');
+          eventLogQueue.push({ type: 'event', id: `bluesteel-${Date.now()}`, name: 'Blue Steel!', icon: '💙', description: `ZOO played ${BLUE_STEEL.plays} times: your next word scores x${BLUE_STEEL.multiplier}, everything included.${badgeNew ? ' Earned the 💙 Ridiculously Good-Looking flair.' : ''}`, scoreChange: 0, cumulativeScore: runningScore });
           modalQueue.push({ type: 'blue-steel', title: 'Blue Steel!', data: { badgeNew } });
       }
 

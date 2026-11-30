@@ -3,6 +3,8 @@
 // database URL, which work on networks where the SDK's websocket is slow or blocked.
 import { IdCardStats, LeaderboardEntry, PlayerFlair } from '../types';
 import { cosmeticById } from '../data/cosmetics';
+import { flairById, flairFromBadge, flairBadgeId } from '../data/flair';
+import { bossById } from '../data/bosses';
 import { BOSSES } from '../data/bosses';
 
 const LEADERBOARD_PATH = 'leaderboard';
@@ -62,14 +64,20 @@ export const toEntry = (id: string, row: any): LeaderboardEntry | null => {
     return {
         id, name: row.name, score: row.score, date: Number.isFinite(ms) ? new Date(ms).toISOString() : '',
         // Bling is only shown if it's a real item (anything else in the database is ignored).
-        badge: cosmeticById(row.badge)?.kind === 'badge' ? row.badge : null,
+        badge: flairFromBadge(row.badge) ? flairBadgeId(flairFromBadge(row.badge)!.id) : cosmeticById(row.badge)?.kind === 'badge' ? row.badge : null,
         title: cosmeticById(row.title)?.kind === 'title' ? row.title : null,
         streak: Number.isInteger(row.streak) && row.streak > 0 ? Math.min(row.streak, 9999) : 0,
         bosses: Number.isInteger(row.bosses) && row.bosses > 0 ? Math.min(row.bosses, BOSSES.length) : 0,
         card: toCard(row.card),
         daily: row.daily === true,
+        // v7.110.0: what's in their locker (missing on older scores).
+        ...(typeof row.flair === 'string' ? { flair: idList(row.flair, id => !!flairById(id)) } : {}),
+        ...(typeof row.bling === 'string' ? { bling: idList(row.bling, id => !!bossById(id)) } : {}),
     };
 };
+
+/** A comma-joined id list from the database, known ids only, no repeats. */
+const idList = (v: string, known: (id: string) => boolean): string[] => [...new Set(v.split(',').filter(known))];
 
 /** Top scores, highest first. */
 const list = async (path: string = LEADERBOARD_PATH): Promise<LeaderboardEntry[]> => {
@@ -103,9 +111,10 @@ const listRecent = async (path: string = LEADERBOARD_PATH): Promise<LeaderboardE
 };
 
 /**
- * Writes { name, score, timestamp } plus the player's badge, title, streak, Boss Badge count and
- * ID card snapshot, and returns the new entry's id. If the database rules reject the extra fields,
- * it tries again without the newest ones (the card, then Boss Badges, for rules not updated yet),
+ * Writes { name, score, timestamp } plus the player's badge, title, streak, Boss Bling count, ID card
+ * snapshot and locker (flair and Boss Bling ids), and returns the new entry's id. If the database rules
+ * reject the extra fields, it tries again without the newest ones (the locker, the card, then the Boss
+ * Bling count, for rules not updated yet),
  * then with the score alone, so nothing is lost.
  */
 const submit = async (name: string, score: number, flair?: PlayerFlair, path: string = LEADERBOARD_PATH): Promise<string> => {
@@ -118,6 +127,8 @@ const submit = async (name: string, score: number, flair?: PlayerFlair, path: st
     if (flair?.bosses) extras.bosses = flair.bosses;
     if (flair?.card) extras.card = flair.card;
     if (flair?.daily) extras.daily = true;
+    if (flair?.flair?.length) extras.flair = flair.flair.join(',');
+    if (flair?.bling?.length) extras.bling = flair.bling.join(',');
     const post = (body: object) => request(`${path}.json`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -125,11 +136,14 @@ const submit = async (name: string, score: number, flair?: PlayerFlair, path: st
     });
     // Only a rules rejection is worth retrying with fewer fields.
     const rejected = (e: unknown) => e instanceof LeaderboardError && (e.status === 400 || e.status === 401 || e.status === 403);
-    // Newest fields first, so rules that predate them still get everything else: daily, card, bosses.
-    const { daily, ...withoutDaily } = extras;
+    // Newest fields first, so rules that predate them still get everything else: the locker (flair, bling
+    // and a worn flair badge, v7.110), daily, card, bosses.
+    const { flair: _f, bling: _b, ...withoutLocker } = extras;
+    const lockerless = String(withoutLocker.badge ?? '').startsWith('f_') ? (({ badge: _w, ...rest }) => rest)(withoutLocker) : withoutLocker;
+    const { daily, ...withoutDaily } = lockerless;
     const { card, ...withoutCard } = withoutDaily;
     const { bosses, ...withoutBosses } = withoutCard;
-    const attempts = [extras, withoutDaily, withoutCard, withoutBosses]
+    const attempts = [extras, lockerless, withoutDaily, withoutCard, withoutBosses]
         .filter((x, i, all) => Object.keys(x).length && (i === 0 || Object.keys(x).length < Object.keys(all[i - 1]).length));
     for (const fields of attempts) {
         try {

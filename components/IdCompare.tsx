@@ -20,7 +20,7 @@ export const compareRows = (them: ComparedPlayer, me: ComparedPlayer): (Row & { 
     { label: 'Top level', them: them.card.level, me: me.card.level, show: v => `LV ${v}` },
     { label: 'Best word', them: them.card.wordScore, me: me.card.wordScore, show: (v, c) => (c.word ? `${v} pts` : '—'), sub: c => c.word },
     { label: 'Longest word', them: them.card.longest.length, me: me.card.longest.length, show: (v, c) => (c.longest ? `${v} letters` : '—'), sub: c => c.longest },
-    { label: 'Boss Badges', them: them.bosses, me: me.bosses, show: v => `🏅 ${v}/${BOSSES.length}` },
+    { label: 'Boss Bling', them: them.bosses, me: me.bosses, show: v => `📌 ${v}/${BOSSES.length}` },
     { label: 'Secrets', them: them.card.secrets, me: me.card.secrets, show: v => `${v}` },
     { label: 'Day streak', them: them.streak, me: me.streak, show: v => (v ? `🔥 ${v}` : '—') },
   ];

@@ -765,8 +765,8 @@ export const GATES = {
   // cleared sets the pot (pots[N]). Bank any time; a missed rung loses the pot.
   ladder: { score: 50000, rungs: [3, 4, 5, 6, 7, 8], pots: [250, 500, 1000, 2000, 4000, 8000], secondsPerRung: 15, handSize: 10 },
   // 70,000: the Big One. A hand hiding an 8-letter word; your longest word in `seconds` pays by
-  // length. Reaching the gate earns the 70K Club badge (`badgeId`, permanent).
-  bigOne: { score: 70000, seconds: 45, prizes: { 8: 5000, 7: 2500, 6: 1000 } as Record<number, number>, extraTiles: 2, badgeId: 'b_seventyKClub' },
+  // length. Reaching the gate means the 70K Club flair (data/flair.ts), revealed when the run ends.
+  bigOne: { score: 70000, seconds: 45, prizes: { 8: 5000, 7: 2500, 6: 1000 } as Record<number, number>, extraTiles: 2 },
 } as const;
 
 /**
@@ -812,12 +812,12 @@ export const GREATEST_HITS = {
 
 /**
  * Quack Attack (v7.54.0, the owner's idea): playing QUA a fourth time in one run. QUA-QUA-QUA-QUACK!
- * Your next 4 words score x4 (charm points too), and the 🦆 Quack Pack badge is yours for good.
+ * Your next 4 words score x4 (charm points too), and the 🦆 Quack Pack flair is yours for good.
  * The bag has one Q per 100 tiles, so it's a long-run jackpot: simulated, about 0% of 59-word runs,
  * 4% of 180-word and 18% of 292-word runs by chance, and 86-87% of 180+ word runs for a player
  * who keeps Q, U and A until they meet.
  */
-export const QUACK_ATTACK = { word: 'QUA', plays: 4, multiplier: 4, words: 4, badgeId: 'b_quackPack' } as const;
+export const QUACK_ATTACK = { word: 'QUA', plays: 4, multiplier: 4, words: 4, flairId: 'quackPack' } as const;
 
 /**
  * Blue Steel (v7.57.0, the owner's idea, Zoolander): playing ZOO a fourth time in a run makes the
@@ -825,7 +825,7 @@ export const QUACK_ATTACK = { word: 'QUA', plays: 4, multiplier: 4, words: 4, ba
  * once a run, and earns the Ridiculously Good-Looking badge for good. One Z per 100-tile bag, so,
  * like Quack Attack, it's a long-run jackpot.
  */
-export const BLUE_STEEL = { word: 'ZOO', plays: 4, multiplier: 5, badgeId: 'b_blueSteel' } as const;
+export const BLUE_STEEL = { word: 'ZOO', plays: 4, multiplier: 5, flairId: 'blueSteel' } as const;
 
 // 📼 The Video Store (v7.96.0, the owner's design and picks): opens after the level-up card on every
 // other level (2, 4, 6...) with the run's clock paused. Everything costs seconds off your clock.

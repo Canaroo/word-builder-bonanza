@@ -310,7 +310,13 @@ export interface GameState {
   spiceNext?: boolean;
   /** Bosses beaten (6 hits) this run, for the run's stats. */
   bossesBeaten?: number;
-  /** Boss Badge seconds waiting for the next round (they skip the per-level shrink). */
+  /** v7.110.0: Boss Bling won this run, for the locker reveal at the end. */
+  blingWon?: { id: string; level: number; hits: number; need: number; grudge?: boolean }[];
+  /** v7.110.0: the level the run's first strike landed on (Perfect Attendance flair). */
+  firstStrikeLevel?: number;
+  /** v7.110.0: a full charm trio was held at some point (Three Amigos flair). */
+  fullTrioHeld?: boolean;
+  /** Boss Bling seconds waiting for the next round (they skip the per-level shrink). */
   pendingBadgeTime?: number;
   longestStreak: number;
   multiverseTimeBonus: number;
@@ -425,12 +431,15 @@ export interface LeaderboardEntry {
   badge?: string | null;
   title?: string | null;
   streak?: number;
-  /** Boss Badges collected, when the score was posted. */
+  /** Boss Bling collected (different bosses beaten), when the score was posted. */
   bosses?: number;
   /** The player's ID card stats when the score was posted (missing on older scores). */
   card?: IdCardStats;
   /** Posted from a Daily Run. */
   daily?: boolean;
+  /** v7.110.0: flair ids and Boss Bling (boss ids) earned, for visiting their locker. */
+  flair?: string[];
+  bling?: string[];
 }
 
 /** The stats on a player's ID card (services/career.ts). Sent with each score as a snapshot. */
@@ -457,12 +466,15 @@ export interface PlayerFlair {
   badge: string | null;
   title: string | null;
   streak: number;
-  /** Boss Badges collected (different bosses beaten, ever). */
+  /** Boss Bling collected (different bosses beaten, ever). */
   bosses?: number;
   /** ID card stats at the time of posting. */
   card?: IdCardStats;
   /** The score came from a Daily Run (shown as 📅 on the Top 50). */
   daily?: boolean;
+  /** v7.110.0: flair ids and Boss Bling (boss ids) earned, so others can visit the locker. */
+  flair?: string[];
+  bling?: string[];
 }
 
 export interface ScoreBonusInfo {

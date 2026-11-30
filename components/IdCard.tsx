@@ -3,6 +3,8 @@ import type { IdCardStats } from '../types';
 import { BadgeIcon, TitleText, StreakFlame } from './PlayerPlate';
 import { BOSSES } from '../data/bosses';
 import { SECRET_BONUSES } from '../data/secretBonuses';
+import { FLAIR, byRarity } from '../data/flair';
+import { FlairSticker } from './LockerArt';
 
 /** A player's "driver's license": badge as the photo, name, title, streak, and their key stats. */
 const IdCard: React.FC<{
@@ -16,7 +18,12 @@ const IdCard: React.FC<{
   card?: IdCardStats;
   /** Footer line, e.g. "AS OF OCT 30, 2026" or "ISSUED OCT 2026". */
   stamp?: string;
-}> = ({ name, badge, title, streak = 0, bosses = 0, dailyWins = 0, card, stamp }) => {
+  /** v7.110.0: flair ids earned (undefined: not posted with this score). */
+  flair?: readonly string[];
+  /** Opens their locker (shown when set). */
+  onLocker?: () => void;
+}> = ({ name, badge, title, streak = 0, bosses = 0, dailyWins = 0, card, stamp, flair, onLocker }) => {
+  const best = flair ? byRarity(flair).slice(0, 3) : [];
   const stats: { label: string; value: string; hint: string }[] = card ? [
     { label: 'Best score', value: card.best.toLocaleString(), hint: 'Highest single run' },
     { label: 'Runs', value: card.runs.toLocaleString(), hint: 'Games finished' },
@@ -24,7 +31,7 @@ const IdCard: React.FC<{
     { label: 'Top level', value: `LV ${card.level}`, hint: 'Furthest level reached' },
     { label: 'Best word', value: card.word || '—', hint: card.word ? `${card.wordScore.toLocaleString()} pts in one word` : 'Highest-scoring word' },
     { label: 'Longest word', value: card.longest || '—', hint: card.longest ? `${card.longest.length} letters` : 'Most letters in one word' },
-    { label: 'Boss Badges', value: `🏅 ${bosses}/${BOSSES.length}`, hint: 'Different bosses beaten' },
+    { label: 'Boss Bling', value: `📌 ${bosses}/${BOSSES.length}`, hint: 'Different bosses beaten' },
     { label: 'Secrets', value: `${card.secrets}/${SECRET_BONUSES.length}`, hint: 'Secret bonuses found' },
   ] : [];
 
@@ -60,6 +67,24 @@ const IdCard: React.FC<{
             )}
           </div>
         </div>
+
+        {flair && (
+          <div className="mx-3 mb-3 rounded-xl bg-crt-950 ring-1 ring-neon-yellow/40 px-3 py-2" data-testid="id-flair">
+            <div className="flex justify-between items-center osd-text text-sm text-neon-yellow">
+              <span>✨ FLAIR {flair.length} / {FLAIR.length}</span>
+              <span className="text-slate-400 text-xs">{best.length ? 'RAREST FIRST' : 'NONE YET'}</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-crt-800 mt-1 mb-1.5 overflow-hidden"><div className="h-full bg-neon-yellow" style={{ width: `${(flair.length / FLAIR.length) * 100}%` }} /></div>
+            {best.length > 0 && (
+              <div className="flex justify-around gap-2">
+                {best.map(f => <span key={f.id} className="w-[28%] max-w-[5rem]" title={f.name}><FlairSticker flair={f} className="w-full h-auto overflow-visible" /></span>)}
+              </div>
+            )}
+            {onLocker && (
+              <button type="button" className="mt-2 w-full rounded-lg brass-btn font-display text-sm py-2" onClick={onLocker} data-testid="visit-locker">🔒 Visit locker</button>
+            )}
+          </div>
+        )}
 
         {card ? (
           <dl className="grid grid-cols-2 gap-px bg-white/10 border-t border-white/10">

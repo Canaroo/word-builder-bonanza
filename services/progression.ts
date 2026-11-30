@@ -7,6 +7,8 @@ import { COSMETICS, STREAK_MILESTONES, cosmeticById, type CosmeticKind, type Str
 import { bossById } from '../data/bosses';
 import { playerKey } from './players';
 import { idCardStats } from './career';
+import { flairFromBadge, flairBadgeId } from '../data/flair';
+import { hasFlair, earnedFlair } from './flair';
 
 export interface StreakState {
   count: number;
@@ -23,7 +25,7 @@ export interface Profile {
   badge: string | null;
   title: string | null;
   streak: StreakState;
-  /** Boss Badges: ids of the bosses beaten (6 hits) at least once, in the order earned. */
+  /** Boss Bling (Boss Badges before v7.110): ids of the bosses beaten at least once, in the order earned. */
   bossBadges: string[];
 }
 
@@ -69,11 +71,22 @@ export const getProfile = (): Profile => {
   if (!saved || typeof saved !== 'object') return { ...structuredClone(EMPTY_PROFILE), owned };
   return {
     owned,
-    badge: cosmeticById(saved.badge)?.kind === 'badge' ? saved.badge! : null,
+    badge: wornBadge(saved.badge),
     title: cosmeticById(saved.title)?.kind === 'title' ? saved.title! : null,
     streak: { ...EMPTY_PROFILE.streak, ...(saved.streak ?? {}) },
     bossBadges: Array.isArray(saved.bossBadges) ? [...new Set(saved.bossBadges.filter(id => bossById(id)))] : [],
   };
+};
+
+/**
+ * The badge a player wears: a shop or streak badge, or earned flair (`f_<id>`). The three run badges
+ * from before flair (v7.49-7.57) read as their flair.
+ */
+const wornBadge = (badge: unknown): string | null => {
+  if (typeof badge !== 'string') return null;
+  const flair = flairFromBadge(badge);
+  if (flair) return flairBadgeId(flair.id);
+  return cosmeticById(badge)?.kind === 'badge' ? badge : null;
 };
 
 const saveProfile = (p: Profile) => {
@@ -167,24 +180,11 @@ export const buyCosmetic = (id: string, coins: number): number => {
   return item.cost;
 };
 
-/**
- * Earn a run reward cosmetic (v7.49: the 70K Club badge). It's owned for good and worn right away
- * if the player wears no badge yet. Returns whether it's new.
- */
-export const earnCosmetic = (id: string): boolean => {
-  const item = cosmeticById(id);
-  const p = getProfile();
-  if (!item || item.earnedBy === undefined || p.owned.includes(id)) return false;
-  p.owned.push(id);
-  if (!p[item.kind]) p[item.kind] = id;
-  saveProfile(p);
-  return true;
-};
-
-/** Wear an owned badge or title (null takes it off). */
+/** Wear an owned badge or title (null takes it off). Earned flair can be worn as a badge (`f_<id>`, v7.110). */
 export const equipCosmetic = (kind: CosmeticKind, id: string | null): Profile => {
   const p = getProfile();
-  if (id === null || (p.owned.includes(id) && cosmeticById(id)?.kind === kind)) {
+  const flair = kind === 'badge' && id ? flairFromBadge(id) : undefined;
+  if (id === null || (flair && hasFlair(flair.id)) || (p.owned.includes(id) && cosmeticById(id)?.kind === kind)) {
     p[kind] = id;
     saveProfile(p);
   }
@@ -195,16 +195,18 @@ export const equipCosmetic = (kind: CosmeticKind, id: string | null): Profile =>
 export const powerWordBonusFor = (streak: number): number =>
   Math.min(POWER_WORD_BONUS.max, POWER_WORD_BONUS.base + POWER_WORD_BONUS.perStreakDay * Math.max(0, streak));
 
-/** What other players see: equipped bling, streak and Boss Badges, for the leaderboard and share card. */
+/** What other players see: equipped bling, streak, Boss Bling, flair and the ID card, for the leaderboard. */
 export const publicFlair = (p: Profile = getProfile()) => ({
   badge: p.badge,
   title: p.title,
   streak: currentStreak(p),
   bosses: p.bossBadges.length,
   card: idCardStats(),
+  flair: earnedFlair(),
+  bling: [...p.bossBadges],
 });
 
-/** Beating a boss: adds its Boss Badge the first time. Returns whether it's new and the total. */
+/** Beating a boss: adds its Boss Bling the first time. Returns whether it's new and the total. */
 export const recordBossBadge = (id: string): { isNew: boolean; total: number } => {
   const p = getProfile();
   if (!bossById(id)) return { isNew: false, total: p.bossBadges.length };

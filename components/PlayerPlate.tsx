@@ -1,8 +1,16 @@
 import React from 'react';
 import { cosmeticById, type Cosmetic } from '../data/cosmetics';
+import { flairFromBadge } from '../data/flair';
+import { FlairSticker } from './LockerArt';
 
 /** A badge icon in its frame. Rarer badges shine, go gold, or cycle colors. */
 export const BadgeIcon: React.FC<{ id?: string | null; cosmetic?: Cosmetic; size?: 'sm' | 'md' | 'lg' }> = ({ id, cosmetic, size = 'md' }) => {
+  // v7.110.0: worn flair shows as its sticker.
+  const flair = cosmetic ? undefined : flairFromBadge(id);
+  if (flair) {
+    const box = size === 'lg' ? 'w-14 h-14' : size === 'sm' ? 'w-8 h-8' : 'w-11 h-11';
+    return <span className={`${box} shrink-0 inline-block`} title={`${flair.name} (flair)`} data-testid="worn-flair"><FlairSticker flair={flair} className="w-full h-full overflow-visible" /></span>;
+  }
   const badge = cosmetic ?? cosmeticById(id);
   if (!badge || badge.kind !== 'badge') return null;
   const box = size === 'lg' ? 'w-14 h-14 text-3xl' : size === 'sm' ? 'w-7 h-7 text-base' : 'w-10 h-10 text-2xl';
@@ -30,10 +38,10 @@ export const StreakFlame: React.FC<{ count: number; className?: string }> = ({ c
     <span className={`osd-text leading-none text-neon-orange whitespace-nowrap ${className}`} aria-label={`${count}-day streak`}>🔥{count}</span>
   ) : null;
 
-/** 🏅 and the Boss Badge count; hidden at zero. */
+/** 📌 and the Boss Bling count (Boss Badges before v7.110); hidden at zero. */
 export const BossBadgeCount: React.FC<{ count: number; className?: string }> = ({ count, className = '' }) =>
   count > 0 ? (
-    <span className={`osd-text leading-none text-neon-yellow whitespace-nowrap ${className}`} aria-label={`${count} Boss ${count === 1 ? 'Badge' : 'Badges'}`} title={`Beat ${count} ${count === 1 ? 'boss' : 'bosses'}`}>🏅{count}</span>
+    <span className={`osd-text leading-none text-neon-yellow whitespace-nowrap ${className}`} aria-label={`${count} Boss Bling`} title={`Beat ${count} ${count === 1 ? 'boss' : 'bosses'}`}>📌{count}</span>
   ) : null;
 
 /** v7.99.0: 🏆 and the Daily Champ win count; hidden at zero. */

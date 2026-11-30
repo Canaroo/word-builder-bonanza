@@ -27,10 +27,10 @@ const BadgeCaseScreen: React.FC<BadgeCaseScreenProps> = ({ onBack, onTab, onShow
   const percent = Math.round((earned.size / total) * 100);
 
   const card = (boss: Boss, ring: string, tone: string) => earned.has(boss.id) ? (
-    <div key={boss.id} className={`rounded-xl bg-crt-900/90 ring-2 ${ring} p-2.5 flex flex-col gap-1.5 min-h-[8.5rem]`} aria-label={`${boss.name} Boss Badge, earned. Rule: ${boss.description}`}>
+    <div key={boss.id} className={`rounded-xl bg-crt-900/90 ring-2 ${ring} p-2.5 flex flex-col gap-1.5 min-h-[8.5rem]`} aria-label={`${boss.name} Boss Bling, earned. Rule: ${boss.description}`}>
       <div className="relative flex-1 grid place-items-center rounded-lg bg-gradient-to-br from-crt-700 to-crt-950">
         <span className="text-4xl" aria-hidden="true">{boss.icon}</span>
-        <span className="absolute -top-1 -right-1 text-xl" aria-hidden="true">🏅</span>
+        <span className="absolute -top-1 -right-1 text-xl" aria-hidden="true">📌</span>
       </div>
       <div className="font-display text-sm text-white leading-tight">{boss.name}</div>
       <div className="text-xs text-slate-400 leading-snug">{boss.source}</div>
@@ -48,12 +48,12 @@ const BadgeCaseScreen: React.FC<BadgeCaseScreenProps> = ({ onBack, onTab, onShow
     <div className="flex flex-col gap-2">
       <CollectSwitch current="bosses" onSwitch={onShowCollection} />
       <div className="flex items-center gap-2">
-        <div className="flex-1 h-2.5 rounded-full bg-crt-950 ring-1 ring-white/15 overflow-hidden" role="progressbar" aria-valuenow={earned.size} aria-valuemin={0} aria-valuemax={total} aria-label="Boss Badges earned">
+        <div className="flex-1 h-2.5 rounded-full bg-crt-950 ring-1 ring-white/15 overflow-hidden" role="progressbar" aria-valuenow={earned.size} aria-valuemin={0} aria-valuemax={total} aria-label="Boss Bling earned">
           <div className="h-full bg-gradient-to-r from-neon-yellow via-neon-orange to-neon-pink transition-all" style={{ width: `${percent}%` }} />
         </div>
       </div>
       <p className="osd-text text-base leading-tight text-slate-400 text-center">
-        {earned.size === total ? '★ EVERY BOSS BEATEN. FLAWLESS VICTORY. ★' : `A BOSS EVERY ${BOSS.everyLevels}RD LEVEL · ${BOSS.hitsToWin} HITS IN ${BOSS.words} WORDS WINS ITS BADGE`}
+        {earned.size === total ? '★ EVERY BOSS BEATEN. FLAWLESS VICTORY. ★' : `A BOSS EVERY ${BOSS.everyLevels}RD LEVEL · ${BOSS.hitsToWin} HITS IN ${BOSS.words} WORDS WINS ITS BOSS BLING`}
       </p>
     </div>
   );

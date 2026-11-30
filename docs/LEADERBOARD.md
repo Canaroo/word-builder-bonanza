@@ -39,7 +39,7 @@ Each score is one child of `/leaderboard`, written once and never updated:
 `timestamp` is set by the server (`{".sv": "timestamp"}`). Before submitting, names are cleaned to
 what the rules accept (`sanitizeName()` in `services/leaderboardService.ts`): letters, numbers,
 spaces and `_ . ' -`, accents dropped, curly apostrophes straightened, at most 20 characters, and
-`Player` if nothing is left. `badge`, `title`, `streak`, `bosses` and `card` are optional: the player's equipped bling
+`Player` if nothing is left. `badge`, `title`, `streak`, `bosses`, `card`, `flair` and `bling` are optional (v7.110.0: `flair` and `bling` are the comma-joined ids in the player's locker; a worn flair is `badge: "f_<id>"`): the player's equipped bling
 (ids from `data/cosmetics.ts`), daily streak, Boss Badges collected (how many different bosses
 they've beaten, shown as 🏅4 on the Top 50), and a snapshot of their player ID stats
 (`services/career.ts`), shown when someone taps their row. The board ignores unknown ids and
@@ -93,10 +93,10 @@ Adding a cosmetic needs no rules change as long as its id follows the existing p
         },
 
         // Optional player flair: badge id, title id, streak days
-        "badge":  { ".validate": "newData.isString() && newData.val().matches(/^[bs]_[A-Za-z]{1,24}$/)" },
+        "badge":  { ".validate": "newData.isString() && newData.val().matches(/^[bsf]_[A-Za-z0-9]{1,24}$/)" },
         "title":  { ".validate": "newData.isString() && newData.val().matches(/^[ts]_[A-Za-z]{1,24}$/)" },
         "streak": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999" },
-        // Boss Badges collected (different bosses beaten)
+        // Boss Bling collected (different bosses beaten; Boss Badges before v7.110)
         "bosses": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99" },
 
         // Player ID snapshot: the stats on their card when the score was posted
@@ -115,6 +115,10 @@ Adding a cosmetic needs no rules change as long as its id follows the existing p
 
         // The score came from a Daily Run (shown as a calendar on the Top 50)
         "daily": { ".validate": "newData.isBoolean()" },
+
+        // v7.110.0: the player's locker, comma-joined ids: flair earned and Boss Bling (bosses beaten)
+        "flair": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9,]{1,400}$/)" },
+        "bling": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9,]{1,600}$/)" },
 
         // Block any extra fields
         "$other": { ".validate": false }
@@ -144,10 +148,10 @@ Adding a cosmetic needs no rules change as long as its id follows the existing p
           },
 
           // Optional player flair: badge id, title id, streak days
-          "badge":  { ".validate": "newData.isString() && newData.val().matches(/^[bs]_[A-Za-z]{1,24}$/)" },
+          "badge":  { ".validate": "newData.isString() && newData.val().matches(/^[bsf]_[A-Za-z0-9]{1,24}$/)" },
           "title":  { ".validate": "newData.isString() && newData.val().matches(/^[ts]_[A-Za-z]{1,24}$/)" },
           "streak": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999" },
-          // Boss Badges collected (different bosses beaten)
+          // Boss Bling collected (different bosses beaten; Boss Badges before v7.110)
           "bosses": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99" },
 
           // Player ID snapshot: the stats on their card when the score was posted
@@ -163,6 +167,10 @@ Adding a cosmetic needs no rules change as long as its id follows the existing p
             "secrets":   { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999" },
             "$other":    { ".validate": false }
           },
+
+          // v7.110.0: the player's locker (comma-joined flair and Boss Bling ids)
+          "flair": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9,]{1,400}$/)" },
+          "bling": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9,]{1,600}$/)" },
 
           "$other": { ".validate": false }
         }

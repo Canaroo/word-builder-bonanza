@@ -51,7 +51,8 @@ tap ▶ Continue (wait out the 3-2-1 countdown before tapping tiles).
 | Video Store, Genre Levels, Collector's Tiles (v7.96) | `data/videoStore.ts` (genres, tiles, shelf), `VIDEO_STORE`, `GENRE_VALUES`, `COLLECTOR` in `config/gameplay.ts`, `components/VideoStore.tsx`, `STORE_*` and `landCollectors` in `GameScreen.tsx`, `services/intros.ts` |
 | Secret bonuses (122 words, 10 scores) | `data/secretBonuses.ts`; preview all at `/?bonuses` |
 | Hidden desktop pages | `/?stats` and `/?bonuses` (tabs: `&tab=words`, `scores`, `counts`, `charms`, `powerPlays`) render full-width outside the phone frame (`showToolPage` in `App.tsx`) |
-| Bosses (24) and Boss Badges | `data/bosses.ts` (villains, rules), `BOSS` in `config/gameplay.ts` (timing, rewards); badges in the profile (`recordBossBadge`) |
+| Bosses (24) and Boss Bling | `data/bosses.ts` (villains, rules), `BOSS` in `config/gameplay.ts` (timing, rewards); Boss Bling in the profile (`recordBossBadge`) and the locker |
+| The locker: flair, Boss Bling, reveal (v7.110) | `data/flair.ts`, `services/flair.ts`, `services/lockerData.ts`, `components/LockerArt.tsx`, `Locker.tsx`, `LockerReveal.tsx`, `MyLocker.tsx`, `services/shareLocker.ts` |
 | Cosmetics, streak milestones, themes, missions | `data/cosmetics.ts`, `data/packs.ts`, `data/missions.ts` |
 | Dictionary | `data/internalWords.ts` (words with definitions), `words/custom.txt`, `words/blocked.txt`, `words/no-suggest.txt` |
 | Online leaderboard | `services/onlineLeaderboard.ts` (Firebase REST, no SDK); rules in `docs/LEADERBOARD.md` |
@@ -1197,6 +1198,38 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   save it for a big word." (Gear row: "Wild card: any letter"; the letter picker: "Wild card! Pick any letter you need...").
   `COLLECTOR_RULE` is short and neutral ("It's yours for the whole run, starting with your next hand."), and each other tile
   says its own return ("After you play it, it comes back about every other hand."). Numbers still come from `COLLECTOR`.
+- **🔒 The Locker: Flair and Boss Bling (v7.110.0, the owner's design; mockup: the "Word Nerd Locker" artifact).**
+  Three words, three things: **badges** are bought or kept up (shop, streak), **flair** is proof you did something,
+  **Boss Bling** (Boss Badges before) is one button per villain beaten. **Flair** (`data/flair.ts`, 20: 5 easy vinyl,
+  10 mid glossy, 5 hard holo foil; rules, clues and rates from the 307-run stats in the file) is checked only at the end
+  of a run: `settleRun` in `services/flair.ts` (pure `flairForRun` reads score, level, `bossesBeaten`, Skill Shot and
+  Golden lines, `foundEasterEggs`, `hitsClaimed`, `powerWordLevels`, `quackDone`/`blueSteelDone`, the Final Jeopardy log
+  entry, 8+ letter words, and two new trackers set in the `gameReducer` wrapper `trackFlair`: `firstStrikeLevel` and
+  `fullTrioHeld`; Valedictorian reads `cachedWinsFor`, the Daily Champ snapshot). New flair waits in `pending` until the
+  reveal shows it (`markRevealed`). Per player (`STORAGE_KEYS.flair`). Older saves: `ensureFlairMigrated`
+  (`services/lockerData.ts`) awards once what they prove (best score, highest level, Boss Badges, secrets, Daily wins,
+  and the three old run badges, which were device-wide: they go to whoever wears one, else the first player); it's
+  revealed with the next run's. The 70K Club, Quack Pack and Ridiculously Good-Looking badges are flair now
+  (`LEGACY_BADGES` maps `b_seventyKClub`/`b_quackPack`/`b_blueSteel`, in profiles and old posts; `earnCosmetic` and
+  `earnedBy` are gone; the in-run cards say the flair lands at the end of the run). **Wearing:** any earned flair goes in
+  the badge spot as `f_<id>` (`equipCosmetic`, `BadgeIcon` draws the sticker). **Boss Bling:** a boss win also calls
+  `recordBlingWin` (level, hits, grudge, date for the button's back) and adds to `gameState.blingWon` for the reveal.
+  **Art** (`components/LockerArt.tsx`, all SVG, emoji and text only): die-cut stickers in 9 shapes (`STICKER_SHAPES`),
+  pinback buttons (rim metal by tier, a retro pattern, "I BEAT" and the name around the edge, a glint, a GRUDGE ribbon),
+  their metal backs, a denim jacket. **Locker** (`components/Locker.tsx`): `LockerDoor` (stickers at `stickerSpot`, the
+  jacket inside with buttons at `pinSpot`, the door swings open), `LockerDetail` (sheet: rule, or only the clue for an
+  unearned hard flair; Wear; tap a button to flip it), `LockerView` (full screen; 🚪 Open · Boss Bling). **Reveal**
+  (`components/LockerReveal.tsx`): on Game Over 1.4 s after the numbers (after a streak milestone card): the dial
+  spins, the door opens, each button flips out and "Pin it on! 📌" sends it onto the jacket (CLICK!, sparkles, a
+  jiggle), then each sticker rises, the door slams and "Slap it on! 👊" sticks it on (WHAM!, dust, a shake), hardest
+  last; each button wakes after 1 s. Opened from Game Over (🔒 MY LOCKER chip), My ID (the ID card's FLAIR strip, 🔒 Visit
+  locker) and the Top 50 (tap a name, then Visit locker). **Posting:** `publicFlair` adds `flair` and `bling` (comma-joined
+  ids) and `submit` drops them (and a worn `f_` badge) first if the rules refuse them; **paste the new rules from
+  `docs/LEADERBOARD.md`** (badge regex `[bsf]_`, `flair`, `bling` on the Top 50 and Daily boards). Older scores show
+  "Locker not posted yet". **Share** (`services/shareLocker.ts`): a 1080x1350 picture of the door, its stickers and up to 8
+  buttons, through the share sheet or saved. Player text says Boss Bling everywhere (📌N on the Top 50). Fonts: Permanent
+  Marker for the locker tape and clues. Browser-checked at 390x844 and 360x640 (Firebase faked): 7 items revealed and
+  placed, wear, flip, a visited locker. Tests in `services/__tests__/flair.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
