@@ -1357,6 +1357,13 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   (`GambleResult.shown`), so `handleResolveGamble` closes the card instead of opening the repeat "You got" outcome card.
   The empty wrapper's line is original now (it quoted the film). Browser-checked at 390x844 and 360x640: one immediate
   tap, the plaque up in about 0.6 s, the button on screen, no second card. Tests in `gumpLuck.test.tsx`.
+- **Neon clean-up, batch 1: game cards (v8.4.1, the owner's ask: no neon-style screens or cards).** In `GambleCard.tsx`
+  and `MiniGames.tsx`: electric cyan text, rings and tints are brass (`text-[#e8c98a]`, `ring-[#d8b26a]`,
+  `bg-[#d8b26a]/NN`); navy panels (`#0b2a6b`, `#1d4ed8`, periwinkle `#4d7cff`) are oak with brass rims (Survey Says' slots,
+  Hollywood Squares' squares, the Winner's Circle clue is parchment); outer glows on the Fortune's Favor dots, the Polaroid
+  frame and the Wheel are soft drop shadows. Kept on purpose: a game's own colours (the Riff's four pads, Whammy and
+  Plinko lights, the 8-Ball's blue triangle) and green/red for win/lose. Browser-checked at 390x844: Survey Says, No
+  Whammies!, Fortune's Favor, Deal or No Deal, Let's Make a Deal, Plinko, Chicken Dinner, Mathletes, Mini Golf.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

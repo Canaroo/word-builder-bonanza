@@ -160,7 +160,7 @@ const Deal: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve })
     const good = dealt >= game.mine;
     return (
       <>
-        <p className="osd-text text-lg text-neon-cyan">YOUR CASE HELD...</p>
+        <p className="osd-text text-lg text-[#e8c98a]">YOUR CASE HELD...</p>
         <div className={`rounded-xl ring-4 px-6 py-3 font-display text-4xl level-stage-in ${good ? 'bg-crt-950 ring-neon-green text-neon-green' : 'bg-neon-red/20 ring-neon-red text-neon-red'}`} aria-label={`Your case: ${game.mine}`}>
           💼 {game.mine}
         </div>
@@ -172,7 +172,7 @@ const Deal: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve })
   }
   return (
     <>
-      <p className="osd-text text-lg text-neon-cyan">ROUND {round + 1} OF {V.dealOpenPerRound.length}</p>
+      <p className="osd-text text-lg text-[#e8c98a]">ROUND {round + 1} OF {V.dealOpenPerRound.length}</p>
       <div className="flex flex-wrap justify-center gap-1" aria-label="Cases">
         {V.dealCases.map(v => {
           const gone = opened.includes(v);
@@ -273,7 +273,7 @@ const Whammies: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
             <div key={i} style={{ gridRow: r + 1, gridColumn: c + 1 }}
               className={`aspect-square rounded-lg grid place-items-center font-display leading-none transition-all duration-75 ring-2 ${
                 on ? (v === 'whammy' ? 'bg-neon-red text-white ring-white scale-110 shadow-[0_0_18px_rgba(255,45,85,0.9)]' : 'bg-neon-yellow text-crt-900 ring-white scale-110 shadow-[0_0_18px_rgba(255,226,122,0.9)]')
-                  : v === 'whammy' ? 'bg-neon-red/15 text-neon-red ring-neon-red/40' : 'bg-crt-950 text-neon-cyan ring-neon-cyan/30'}`}
+                  : v === 'whammy' ? 'bg-neon-red/15 text-neon-red ring-neon-red/40' : 'bg-crt-950 text-[#e8c98a] ring-[#d8b26a]/30'}`}
               aria-label={v === 'whammy' ? 'Whammy square' : `${v} square`}>
               {v === 'whammy' ? <span className="text-2xl">👺</span> : <span className="text-lg">{v}</span>}
             </div>
@@ -435,8 +435,8 @@ const DraftDay: React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile | 
         {packs.map((pack, i) => (
           <button key={i} type="button" aria-label={`Pack ${i + 1}: ${pack.join(', ')}`}
             onClick={() => onResolve({ headline: `DRAFTED: ${pack.join(' ')}`, detail: `${pack.join(', ')} ${lowest.length ? `replace ${lowest.map(t => t.letter).join(', ')}` : 'join your hand'}.`, tone: 'neutral', draft: pack })}
-            className="flex items-center justify-center gap-2 rounded-xl bg-crt-950 ring-2 ring-neon-cyan/60 py-2 hover:brightness-125">
-            <span className="osd-text text-lg text-neon-cyan w-16">PACK {i + 1}</span>
+            className="flex items-center justify-center gap-2 rounded-xl bg-crt-950 ring-2 ring-[#d8b26a]/70 py-2 hover:brightness-125">
+            <span className="osd-text text-lg text-[#e8c98a] w-16">PACK {i + 1}</span>
             {pack.map((l, k) => (
               <span key={k} className="relative w-10 h-10 rounded-md bg-amber-100 text-slate-900 font-tile font-extrabold text-2xl leading-10">
                 {l}<span className="absolute bottom-0 right-0.5 font-osd text-xs leading-none">{createTile(l).points}</span>
@@ -487,10 +487,10 @@ const CardSharks: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onReso
         <div className="flex items-center gap-3">
           <div className={cardClass} aria-label={`Your card: ${cardFace(card)}`}>{cardFace(card)}</div>
           <span className="osd-text text-xl text-slate-400" aria-hidden="true">→</span>
-          <div className={`${cardClass} ring-4 ${tie ? 'ring-neon-yellow' : 'ring-neon-cyan'} level-stage-in`} aria-label={`Next card: ${cardFace(banked.next)}`}>{cardFace(banked.next)}</div>
+          <div className={`${cardClass} ring-4 ${tie ? 'ring-neon-yellow' : 'ring-[#d8b26a]'} level-stage-in`} aria-label={`Next card: ${cardFace(banked.next)}`}>{cardFace(banked.next)}</div>
         </div>
         <p className="text-slate-200" aria-live="polite">
-          The next card was <strong className="text-white">{cardFace(banked.next)}</strong>: {tie ? <>a tie, so a free pass either way.</> : <><strong className={banked.next > card ? 'text-neon-cyan' : 'text-neon-pink'}>{banked.next > card ? 'HIGHER' : 'LOWER'}</strong> would have been right.</>}
+          The next card was <strong className="text-white">{cardFace(banked.next)}</strong>: {tie ? <>a tie, so a free pass either way.</> : <><strong className={banked.next > card ? 'text-[#e8c98a]' : 'text-neon-pink'}>{banked.next > card ? 'HIGHER' : 'LOWER'}</strong> would have been right.</>}
         </p>
         <p className="font-display text-3xl text-neon-yellow">BANKED: {banked.amount}</p>
         <ArcadeButton color="green" className="w-full" onClick={() => pay(banked.amount, banked.calls, banked.next)}>Take the {banked.amount}</ArcadeButton>
@@ -738,9 +738,9 @@ const HotTub: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve 
           : cranking ? 'Cranking… let go to travel!' : 'Hold the lever to crank the dial, then let go.'}
       </p>
       {/* The tub: a year dial over bubbling water */}
-      <div className="relative w-full rounded-2xl overflow-hidden ring-2 ring-neon-cyan/60 bg-gradient-to-b from-crt-950 to-[#0b3a5c] pt-4 pb-8">
-        <p className="osd-text text-sm tracking-[0.3em] text-neon-cyan/80">DESTINATION YEAR</p>
-        <p className={`font-osd text-6xl leading-none tabular-nums tracking-widest ${result === null ? 'text-neon-cyan' : result > 0 ? 'text-neon-green' : 'text-neon-red'}`} aria-hidden="true">{year}</p>
+      <div className="relative w-full rounded-2xl overflow-hidden ring-2 ring-[#d8b26a]/70 bg-gradient-to-b from-crt-950 to-[#0b3a5c] pt-4 pb-8">
+        <p className="osd-text text-sm tracking-[0.3em] text-[#e8c98a]/80">DESTINATION YEAR</p>
+        <p className={`font-osd text-6xl leading-none tabular-nums tracking-widest ${result === null ? 'text-[#e8c98a]' : result > 0 ? 'text-neon-green' : 'text-neon-red'}`} aria-hidden="true">{year}</p>
         {(cranking || (roll !== null && !done)) && ['12%', '28%', '47%', '63%', '80%', '91%'].map((left, i) => (
           <span key={i} className="tub-bubble absolute bottom-1 w-3 h-3 rounded-full bg-white/60" style={{ left, animationDelay: `${i * 0.21}s` }} aria-hidden="true" />
         ))}
@@ -809,7 +809,7 @@ const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Reco
       </p>
       {phase !== 'out' ? (
         // The cereal box
-        <div className={`relative w-40 h-48 rounded-lg ring-4 ring-neon-yellow/80 bg-gradient-to-b from-[#ff4d6d] via-[#ff7a3d] to-[#ffd23f] shadow-[0_0_24px_rgba(255,210,63,0.45)] flex flex-col items-center justify-between py-3 ${phase === 'shaking' ? 'cereal-shake' : ''}`} aria-hidden="true">
+        <div className={`relative w-40 h-48 rounded-lg ring-4 ring-[#c99a5a] bg-gradient-to-b from-[#b5452f] via-[#c9772f] to-[#e0b04a] shadow-[0_8px_18px_rgba(0,0,0,0.55)] flex flex-col items-center justify-between py-3 ${phase === 'shaking' ? 'cereal-shake' : ''}`} aria-hidden="true">
           <p className="font-display text-lg leading-none text-white drop-shadow">LUCKY</p>
           <div className="grid grid-cols-4 gap-0.5 text-2xl leading-none">{MARSHMALLOWS.map(m => <span key={m}>{m}</span>)}</div>
           <p className="font-display text-lg leading-none text-white drop-shadow">CHARMS</p>
@@ -852,7 +852,7 @@ export const WILDCARD_GIF = `${import.meta.env.BASE_URL ?? '/'}powerplays/wildca
 const WILDCARD_FACES = [
   { icon: '⏱️', tone: 'text-neon-green', ring: 'ring-neon-green', bg: 'bg-neon-green/25' },
   { icon: '💰', tone: 'text-neon-yellow', ring: 'ring-neon-yellow', bg: 'bg-neon-yellow/25' },
-  { icon: '🔤', tone: 'text-neon-cyan', ring: 'ring-neon-cyan', bg: 'bg-neon-cyan/25' },
+  { icon: '🔤', tone: 'text-[#e8c98a]', ring: 'ring-[#d8b26a]', bg: 'bg-[#d8b26a]/25' },
   { icon: '❌', tone: 'text-neon-red', ring: 'ring-neon-red', bg: 'bg-neon-red/25' },
 ];
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -1290,7 +1290,7 @@ const FifthGrader: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onRes
                 {p.choices.map(c => (
                   <button key={`${p.a}x${p.b}-${c}`} type="button" data-testid="times-choice" disabled={phase !== 'quiz'} aria-label={`Answer ${c}`}
                     onPointerDown={e => { e.preventDefault(); answer(c); }} onClick={e => { if (e.detail === 0) answer(c); }}
-                    className="rounded-xl py-3 bg-neon-cyan/10 ring-2 ring-neon-cyan text-white font-tile font-extrabold text-2xl tabular-nums select-none touch-none active:scale-95 disabled:opacity-40">{c}</button>
+                    className="rounded-xl py-3 bg-[#d8b26a]/10 ring-2 ring-[#d8b26a] text-white font-tile font-extrabold text-2xl tabular-nums select-none touch-none active:scale-95 disabled:opacity-40">{c}</button>
                 ))}
               </div>
             </>
@@ -1497,7 +1497,7 @@ const FortuneBall: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onRes
       {!done ? (
         <>
           <div className="flex items-center gap-2" aria-hidden="true">
-            {Array.from({ length: V.fortuneShakes }, (_, i) => <span key={i} className={`w-3 h-3 rounded-full ${i < shakes ? 'bg-neon-cyan shadow-[0_0_8px_rgba(0,229,255,0.8)]' : 'bg-white/15'}`} />)}
+            {Array.from({ length: V.fortuneShakes }, (_, i) => <span key={i} className={`w-3 h-3 rounded-full ${i < shakes ? 'bg-[#e8c766]' : 'bg-white/15'}`} />)}
           </div>
           <ArcadeButton color="cyan" className="w-full" onClick={shake}>🎱 Shake it! ({shakes}/{V.fortuneShakes})</ArcadeButton>
         </>
@@ -1602,9 +1602,9 @@ const SurveySays: React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile 
           const w = s.found[i];
           const missed = s.over && !w;
           return (
-            <li key={i} className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 ring-2 ${w ? 'bg-[#1d4ed8] ring-neon-yellow level-stage-in' : missed ? 'bg-crt-950 ring-white/15' : 'bg-[#0b2a6b] ring-[#4d7cff]'}`}>
+            <li key={i} className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 ring-2 ${w ? 'bg-[#3a2a10] ring-[#e8c766] level-stage-in' : missed ? 'bg-crt-950 ring-white/15' : 'bg-[#24160b] ring-[#8a6a3a]'}`}>
               <span className="w-6 h-6 rounded-full bg-neon-yellow text-crt-900 font-display text-sm grid place-items-center shrink-0">{i + 1}</span>
-              <span className={`flex-1 font-tile font-extrabold tracking-widest ${w ? 'text-white text-xl' : missed ? 'text-slate-400 text-lg' : 'text-[#9db7ff] text-lg'}`}>
+              <span className={`flex-1 font-tile font-extrabold tracking-widest ${w ? 'text-white text-xl' : missed ? 'text-slate-400 text-lg' : 'text-[#e8c98a] text-lg'}`}>
                 {w ?? (missed ? deal.examples[i] : `${len} LETTERS`)}
               </span>
               <span className={`font-display text-lg ${w ? 'text-neon-yellow' : 'text-slate-500'}`}>{V.surveyPrizes[i]}</span>
@@ -1719,14 +1719,14 @@ const CenterSquareCard: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ 
           const done = s.got[i];
           return (
             <div key={i} aria-label={`${CENTER_SQUARES[id].label}${done ? `: filled by ${s.words[i]}` : ': open'}`}
-              className={`min-w-0 min-h-[3.75rem] [@media(max-height:700px)]:min-h-[3rem] rounded-lg px-1 py-1.5 flex flex-col items-center justify-center text-center ring-2 transition-transform ${done ? (inLine.has(i) ? 'bg-neon-green/20 ring-neon-green shadow-[0_0_12px_rgba(61,255,140,0.6)]' : 'bg-neon-yellow/20 ring-neon-yellow') : i === 4 ? 'bg-[#0b2a6b] ring-neon-pink/70' : 'bg-[#0b2a6b] ring-[#4d7cff]/70'} ${lit === i ? 'scale-105 level-stage-in' : ''}`}>
+              className={`min-w-0 min-h-[3.75rem] [@media(max-height:700px)]:min-h-[3rem] rounded-lg px-1 py-1.5 flex flex-col items-center justify-center text-center ring-2 transition-transform ${done ? (inLine.has(i) ? 'bg-neon-green/20 ring-neon-green shadow-[0_0_12px_rgba(61,255,140,0.6)]' : 'bg-neon-yellow/20 ring-neon-yellow') : i === 4 ? 'bg-[#3a1d14] ring-[#c9774a]/80' : 'bg-[#24160b] ring-[#8a6a3a]/80'} ${lit === i ? 'scale-105 level-stage-in' : ''}`}>
               {done ? (
                 <>
                   <span className="font-display text-2xl leading-none text-neon-yellow" aria-hidden="true">⭕</span>
                   <span className="font-tile font-extrabold text-xs leading-tight text-white mt-0.5 break-all">{s.words[i]}</span>
                 </>
               ) : (
-                <span className={`osd-text text-[15px] leading-[1.05] ${i === 4 ? 'text-neon-pink' : 'text-[#c7d6ff]'}`}>{CENTER_SQUARES[id].label}</span>
+                <span className={`osd-text text-[15px] leading-[1.05] ${i === 4 ? 'text-neon-pink' : 'text-[#f3e2b8]'}`}>{CENTER_SQUARES[id].label}</span>
               )}
             </div>
           );

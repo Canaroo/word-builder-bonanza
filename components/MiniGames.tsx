@@ -43,7 +43,7 @@ const Secs: React.FC<{ ms: number; warnBelow: number; className?: string }> = ({
   const n = Math.ceil(ms / 1000);
   const warn = ms < warnBelow;
   return (
-    <span className={`inline-flex items-baseline gap-1 ${warn ? 'text-neon-red animate-pulse' : 'text-neon-cyan'} ${className}`} role="timer" aria-label={`${n} ${n === 1 ? 'second' : 'seconds'} left`}>
+    <span className={`inline-flex items-baseline gap-1 ${warn ? 'text-neon-red animate-pulse' : 'text-[#e8c98a]'} ${className}`} role="timer" aria-label={`${n} ${n === 1 ? 'second' : 'seconds'} left`}>
       <span aria-hidden="true" className="text-base self-center">⏱</span>
       <span className="font-display tabular-nums">{n}</span>
       <span className="font-sans text-xs font-semibold lowercase tracking-wide opacity-80">sec</span>
@@ -54,7 +54,7 @@ const Secs: React.FC<{ ms: number; warnBelow: number; className?: string }> = ({
 /** A bar that drains as the clock runs down. */
 const TimeBar: React.FC<{ ms: number; total: number; warnBelow: number }> = ({ ms, total, warnBelow }) => (
   <div className="w-full h-1.5 rounded-full bg-crt-950 ring-1 ring-white/10 overflow-hidden" aria-hidden="true">
-    <div className={`h-full transition-[width] duration-100 ease-linear ${ms < warnBelow ? 'bg-neon-red' : 'bg-neon-cyan'}`} style={{ width: `${Math.max(0, Math.min(100, (ms / total) * 100))}%` }} />
+    <div className={`h-full transition-[width] duration-100 ease-linear ${ms < warnBelow ? 'bg-neon-red' : 'bg-[#e8c766]'}`} style={{ width: `${Math.max(0, Math.min(100, (ms / total) * 100))}%` }} />
   </div>
 );
 
@@ -151,7 +151,7 @@ const Pong: React.FC<{ finish: Finish }> = ({ finish }) => {
   const b = ball.current;
   return (
     <>
-      <p className="font-display text-2xl leading-none"><span className="text-neon-cyan">YOU {score.me}</span> <span className="text-slate-500">·</span> <span className="text-neon-pink">CPU {score.cpu}</span></p>
+      <p className="font-display text-2xl leading-none"><span className="text-[#e8c98a]">YOU {score.me}</span> <span className="text-slate-500">·</span> <span className="text-neon-pink">CPU {score.cpu}</span></p>
       <svg ref={svgRef} viewBox={`0 0 ${PONG_W} ${PONG_H}`} className="w-full max-w-[19rem] rounded-xl bg-crt-950 ring-1 ring-white/15 touch-none select-none"
         onPointerDown={e => { (e.target as Element).setPointerCapture?.(e.pointerId); aim(e.clientX); }} onPointerMove={e => aim(e.clientX)} role="img" aria-label={`Pong: you ${score.me}, CPU ${score.cpu}`}>
         <line x1={0} x2={PONG_W} y1={PONG_H / 2} y2={PONG_H / 2} stroke="rgba(255,255,255,0.15)" strokeDasharray="6 8" strokeWidth={2} />
@@ -312,7 +312,7 @@ const Darts: React.FC<{ finish: Finish }> = ({ finish }) => {
           </g>
         )}
       </svg>
-      {throws.length < M.darts.darts && <><p className="osd-text text-base leading-none text-neon-cyan" data-testid="arcade-hint">TAP THROW WHEN THE CROSSHAIR IS ON THE MIDDLE</p><ArcadeButton color="green" className="w-full" onClick={throwDart}>🎯 Throw!</ArcadeButton></>}
+      {throws.length < M.darts.darts && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP THROW WHEN THE CROSSHAIR IS ON THE MIDDLE</p><ArcadeButton color="green" className="w-full" onClick={throwDart}>🎯 Throw!</ArcadeButton></>}
     </>
   );
 };
@@ -443,7 +443,7 @@ const Bowl: React.FC<{ finish: Finish }> = ({ finish }) => {
         <span className="absolute text-2xl leading-none -translate-x-1/2 transition-all ease-in" style={{ left: `${laneX(rolling ?? aim)}%`, top: rolling !== null ? '5%' : '86%', transitionDuration: rolling !== null ? '850ms' : '0ms' }} aria-hidden="true">⚫</span>
         {rolling === null && !over && <div className="absolute bottom-10 h-16 w-0.5 bg-neon-yellow origin-bottom" style={{ left: '50%', transform: `rotate(${aim * 28}deg)` }} />}
       </div>
-      {!over && <><p className="osd-text text-base leading-none text-neon-cyan" data-testid="arcade-hint">TAP ROLL WHEN THE ARROW POINTS STRAIGHT UP</p><ArcadeButton color="green" className="w-full" onClick={roll} disabled={rolling !== null}>🎳 Roll!</ArcadeButton></>}
+      {!over && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP ROLL WHEN THE ARROW POINTS STRAIGHT UP</p><ArcadeButton color="green" className="w-full" onClick={roll} disabled={rolling !== null}>🎳 Roll!</ArcadeButton></>}
     </>
   );
 };
@@ -482,7 +482,7 @@ const Golf: React.FC<{ finish: Finish }> = ({ finish }) => {
         <>
           <div className="w-full max-w-[19rem]">
             <div className="h-5 rounded-full bg-crt-950 ring-1 ring-white/20 overflow-hidden relative">
-              <div className="h-full bg-gradient-to-r from-neon-cyan/70 to-neon-pink/70" style={{ width: `${(power / maxPower) * 100}%` }} />
+              <div className="h-full bg-gradient-to-r from-[#e8c766]/80 to-neon-red/70" style={{ width: `${(power / maxPower) * 100}%` }} />
               {/* The target band sits on top of the fill so it's always visible. */}
               <div className="absolute inset-y-0 bg-neon-green/60 ring-2 ring-neon-green" style={{ left: `${((remaining - GOLF_CUP) / maxPower) * 100}%`, width: `${((GOLF_CUP * 2) / maxPower) * 100}%` }} />
             </div>
@@ -534,7 +534,7 @@ const Hoops: React.FC<{ finish: Finish }> = ({ finish }) => {
             <div className="absolute inset-y-0 left-[42.5%] w-[15%] bg-neon-green/50" />
             <div className="absolute inset-y-0 w-1 bg-white" style={{ left: `${50 + needle * 49}%` }} />
           </div>
-<p className="osd-text text-base leading-none text-neon-cyan" data-testid="arcade-hint">TAP SHOOT WHEN THE LINE IS IN THE GREEN</p>
+<p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP SHOOT WHEN THE LINE IS IN THE GREEN</p>
           <ArcadeButton color="green" className="w-full" onClick={shoot} disabled={!!flying}>🏀 Shoot!</ArcadeButton>
         </>
       )}
@@ -575,7 +575,7 @@ const RingToss: React.FC<{ finish: Finish }> = ({ finish }) => {
         {tosses.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={13} fill="none" stroke={d.pts >= M.ringToss.ringer ? '#3dff8c' : '#ffe27a'} strokeWidth={4} />)}
         {tosses.length < R.rings && <circle cx={cx} cy={cy} r={13} fill="none" stroke="#ff4dc4" strokeWidth={4} strokeDasharray="6 3" />}
       </svg>
-      {tosses.length < R.rings && <><p className="osd-text text-base leading-none text-neon-cyan" data-testid="arcade-hint">TAP TOSS WHEN THE RING IS OVER THE BOTTLE</p><ArcadeButton color="pink" className="w-full" onClick={toss}>🎪 Toss!</ArcadeButton></>}
+      {tosses.length < R.rings && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP TOSS WHEN THE RING IS OVER THE BOTTLE</p><ArcadeButton color="pink" className="w-full" onClick={toss}>🎪 Toss!</ArcadeButton></>}
     </>
   );
 };
@@ -679,7 +679,7 @@ const Striker: React.FC<{ finish: Finish }> = ({ finish }) => {
           </div>
         )}
       </div>
-      {!over && <><p className="osd-text text-base leading-none text-neon-cyan" data-testid="arcade-hint">TAP SWING WHEN THE LINE HITS THE GREEN AT THE TOP</p><ArcadeButton color="pink" className="w-full" onClick={swing} disabled={flying !== null}>🔨 Swing!</ArcadeButton></>}
+      {!over && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP SWING WHEN THE LINE HITS THE GREEN AT THE TOP</p><ArcadeButton color="pink" className="w-full" onClick={swing} disabled={flying !== null}>🔨 Swing!</ArcadeButton></>}
     </>
   );
 };
@@ -830,12 +830,12 @@ const Seal: React.FC<{ finish: Finish }> = ({ finish }) => {
       <div className="relative w-full max-w-[19rem] h-44 rounded-xl bg-gradient-to-b from-[#0b2a44] to-[#05182b] ring-1 ring-white/15 overflow-hidden" aria-label={`Ball ${Math.abs(x) < 0.3 ? 'steady' : x < 0 ? 'leaning left' : 'leaning right'}`}>
         <span className="absolute text-3xl leading-none -translate-x-1/2 transition-none" style={{ left: `${50 + x * 40}%`, top: '18%' }} aria-hidden="true">⚽</span>
         <span className="absolute left-1/2 -translate-x-1/2 bottom-2 text-6xl leading-none" aria-hidden="true">🦭</span>
-        <div className="absolute inset-x-0 bottom-0 h-2 bg-neon-cyan/30" />
+        <div className="absolute inset-x-0 bottom-0 h-2 bg-[#d8b26a]/30" />
       </div>
       <p className="osd-text text-lg text-slate-300">{started ? 'PUSH THE BALL BACK TO THE MIDDLE!' : 'TAP ◀ OR ▶ TO START'}</p>
       <div className="w-full grid grid-cols-2 gap-2">
-        <button type="button" aria-label="Nudge left" onPointerDown={e => { e.preventDefault(); nudge(-1); }} className="rounded-xl py-4 bg-crt-800 ring-2 ring-neon-cyan text-neon-cyan font-display text-2xl select-none touch-none active:scale-95">◀</button>
-        <button type="button" aria-label="Nudge right" onPointerDown={e => { e.preventDefault(); nudge(1); }} className="rounded-xl py-4 bg-crt-800 ring-2 ring-neon-cyan text-neon-cyan font-display text-2xl select-none touch-none active:scale-95">▶</button>
+        <button type="button" aria-label="Nudge left" onPointerDown={e => { e.preventDefault(); nudge(-1); }} className="rounded-xl py-4 bg-crt-800 ring-2 ring-[#d8b26a] text-[#e8c98a] font-display text-2xl select-none touch-none active:scale-95">◀</button>
+        <button type="button" aria-label="Nudge right" onPointerDown={e => { e.preventDefault(); nudge(1); }} className="rounded-xl py-4 bg-crt-800 ring-2 ring-[#d8b26a] text-[#e8c98a] font-display text-2xl select-none touch-none active:scale-95">▶</button>
       </div>
     </>
   );
@@ -972,7 +972,7 @@ const Password: React.FC<GameProps> = ({ finish, extra }) => {
           const i = picked[slot];
           return (
             <button key={slot} type="button" onClick={() => untap(slot)} aria-label={i !== undefined ? `Slot ${slot + 1}: ${letters[i]}` : `Slot ${slot + 1}: empty`}
-              className={`w-11 h-12 rounded-lg grid place-items-center font-tile font-extrabold text-2xl ring-2 ${i !== undefined ? (progress.hint && slot === 0 ? 'bg-neon-yellow text-crt-900 ring-neon-yellow' : 'bg-crt-800 text-white ring-neon-cyan') : 'bg-crt-950 ring-white/20 text-transparent'} ${wrong ? 'ring-neon-red' : ''}`}>
+              className={`w-11 h-12 rounded-lg grid place-items-center font-tile font-extrabold text-2xl ring-2 ${i !== undefined ? (progress.hint && slot === 0 ? 'bg-neon-yellow text-crt-900 ring-neon-yellow' : 'bg-crt-800 text-white ring-[#d8b26a]') : 'bg-crt-950 ring-white/20 text-transparent'} ${wrong ? 'ring-neon-red' : ''}`}>
               {i !== undefined ? letters[i] : '·'}
             </button>
           );
@@ -1246,7 +1246,7 @@ const BigOne: React.FC<GameProps> = ({ finish, extra }) => {
   };
   return (
     <>
-      {extra?.badgeNew && <p className="osd-text text-lg text-neon-cyan leading-tight">💎 70K CLUB FLAIR EARNED!</p>}
+      {extra?.badgeNew && <p className="osd-text text-lg text-[#e8c98a] leading-tight">💎 70K CLUB FLAIR EARNED!</p>}
       <div className="w-full flex justify-between items-baseline"><span className="osd-text text-lg text-white">BEST: {best || '—'}</span><Secs ms={left} warnBelow={10000} /></div>
       <TimeBar ms={left} total={B.seconds * 1000} warnBelow={10000} />
       <WordPad tiles={tiles} busy={busy} flash={flash} onSubmit={submit} />
@@ -1307,7 +1307,7 @@ const Lure: React.FC<{ finish: Finish }> = ({ finish }) => {
       <button type="button" onPointerDown={e => { e.preventDefault(); if (phase === 'ready') cast(); else reel(); }} disabled={phase === 'result'}
         aria-label={phase === 'ready' ? 'Cast your line' : phase === 'bite' ? 'Reel it in now' : 'Wait for the bite'}
         className="relative w-full max-w-[19rem] h-48 rounded-xl overflow-hidden ring-1 ring-white/15 bg-gradient-to-b from-[#123b5c] via-[#0b2a44] to-[#05182b] select-none touch-none">
-        <div className="absolute inset-x-0 top-[42%] h-0.5 bg-neon-cyan/40" aria-hidden="true" />
+        <div className="absolute inset-x-0 top-[42%] h-0.5 bg-[#d8b26a]/40" aria-hidden="true" />
         {(phase === 'wait' || phase === 'bite') && (
           <>
             <div className="absolute left-1/2 top-0 w-px bg-white/50 transition-[height] duration-150" style={{ height: phase === 'bite' ? '58%' : '42%' }} aria-hidden="true" />
@@ -1429,7 +1429,7 @@ const Dial: React.FC<{ finish: Finish }> = ({ finish }) => {
       </div>
       {/* v7.67.8 (a player found the rules unclear): say plainly how close you are and when to tap SET. */}
       <p className="osd-text text-base leading-none text-slate-400">FINDING SECRET NUMBER {Math.min(s.found + 1, D.numbers)} OF {D.numbers}</p>
-      <p className={`osd-text text-xl leading-none min-h-[1.5rem] ${flash === 'hit' || (dist === 0 && !flash) ? 'text-neon-green' : flash === 'miss' ? 'text-neon-red' : glow ? 'text-neon-yellow' : 'text-neon-cyan'}`} aria-live="polite" data-testid="dial-hint">
+      <p className={`osd-text text-xl leading-none min-h-[1.5rem] ${flash === 'hit' || (dist === 0 && !flash) ? 'text-neon-green' : flash === 'miss' ? 'text-neon-red' : glow ? 'text-neon-yellow' : 'text-[#e8c98a]'}`} aria-live="polite" data-testid="dial-hint">
         {flash === 'hit' ? (s.found >= D.numbers ? '🔓 CRACKED IT!' : `✅ GOT IT! NOW FIND NUMBER ${s.found + 1}`)
           : flash === 'miss' ? '❌ NOT ON IT YET: KEEP TURNING'
           : dist === 0 ? '🎯 ON IT! TAP 🔓 SET'
@@ -1438,9 +1438,9 @@ const Dial: React.FC<{ finish: Finish }> = ({ finish }) => {
           : '❄️ COLD: KEEP TURNING'}
       </p>
       <div className="w-full grid grid-cols-[1fr_2fr_1fr] gap-2">
-        <button type="button" aria-label="Turn down one" onPointerDown={e => { e.preventDefault(); nudge(-1); }} className="rounded-xl py-3 bg-crt-800 ring-2 ring-neon-cyan text-neon-cyan font-display text-2xl select-none touch-none active:scale-95">◀</button>
+        <button type="button" aria-label="Turn down one" onPointerDown={e => { e.preventDefault(); nudge(-1); }} className="rounded-xl py-3 bg-crt-800 ring-2 ring-[#d8b26a] text-[#e8c98a] font-display text-2xl select-none touch-none active:scale-95">◀</button>
         <ArcadeButton color="green" className={dist === 0 && !flash ? 'animate-pulse ring-4 ring-neon-green' : ''} onClick={set}>🔓 SET</ArcadeButton>
-        <button type="button" aria-label="Turn up one" onPointerDown={e => { e.preventDefault(); nudge(1); }} className="rounded-xl py-3 bg-crt-800 ring-2 ring-neon-cyan text-neon-cyan font-display text-2xl select-none touch-none active:scale-95">▶</button>
+        <button type="button" aria-label="Turn up one" onPointerDown={e => { e.preventDefault(); nudge(1); }} className="rounded-xl py-3 bg-crt-800 ring-2 ring-[#d8b26a] text-[#e8c98a] font-display text-2xl select-none touch-none active:scale-95">▶</button>
       </div>
     </>
   );
@@ -1672,7 +1672,7 @@ const Leap: React.FC<{ finish: Finish }> = ({ finish }) => {
           );
         })}
       </div>
-<p className="osd-text text-base leading-none text-neon-cyan" data-testid="arcade-hint">HOP WHEN THE LANE ABOVE YOUR FROG IS CLEAR</p>
+<p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">HOP WHEN THE LANE ABOVE YOUR FROG IS CLEAR</p>
       <button type="button" onPointerDown={e => { e.preventDefault(); hop(); }} aria-label="Hop forward"
         className="w-full rounded-xl py-4 bg-neon-green/15 ring-2 ring-neon-green text-neon-green font-display text-2xl select-none touch-none active:scale-95">⬆ HOP</button>
     </>
@@ -1750,7 +1750,7 @@ const MathQuiz: React.FC<{ finish: Finish }> = ({ finish }) => {
         {p.choices.map(c => (
           <button key={`${p.a}${p.op}${p.b}-${c}`} type="button" data-testid="math-choice" onPointerDown={e => { e.preventDefault(); answer(c); }} onClick={e => { if (e.detail === 0) answer(c); }}
             aria-label={`Answer ${c}`}
-            className="rounded-xl py-4 bg-neon-cyan/10 ring-2 ring-neon-cyan text-white font-tile font-extrabold text-3xl tabular-nums select-none touch-none active:scale-95 active:bg-neon-cyan/25">{c}</button>
+            className="rounded-xl py-4 bg-[#d8b26a]/10 ring-2 ring-[#d8b26a] text-white font-tile font-extrabold text-3xl tabular-nums select-none touch-none active:scale-95 active:bg-[#d8b26a]/25">{c}</button>
         ))}
       </div>
     </>
@@ -1857,7 +1857,7 @@ const Wheel: React.FC<GameProps> = ({ finish }) => {
       </div>
       <div className="relative w-40 h-40" aria-hidden="true">
         <span className="absolute left-1/2 -translate-x-1/2 -top-2 z-10 text-2xl leading-none">🔻</span>
-        <div className="w-40 h-40 rounded-full ring-4 ring-neon-yellow shadow-[0_0_20px_rgba(255,226,122,0.5)] relative overflow-hidden"
+        <div className="w-40 h-40 rounded-full ring-4 ring-[#c99a5a] shadow-[0_8px_18px_rgba(0,0,0,0.55)] relative overflow-hidden"
           style={{ transform: `rotate(${s.rot}deg)`, transition: s.phase === 'spinning' ? 'transform 1.6s cubic-bezier(0.15, 0.85, 0.25, 1)' : 'none',
             background: `conic-gradient(${W.wedges.map((_, i) => `${WEDGE_COLORS[i % WEDGE_COLORS.length]} ${i * slice}deg ${(i + 1) * slice}deg`).join(', ')})` }}>
           {W.wedges.map((v, i) => (
@@ -1866,7 +1866,7 @@ const Wheel: React.FC<GameProps> = ({ finish }) => {
           ))}
         </div>
       </div>
-      <p className="osd-text text-lg text-neon-cyan min-h-[1.5rem]" data-testid="arcade-hint" aria-live="polite">
+      <p className="osd-text text-lg text-[#e8c98a] min-h-[1.5rem]" data-testid="arcade-hint" aria-live="polite">
         {flash ?? (s.phase === 'spin' ? 'TAP SPIN, THEN PICK A CONSONANT' : '')}
       </p>
       {s.phase === 'call' && (
@@ -1878,7 +1878,7 @@ const Wheel: React.FC<GameProps> = ({ finish }) => {
       {s.phase === 'vowel' && (
         <div className="grid grid-cols-5 gap-1 w-full">
           {VOWEL_KEYS.map(c => <button key={c} type="button" disabled={s.shown.includes(c)} onClick={() => vowel(c)}
-            className="rounded-md py-2 font-tile font-extrabold text-xl bg-neon-cyan/20 ring-1 ring-neon-cyan text-white disabled:opacity-25 active:scale-95">{c}</button>)}
+            className="rounded-md py-2 font-tile font-extrabold text-xl bg-[#d8b26a]/20 ring-1 ring-[#d8b26a] text-white disabled:opacity-25 active:scale-95">{c}</button>)}
         </div>
       )}
       {s.phase === 'solve' && (
@@ -1982,8 +1982,8 @@ const Winners: React.FC<GameProps> = ({ finish }) => {
       </div>
       {!s.over && (
         <>
-          <div className="w-full rounded-lg bg-[#0b2a6b] ring-2 ring-neon-cyan px-3 py-2" data-testid="winners-clue">
-            <p className="osd-text text-base text-neon-cyan leading-none">CLUE {s.idx + 1} OF {W.rungs.length} · {c.word.length} LETTERS</p>
+          <div className="w-full rounded-lg parchment-panel px-3 py-2" data-testid="winners-clue">
+            <p className="osd-text text-base text-[#e8c98a] leading-none">CLUE {s.idx + 1} OF {W.rungs.length} · {c.word.length} LETTERS</p>
             <p className="text-white text-base leading-snug">{c.clue}</p>
           </div>
           <WordPad tiles={tiles} flash={flash} onSubmit={submit} />
