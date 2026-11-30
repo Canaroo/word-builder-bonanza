@@ -6653,6 +6653,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         if (!powerPlay || !r) { dispatch({ type: 'CLOSE_MODAL' }); return; }
         dispatch({ type: 'APPLY_GAMBLE', payload: { powerPlay, points: r.points, seconds: r.seconds, shuffles: r.shuffles, headline: r.headline, detail: r.detail, tone: r.tone } });
         if (r.strike) dispatch({ type: 'ADD_STRIKE' });
+        // v8.4.0: a card that showed its own result (Gump Luck) skips the "You got" card.
+        if (r.shown) dispatch({ type: 'CLOSE_MODAL' });
         // The Price Is Right: the bid waits for the next word.
         if (r.arm) dispatch({ type: 'UPDATE_GAME_STATE', payload: {
             activePowerPlays: { ...gameState.activePowerPlays, [powerPlay.id]: r.arm.value },

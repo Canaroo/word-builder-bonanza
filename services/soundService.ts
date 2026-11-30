@@ -202,6 +202,13 @@ export const soundService = {
         [0, 4, 7, 11, 14].forEach((n, k) => playNote(ctx, semi(n + 12, 659), now + k * 0.04, 0.25, 0.05, 'sine'));
     }),
 
+    /** v8.4.0: foil tearing off a chocolate: a few quick crinkles, then a soft pop. */
+    playUnwrap: () => playSound(ctx => {
+        const now = ctx.currentTime;
+        for (let k = 0; k < 4; k++) playWhiteNoise(ctx, now + k * 0.055, 0.04, 0.09 - k * 0.012);
+        tock(ctx, now + 0.24, semi(7, 523), 0.14, 3200);
+    }),
+
     /** v8.2.0: a boss hit: a low thump with a crack of noise on top. */
     playPunch: (big = false) => playSound(ctx => {
         const now = ctx.currentTime;
