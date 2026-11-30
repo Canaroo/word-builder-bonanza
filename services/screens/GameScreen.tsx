@@ -724,6 +724,8 @@ export function limitTimeCards<T extends { offeredItems: PowerPlay[]; offerDetai
  * first, so the pick covers the whole rack (otherwise a player could park the tiles they want to
  * protect and choose the outcome). */
 export const RANDOM_TILE_POWER_PLAYS = new Set(['oneTileToRuleThemAll', 'iceIceMaybe', 'morphinTime', 'redWedding', 'rescueDrop']);
+/** v7.112: a log event with one of these names means a PowerPlay was used (for The Natural and Inner Peace). */
+const POWER_PLAY_NAMES = new Set(POWER_PLAYS_LIST.map(p => p.name));
 
 /** Puts the word-building row's tiles back in the hand (in their old slots where free). */
 export function withBuildRowReturned<T extends Pick<GameScreenState, 'hand' | 'buildRow'>>(state: T): T {
@@ -816,6 +818,19 @@ function trackFlair(state: GameScreenState, action: GameAction, next: GameScreen
     if (gs.activeCharms.length > (out.maxCharmsHeld ?? 0)) out = { ...out, maxCharmsHeld: gs.activeCharms.length };
     if ((gs.collectorTiles?.length ?? 0) > (out.maxCollectorTiles ?? 0)) out = { ...out, maxCollectorTiles: gs.collectorTiles!.length };
     if (action.type === 'PERFORM_SHUFFLE' && !action.payload.isFromChallengeWin && out.firstShuffleLevel === undefined && before) out = { ...out, firstShuffleLevel: runLevel(before) };
+    // v7.112.0 (Junior and Senior Year): every strike's level, the first PowerPlay, the time each level was
+    // reached, the most complete charm sets held at once and every Collector's Tile kind owned.
+    if (before && gs.strikes > before.strikes) out = { ...out, strikeLevels: [...(out.strikeLevels ?? []), ...Array(gs.strikes - before.strikes).fill(runLevel(before))] };
+    if (out.firstPowerPlayLevel === undefined && before && gs.log.length > before.log.length
+        && gs.log.slice(before.log.length).some(e => e.type === 'event' && POWER_PLAY_NAMES.has(e.name))) out = { ...out, firstPowerPlayLevel: runLevel(before) };
+    const lvl = runLevel(gs);
+    if (out.levelMs?.[lvl] === undefined && (lvl > 1 || !out.levelMs)) out = { ...out, levelMs: { ...(out.levelMs ?? {}), [lvl]: gs.playMs ?? 0 } };
+    if (gs.activeCharms !== before?.activeCharms) {
+        const sets = completedSets(gs.activeCharms.map(c => c.id)).length;
+        if (sets > (out.maxCompleteSets ?? 0)) out = { ...out, maxCompleteSets: sets };
+    }
+    const kinds = (gs.collectorTiles ?? []).map(t => t.kind).filter(k => !(out.collectorKinds ?? []).includes(k));
+    if (kinds.length) out = { ...out, collectorKinds: [...new Set([...(out.collectorKinds ?? []), ...kinds])] };
     if (out.firstStrikeLevel === undefined && before && gs.strikes > before.strikes) out = { ...out, firstStrikeLevel: runLevel(before) };
     if (!out.fullTrioHeld && gs.activeCharms !== before?.activeCharms && completedSets(gs.activeCharms.map(c => c.id)).some(set => set.members.length >= 3)) out = { ...out, fullTrioHeld: true };
     return out === gs ? next : { ...next, gameState: out };
@@ -5383,7 +5398,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               newState.pendingBadgeTime = (newState.pendingBadgeTime ?? 0) + reward.seconds;
               scoreResult.bonuses.push({ name: `📌 Boss Bling: ${boss.name}`, description: `+${reward.points} pts, +${reward.seconds}s` });
               const { isNew, total } = recordBossBadge(boss.id);
-              const win = { id: boss.id, level: runLevel(newState), hits, need, ...((bossRound.grudge ?? 0) > 0 ? { grudge: true } : {}) };
+              const win = { id: boss.id, level: runLevel(newState), hits, need, words: fightWord, ...((bossRound.grudge ?? 0) > 0 ? { grudge: true } : {}) };
               recordBlingWin(win, now);
               newState.blingWon = [...(newState.blingWon ?? []), win];
               eventLogQueue.push({ type: 'event', id: `boss-${boss.id}-${now}`, name: `Beat ${boss.name}`, icon: '📌', description: `${hits}/${need} hits: Boss Bling earned (+${reward.seconds}s).`, scoreChange: reward.points, cumulativeScore: runningScore });

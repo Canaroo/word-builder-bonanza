@@ -3,7 +3,7 @@ import type { IdCardStats } from '../types';
 import { BadgeIcon, TitleText, StreakFlame } from './PlayerPlate';
 import { BOSSES } from '../data/bosses';
 import { SECRET_BONUSES } from '../data/secretBonuses';
-import { FLAIR, byRarity } from '../data/flair';
+import { FLAIR, byRarity, yearOf, yearOpen } from '../data/flair';
 import { FlairSticker } from './LockerArt';
 
 /** A player's "driver's license": badge as the photo, name, title, streak, and their key stats. */
@@ -23,7 +23,8 @@ const IdCard: React.FC<{
   /** Opens their locker (shown when set). */
   onLocker?: () => void;
 }> = ({ name, badge, title, streak = 0, bosses = 0, dailyWins = 0, card, stamp, flair, onLocker }) => {
-  const best = flair ? byRarity(flair).slice(0, 3) : [];
+  // v7.112: a sticker from a sheet that hasn't opened yet stays hidden here too.
+  const best = flair ? byRarity(flair).filter(f => yearOpen(yearOf(f), flair.length)).slice(0, 3) : [];
   const stats: { label: string; value: string; hint: string }[] = card ? [
     { label: 'Best score', value: card.best.toLocaleString(), hint: 'Highest single run' },
     { label: 'Runs', value: card.runs.toLocaleString(), hint: 'Games finished' },

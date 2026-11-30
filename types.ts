@@ -311,7 +311,7 @@ export interface GameState {
   /** Bosses beaten (6 hits) this run, for the run's stats. */
   bossesBeaten?: number;
   /** v7.110.0: Boss Bling won this run, for the locker reveal at the end. */
-  blingWon?: { id: string; level: number; hits: number; need: number; grudge?: boolean }[];
+  blingWon?: { id: string; level: number; hits: number; need: number; grudge?: boolean; words?: number }[];
   /** v7.110.0: the level the run's first strike landed on (Perfect Attendance flair). */
   firstStrikeLevel?: number;
   /** v7.110.0: a full charm trio was held at some point (Three Amigos flair). */
@@ -320,6 +320,13 @@ export interface GameState {
   maxCharmsHeld?: number;
   maxCollectorTiles?: number;
   firstShuffleLevel?: number;
+  /** v7.112.0 (Junior and Senior Year flair): each strike's level, the first PowerPlay's level, play time (ms)
+   *  when each level was reached, the most complete charm sets held at once, every Collector's Tile kind owned. */
+  strikeLevels?: number[];
+  firstPowerPlayLevel?: number;
+  levelMs?: Record<number, number>;
+  maxCompleteSets?: number;
+  collectorKinds?: string[];
   /** Boss Bling seconds waiting for the next round (they skip the per-level shrink). */
   pendingBadgeTime?: number;
   longestStreak: number;

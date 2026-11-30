@@ -4,7 +4,9 @@
 // of the button are kept here. Everything is per player (playerKey).
 import { storage, STORAGE_KEYS } from './storage';
 import { playerKey, currentPlayer } from './players';
-import { FLAIR, FLAIR_COUNTS, FLAIR_LEVEL, FLAIR_SCORE, FLAIR_TWO, LEGACY_BADGES, flairById } from '../data/flair';
+import { FLAIR, FLAIR_COUNTS, FLAIR_LEVEL, FLAIR_SCORE, FLAIR_TWO, FLAIR_THREE, FLAIR_FOUR, LEGACY_BADGES, flairById } from '../data/flair';
+import { bossById } from '../data/bosses';
+import { BOSS } from '../config/gameplay';
 import { MINI_GAMES } from '../data/miniGames';
 import { GATES } from '../config/gameplay';
 import { completedSets } from '../data/charmSets';
@@ -17,6 +19,8 @@ export interface BlingWin {
   need: number;
   /** Beaten in a Grudge Match. */
   grudge?: boolean;
+  /** v7.112: the fight word it was won on (1-8), for The Untouchables and Buzzer Beater. */
+  words?: number;
 }
 
 export interface BlingFacts extends Omit<BlingWin, 'id'> {
@@ -33,6 +37,8 @@ interface FlairStore {
   bling: Record<string, BlingFacts>;
   /** Flair already proven by older saves has been awarded (true: v7.110; 2: the Sophomore Year check too). */
   migrated?: boolean | number;
+  /** v7.112: Daily Challenge runs finished on one game day (Phil Connors). */
+  dailyPlays?: { day: string; n: number };
 }
 
 const empty = (): FlairStore => ({ earned: {}, pending: [], bling: {} });
@@ -47,6 +53,7 @@ export const getFlairStore = (): FlairStore => {
     pending: (Array.isArray(s.pending) ? s.pending : []).filter(id => earned[id] !== undefined),
     bling: s.bling && typeof s.bling === 'object' ? s.bling : {},
     migrated: s.migrated === true ? 1 : typeof s.migrated === 'number' ? s.migrated : 0,
+    ...(s.dailyPlays && typeof s.dailyPlays.day === 'string' ? { dailyPlays: { day: s.dailyPlays.day, n: Number(s.dailyPlays.n) || 0 } } : {}),
   };
 };
 const save = (s: FlairStore) => storage.setJSON(playerKey(STORAGE_KEYS.flair), s);
@@ -90,15 +97,120 @@ export interface FlairRun {
   maxCollectorTiles?: number;
   /** The level the first shuffle happened on (a correct STUCK? call doesn't count). */
   firstShuffleLevel?: number;
-  blingWon?: { grudge?: boolean }[];
+  blingWon?: { id?: string; grudge?: boolean; hits?: number; words?: number }[];
+  // v7.112.0 (Junior and Senior Year):
+  /** The level each strike landed on, in order. */
+  strikeLevels?: number[];
+  /** The level the first PowerPlay was used on. */
+  firstPowerPlayLevel?: number;
+  /** Play time (ms) when each level was first reached. */
+  levelMs?: Record<number, number>;
+  /** The most complete charm sets held at once. */
+  maxCompleteSets?: number;
+  /** Every kind of Collector's Tile owned at some point this run. */
+  collectorKinds?: string[];
+  shatteredCharms?: string[];
+  timeLedger?: { goldenRounds?: number };
 }
+
+/** Outside the run itself: Daily wins so far, when it ended, and Daily runs finished today. */
+export interface FlairContext { dailyWins?: number; now?: number; dailyPlaysToday?: number }
 
 /** The payout of the gate mini-game with this name, from the log (0 if it wasn't played). */
 const gatePaid = (run: FlairRun, name: string) =>
   Math.max(0, ...run.log.filter(e => e.type === 'event' && e.name === name).map(e => e.scoreChange ?? 0));
 
+type Word = { word?: string; score?: number; bonuses?: { name: string }[] };
+const desc = (e: object) => String((e as { description?: unknown }).description ?? '');
+const reachedWithin = (run: FlairRun, level: number, minutes: number) => {
+  const ms = run.levelMs?.[level];
+  return typeof ms === 'number' && ms <= minutes * 60_000;
+};
+/** The longest streak of words in a row that pass `ok`. */
+const longestRun = (words: Word[], ok: (w: Word) => boolean) => {
+  let best = 0, cur = 0;
+  for (const w of words) { cur = ok(w) ? cur + 1 : 0; best = Math.max(best, cur); }
+  return best;
+};
+const GATE_NAMES = () => [MINI_GAMES.password.name, MINI_GAMES.winners.name, MINI_GAMES.bonusStage.name, MINI_GAMES.ladder.name, MINI_GAMES.bigOne.name];
+
+/** Junior and Senior Year (v7.112.0). */
+const juniorSenior = (run: FlairRun, ctx: FlairContext, words: Word[], level: number): Record<string, boolean> => {
+  const T = FLAIR_THREE, F = FLAIR_FOUR;
+  const has = (e: Word, name: string) => (e.bonuses ?? []).some(b => b.name.startsWith(name));
+  const golden = words.filter(e => has(e, '🌟 Golden')).length;
+  const events = run.log.filter(e => e.type === 'event');
+  const played = (name: string) => events.some(e => e.name === name);
+  const paidAt = GATE_NAMES().filter(n => gatePaid(run, n) > 0).length;
+  // Video Store: checkouts and walk-outs; a visit is the store entries with no word between them.
+  let visitCheckouts = 0, bestVisit = 0, walkOuts = 0;
+  for (const e of run.log) {
+    if (e.type === 'word') { visitCheckouts = 0; continue; }
+    if (e.type !== 'event' || e.name !== 'Video Store') continue;
+    if (/^Checked out /.test(desc(e))) bestVisit = Math.max(bestVisit, ++visitCheckouts);
+    if (/^Walked out /.test(desc(e))) { walkOuts++; visitCheckouts = 0; }
+  }
+  const upper = words.map(w => (w.word ?? '').toUpperCase());
+  const firstPP = run.firstPowerPlayLevel, firstShuffle = run.firstShuffleLevel, firstStrike = run.firstStrikeLevel;
+  const before = (v: number | undefined, lvl: number) => v !== undefined && v < lvl;
+  const lastWords = events.find(e => e.name === 'Last Words');
+  const lastWord = (/^([A-Za-z]+) as a parting shot/.exec(lastWords ? desc(lastWords) : '') ?? [])[1] ?? '';
+  const fj = events.find(e => e.name === 'Final Jeopardy' && (e.scoreChange ?? 0) > 0);
+  const fjWord = (/: ([A-Za-z]+) fits/.exec(fj ? desc(fj) : '') ?? [])[1] ?? '';
+  const flunkedPassword = played(MINI_GAMES.password.name) && gatePaid(run, MINI_GAMES.password.name) < 500;
+  const flunkedWinners = played(MINI_GAMES.winners.name) && gatePaid(run, MINI_GAMES.winners.name) === 0;
+  const bling = run.blingWon ?? [];
+  const hour = new Date(ctx.now ?? Date.now()).getHours();
+  return {
+    // Junior Year
+    goldfinger: golden >= T.goldenWords,
+    hangTen: longestRun(words, w => (w.word ?? '').length >= T.longRunLetters) >= T.longRun,
+    tubular: words.some(w => (w.score ?? 0) >= T.bigWord),
+    theNatural: level >= T.naturalLevel && !before(firstPP, T.naturalLevel),
+    untouchables: bling.some(b => b.words !== undefined && b.hits !== undefined && b.words === b.hits),
+    prettyWoman: bestVisit >= T.tapesOneVisit,
+    gatekeeper: paidAt >= T.gatesPaid,
+    rudy: (run.strikeLevels ?? []).filter(l => l < T.rudyBefore).length >= T.rudyStrikes && level >= T.rudyLevel,
+    enterDragon: bling.some(b => bossById(b.id)?.tier === 'late'),
+    topOfPops: (run.hitsClaimed ?? []).includes(3) && (run.hitsClaimed ?? []).includes(4),
+    roadRunner: reachedWithin(run, T.roadRunnerLevel, T.roadRunnerMinutes),
+    rainMan: words.length >= T.rainManWords && new Set(upper).size === upper.length,
+    alphabetSoup: new Set(upper.map(w => w[0]).filter(Boolean)).size >= T.alphabetLetters,
+    aceHole: lastWord.length >= T.aceLetters,
+    glassCase: (run.shatteredCharms ?? []).length >= T.fragileBreaks,
+    princeThieves: words.filter(w => has(w, '🎯 Skill Shot')).length >= T.skillShots,
+    kingHill: (run.bossesBeaten ?? 0) >= T.bosses,
+    maxPower: (run.charmUpgrades ?? []).length >= T.upgrades,
+    neverEnding: words.length >= T.words,
+    akeelah: new Set(upper.filter(w => w.length >= T.akeelahLetters)).size >= T.akeelahWords,
+    // Senior Year
+    graveyardShift: hour >= F.graveyardFrom && hour < F.graveyardTo,
+    philConnors: (ctx.dailyPlaysToday ?? 0) >= F.dailyPlays,
+    big: words.some(w => (w.score ?? 0) >= F.hugeWord),
+    midas: golden >= F.goldenWords,
+    windowShopper: walkOuts >= F.walkOuts,
+    teachersPet: level >= F.teacherLevel && !before(firstStrike, F.teacherLevel),
+    epicFail: run.score >= F.epicFailScore && flunkedPassword && flunkedWinners,
+    aTeam: (run.maxCompleteSets ?? 0) >= F.sets,
+    innerPeace: level >= F.peaceLevel && !before(firstPP, F.peaceLevel) && !before(firstShuffle, F.peaceLevel),
+    standDeliver: fjWord.length >= F.standLetters,
+    warpSpeed: reachedWithin(run, F.warpLevel, F.warpMinutes),
+    completeBox: new Set(run.collectorKinds ?? []).size >= 4,
+    tripleFeature: Object.values(run.genreStars ?? {}).filter(n => n >= F.genreStars).length >= F.genres,
+    nerdsRevenge: bling.filter(b => b.grudge).length >= F.grudges,
+    buzzerBeater: bling.some(b => b.words === BOSS.words),
+    doubleOSeven: String(Math.round(run.score)).includes('007'),
+    theGauntlet: paidAt >= GATE_NAMES().length,
+    greatScott: run.score >= F.greatScott,
+    thunderdome: level >= F.thunderdome,
+    dynasty: (ctx.dailyWins ?? 0) >= F.dailyWins,
+  };
+};
+
 /** Which flair this run proves (pure). `dailyWins` is the player's Daily Challenge wins so far. */
-export const flairForRun = (run: FlairRun, dailyWins = 0): string[] => {
+export const flairForRun = (run: FlairRun, ctxOrWins: FlairContext | number = {}): string[] => {
+  const ctx: FlairContext = typeof ctxOrWins === 'number' ? { dailyWins: ctxOrWins } : ctxOrWins;
+  const dailyWins = ctx.dailyWins ?? 0;
   const words = run.log.filter(e => e.type === 'word' && e.status === 'valid');
   const level = levelFor(words.length);
   const has = (e: (typeof words)[number], name: string) => (e.bonuses ?? []).some(b => b.name.startsWith(name));
@@ -145,6 +257,7 @@ export const flairForRun = (run: FlairRun, dailyWins = 0): string[] => {
     bigKahuna: gatePaid(run, MINI_GAMES.bigOne.name) >= GATES.bigOne.prizes[8],
     coolHand: level >= FLAIR_TWO.noShuffleLevel && (run.firstShuffleLevel === undefined || run.firstShuffleLevel >= FLAIR_TWO.noShuffleLevel),
     xanadu: FLAIR_TWO.rareLetters.every(l => words.some(e => (e.word ?? '').toUpperCase().includes(l))),
+    ...juniorSenior(run, ctx, words, level),
   };
   return FLAIR.filter(f => won[f.id]).map(f => f.id);
 };
@@ -169,8 +282,17 @@ export const markRevealed = (ids: readonly string[]) => {
 };
 
 /** End of a run: awards what it proved and returns everything waiting for the locker reveal. */
-export const settleRun = (run: FlairRun, dailyWins = 0, now = Date.now()): string[] => {
-  awardFlair(flairForRun(run, dailyWins), now);
+export const settleRun = (run: FlairRun & { daily?: { key?: string } | null }, dailyWins = 0, now = Date.now()): string[] => {
+  // Phil Connors (v7.112): count Daily Challenge runs finished on the same game day.
+  let dailyPlaysToday = 0;
+  const day = run.daily && typeof run.daily === 'object' ? run.daily.key : undefined;
+  if (day) {
+    const s = getFlairStore();
+    s.dailyPlays = s.dailyPlays?.day === day ? { day, n: s.dailyPlays.n + 1 } : { day, n: 1 };
+    dailyPlaysToday = s.dailyPlays.n;
+    save(s);
+  }
+  awardFlair(flairForRun(run, { dailyWins, now, dailyPlaysToday }), now);
   return pendingFlair();
 };
 
