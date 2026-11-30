@@ -1508,6 +1508,30 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
     durationTag: 'LIMITED',
     activate: arm('boardGameNight', { words: BGN.words }),
   },
+  {
+    id: 'fishAreFriends',
+    name: 'Fish Are Friends, Not Food',
+    description: `${POWER_PLAY_VALUES.fishSeconds} seconds at the pond: hook letter fish, then spell words with your catch. Each word pays ${POWER_PLAY_VALUES.fishPerPoint} for every letter point, times the length bonus, and every fish you land pays +${POWER_PLAY_VALUES.fishPerCatch}.`,
+    finePrint: `Rare letters swim deep and fast. You start with ${POWER_PLAY_VALUES.fishStart} fish and your bucket holds ${POWER_PLAY_VALUES.fishBucket}. A ⭐ golden fish makes its word x2; a 🐡 pufferfish tangles your line for ${POWER_PLAY_VALUES.fishTangleMs / 1000} seconds. A fake word costs nothing. Your run's clock waits while you fish.`,
+    flavorText: 'Bruce never said anything about letters. (Finding Nemo)',
+    icon: '🐠',
+    subtheme: 'score',
+    effectType: 'immediate',
+    durationTag: 'ONE_TIME',
+    activate: () => ({}), // Handled in GameScreen (a gamble card: FishPond in GambleCard.tsx)
+  },
+  {
+    id: 'cloudyLetters',
+    name: 'Cloudy with a Chance of Letters',
+    description: `Letters rain into a board for ${POWER_PLAY_VALUES.rainSeconds} seconds: spell words with any of them to clear them away. Each word pays ${POWER_PLAY_VALUES.rainPerPoint} for every letter point, times the length bonus.`,
+    finePrint: `Tap an empty spot to steer the falling letter. A ⭐ gold letter makes its word x2, and a 🍝 meatball clears its whole row. If a column overflows, the storm ends early and you keep your points. Your run's clock waits.`,
+    flavorText: "Flint's machine got the forecast wrong again. (Cloudy with a Chance of Meatballs)",
+    icon: '🍝',
+    subtheme: 'score',
+    effectType: 'immediate',
+    durationTag: 'ONE_TIME',
+    activate: () => ({}), // Handled in GameScreen (a gamble card: LetterRain in GambleCard.tsx)
+  },
 ];
 
 /** PowerPlays that pay a flat point prize, which grows with the run level (PRIZE_GROWTH, prizeFor).
@@ -1522,4 +1546,5 @@ export const PRIZE_POWER_PLAY_IDS: ReadonlySet<string> = new Set([
   'inception', 'jenga', // v7.62.0
   'fifthGrader', // v7.65.0
   'boardGameNight', // v8.5.0: the gold square's points
+  'fishAreFriends', 'cloudyLetters', // v8.6.0
 ]);

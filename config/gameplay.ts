@@ -116,6 +116,23 @@ export const POWER_PLAY_VALUES = {
   comboBreakerMinLength: 4,
   comboBreakerMultiplier: 3,
   comboBreakerWords: 3,
+  // 🐠 Fish Are Friends, Not Food (v8.6.0, the owner's pick): 30 seconds at the pond. Drag the hook to a depth; a
+  // fish that swims into it is reeled into your bucket (fishReelMs). You start with fishStart fish (fishStartVowels
+  // of them vowels); the bucket holds fishBucket. Spell words with the catch: each pays fishPerPoint x the letters'
+  // points x the length bonus (x2 with a ⭐ golden fish), plus fishPerCatch for every fish you land. A 🐡 pufferfish
+  // tangles the line for fishTangleMs; a 👢 boot is junk. Common letters swim slowly, rare ones fast (fishSwimMs).
+  // Simulated (600 games each): casual ~+214, good ~+438, expert ~+799 at level 1 (prizes grow with the level).
+  fishSeconds: 30, fishStart: 4, fishStartVowels: 2, fishBucket: 8, fishPerPoint: 12, fishPerCatch: 10,
+  fishEveryMs: 650, fishSwimMs: { common: 5200, mid: 4000, rare: 2600 }, fishReelMs: 500,
+  fishGoldChance: 0.05, fishPufferChance: 0.12, fishBootChance: 0.08, fishTangleMs: 2000,
+  // 🍝 Cloudy with a Chance of Letters (v8.6.0, the owner's pick): letters rain into an 8x6 board for 30 seconds,
+  // one every rainDropMs[0] ms at the start down to rainDropMs[1] at the end (about 44). Tap an empty spot to steer
+  // the falling letter into that column; tap letters anywhere on the board to spell. Each word pays rainPerPoint x
+  // the letters' points x the length bonus (x2 with a ⭐ gold letter); a 🍝 meatball letter clears its whole row.
+  // A column that overflows ends the storm early, points kept. Simulated: casual ~+252 (tops out 8%), good ~+539,
+  // expert ~+665.
+  rainSeconds: 30, rainCols: 8, rainRows: 6, rainDropMs: [1000, 450] as [number, number], rainPerPoint: 5,
+  rainGoldChance: 0.05, rainMeatballChance: 0.04,
   // 🎲 Board Game Night (v8.5.0, the owner's pick of the Hot Spots idea): for the next `words` valid words
   // the word row is a board of 8 squares. The tile on square `goldSquare` pays `goldPerPoint` for each
   // point it shows (a prize, grows with the level); a word that reaches square `starSquare` scores

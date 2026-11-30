@@ -45,7 +45,7 @@ tap ▶ Continue (wait out the 3-2-1 countdown before tapping tiles).
 | Scoring | `services/gameUtils.ts` `calculateScore` |
 | Game state, reducer, turn logic | `services/screens/GameScreen.tsx` (large) |
 | Game UI and pop-ups | `services/screens/GameScreenView.tsx` |
-| PowerPlays / charms (107 / 112) | `data/powerPlays.ts`, `data/charms.ts` |
+| PowerPlays / charms (109 / 112) | `data/powerPlays.ts`, `data/charms.ts` |
 | Charm sets, Mystery Tape, Phoenix Down, power word hint (v7.41) | `data/charmSets.ts`, `CHARM_SET_BONUS` and `MYSTERY_TAPE` in `config/gameplay.ts`, `PHOENIX_DOWN` in `config/progression.ts`, `services/powerWordHint.ts` |
 | Borrowed mechanics (v7.42-7.44): Last Words, Head Start, Skill Shot, Gem Tiles, Hold Slot, Grudge Match, Bones; the scratch-off ticket (v7.66, where the Fork was) | `LAST_WORDS`, `HEAD_START`, `SKILL_SHOT`, `GEM_TILES`, `SCRATCH`, `HOLD_SLOT`, `GRUDGE`, `BONES` in `config/gameplay.ts`; `services/headStart.ts`, `services/grudges.ts`, `services/bones.ts`, `services/scratch.ts`; cards in `components/` (`LastWordsCard`, `ScratchCard`, `BonesCard`) |
 | Video Store, Genre Levels, Collector's Tiles (v7.96) | `data/videoStore.ts` (genres, tiles, shelf), `VIDEO_STORE`, `GENRE_VALUES`, `COLLECTOR` in `config/gameplay.ts`, `components/VideoStore.tsx`, `STORE_*` and `landCollectors` in `GameScreen.tsx`, `services/intros.ts` |
@@ -1415,9 +1415,27 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   strong player's word in about 60% of hands. Scrabble-style 3× LETTER was too small (+3-10 a word: tile points are tiny
   here), and 2× WORD on the 4th or 5th square was free points. Browser-checked: LIZARD 32 → 174 at level 2 (x4 and Z
   +110), RAZED gold +110 with no x2, the board ends after its 10th word. Tests in `boardGameNight.test.ts`. The skill's
-  `playtest.mjs` now skips the new-player tour offer. Next: two 30-second mini-game PowerPlays, 🐠 Fish Are Friends,
-  Not Food (hook letter-fish, spell with the catch) and 🍝 Cloudy with a Chance of Letters (letters rain into an
-  8-column board; any tiles can be used), both approved, to be simulated first.
+  `playtest.mjs` now skips the new-player tour offer.
+- **🐠 Fish Are Friends, Not Food and 🍝 Cloudy with a Chance of Letters (v8.6.0, the owner's picks and names).** Two
+  pocket gamble-card PowerPlays, 30 seconds each (the owner's cap) while the run's clock waits; prizes grow with the
+  level (`PRIZE_POWER_PLAY_IDS`, scaled in `APPLY_GAMBLE`). Rules are pure in `services/pondRain.ts`, the cards are
+  `FishPond` and `LetterRain` in `GambleCard.tsx`, values `fish*` / `rain*` in `POWER_PLAY_VALUES`, styles `.pond-*` /
+  `.rain-*` in `index.css`. Both deal everything once and save progress every second (`useSaved`), so a quit can't
+  redeal. A word pays perPoint x its letters' points x the length bonus (x2 with a gold tile), rounded to 5 (`wordPay`;
+  unrounded totals made APPLY_GAMBLE show a "449 → 450 boost" at level 1); any dictionary word, a fake one costs nothing.
+  **Fishing:** drag on the pond to move the hook between 3 lanes; a fish reaching it (`fishBiting`, `HOOK_X`) is reeled
+  into the bucket (8 max, `Toss` throws picked fish back). Each lane has one speed and carries one kind of letter
+  (`laneFor`: 1-point letters top, 2-3 middle, 4+ bottom: "go deep for the Z"), fish in a lane start `LANE_GAP_MS` apart
+  so they never overlap (an earlier draft by letter speed let fast fish swim through slow ones). Start with 4 fish (2
+  vowels), +10 a fish landed, 12 a letter point, 🐡 tangles the line 2 sec, 👢 is junk, ⭐ golden fish x2. **Storm:** 8x6
+  board, a letter every 1.0 → 0.45 sec (about 44), tap an empty spot to steer the falling one, tap any letters to spell,
+  🍝 meatball clears its row (`clearFromBoard`), ⭐ gold x2, an overflowing column ends it early (points kept), 5 a letter
+  point. Simulated (600 games each, `fish`/`rain` models in the session notes): fishing casual ~+214 / good ~+438 /
+  expert ~+799 (first draft paid casual +85: one word in 30 s, hence the starter bucket and +10 a fish); storm ~+252 /
+  ~+539 / ~+665 (first draft never topped out on 8x10 and paid casual 5x fishing, hence 6 rows, faster rain, 5 a point).
+  Browser-played at 390x844 and 360x640 spelling real words: +240 to +450 fishing, +440 to +595 in the storm, payouts
+  matching the cards; under 700 px tall the rule chips hide so the start button stays on screen. Tests in
+  `pondRain.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

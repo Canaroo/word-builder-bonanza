@@ -12,6 +12,7 @@ import { timesProblem, type TimesProblem } from '../services/miniGameRules';
 import type { Tile } from '../types';
 import { CHARMS_LIST } from '../data/charms';
 import { soundService } from '../services/soundService';
+import { dealPond, fishX, fishBiting, HOOK_X, letterPoints, wordPay, dealRain, rainDropMs, clearFromBoard, type PondDeal, type PondFish, type RainDrop, type RainCell } from '../services/pondRain';
 
 // The PowerPlays where the player makes the call (v7.25): pick a door, take the Banker's deal,
 // keep spinning for No Whammies, or pick a Minesweeper square. The card rolls and then hands the
@@ -1750,12 +1751,285 @@ const CenterSquareCard: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ 
   );
 };
 
+
+// ---------------------------------------------------------------------------------------------------------
+// 🐠 Fish Are Friends, Not Food (v8.6.0, the owner's pick). 30 seconds at the pond: drag the hook to a depth,
+// a fish that swims into it lands in your bucket, then spell words with the catch. Everything is dealt once
+// (dealPond) and the run is saved every second, so a quit can't redeal the pond.
+// ---------------------------------------------------------------------------------------------------------
+interface BucketFish { id: number; letter: string; gold: boolean }
+interface PondProgress { left: number; bucket: BucketFish[]; taken: number[]; catches: number; pay: number; words: { word: string; pay: number }[] }
+const LANE_Y = [24, 52, 80]; // % of the pond's height
+const FishPond: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve }) => {
+  const [phase, setPhase] = useSaved<'ready' | 'fishing' | 'done'>('phase', 'ready');
+  const [deal] = useSaved<PondDeal>('pond', () => dealPond());
+  const [progress, setProgress] = useSaved<PondProgress>('pondProgress', () => ({
+    left: V.fishSeconds * 1000, bucket: deal.starter.map((letter, i) => ({ id: -1 - i, letter, gold: false })), taken: [], catches: 0, pay: 0, words: [],
+  }));
+  const live = useRef<PondProgress>(progress);
+  const hook = useRef({ lane: 1, reelUntil: 0, tangledUntil: 0, reeling: null as PondFish | null });
+  const [picked, setPicked] = useState<number[]>([]);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [, setFrame] = useState(0);
+  const pond = useRef<HTMLDivElement>(null);
+  const finish = () => { setProgress({ ...live.current }); setPhase('done'); soundService.playMilestone(); };
+  useEffect(() => {
+    if (phase !== 'fishing') return;
+    let last = performance.now(), saveIn = 1000;
+    const t = setInterval(() => {
+      const s = live.current; const h = hook.current;
+      const now = performance.now(); const dt = now - last; last = now;
+      s.left = Math.max(0, s.left - dt); saveIn -= dt;
+      const elapsed = V.fishSeconds * 1000 - s.left;
+      if (h.reeling && elapsed >= h.reelUntil) {
+        const f = h.reeling; h.reeling = null;
+        if (f.kind === 'boot') setFlash('👢 An old boot. Back in it goes.');
+        else if (s.bucket.length < V.fishBucket) {
+          s.bucket = [...s.bucket, { id: f.id, letter: f.letter, gold: f.kind === 'gold' }];
+          s.catches += 1; s.pay += V.fishPerCatch;
+          soundService.playTileClick(); buzz(15);
+          setFlash(`${f.kind === 'gold' ? '⭐ A golden ' : '🐟 '}${f.letter}! +${V.fishPerCatch}`);
+        }
+      } else if (!h.reeling && elapsed >= h.tangledUntil && s.bucket.length < V.fishBucket) {
+        const f = fishBiting(deal.fish, elapsed, h.lane, s.taken);
+        if (f) {
+          s.taken = [...s.taken, f.id];
+          if (f.kind === 'puffer') { h.tangledUntil = elapsed + V.fishTangleMs; soundService.playInvalidWord(); buzz([60, 30, 60]); setFlash(`🐡 Tangled! Your line is stuck for ${V.fishTangleMs / 1000} sec.`); }
+          else { h.reeling = f; h.reelUntil = elapsed + V.fishReelMs; }
+        }
+      }
+      if (saveIn <= 0) { saveIn = 1000; setProgress({ ...s }); }
+      if (s.left <= 0) { clearInterval(t); finish(); } else setFrame(f => f + 1);
+    }, 33);
+    return () => clearInterval(t);
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  const aim = (clientY: number) => {
+    const box = pond.current?.getBoundingClientRect(); if (!box) return;
+    const y = ((clientY - box.top) / box.height) * 100;
+    hook.current.lane = LANE_Y.reduce((best, ly, i) => (Math.abs(ly - y) < Math.abs(LANE_Y[best] - y) ? i : best), 0);
+    setFrame(f => f + 1);
+  };
+  const s = live.current;
+  const word = picked.map(id => s.bucket.find(b => b.id === id)?.letter ?? '').join('');
+  const toggle = (id: number) => { if (phase === 'done') return; soundService.playTileClick(); setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id])); };
+  const throwBack = () => { if (!picked.length) return; s.bucket = s.bucket.filter(b => !picked.includes(b.id)); setPicked([]); setProgress({ ...s }); setFlash('🌊 Back in the pond.'); };
+  const submit = async () => {
+    if (word.length < 3 || phase === 'done') return;
+    setBusy(true);
+    const ok = await dictionaryService.isValidWord(word.toLowerCase());
+    setBusy(false);
+    if (!ok) { soundService.playInvalidWord(); buzz(60); setFlash(`${word}? Not a word. Nothing lost.`); return; }
+    const gold = picked.some(id => s.bucket.find(b => b.id === id)?.gold);
+    const pay = wordPay(word, V.fishPerPoint, gold);
+    s.bucket = s.bucket.filter(b => !picked.includes(b.id)); s.pay += pay; s.words = [...s.words, { word, pay }];
+    setPicked([]); setProgress({ ...s });
+    soundService.playValidWord(word.length); buzz([15, 30, 15]);
+    setFlash(`${gold ? '⭐ ' : ''}${word}! +${pay}`);
+  };
+  const elapsed = V.fishSeconds * 1000 - s.left;
+  const h = hook.current;
+  const tangled = elapsed < h.tangledUntil;
+  const hookY = h.reeling ? LANE_Y[h.lane] * Math.max(0, (h.reelUntil - elapsed) / V.fishReelMs) : LANE_Y[h.lane];
+  const full = s.bucket.length >= V.fishBucket;
+  return (
+    <>
+      <EventChips chips={[
+        { icon: '🐟', value: `+${V.fishPerCatch}`, label: 'a fish', tone: 'good' },
+        { icon: '🔤', value: `x${V.fishPerPoint}`, label: 'word pts', tone: 'good' },
+        { icon: '🐡', value: `−${V.fishTangleMs / 1000}s`, label: 'tangled', tone: 'bad' },
+        { icon: '⏱', value: `${V.fishSeconds}s`, label: 'to fish', tone: 'info' },
+      ]} />
+      {phase === 'ready' && <p className="text-slate-100 text-base leading-snug" data-testid="fish-rules">Drag up and down on the pond to move your hook. A fish that swims into it lands in your bucket. Common letters swim near the top; rare ones swim deep and fast. Spell words with your catch: each pays {V.fishPerPoint} for every letter point, times the length bonus. ⭐ Golden fish make a word x2. Bucket full? Pick a fish and tap Toss.</p>}
+      <div ref={pond} data-testid="fish-pond" className="ev-board ev-grow pond relative w-full min-h-48 rounded-xl overflow-hidden select-none touch-none"
+        onPointerDown={e => { e.preventDefault(); aim(e.clientY); }} onPointerMove={e => { if (e.buttons || e.pointerType === 'touch') aim(e.clientY); }}>
+        {LANE_Y.map((y, i) => <div key={i} className={`pond-lane ${i === h.lane && phase === 'fishing' ? 'pond-lane-on' : ''}`} style={{ top: `${y}%` }} aria-hidden="true" />)}
+        {phase === 'fishing' && deal.fish.map(f => {
+          if (s.taken.includes(f.id)) return null;
+          const x = fishX(f, elapsed); if (x === null) return null;
+          return (
+            <span key={f.id} className={`pond-fish ${f.ltr ? 'pond-fish-ltr' : ''} pond-${f.kind}`} style={{ left: `${x}%`, top: `${LANE_Y[f.lane]}%` }} aria-hidden="true">
+              {f.kind === 'puffer' ? '🐡' : f.kind === 'boot' ? '👢' : <><b>{f.letter}</b><sub>{letterPoints(f.letter)}</sub></>}
+            </span>
+          );
+        })}
+        {h.reeling && h.reeling.kind !== 'boot' && <span className={`pond-fish pond-${h.reeling.kind} pond-reeled`} style={{ left: `${HOOK_X}%`, top: `${hookY}%` }} aria-hidden="true"><b>{h.reeling.letter}</b><sub>{letterPoints(h.reeling.letter)}</sub></span>}
+        <div className="pond-line" style={{ left: `${HOOK_X}%`, height: `${hookY}%` }} aria-hidden="true" />
+        <span className={`pond-hook ${tangled ? 'pond-tangled' : ''}`} style={{ left: `${HOOK_X}%`, top: `${hookY}%` }} aria-hidden="true">{tangled ? '🐡' : '🪝'}</span>
+        {phase === 'ready' && <div className="absolute inset-0 grid place-items-center text-6xl" aria-hidden="true">🎣</div>}
+        {phase === 'fishing' && full && <div className="absolute inset-x-0 top-1 text-center osd-text text-base text-neon-yellow">BUCKET FULL: SPELL OR THROW ONE BACK</div>}
+      </div>
+      <div className="ev-score"><span className="l">🐟 FISH</span><span className="n">{s.catches}</span><span className="l">POINTS</span><span className="n">+{s.pay}</span>{phase === 'fishing' && <SecsLeft ms={s.left} />}</div>
+      {phase === 'ready' && <ArcadeButton color="yellow" size="lg" className="w-full" data-testid="fish-start" onClick={() => { soundService.playPowerUp(); setPhase('fishing'); }}>🎣 Cast off!</ArcadeButton>}
+      {phase === 'fishing' && (
+        <>
+          <div className="wp-word w-full min-h-[2.6rem] rounded-lg bg-crt-950 ring-1 ring-white/15 flex items-center justify-center px-2 font-tile font-extrabold text-2xl tracking-widest text-white" data-testid="fish-word">{word || <span className="text-slate-500 text-sm font-sans font-normal">Tap fish in your bucket to spell</span>}</div>
+          <p className="osd-text text-base text-neon-yellow min-h-[1.25rem] leading-tight" aria-live="polite">{busy ? 'Checking…' : flash ?? ''}</p>
+          <div className="grid grid-cols-8 gap-1 w-full" data-testid="fish-bucket">
+            {Array.from({ length: V.fishBucket }, (_, i) => {
+              const b = s.bucket[i];
+              if (!b) return <div key={`e${i}`} className="aspect-square rounded-md tile-socket" />;
+              const on = picked.includes(b.id);
+              return (
+                <button key={b.id} type="button" onPointerDown={e => { e.preventDefault(); toggle(b.id); }} aria-label={`Tile ${b.letter} with ${letterPoints(b.letter)} points${b.gold ? ', golden' : ''}`}
+                  className={`relative aspect-square rounded-md grid place-items-center font-tile font-extrabold text-xl tile-3d select-none touch-none ${on ? 'bg-neon-yellow text-crt-900 -translate-y-1' : b.gold ? 'bg-[#f2c14e] text-crt-900' : 'bg-[#f6e7c1] text-crt-900'}`}>
+                  {b.letter}<span className="absolute bottom-0 right-0.5 font-osd text-[0.6rem]">{letterPoints(b.letter)}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="w-full grid grid-cols-3 gap-2">
+            <ArcadeButton color="slate" variant="outline" onClick={() => setPicked([])} disabled={!picked.length}>Clear</ArcadeButton>
+            <ArcadeButton color="slate" variant="outline" data-testid="fish-throw" onClick={throwBack} disabled={!picked.length} aria-label="Throw the picked fish back">Toss</ArcadeButton>
+            <ArcadeButton color="green" data-testid="fish-submit" onClick={submit} disabled={busy || word.length < 3}>Submit</ArcadeButton>
+          </div>
+        </>
+      )}
+      {phase === 'done' && (
+        <>
+          <p className="text-slate-100 text-base leading-snug" data-testid="fish-summary">{s.words.length ? `${s.words.map(w => `${w.word} +${w.pay}`).join(' · ')}` : 'No words this time.'} {s.catches ? `Plus ${s.catches} ${s.catches === 1 ? 'fish' : 'fish'} landed (+${s.catches * V.fishPerCatch}).` : ''}</p>
+          <ArcadeButton color={s.pay ? 'green' : 'pink'} className="w-full" data-testid="fish-take" onClick={() => onResolve({ points: s.pay,
+            headline: s.pay ? `+${s.pay} POINTS` : 'NOTHING BIT',
+            detail: `${s.catches} fish landed (+${s.catches * V.fishPerCatch})${s.words.length ? `; ${s.words.map(w => `${w.word} +${w.pay}`).join(', ')}` : ''}.`,
+            tone: s.pay ? 'win' : 'neutral' })}>{s.pay ? `Take +${s.pay}` : 'Continue'}</ArcadeButton>
+        </>
+      )}
+    </>
+  );
+};
+
+// ---------------------------------------------------------------------------------------------------------
+// 🍝 Cloudy with a Chance of Letters (v8.6.0, the owner's pick). Letters rain into an 8x6 board for 30 seconds,
+// faster as it goes. Tap an empty spot to steer the falling letter into that column; tap letters anywhere on the
+// board to spell. A column that overflows ends the storm early (points kept). Dealt once (dealRain) and saved.
+// ---------------------------------------------------------------------------------------------------------
+interface RainProgress { left: number; cols: RainCell[][]; next: number; fallCol: number; fallStart: number; pay: number; words: { word: string; pay: number }[]; topped: boolean }
+const LetterRain: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve }) => {
+  const [phase, setPhase] = useSaved<'ready' | 'raining' | 'done'>('phase', 'ready');
+  const [drops] = useSaved<RainDrop[]>('rain', () => dealRain());
+  const [progress, setProgress] = useSaved<RainProgress>('rainProgress', () => ({
+    left: V.rainSeconds * 1000, cols: Array.from({ length: V.rainCols }, () => []), next: 0, fallCol: drops[0].col, fallStart: 0, pay: 0, words: [], topped: false,
+  }));
+  const live = useRef<RainProgress>(progress);
+  const [picked, setPicked] = useState<number[]>([]);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [, setFrame] = useState(0);
+  const finish = () => { setProgress({ ...live.current }); setPhase('done'); soundService.playMilestone(); };
+  useEffect(() => {
+    if (phase !== 'raining') return;
+    let last = performance.now(), saveIn = 1000;
+    const t = setInterval(() => {
+      const s = live.current;
+      const now = performance.now(); const dt = now - last; last = now;
+      s.left = Math.max(0, s.left - dt); saveIn -= dt;
+      const elapsed = V.rainSeconds * 1000 - s.left;
+      const lands = s.fallStart + rainDropMs(s.fallStart);
+      if (elapsed >= lands && s.left > 0) {
+        const d = drops[s.next];
+        if (s.cols[s.fallCol].length >= V.rainRows) { s.topped = true; s.left = 0; setFlash('🌧️ A column overflowed! The storm is over.'); soundService.playInvalidWord(); buzz([60, 30, 60]); }
+        else {
+          s.cols = s.cols.map((col, i) => (i === s.fallCol ? [...col, { id: s.next, letter: d.letter, kind: d.kind }] : col));
+          s.next += 1; s.fallStart = lands; s.fallCol = drops[s.next]?.col ?? 0;
+          soundService.playTileClick();
+        }
+      }
+      if (saveIn <= 0) { saveIn = 1000; setProgress({ ...s }); }
+      if (s.left <= 0) { clearInterval(t); finish(); } else setFrame(f => f + 1);
+    }, 33);
+    return () => clearInterval(t);
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  const s = live.current;
+  const cellById = (id: number) => s.cols.flat().find(c => c.id === id);
+  const word = picked.map(id => cellById(id)?.letter ?? '').join('');
+  const steer = (col: number) => { if (phase !== 'raining') return; live.current.fallCol = col; setFrame(f => f + 1); };
+  const toggle = (id: number) => { if (phase !== 'raining') return; soundService.playTileClick(); setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id])); };
+  const submit = async () => {
+    if (word.length < 3 || phase !== 'raining') return;
+    setBusy(true);
+    const ok = await dictionaryService.isValidWord(word.toLowerCase());
+    setBusy(false);
+    if (!ok) { soundService.playInvalidWord(); buzz(60); setFlash(`${word}? Not a word. Nothing lost.`); return; }
+    const cells = picked.map(cellById).filter((c): c is RainCell => !!c);
+    const gold = cells.some(c => c.kind === 'gold');
+    const meatball = cells.some(c => c.kind === 'meatball');
+    const pay = wordPay(word, V.rainPerPoint, gold);
+    s.cols = clearFromBoard(s.cols, picked); s.pay += pay; s.words = [...s.words, { word, pay }];
+    setPicked([]); setProgress({ ...s });
+    soundService.playValidWord(word.length); buzz([15, 30, 15]);
+    setFlash(`${gold ? '⭐ ' : ''}${word}! +${pay}${meatball ? ' · 🍝 row cleared!' : ''}`);
+  };
+  const elapsed = V.rainSeconds * 1000 - s.left;
+  const falling = phase === 'raining' ? drops[s.next] : undefined;
+  const fallT = Math.min(1, Math.max(0, (elapsed - s.fallStart) / rainDropMs(s.fallStart)));
+  const landRow = V.rainRows - 1 - Math.min(V.rainRows - 1, s.cols[s.fallCol]?.length ?? 0); // row from the top
+  return (
+    <>
+      <EventChips chips={[
+        { icon: '🔤', value: `x${V.rainPerPoint}`, label: 'word pts', tone: 'good' },
+        { icon: '⭐', value: 'x2', label: 'gold letter', tone: 'good' },
+        { icon: '🍝', value: 'row', label: 'meatball', tone: 'good' },
+        { icon: '⏱', value: `${V.rainSeconds}s`, label: 'storm', tone: 'info' },
+      ]} />
+      {phase === 'ready' && <p className="text-slate-100 text-base leading-snug" data-testid="rain-rules">Letters rain down for {V.rainSeconds} seconds, faster and faster. Tap letters anywhere to spell; they vanish when the word scores. Tap an empty spot to steer the falling letter. A full column ends the storm early (points kept).</p>}
+      <div className="ev-board relative w-full rounded-xl overflow-hidden rain-sky p-1" data-testid="rain-board">
+        <div className="grid gap-1 relative" style={{ gridTemplateColumns: `repeat(${V.rainCols}, minmax(0, 1fr))` }}>
+          {Array.from({ length: V.rainRows }, (_, row) => Array.from({ length: V.rainCols }, (_, col) => {
+            const h = V.rainRows - 1 - row;
+            const cell = s.cols[col][h];
+            if (!cell) return <button key={`${row}-${col}`} type="button" tabIndex={-1} aria-label={`Steer into column ${col + 1}`} className={`rain-cell rain-empty ${falling && col === s.fallCol ? 'rain-lane' : ''}`} onPointerDown={e => { e.preventDefault(); steer(col); }} />;
+            const on = picked.includes(cell.id);
+            return (
+              <button key={cell.id} type="button" aria-label={`Tile ${cell.letter} with ${letterPoints(cell.letter)} points${cell.kind === 'gold' ? ', gold' : cell.kind === 'meatball' ? ', meatball' : ''}`}
+                onPointerDown={e => { e.preventDefault(); toggle(cell.id); }}
+                className={`rain-cell rain-tile rain-${cell.kind} ${on ? 'rain-picked' : ''} tile-land`}>
+                {cell.letter}<span className="rain-pts">{letterPoints(cell.letter)}</span>{cell.kind === 'meatball' && <span className="rain-badge" aria-hidden="true">🍝</span>}
+              </button>
+            );
+          }))}
+          {falling && (
+            <span className={`rain-cell rain-tile rain-${falling.kind} rain-falling`} aria-hidden="true"
+              style={{ left: `calc(${(s.fallCol * 100) / V.rainCols}% + 1px)`, top: `calc(${(fallT * landRow * 100) / V.rainRows}%)`, width: `calc(${100 / V.rainCols}% - 4px)` }}>
+              {falling.letter}{falling.kind === 'meatball' && <span className="rain-badge">🍝</span>}
+            </span>
+          )}
+        </div>
+        {phase === 'ready' && <div className="absolute inset-0 grid place-items-center text-6xl" aria-hidden="true">🌧️</div>}
+      </div>
+      <div className="ev-score"><span className="l">📝 WORDS</span><span className="n">{s.words.length}</span><span className="l">POINTS</span><span className="n">+{s.pay}</span>{phase === 'raining' && <SecsLeft ms={s.left} />}</div>
+      {phase === 'ready' && <ArcadeButton color="yellow" size="lg" className="w-full" data-testid="rain-start" onClick={() => { soundService.playPowerUp(); setPhase('raining'); }}>🌧️ Let it rain!</ArcadeButton>}
+      {phase === 'raining' && (
+        <>
+          <div className="w-full flex items-center gap-2">
+            <div className="wp-word flex-1 min-h-[2.6rem] rounded-lg bg-crt-950 ring-1 ring-white/15 flex items-center justify-center px-2 font-tile font-extrabold text-2xl tracking-widest text-white" data-testid="rain-word">{word || <span className="text-slate-500 text-sm font-sans font-normal">Tap letters to spell</span>}</div>
+          </div>
+          <p className="osd-text text-base text-neon-yellow min-h-[1.25rem] leading-tight" aria-live="polite">{busy ? 'Checking…' : flash ?? ''}</p>
+          <div className="w-full grid grid-cols-2 gap-2">
+            <ArcadeButton color="slate" variant="outline" onClick={() => setPicked([])} disabled={!picked.length}>Clear</ArcadeButton>
+            <ArcadeButton color="green" data-testid="rain-submit" onClick={submit} disabled={busy || word.length < 3}>Submit</ArcadeButton>
+          </div>
+        </>
+      )}
+      {phase === 'done' && (
+        <>
+          <p className="text-slate-100 text-base leading-snug" data-testid="rain-summary">{s.topped ? 'A column overflowed and the storm ended early. ' : 'The storm passed. '}{s.words.length ? s.words.map(w => `${w.word} +${w.pay}`).join(' · ') : 'No words this time.'}</p>
+          <ArcadeButton color={s.pay ? 'green' : 'pink'} className="w-full" data-testid="rain-take" onClick={() => onResolve({ points: s.pay,
+            headline: s.pay ? `+${s.pay} POINTS` : 'A DRY SPELL',
+            detail: s.words.length ? `${s.words.length} ${s.words.length === 1 ? 'word' : 'words'}: ${s.words.map(w => `${w.word} +${w.pay}`).join(', ')}.${s.topped ? ' A column overflowed.' : ''}` : 'No words spelled in the storm.',
+            tone: s.pay ? 'win' : 'neutral' })}>{s.pay ? `Take +${s.pay}` : 'Continue'}</ArcadeButton>
+        </>
+      )}
+    </>
+  );
+};
+
 const GAMES: Record<string, React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile | null)[]; extra?: Record<string, unknown> }>> = {
   letsMakeADeal: Doors, dealOrNoDeal: Deal, noWhammies: Whammies, minesweeper: Mines,
   priceIsRight: PriceIsRight, psychicFriends: PsychicCall, draftDay: DraftDay, cardSharks: CardSharks, plinko: Plinko,
   hotTubTimeMachine: HotTub, luckyCharms: LuckyCharms, wildcard: Wildcard,
   shakeItLikeAPolaroid: Polaroid, duckHunt: DuckHunt, scroogeSwipe: MoneyBin, warioWarp: WarioBags, missionImpossible: Mission,
   fifthGrader: FifthGrader, chickenDinner: Blackjack, gumpLuck: GumpBox, fortunesFavor: FortuneBall, surveySays: SurveySays, centerSquare: CenterSquareCard,
+  fishAreFriends: FishPond, cloudyLetters: LetterRain, // v8.6.0
 };
 
 /** The interactive part of a gamble PowerPlay. */
