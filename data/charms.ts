@@ -111,7 +111,8 @@ export const CHARMS_LIST: Charm[] = [
   { 
     id: 'strikeBank', 
     name: 'Insert Coin',
-    description: `Score 500 points without a strike to earn a 4th strike, then 1,000 more for a 5th. A strike restarts the count.`,
+    description: `Score ${CHARM_BONUS.insertCoinFirst.toLocaleString()} points without a strike to earn a 4th strike, then ${CHARM_BONUS.insertCoinSecond.toLocaleString()} more for a 5th. A strike restarts the count.`,
+    finePrint: 'Your progress shows in Gear and as dashed bubbles next to your strikes. Extra strikes you earn stay for the run.',
     flavorText: 'Play well and the machine pays you back.',
     icon: '🪙',
     subtheme: 'game',

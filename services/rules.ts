@@ -602,6 +602,22 @@ export const finalBet = (score: number, percent: number): number =>
     Math.min(FINAL_JEOPARDY.cap, Math.round((Math.max(0, score) * percent / 100) / FINAL_JEOPARDY.roundTo) * FINAL_JEOPARDY.roundTo);
 
 /**
+ * 🪙 Insert Coin (v7.108.4, a player thought it wasn't working: it showed no progress anywhere). Where the charm stands:
+ * how many extra strikes it has unlocked (0-2), the flawless points toward the next one and the goal.
+ */
+export const insertCoinStatus = (gs: { charmUses?: Record<string, number>; flawlessScore?: number } | null | undefined) => {
+    const uses = Math.min(2, gs?.charmUses?.['strikeBank'] || 0);
+    const goal = uses === 0 ? CHARM_BONUS.insertCoinFirst : uses === 1 ? CHARM_BONUS.insertCoinSecond : 0;
+    const have = goal ? Math.min(goal, Math.max(0, gs?.flawlessScore || 0)) : 0;
+    const next = uses === 0 ? 4 : 5;
+    const maxed = uses >= 2;
+    return { uses, goal, have, next, maxed, pct: goal ? Math.round((have / goal) * 100) : 100,
+        label: maxed ? 'MAX 5' : `🪙 ${have.toLocaleString()}/${goal.toLocaleString()}`,
+        sentence: maxed ? 'Both extra strikes are unlocked: you have 5 strikes for the rest of the run.'
+            : `${have.toLocaleString()} of ${goal.toLocaleString()} points toward your ${next === 4 ? '4th' : '5th'} strike. A strike sends this back to 0.` };
+};
+
+/**
  * 💡 Final Jeopardy (v7.108.2, the owner's report: the button showed only the word's points): what the last word pays in all.
  * The word's points, then the bet: won adds it, lost takes it off (never below 0). The card's button and the payout both
  * use this, so they always agree.

@@ -45,7 +45,7 @@ import GambleCard, { type GambleResult } from '../../components/GambleCard';
 import PowerPlayTrackers, { HitsChip } from '../../components/PowerPlayTrackers';
 import MiniGameCard from '../../components/MiniGames';
 import CharmTimeNote from '../../components/CharmTimeNote';
-import { nextGateFor, previousGateFor, powerWordInfo, prizeFor, speedStreakPoints } from '../rules';
+import { nextGateFor, previousGateFor, powerWordInfo, prizeFor, speedStreakPoints, insertCoinStatus } from '../rules';
 import ModalTapGuard, { GUARDLESS_MODALS } from '../../components/ModalTapGuard';
 import { POWER_PLAY_VALUES, POWER_WORD_EFFECTS } from '../../config/gameplay';
 import { canLightPowerWord } from '../powerWordHint';
@@ -537,7 +537,11 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
     const bossTileHint = (tile: Tile) => activeBoss?.tileHint?.(tile, rackTiles, bossCtx) ?? null;
 
     // What a running PowerPlay or charm has left (the tray and the Gear menu, v7.71.0).
+    // v7.108.4: the strike row's bubbles (earned strikes plus Insert Coin's locked ones) and their size.
+    const bubbleCount = (maxStrikes ?? 3) + (gameState?.activeCharms?.some(c => c.id === 'strikeBank') ? 2 - insertCoinStatus(gameState).uses : 0);
+    const bubbleSize = bubbleCount > 3 ? 'w-3 h-3 min-[375px]:w-4 min-[375px]:h-4 sm:w-5 sm:h-5' : 'w-4 h-4 sm:w-5 sm:h-5';
     const progressFor = (buff: Charm | PowerPlay): string => {
+        if (buff.id === 'strikeBank') return insertCoinStatus(gameState).label;
         if (buff.id === 'hadouken') { const h = (gameState?.activePowerPlays as any)?.hadouken?.hits; return h ? `×${h}` : ''; }
         if (buff.id === 'goldenSnitch') return `${gameState?.consecutiveSuccesses ?? 0}/${snitchTargetFor(gameState?.snitchCatches ?? 0) ?? '-'}`;
         if (buff.id === 'drMariosCure') return `${gameState?.drMarioCureStreak ?? 0}/3`;
@@ -1329,10 +1333,21 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
               )}
               STRIKES
             </div>
-            <div className="flex justify-end items-center gap-1.5 mt-1">
+            {/* v7.108.4: with more than 3 bubbles (Insert Coin), they shrink on narrow phones so the row never runs under the clock. */}
+            <div className={`flex justify-end items-center mt-1 ${bubbleCount > 3 ? 'gap-0.5 min-[375px]:gap-1.5' : 'gap-1.5'}`}>
               {[...Array(maxStrikes ?? 3)].map((_, i) => (
-                <div key={i} className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full transition-colors ${(i < (gameState?.strikes ?? 0)) ? 'bg-neon-red shadow-[0_0_8px_#ff4757]' : 'bg-crt-600'}`}></div>
+                <div key={i} className={`${bubbleSize} rounded-full transition-colors ${(i < (gameState?.strikes ?? 0)) ? 'bg-neon-red shadow-[0_0_8px_#ff4757]' : 'bg-crt-600'}`}></div>
               ))}
+              {/* v7.108.4 (a player thought Insert Coin did nothing): the strikes it can still unlock show as dashed bubbles,
+                  the next one filling up like a pie as flawless points come in. */}
+              {gameState?.activeCharms?.some(c => c.id === 'strikeBank') && (() => {
+                const coin = insertCoinStatus(gameState);
+                return Array.from({ length: 2 - coin.uses }, (_, i) => (
+                  <div key={`coin-${i}`} data-testid="coin-bubble" title={coin.sentence} aria-label={i === 0 ? coin.sentence : undefined}
+                    className={`${bubbleSize} rounded-full border-2 border-dashed border-neon-yellow/80`}
+                    style={i === 0 ? { background: `conic-gradient(rgba(255,213,107,0.85) ${coin.pct}%, transparent 0)` } : undefined} />
+                ));
+              })()}
             </div>
           </div>
           {/* v7.84.0: one 🎒 button holds Gear, sound and music, the event log, trophies and Save & Quit. */}
