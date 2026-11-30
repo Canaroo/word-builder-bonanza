@@ -119,10 +119,10 @@ const VideoStore: React.FC<{
   const canCheckOut = !!tape && !isSold;
   const step = canCheckOut ? 2 : checkedOut ? 3 : 1;
   const hint = blockedBy ? blockedBy
-    : canCheckOut ? `Tap ▶ Check out to take ${info?.name ?? 'it'}.`
+    : canCheckOut ? "Just looking. Check out to keep it, or put it back. Nothing's spent yet."
     : isSold ? "It's yours. Pick another tape, or you're done."
     : checkedOut ? "All set? Tap Done to start the next level."
-    : '👆 Tap a tape to read the back of the box.';
+    : '👆 Tap a tape to read the box. Looking is free.';
   const Step: React.FC<{ n: number; label: string }> = ({ n, label }) => (
     <span className={`flex-1 text-center rounded-full py-1 text-[11px] font-bold tracking-wider ${step === n ? 'tab-on' : step > n ? 'bg-white/10 text-slate-300' : 'bg-black/30 text-slate-500 ring-1 ring-white/10'}`}>
       {step > n ? '✓ ' : `${n} · `}{label}
@@ -154,7 +154,7 @@ const VideoStore: React.FC<{
               const gone = sold.includes(i);
               const ti = tapeInfo(t, asBought(t, gone));
               return (
-                <button key={`${data.deal}-${i}`} type="button" data-testid="store-tape" onClick={() => { setPick(i); setTrading(false); }} aria-pressed={pick === i}
+                <button key={`${data.deal}-${i}`} type="button" data-testid="store-tape" onClick={() => { setPick(p => (p === i ? null : i)); setTrading(false); }} aria-pressed={pick === i}
                   className={`relative rounded-xl ring-2 ${pick === i ? 'ring-[#ffd57a] shadow-[0_0_16px_rgba(255,213,122,0.45)] -translate-y-0.5' : k.ring} ${k.bg} px-1.5 pt-2 pb-1.5 flex flex-col items-center text-center min-h-[8.5rem] transition-transform active:scale-95`}>
                   <span className={`osd-text text-[11px] leading-none tracking-wider ${k.text}`}>{k.label}</span>
                   <span className="text-3xl leading-none mt-1.5" aria-hidden="true">{ti?.icon}</span>
@@ -167,7 +167,7 @@ const VideoStore: React.FC<{
 
           <div data-testid="store-detail">
             {!tape || !info ? (
-              <p className="parchment-panel text-center font-book text-[17px] px-4 py-5">Every tape is yours for the rest of the run: a charm, a PowerPlay, a genre poster or a Collector's Tile.</p>
+              <p className="parchment-panel text-center font-book text-[17px] px-4 py-5">Take one tape, a few, or none. Each one is yours for the rest of the run: a charm, a PowerPlay, a genre poster or a Collector's Tile.</p>
             ) : (
               <div className="flex flex-col gap-1.5">
                 <ParchmentRow kind={tapeKind(tape)} icon={info.icon} name={info.name} type={TAPE_TYPE[tape.kind](tape)} text={info.text} fine={info.fine} flavor={info.flavor}
@@ -239,9 +239,15 @@ const VideoStore: React.FC<{
           <p className={`text-center text-[14px] font-semibold leading-snug ${blockedBy ? 'text-neon-red' : 'text-[#ffe2a0]'}`} data-testid={blockedBy ? 'store-blocked' : 'store-hint'}>{hint}</p>
           {canCheckOut ? (
             <>
-              <ArcadeButton color="green" size="lg" className="w-full" data-testid="store-rent" disabled={!!blockedBy} onClick={() => onRent(pick!)}>
-                ▶ Check out · −{tape!.price}<Sec />
-              </ArcadeButton>
+              {/* v7.107.2 (the owner's ask: a picked tape felt locked in): putting it back is as big as checking out. */}
+              <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
+                <ArcadeButton variant="outline" color="yellow" size="md" className="w-full !px-1" data-testid="store-put-back" onClick={() => setPick(null)}>
+                  ↩ Put back
+                </ArcadeButton>
+                <ArcadeButton color="green" size="md" className="w-full !px-1" data-testid="store-rent" disabled={!!blockedBy} onClick={() => onRent(pick!)}>
+                  ▶ Check out −{tape!.price}<Sec />
+                </ArcadeButton>
+              </div>
               <button type="button" data-testid="store-leave" onClick={onLeave} className="text-[14px] text-slate-300 underline underline-offset-4 mx-auto">
                 {lines.length ? "✓ I'm done, back to play" : `🚪 Walk out with nothing (+${walkPts} pts)`}
               </button>
