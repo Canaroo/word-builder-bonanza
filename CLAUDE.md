@@ -1286,6 +1286,15 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
 - **Version 8.0.0 (the owner's call):** the locker (flair, Boss Bling, the four school years, the student ID) starts
   Word Nerd 8. Same code as v7.112.0; only the version moved. Keep the usual rules from here: patch for fixes, minor for
   features and content drops (8.1.0, 8.2.0...).
+- **The Final Frontier counts every 1,000 (v8.0.1, the owner's ask to check it).** Every 1,000 points while held earns a
+  free STUCK? check, up to `CHARM_BONUS.maxBankedChallenges` (5; a run starts with 2). It worked for plain words, but only
+  counted the thousands a word's own score crossed in `completeSubmission`, so a thousand crossed by a Golden word (its own
+  branch returns early), a score gate, a gamble, Last Words or any payout outside a word was skipped for good, with no log
+  entry either. Now `payFinalFrontier` in the `gameReducer` wrapper keeps `gameState.frontierMark` (the last thousand
+  counted; set on equip, so points from before don't pay; cleared when dropped) and settles on any score change: one
+  check per thousand, each thousand once (a dip and recovery doesn't pay twice), a "The Final Frontier" log entry each time
+  (also when the bank is full: "the most it banks") and the stage message, appended to any result message. Tests in
+  `finalFrontier.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

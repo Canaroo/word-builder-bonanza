@@ -798,7 +798,7 @@ export const wearFragile = (gs: GameState): { gameState: GameState; card: ModalC
 
 /** The game reducer, plus the time ledger: clock gains from shuffles and power-ups are recorded by source. */
 export function gameReducer(state: GameScreenState, action: GameAction): GameScreenState {
-    const next = trackFlair(state, action, shatterFragile(state, payTapeUse(state, payBackpack(state, logPowerPlayUse(state, baseGameReducer(state, action), action), action), action), action));
+    const next = payFinalFrontier(state, trackFlair(state, action, shatterFragile(state, payTapeUse(state, payBackpack(state, logPowerPlayUse(state, baseGameReducer(state, action), action), action), action), action)));
     const source = TIME_GAIN_SOURCE[action.type];
     const gained = next.time - state.time;
     if (!source || gained <= 0 || !next.gameState || state.gameState?.roundType === 'golden' || next.gameState.roundType === 'golden') return next;
@@ -927,6 +927,46 @@ function logPowerPlayUse(state: GameScreenState, next: GameScreenState, action: 
 }
 
 /** Backpack, Backpack! charm: every PowerPlay used pays a bonus. */
+/**
+ * The Final Frontier (v8.0.1, a player's report): every 1,000 points while it's held earns a free STUCK? check, up to
+ * CHARM_BONUS.maxBankedChallenges. It used to count only the thousands a word's own score crossed, so a thousand
+ * crossed by a Golden word, a score gate, a gamble, Last Words or any other payout was skipped for good. Now
+ * `frontierMark` remembers the last thousand it counted (set when the charm is equipped, so points from before
+ * don't pay), and any change of score settles it. A check earned with the bank full is still counted, and the log says so.
+ */
+export function payFinalFrontier(state: GameScreenState, next: GameScreenState): GameScreenState {
+    const gs = next.gameState;
+    if (!gs || next === state) return next;
+    const held = gs.activeCharms.some(c => c.id === 'finalFrontier');
+    if (!held) return gs.frontierMark === undefined ? next : { ...next, gameState: { ...gs, frontierMark: undefined } };
+    const k = Math.floor(Math.max(0, gs.score) / 1000);
+    const wasHeld = !!state.gameState?.activeCharms.some(c => c.id === 'finalFrontier');
+    const mark = gs.frontierMark ?? (wasHeld ? Math.floor(Math.max(0, state.gameState!.score) / 1000) : k);
+    if (k <= mark) return mark === gs.frontierMark ? next : { ...next, gameState: { ...gs, frontierMark: mark } };
+    const earned = k - mark;
+    const room = Math.max(0, CHARM_BONUS.maxBankedChallenges - Math.max(0, gs.challengeCount));
+    const added = Math.min(earned, room);
+    const challengeCount = Math.max(0, gs.challengeCount) + added;
+    const prev = gs.lastPowerPlayResult;
+    const note = added > 0 ? `🧑‍🚀 Final Frontier! +${added} STUCK? ${added > 1 ? 'checks' : 'check'}.` : null;
+    return {
+        ...next,
+        gameState: {
+            ...gs,
+            frontierMark: k,
+            challengeCount,
+            log: [...gs.log, {
+                type: 'event', id: `charm-finalFrontier-${Date.now()}`, name: 'The Final Frontier', icon: '🧑‍🚀',
+                description: added > 0
+                    ? `Passed ${(k * 1000).toLocaleString()} points: +${added} STUCK? ${added > 1 ? 'checks' : 'check'} (you have ${challengeCount}).`
+                    : `Passed ${(k * 1000).toLocaleString()} points, but you already hold ${CHARM_BONUS.maxBankedChallenges} STUCK? checks, the most it banks.`,
+                scoreChange: 0, cumulativeScore: gs.score,
+            } as EventLogEntry],
+            ...(note ? { lastPowerPlayResult: prev && prev !== state.gameState?.lastPowerPlayResult ? { message: `${prev.message} ${note}`, scoreChange: prev.scoreChange } : { message: note, scoreChange: 0 } } : {}),
+        },
+    };
+}
+
 function payBackpack(state: GameScreenState, next: GameScreenState, action: GameAction): GameScreenState {
     const gs = next.gameState;
     if (!gs?.activeCharms?.some(c => c.id === 'backpack')) return next;
@@ -5855,17 +5895,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           }
       }
 
-      // The Final Frontier: every 1,000 points earns a Challenge, up to a banked maximum.
-      if (newState.activeCharms.some(c => c.id === 'finalFrontier')) {
-          const earned = Math.floor(runningScore / 1000) - Math.floor(oldScore / 1000);
-          const room = Math.max(0, CHARM_BONUS.maxBankedChallenges - Math.max(0, newState.challengeCount));
-          const added = Math.min(earned, room);
-          if (added > 0) {
-              newState.challengeCount = Math.max(0, newState.challengeCount) + added;
-              showMessage(`🧑‍🚀 Final Frontier! +${added} STUCK? ${added > 1 ? 'checks' : 'check'}.`, 3000);
-              soundService.playMilestone();
-          }
-      }
+      // The Final Frontier pays in the reducer wrapper (payFinalFrontier, v8.0.1), so every 1,000 counts,
+      // however the points came: a word, a Golden word, a gate, a gamble or any other payout.
 
       // --- 7. FINAL SCORE UPDATE ---
       newState.score = Math.round(runningScore);
