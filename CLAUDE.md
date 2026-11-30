@@ -1310,6 +1310,17 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   +175"). A wiped word (0 means 0) shows the base only. Event-card rows that start with an emoji now use it as their icon
   (`eventLook`). Gear's description of an upgraded charm adds "⭐ Upgraded: +350 → +525 each time it pays"
   (`charmUpgradePreview`). Another charm card can use `charmCards` the same way. Tests in `charmCardPay.test.ts`.
+- **The locker reveal respects your time (v8.1.0, the owner's ask: a great first run meant 39 animations to tap
+  through; their picks).** `components/LockerReveal.tsx`: the rarest item plays first in full (`revealOrder`,
+  `revealRank`: hard/late 2, mid 1, easy/early 0, later school years a hair more, a tie goes to the boss pin; the rest keep
+  boss pins, then stickers easiest to hardest). From `REVEAL_CHOICE_FROM` (3) items, a choice card follows it
+  (`locker-reveal-choice`, "What a haul!", "You've got 10 more! 2 boss pins and 8 stickers..."): ▶ Watch all
+  (`locker-see-all`) or 👊 Stick all on (`locker-stick-all`), which lands everything left in one beat (`landAll`: the
+  door opens and the pins click on together, "CLICK ×2!", then it slams and the stickers land, "WHAM ×8!"; about 3.5
+  sec). While watching, each card from the second on has "Skip the rest · stick all N on now" (`locker-skip`, under the
+  main button once it wakes). With 3+ items the done card lists every item as chips (`locker-reveal-list`) above the
+  locker link. 1-2 items play as before. Browser-checked at 390x844 and 360x640 with 11 items (Firebase blocked): Cool
+  Hand Luke first, stick-all 3.6 sec, watch one then skip. Tests in `components/__tests__/lockerRevealOrder.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

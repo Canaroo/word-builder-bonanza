@@ -1935,6 +1935,9 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .lk-card-why { font-size: 15.5px; line-height: 1.4; }
 .lk-card-why b { color: #7a3e10; }
 .lk-card-rate { font-size: 12.5px; color: #6b5636; }
+.lk-skip { align-self: center; margin-top: 2px; padding: 6px 10px; font-size: 14px; font-weight: 600; color: #6b4a1c; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; }
+.lk-got { list-style: none; margin: 2px 0 2px; padding: 0; max-height: 34vh; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.lk-got li { font-size: 13.5px; font-weight: 600; background: #e6d5b0; border: 1px solid #c9a868; border-radius: 999px; padding: 2px 9px; }
 .lk-fly { position: absolute; z-index: 9; pointer-events: none; }
 .lk-fly svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .lk-bang { position: absolute; z-index: 8; font: 400 30px Bungee, Impact, sans-serif; pointer-events: none; transform: translate(-50%, -50%) rotate(-12deg); }
