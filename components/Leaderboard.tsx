@@ -22,7 +22,7 @@ interface LeaderboardProps {
   recent?: boolean;
 }
 
-/** "just now", "5m ago", "3h ago", "yesterday", "4d ago", then the date. */
+/** "just now", "5m ago", "3h ago", "1d ago", "4d ago", then the date. */
 export const timeAgo = (iso: string, now = Date.now()): string => {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
@@ -32,7 +32,7 @@ export const timeAgo = (iso: string, now = Date.now()): string => {
   const hours = Math.floor(mins / 60);
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
-  if (days === 1) return 'yesterday';
+  // v7.108.1: "1d ago", not "yesterday": the long word ran into the player's icon on the Recent tab.
   if (days < 7) return `${days}d ago`;
   return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 };
@@ -139,7 +139,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ data, isLoading, source = 'lo
                   <div className="flex items-center min-w-0 flex-1">
                     {recent ? (
                       // Recent board: when it was played, where the rank would be.
-                      <span className="osd-text w-14 shrink-0 text-center mr-1 text-base leading-none text-neon-green">{timeAgo(entry.date)}</span>
+                      <span className="osd-text w-16 shrink-0 text-center mr-1.5 text-sm leading-none whitespace-nowrap text-neon-green" data-testid="time-ago">{timeAgo(entry.date)}</span>
                     ) : (
                       <span className={`font-osd w-7 min-[375px]:w-10 shrink-0 text-center mr-1 min-[375px]:mr-2 text-2xl leading-none ${rank === 1 ? 'text-neon-yellow' : rank === 2 ? 'text-slate-200' : rank === 3 ? 'text-neon-orange' : 'text-slate-500'}`}>
                         {isFirst ? '👑' : rank}

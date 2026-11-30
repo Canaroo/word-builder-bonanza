@@ -103,7 +103,8 @@ const Disc: React.FC<{ icon: string; title: string; source?: string }> = ({ icon
       <div className="absolute inset-3 rounded-full bg-[radial-gradient(circle,transparent_55%,rgba(255,255,255,0.35)_56%,transparent_70%)]" />
       <div className="w-16 h-16 rounded-full bg-crt-900 border-4 border-slate-300/70 flex items-center justify-center text-3xl">{icon}</div>
     </div>
-    <div className="text-center">
+    {/* v7.108.1 (the owner: the song title and artist were lost on the sunburst): a dark label plate, like the tape's. */}
+    <div className="text-center rounded-lg bg-crt-950/90 ring-1 ring-white/20 px-4 py-2 shadow-[0_6px_14px_rgba(0,0,0,0.6)]" data-testid="disc-label">
       <div className="font-display text-neon-yellow text-base leading-tight">{title}</div>
       {source && <div className="osd-text text-neon-cyan text-lg leading-none mt-1">♪ {source}</div>}
     </div>
