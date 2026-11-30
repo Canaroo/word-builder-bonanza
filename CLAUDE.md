@@ -1091,6 +1091,17 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   it back (`aria-pressed` toggles). The hint reads "Just looking. Check out to keep it, or put it back. Nothing's spent
   yet." The empty detail says "Take one tape, a few, or none." Walk out stays a link under them while a tape is picked.
   Browser-checked at 390x844 and 360x640: the clock stays 49 → 49, and Walk out comes back as the main button.
+- **Secret reveals and Bones on the event cards (v7.107.3, the owner's asks).** The secret-found card
+  (`components/BonusReveal.tsx`, `bonus-reveal`) still had the old neon marquee. It's an `EventFrame` now: a pink frame (a
+  secret), the kicker "NOW PLAYING · Secret found" / "POWER ON..." / "TRACK 01..." / "Secret found", the bonus name carved,
+  the VHS sleeve, cartridge or disc in a pink sunburst art window (`.bonus-art-item`, scaled 0.8 / 0.62 / 0.5 by screen
+  height; arcade secrets show the big emoji), the prize on a plaque (`bonus-stat`, points or shuffles), the played word,
+  the score readout and the clue on parchment, the power word panel under it, and a brass "▶ Collect +N" (or Continue).
+  "★ NEW FOR YOUR COLLECTION" is a brass ribbon (`bonus-new`). **Bones got its picture back** (`bones-art`, `.bones-*`):
+  a grave by candlelight, a ghost drifting over it, 🦴💀🦴 in the dirt, the fallen player's charms glinting around it, and
+  "N CHARMS TO LOOT" on the plaque; the charms are listed by name under the rules. The 👻 left the title (the carved
+  gradient turned it into a gold blob). Under 700 px tall the dirt and glints hide. Browser-checked at 390x844 and
+  360x640: Pop Idol Audition, Squid Game, The GOAT and a Bones intro.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

@@ -74,15 +74,24 @@ const BonesCard: React.FC<{ bone: Bone; heldCharmIds: string[]; onDone: (word: s
   const secs = Math.ceil(left / 1000);
 
   return (
-    <EventFrame theme="arcane" kicker={`Level ${bone.level} · Bones`} title={`👻 ${bone.name.toUpperCase()} fell here`} label={`Bones: ${bone.name}`}>
+    <EventFrame theme="arcane" kicker={`Level ${bone.level} · Bones`} title={`${bone.name.toUpperCase()} fell here`} label={`Bones: ${bone.name}`}>
         <p className="text-slate-400 text-sm">{ago(bone.timestamp)}, with {bone.score.toLocaleString()} points</p>
         {phase === 'intro' && (
           <>
+            {/* v7.107.3 (the owner's ask: the card had lost its picture): a grave by candlelight, a ghost over it and the
+                fallen player's charms glinting in the dirt, the loot on a plaque. */}
+            <div className="ev-art ev-grow ev-scene-arcane bones-scene" data-testid="bones-art">
+              <span className="bones-ghost" aria-hidden="true">👻</span>
+              <span className="bones-grave" aria-hidden="true">🪦</span>
+              <span className="bones-dirt" aria-hidden="true">🦴<i>💀</i>🦴</span>
+              {charms.slice(0, 3).map((c, i) => <span key={c.id} className={`bones-glint g${i}`} aria-hidden="true">{c.icon}</span>)}
+              <div className="ev-stat"><b className="!text-[1.5rem]">{charms.length}</b><span>{charms.length === 1 ? 'charm to loot' : 'charms to loot'}</span></div>
+            </div>
             <p className="text-slate-200 leading-snug">
               Their last hand is still on the table. Spell a word of <strong className="text-white">{BONES.minLetters} letters or more</strong> from it in{' '}
               <strong className="text-neon-yellow">{BONES.seconds} seconds</strong> and take one of the charms they were carrying:
             </p>
-            <p className="text-2xl leading-none" aria-label={`Charms: ${charms.map(c => c.name).join(', ')}`}>{charms.map(c => c.icon).join(' ')}</p>
+            <p className="text-[15px] text-slate-300 leading-snug" aria-label={`Charms: ${charms.map(c => c.name).join(', ')}`}>{charms.map(c => `${c.icon} ${c.name}`).join(' · ')}</p>
             <p className="text-sm text-slate-400">Miss and nothing is lost. Your clock is stopped.</p>
             {solved && solved.swapped > 0 && (
               <p className="text-sm text-slate-300 leading-snug">🎲 Their tiles couldn't spell one, so the ghost swapped {solved.swapped === 1 ? 'a tile' : `${solved.swapped} tiles`}. There is a word in there now.</p>
