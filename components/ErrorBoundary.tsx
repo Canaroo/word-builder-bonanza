@@ -65,7 +65,7 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
         >
           ⏏ Eject to Menu
         </button>
-        <button type="button" onClick={() => location.reload()} className="osd-text text-lg text-neon-cyan underline">
+        <button type="button" onClick={() => location.reload()} className="osd-text text-lg text-[#e8c98a] underline">
           RELOAD THE GAME
         </button>
         {this.state.details && (

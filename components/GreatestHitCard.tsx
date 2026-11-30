@@ -28,10 +28,10 @@ const GreatestHitCard: React.FC<{ word: string; plays: number; letters: number; 
         <div className="w-full rounded-xl ring-1 ring-white/15 bg-crt-950/70 px-3 py-2">
           {up ? (
             <p className="text-sm text-slate-200 leading-snug">
-              <span className="osd-text text-base text-neon-cyan">NEXT ON THE CHARTS:</span> play a <strong className="text-white">{up.letters}-letter word {up.letters} times</strong> to go {up.icon} {up.title} for <strong className="text-neon-yellow">+{up.points.toLocaleString()}</strong>.
+              <span className="osd-text text-base text-[#e8c98a]">NEXT ON THE CHARTS:</span> play a <strong className="text-white">{up.letters}-letter word {up.letters} times</strong> to go {up.icon} {up.title} for <strong className="text-neon-yellow">+{up.points.toLocaleString()}</strong>.
             </p>
           ) : (
-            <p className="text-sm text-slate-200 leading-snug"><span className="osd-text text-base text-neon-cyan">YOU TOPPED THE CHARTS:</span> every record this run is yours.</p>
+            <p className="text-sm text-slate-200 leading-snug"><span className="osd-text text-base text-[#e8c98a]">YOU TOPPED THE CHARTS:</span> every record this run is yours.</p>
           )}
         </div>
         <ArcadeButton color="yellow" className="w-full" onClick={onDone}>Continue</ArcadeButton>

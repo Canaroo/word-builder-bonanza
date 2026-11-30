@@ -18,7 +18,7 @@ const StreakPanel: React.FC<{ coins: number; onBuyFreeze: () => void }> = ({ coi
   return (
     <div className="space-y-3 text-left">
       <div className="text-center">
-        <div className="font-osd text-6xl leading-none text-neon-orange drop-shadow-[0_0_10px_rgba(255,140,40,0.6)]">🔥{streak}</div>
+        <div className="font-osd text-6xl leading-none text-neon-orange drop-shadow-[0_6px_18px_rgba(0,0,0,0.5)]">🔥{streak}</div>
         <p className="osd-text text-lg leading-tight text-slate-300 mt-1">
           {streak === 0 ? 'FINISH A RUN TODAY TO START A STREAK' : banked ? "TODAY'S DAY IS BANKED · SEE YOU TOMORROW" : 'FINISH A RUN TODAY TO KEEP IT GOING'}
         </p>
@@ -48,13 +48,13 @@ const StreakPanel: React.FC<{ coins: number; onBuyFreeze: () => void }> = ({ coi
         })}
       </ol>
 
-      <div className="rounded-lg p-3 bg-crt-900/80 ring-1 ring-neon-cyan/30">
+      <div className="rounded-lg p-3 bg-crt-900/80 ring-1 ring-[#d8b26a]/30">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="font-display text-sm text-neon-cyan leading-none">🧊 STREAK FREEZE</p>
+            <p className="font-display text-sm text-[#e8c98a] leading-none">🧊 STREAK FREEZE</p>
             <p className="text-sm text-slate-300 leading-snug mt-1">Covers one missed day. Hold up to {STREAK_FREEZE.maxHeld}.</p>
           </div>
-          <span className="osd-text text-2xl leading-none text-neon-cyan shrink-0">{'🧊'.repeat(freezes) || '—'}</span>
+          <span className="osd-text text-2xl leading-none text-[#e8c98a] shrink-0">{'🧊'.repeat(freezes) || '—'}</span>
         </div>
         <ArcadeButton color="cyan" size="sm" className="w-full mt-2" disabled={!canBuy} onClick={onBuyFreeze}>
           {freezes >= STREAK_FREEZE.maxHeld ? 'Freezes full' : coins < STREAK_FREEZE.cost ? `🔒 Need ${STREAK_FREEZE.cost - coins} more` : `Buy · 🪙 ${STREAK_FREEZE.cost}`}

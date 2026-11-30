@@ -25,16 +25,16 @@ export type ArcadeButtonVariant = 'solid' | 'outline' | 'text';
 // Full class strings (not built from parts) so Tailwind keeps them.
 const OUTLINE: Record<ArcadeButtonColor, string> = {
   yellow: 'ring-neon-yellow/80 text-neon-yellow hover:bg-neon-yellow/10',
-  cyan: 'ring-neon-cyan/80 text-neon-cyan hover:bg-neon-cyan/10',
-  pink: 'ring-neon-pink/80 text-neon-pink hover:bg-neon-pink/10',
+  cyan: 'ring-[#d8b26a]/80 text-[#e8c98a] hover:bg-[#d8b26a]/10',
+  pink: 'ring-[#c9774a]/80 text-[#e6a07a] hover:bg-[#c9774a]/10', // v8.4.3: copper, not neon pink
   green: 'ring-neon-green/80 text-neon-green hover:bg-neon-green/10',
   red: 'ring-neon-red/80 text-neon-red hover:bg-neon-red/10',
-  purple: 'ring-neon-purple/80 text-neon-purple hover:bg-neon-purple/10',
+  purple: 'ring-[#d8b26a]/80 text-[#e8c98a] hover:bg-[#d8b26a]/10', // v8.4.3: brass, not neon purple
   slate: 'ring-white/25 text-slate-200 hover:bg-white/5',
 };
 const TEXT: Record<ArcadeButtonColor, string> = {
-  yellow: 'text-neon-yellow', cyan: 'text-neon-cyan', pink: 'text-neon-pink', green: 'text-neon-green',
-  red: 'text-neon-red', purple: 'text-neon-purple', slate: 'text-slate-400',
+  yellow: 'text-neon-yellow', cyan: 'text-[#e8c98a]', pink: 'text-[#e6a07a]', green: 'text-neon-green',
+  red: 'text-neon-red', purple: 'text-[#e8c98a]', slate: 'text-slate-400',
 };
 
 const SIZES: Record<Size, string> = {

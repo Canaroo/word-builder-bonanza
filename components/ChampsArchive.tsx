@@ -49,14 +49,14 @@ const ChampsArchive: React.FC = () => {
                 className="w-full text-left flex items-center gap-3 rounded-lg bg-crt-800/60 px-3 py-2 hover:brightness-125 focus-visible:ring-2 focus-visible:ring-white outline-none"
                 aria-label={`Daily ${d.number}, ${fmtDay(d.day)}: won by ${d.winners.join(' and ')} with ${d.score.toLocaleString()}. ${d.played} played. Open the board.`}>
                 <span className="shrink-0 w-14 text-center">
-                  <span className="block osd-text text-lg leading-none text-neon-cyan">#{d.number}</span>
+                  <span className="block osd-text text-lg leading-none text-[#e8c98a]">#{d.number}</span>
                   <span className="block osd-text text-sm leading-none text-slate-400 mt-0.5">{fmtDay(d.day)}</span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-osd text-2xl leading-none uppercase tracking-wider text-neon-yellow truncate">🏆 {d.winners.join(' & ')}</span>
                   <span className="block osd-text text-sm leading-none text-slate-400 mt-1">{d.played} PLAYED{d.winners.length > 1 ? ' · A TIE' : ''}</span>
                 </span>
-                <span className="shrink-0 font-osd text-2xl leading-none tabular-nums text-neon-cyan">{d.score.toLocaleString()}</span>
+                <span className="shrink-0 font-osd text-2xl leading-none tabular-nums text-[#e8c98a]">{d.score.toLocaleString()}</span>
               </button>
             </li>
           ))}

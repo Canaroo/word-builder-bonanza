@@ -62,7 +62,7 @@ const PlayerPlate: React.FC<{
     <BadgeIcon id={badge} size={size === 'lg' ? 'lg' : 'md'} />
     <div className="min-w-0 text-left">
       <div className="flex items-center gap-2 min-w-0">
-        <span className={`font-osd uppercase tracking-wider truncate text-neon-cyan leading-none ${size === 'lg' ? 'text-3xl' : 'text-2xl'}`}>{name || 'Player'}</span>
+        <span className={`font-osd uppercase tracking-wider truncate text-[#e8c98a] leading-none ${size === 'lg' ? 'text-3xl' : 'text-2xl'}`}>{name || 'Player'}</span>
         <StreakFlame count={streak} className={size === 'lg' ? 'text-2xl' : 'text-xl'} />
       </div>
       <TitleText id={title} className={size === 'lg' ? 'text-lg leading-tight' : 'text-base leading-tight'} />

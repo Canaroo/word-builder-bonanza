@@ -23,7 +23,7 @@ const SoundMenu: React.FC<{ isMuted: boolean; onToggleMute: () => void; onClose:
   };
   return (
     <div className="absolute inset-0 z-[60] bg-crt-950/70 backdrop-blur-[2px] flex items-start justify-center p-3 pt-16 animate-fade-in" onClick={onClose} role="presentation">
-      <div className="w-full max-w-sm rounded-2xl bg-crt-900 border-2 border-neon-cyan shadow-[0_0_24px_rgba(61,245,255,0.35)] p-4 flex flex-col gap-3" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Sound and music">
+      <div className="w-full max-w-sm rounded-2xl bg-crt-900 border-2 border-[#d8b26a] shadow-[0_6px_18px_rgba(0,0,0,0.5)] p-4 flex flex-col gap-3" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Sound and music">
         <div className="flex items-center justify-between">
           <p className="font-display text-lg text-white">🎧 SOUND</p>
           <button type="button" onClick={onClose} className="text-slate-400 hover:text-white text-xl px-1" aria-label="Close">✕</button>
@@ -34,7 +34,7 @@ const SoundMenu: React.FC<{ isMuted: boolean; onToggleMute: () => void; onClose:
           <span className={`osd-text text-lg leading-none ${isMuted ? 'text-slate-400' : 'text-neon-green'}`}>{isMuted ? 'OFF' : 'ON'}</span>
         </button>
         <div>
-          <p className="osd-text text-base text-neon-cyan tracking-widest mb-1.5">MUSIC</p>
+          <p className="osd-text text-base text-[#e8c98a] tracking-widest mb-1.5">MUSIC</p>
           <ul className="flex flex-col gap-1.5" role="radiogroup" aria-label="Music track">
             {owned.map(id => {
               const t = trackById(id)!;

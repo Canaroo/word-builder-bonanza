@@ -1374,6 +1374,14 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   Kept on purpose: the clock and level badge tier colours (cyan at WARM-UP), `LevelUpCard`'s tier tones, green/red
   meanings, the Arcade theme. Browser-checked at 390x844: the board with a word and a pocket PowerPlay, the Final
   Jeopardy bet card and category board.
+- **Neon clean-up, batch 3: menus and the rest (v8.4.3).** The same mapping (cyan → brass, navy panels → oak `#24160b`,
+  outer glows → soft shadows) across Game Over, the tour, the start screen, Missions, Top 50, the streak panel, How to
+  Play, the Sound menu, the slot machine, the bonus catalog and reveal, Collection, Badge Case, My ID, Champs, Greatest
+  Hits, the PowerPlay meter and the crash screen. `ArcadeButton`'s pink outline/text is copper (`#c9774a`/`#e6a07a`) and
+  purple is brass; green and red keep their meanings. Left alone on purpose: `Timer` and `LevelBadge` (tier colours),
+  `Tile` (special tiles), the hidden `/?stats` page, the Arcade board theme. New UI should use brass/oak/parchment, never
+  `neon-cyan` rings or `shadow-[0_0_…]` glows. Browser-checked at 390x844: My ID, the tour, the Top 50 (faked board), the
+  Game Over locker reveal.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

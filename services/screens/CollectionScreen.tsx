@@ -24,7 +24,7 @@ type Filter = 'found' | 'missing';
 // Shelves, in the order they appear.
 const SHELVES: { media: BonusMediaType; title: string; icon: string; tone: string; ring: string }[] = [
   { media: 'vhs', title: 'Movies & TV', icon: '📼', tone: 'text-neon-pink', ring: 'ring-neon-pink/60' },
-  { media: 'cartridge', title: 'Video Games', icon: '🎮', tone: 'text-neon-cyan', ring: 'ring-neon-cyan/60' },
+  { media: 'cartridge', title: 'Video Games', icon: '🎮', tone: 'text-[#e8c98a]', ring: 'ring-[#d8b26a]/60' },
   { media: 'cd', title: 'Music', icon: '💿', tone: 'text-neon-purple', ring: 'ring-neon-purple/60' },
   { media: 'arcade', title: 'Wild Cards', icon: '🕹️', tone: 'text-neon-yellow', ring: 'ring-neon-yellow/60' },
 ];

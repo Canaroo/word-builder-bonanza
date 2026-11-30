@@ -58,7 +58,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ data, isLoading, source = 'lo
   if (isLoading) {
     return (
         <div className="flex items-center justify-center min-h-[400px]">
-            <div className="osd-text text-2xl text-neon-cyan blink">LOADING…</div>
+            <div className="osd-text text-2xl text-[#e8c98a] blink">LOADING…</div>
         </div>
     );
   }
@@ -99,9 +99,9 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ data, isLoading, source = 'lo
   };
 
   return (
-    <div className="w-full bg-crt-950/80 ring-1 ring-neon-cyan/30 p-4 rounded-xl flex-1 min-h-0 flex flex-col">
+    <div className="w-full bg-crt-950/80 ring-1 ring-[#d8b26a]/30 p-4 rounded-xl flex-1 min-h-0 flex flex-col">
       {source === 'online' || !leaderboardService.isOnline() ? (
-        <p className="osd-text text-base text-center text-neon-cyan/80 mb-3 shrink-0">
+        <p className="osd-text text-base text-center text-[#e8c98a]/80 mb-3 shrink-0">
           {source === 'online' ? '🌐 Worldwide' : '📱 This device'}
         </p>
       ) : (
@@ -134,7 +134,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ data, isLoading, source = 'lo
                   aria-label={`${entry.name}, ${entry.score.toLocaleString()} points. View their player ID`}
                   className={`w-full text-left flex justify-between items-center px-2 py-1.5 rounded-lg hover:brightness-125 focus-visible:ring-2 focus-visible:ring-white outline-none ${
                     isFirst
-                      ? 'bg-neon-yellow/10 ring-2 ring-neon-yellow shadow-[0_0_8px_rgba(255,210,63,0.55)]'
+                      ? 'bg-neon-yellow/10 ring-2 ring-neon-yellow shadow-[0_6px_18px_rgba(0,0,0,0.5)]'
                       : 'bg-crt-800/60'
                   } ${isOwnScore ? 'highlight-own-score' : ''}`}
                   >
@@ -167,7 +167,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ data, isLoading, source = 'lo
                   </div>
                   {/* Right: the score, with the date and time under it. */}
                   <div className="shrink-0 text-right pl-2">
-                    <span className={`block font-osd text-2xl min-[375px]:text-3xl leading-none tabular-nums ${isFirst ? 'text-neon-yellow' : 'text-neon-cyan'}`}>
+                    <span className={`block font-osd text-2xl min-[375px]:text-3xl leading-none tabular-nums ${isFirst ? 'text-neon-yellow' : 'text-[#e8c98a]'}`}>
                       {entry.score.toLocaleString()}
                     </span>
                     <span className="block osd-text text-xs min-[375px]:text-sm leading-none text-slate-500 mt-0.5 whitespace-nowrap"><span aria-hidden="true">🪪 </span>{formatDate(entry.date)}</span>
