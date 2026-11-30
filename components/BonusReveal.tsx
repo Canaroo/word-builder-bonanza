@@ -5,6 +5,7 @@ import { EasterEgg } from '../types';
 import { getBonusMedia, BonusMedia } from '../data/bonusMedia';
 import ArcadeButton from './ArcadeButton';
 import { powerWordInfo } from '../services/rules';
+import { EventFrame } from './EventCard';
 
 interface BonusRevealProps {
   /** triggerScore: the score that matched, for score-number bonuses. */
@@ -20,7 +21,7 @@ interface BonusRevealProps {
 /** The word that set it off, spelled out in tiles. */
 const PlayedWord: React.FC<{ word: string }> = ({ word }) => (
   <div className="flex flex-col items-center gap-1.5">
-    <div className="osd-text text-lg leading-none text-neon-cyan">YOU PLAYED</div>
+    <div className="osd-text text-sm leading-none tracking-widest text-slate-500">YOU PLAYED</div>
     <div className="flex gap-1" aria-label={`You played ${word}`}>
       {word.split('').map((ch, i) => (
         <span key={i} className="tile-3d w-9 h-10 rounded-md grid place-items-center font-tile font-extrabold text-2xl bg-gradient-to-b from-[#fff4d6] to-[#f5d48a] text-crt-900" aria-hidden="true">
@@ -42,7 +43,7 @@ const ScoreExplanation: React.FC<{ score: number; pattern: ScorePattern }> = ({ 
         <span className="text-neon-yellow drop-shadow-glow-yellow underline decoration-4 underline-offset-4">{m.match}</span>
         <span className="text-slate-400">{m.after}</span>
       </div>
-      <p className="osd-text text-xl text-neon-cyan">{explainScoreBonus(score, pattern)}</p>
+      <p className="font-book font-semibold text-[1.1rem] leading-snug">{explainScoreBonus(score, pattern)}</p>
     </div>
   );
 };
@@ -149,35 +150,40 @@ const BonusReveal: React.FC<BonusRevealProps> = ({ egg, onClose }) => {
   useEffect(() => { STINGS[media](); }, [egg.id, media]);
   const { icon, title } = splitName(egg.name);
   const props = { icon, title, source };
+  const points = egg.reward.points ?? 0;
+  const shuffles = egg.reward.shuffle ?? 0;
+  const stat = points ? { value: `+${points.toLocaleString()}`, label: 'points' }
+    : shuffles ? { value: `+${shuffles}`, label: shuffles === 1 ? 'shuffle' : 'shuffles' } : null;
 
+  // v7.107.3 (the owner's ask: the secret reveal still had the old neon look): it's an event card now. A pink frame
+  // (a secret), the tape, cartridge or disc in the art window with the prize on a plaque, the word and the clue on
+  // parchment, and Continue at the foot.
   return (
-    <div className="sheet-overlay absolute inset-0 z-50 flex items-center justify-center p-4 bg-crt-950/85 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true" aria-label={`Bonus: ${title}`}>
-      <div className="sheet-box bonus-insert w-full max-w-sm flex flex-col items-center gap-4 text-center">
-        <div className="osd-text text-neon-green text-2xl">{MEDIA_LABEL[media]}</div>
-        {egg.firstFind && (
-          <div className="osd-text text-lg leading-none text-crt-900 bg-neon-yellow px-3 py-1 rounded-md shadow-glow-yellow">
-            ★ NEW FOR YOUR COLLECTION{egg.collection ? ` · ${egg.collection.found}/${egg.collection.total}` : ''} ★
-          </div>
-        )}
-        {media === 'vhs' && <VhsCover {...props} />}
-        {media === 'cartridge' && <Cartridge {...props} />}
-        {media === 'cd' && <Disc {...props} />}
-        {media === 'arcade' && <Marquee icon={icon} title={title} />}
+    <EventFrame theme="pink" kicker={media === 'arcade' ? 'Secret found' : `${MEDIA_LABEL[media]} · Secret found`} title={title} label={`Bonus: ${title}`} testId="bonus-reveal">
+      {egg.firstFind && (
+        <p className="tab-on rounded-full px-3 py-1 text-[13px] font-bold tracking-wider" data-testid="bonus-new">
+          ★ NEW FOR YOUR COLLECTION{egg.collection ? ` · ${egg.collection.found}/${egg.collection.total}` : ''}
+        </p>
+      )}
+      <div className={`ev-art ev-grow ev-scene-pink ${stat ? '' : 'pb-2'}`}>
+        <div className="bonus-art-item">
+          {media === 'vhs' && <VhsCover {...props} />}
+          {media === 'cartridge' && <Cartridge {...props} />}
+          {media === 'cd' && <Disc {...props} />}
+          {media === 'arcade' && <span className="ev-hero" aria-hidden="true">{icon}</span>}
+        </div>
+        {stat && <div className="ev-stat" data-testid="bonus-stat"><b>{stat.value}</b><span>{stat.label}</span></div>}
+      </div>
+      <div className="ev-body parchment-panel flex flex-col items-center gap-2.5">
         {egg.word && <PlayedWord word={egg.word} />}
         {egg.scorePattern && egg.triggerScore !== undefined && <ScoreExplanation score={egg.triggerScore} pattern={egg.scorePattern} />}
-        <p className="text-slate-200 text-base leading-snug px-2">{egg.reward.message}</p>
-        {egg.reward.effect && <PowerWordPanel effect={egg.reward.effect} />}
-        {egg.reward.points ? (
-          <div className="font-display text-4xl text-neon-yellow drop-shadow-glow-yellow">+{egg.reward.points}</div>
-        ) : null}
-        {egg.reward.shuffle ? (
-          <div className="font-display text-xl text-neon-cyan">+{egg.reward.shuffle} SHUFFLE</div>
-        ) : null}
-        <ArcadeButton color="pink" size="md" className="w-full" onClick={onClose} autoFocus>
-          ▶ Continue
-        </ArcadeButton>
+        <p className="pc-flavor text-[1.15rem] leading-snug">{egg.reward.message}</p>
       </div>
-    </div>
+      {egg.reward.effect && <PowerWordPanel effect={egg.reward.effect} />}
+      <ArcadeButton color="yellow" size="lg" className="w-full mt-auto" onClick={onClose} autoFocus>
+        {points ? <>▶ Collect +{points.toLocaleString()}</> : '▶ Continue'}
+      </ArcadeButton>
+    </EventFrame>
   );
 };
 
