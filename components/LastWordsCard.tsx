@@ -13,6 +13,8 @@ import { useArmDelay, END_CARD_ARM_MS } from './useArmDelay';
 // table. One parting word, untimed, scores x3. A wrong guess costs nothing; "No last words" skips.
 // It pays outside the run's words (no level, no offers, no time), then the run ends as usual.
 export interface LastWordsResult { word: string; points: number }
+/** v8.3.0: what the run-over card needs to tell the Final Jeopardy story (a word that fit, the clock). */
+export interface LastWordsInfo { fitWord?: string; timedOut?: boolean }
 
 /** A short bar that fills while taps are held off, so the wait reads as deliberate. */
 export const ArmBar: React.FC = () => (
@@ -37,7 +39,7 @@ const LastWordsCard: React.FC<{
   /** v7.93.0: when the bet's clock runs out (epoch ms), saved with the card so a quit can't restart it. */
   deadline?: number;
   onDeadline?: (at: number) => void;
-  onDone: (r: LastWordsResult | null) => void;
+  onDone: (r: LastWordsResult | null, info?: LastWordsInfo) => void;
 }> = ({ reason, tiles, gameState, piggyLost = 0, category, bet, onBet, savedCategory, onCategory, deadline, onDeadline, onDone }) => {
   const [picked, setPicked] = useState<number[]>([]);
   const [flash, setFlash] = useState<string | null>(null);
@@ -95,6 +97,14 @@ const LastWordsCard: React.FC<{
     lastTick.current = secsLeft;
     if (secsLeft === 0 && !busy) { soundService.playInvalidWord(); setTimedOut(true); setSkipped(true); }
   }, [secsLeft, busy]);
+  // v8.3.0: a lost bet with no last word (skipped or the clock) also goes straight to the run-over card, once the
+  // tiles have been checked for a word that would have fit.
+  const sentSkip = React.useRef(false);
+  useEffect(() => {
+    if (!skipped || sentSkip.current || (cat && fitWord === undefined && words === null)) return;
+    sentSkip.current = true;
+    onDone(null, { timedOut, fitWord: fitWord ?? undefined });
+  }, [skipped, words]); // eslint-disable-line react-hooks/exhaustive-deps
   const fitReveal = cat && (
     <div className="w-full rounded-lg bg-crt-950/80 ring-1 ring-neon-cyan/50 px-3 py-2" data-testid="fj-fit">
       {fitWord === undefined ? <p className="text-sm text-slate-300">Checking your tiles…</p>
@@ -116,6 +126,8 @@ const LastWordsCard: React.FC<{
     const points = Math.max(0, Math.round(base * LAST_WORDS.multiplier));
     soundService.playMilestone();
     setResult({ word, points });
+    // v8.3.0: the result goes straight to the run-over card (one card, not two).
+    onDone({ word, points }, { fitWord: fitWord ?? undefined });
   };
   const canSpell = (w: string) => assignTilesToWord(w, tiles.map(t => t.letter));
 

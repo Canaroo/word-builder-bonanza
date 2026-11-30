@@ -51,6 +51,7 @@ import ModalTapGuard, { GUARDLESS_MODALS } from '../../components/ModalTapGuard'
 import { POWER_PLAY_VALUES, POWER_WORD_EFFECTS } from '../../config/gameplay';
 import { canLightPowerWord } from '../powerWordHint';
 import BossBurst from '../../components/BossBurst';
+import RunOverCard from '../../components/RunOverCard';
 
 export type ModalContent = {
   type: 'milestone' | 'blue-steel' | 'charm-selection' | 'powerplay-selection' | 'word-log' | 'info' | 'powerplay-activation' | 'word-bonus' | 'charm-activation' | 'buff-info' | 'easter-egg' | 'super-hand' | 'save-confirmation' | 'game-over-summary' | 'milestone-info' | 'event-log' | 'slot-machine' | 'level-up' | 'outcome' | 'gamble' | 'minigame' | 'continue-offer' | 'last-words' | 'fork' | 'scratch' | 'bones' | 'skill-intro' | 'gem-intro' | 'croc' | 'greatest-hit' | 'quack' | 'triforce' | 'gear' | 'heads-up' | 'video-store' | 'static-tile' | 'genre-up' | 'boss-intro';
@@ -313,7 +314,7 @@ export interface GameScreenViewProps {
   /** Credits the player holds. */
   lexCoins?: number;
   /** Last Words: the parting word's result (null: skipped). */
-  handleLastWords?: (r: { word: string; points: number } | null) => void;
+  handleLastWords?: (r: { word: string; points: number } | null, info?: { fitWord?: string; timedOut?: boolean }) => void;
   /** Skill Shot: the lit tile's id ('' when none). */
   skillShotTileId?: string;
   /** Hold Slot: unlocked, waiting for a tile to park, and the tap handler. */
@@ -604,9 +605,13 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     </EventCard>
                 );
 
+            case 'game-over-summary':
+                // v8.3.0: one card closes the run (why, Last Words, Final Jeopardy, the quote).
+                if (data?.ending) return <RunOverCard ending={data.ending} onClose={handleCloseModal} />;
+                return renderPlainCard(title, content, data);
+
             case 'info':
             case 'word-bonus':
-            case 'game-over-summary':
                 return renderPlainCard(title, content, data);
 
             case 'easter-egg':
@@ -749,7 +754,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     onCategory={id => dispatch({ type: 'SET_GAMBLE_STATE', payload: { key: 'fjCategory', value: id } })}
                     deadline={typeof (data?.saved as Record<string, unknown> | undefined)?.fjDeadline === 'number' ? (data!.saved as Record<string, number>).fjDeadline : undefined}
                     onDeadline={at => dispatch({ type: 'SET_GAMBLE_STATE', payload: { key: 'fjDeadline', value: at } })}
-                    onDone={r => handleLastWords?.(r)} />;
+                    onDone={(r, info) => handleLastWords?.(r, info)} />;
 
             // v7.109.2: its own case. v7.108.5 slotted it between 'heads-up' and 'genre-up', so every heads-up card (power
             // word, genre level, Collector's Tile) fell through into the boss card and crashed on data.reward.points.

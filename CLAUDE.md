@@ -1332,6 +1332,20 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   pauses the clock, a burst older than 1.5 s doesn't replay on resume, and reduced motion fades it with no shake. The
   stage message and log lines are unchanged. No Batman art: generic comic sound effects only. Browser-checked at 390x844
   and 360x640: POW! 1/6, WHAM! 3/6, MISS! "Broke NO S" (Cobra Commander), K.O.!. Tests in `bossBurst.test.tsx`.
+- **One card ends the run (v8.3.0, the owner's ask: the Last Words result and the Time's Up card read like the same
+  screen twice, and the first didn't match the game's look).** `components/RunOverCard.tsx` (`run-over`) is a red event
+  card: kicker "Ouch · Time's up" / "Ouch · Struck out", the title, ⏰ or ☠️, the Last Words total on the plaque
+  (`run-over-total`, "+1,061"), parchment rows (🎤 "Last Words: ZEE at x3, +171. Mic dropped."; 💡 the Final Jeopardy
+  result with its category and bet change; 🔎 "A word that fit: EXACT" after a miss; one ⏱ row when the clock ran out with
+  no word; 🔍 the final strike word), the "WORD +171 · BET +890 = +1,061" sum (`run-over-sum`), the parting quote
+  (`RUN_OVER_QUOTES`, `pc-flavor`) and one button, "Take +1,061 ▶" / "Accept −620 ▶" / "See your score ▶"
+  (`run-over-continue`), which goes to Game Over. `LastWordsCard` no longer has its own result or "End the run" screens:
+  a submitted word, a skip after a bet or the bet's clock calls `onDone(result, { fitWord, timedOut })` at once;
+  `handleLastWords` pays as before and passes `lastWords` (word, points, bet, won, betChange, category, fitWord, timedOut,
+  total) in `GAME_OVER_INITIATED`, whose `game-over-summary` card carries `data.ending` (`RunEnding`); without it (older
+  saves) the plain card still renders. Browser-checked at 390x844 and 360x640: TACO with no bet → one card, +24, then
+  Game Over; a 620 bet left to time out → "The Final Jeopardy clock ran out on B, C, M OR P...", EXACT, Accept −620; the
+  button fits on screen (609 of 640 px). Tests in `components/__tests__/runOverCard.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

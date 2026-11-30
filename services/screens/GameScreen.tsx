@@ -1,4 +1,5 @@
 // Game logic and state. Layout lives in GameScreenView.tsx.
+import type { RunEnding } from '../../components/RunOverCard';
 import React, { useReducer, useEffect, useCallback, useMemo, useState, useRef } from 'react';
 import { GameState, Tile, WordData, Milestone, Charm, PowerPlay, ScoreCalculationResult, ScoreBonusInfo, LogEntry, WordLogEntry, EventLogEntry, GameOverLogEntry, TimeLedger, MiniGameId } from '../../types';
 import { RACK_SIZE, HAND_SIZE, BALANCE_REPLACE_COUNT, VOWELS, INITIAL_SHUFFLES, MAX_STRIKES_INITIAL, SUPER_HAND_BONUS, TILE_DISTRIBUTION, INITIAL_CHALLENGES, COMBO_TILES } from '../../constants';
@@ -274,7 +275,7 @@ type GameAction =
     | { type: 'SET_CHALLENGE_WORD_DATA', payload: WordData | null }
     | { type: 'SHOW_SAVE_MODAL' }
     | { type: 'RESTART_ROUND_GROUNDHOG' }
-    | { type: 'GAME_OVER_INITIATED', payload: { reason: 'strikes' | 'time'; word?: string } }
+    | { type: 'GAME_OVER_INITIATED', payload: { reason: 'strikes' | 'time'; word?: string; lastWords?: RunEnding['lastWords'] } }
     | { type: 'OFFER_CONTINUE', payload: { reason: 'strikes' | 'time' } }
     | { type: 'END_RUN', payload: { reason: 'strikes' | 'time' } }
     | { type: 'HOLD_STASH', payload: { tile: Tile; fromIndex: number } }
@@ -3457,7 +3458,7 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
         }
 
         case 'GAME_OVER_INITIATED': {
-            const { reason, word } = action.payload;
+            const { reason, word, lastWords } = action.payload;
             let title = "GAME OVER";
             let content: React.ReactNode;
             const finalGameState = { ...state.gameState, endReason: reason, playMs: state.playMs ?? 0 };
@@ -3521,6 +3522,8 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                     type: 'game-over-summary',
                     title,
                     content: content,
+                    // v8.3.0: RunOverCard renders from this (the content above stays for anything that reads it).
+                    data: { ending: { reason, ...(word ? { strikeWord: word } : {}), ...(lastWords ? { lastWords } : {}) } satisfies RunEnding },
                 }
             };
         }
@@ -4091,7 +4094,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
   const lastWordsRef = useRef(lastWordsModal);
   lastWordsRef.current = lastWordsModal;
   const lastWordsAnswered = useRef<ModalContent>(null);
-  const handleLastWords = useCallback((r: { word: string; points: number } | null) => {
+  const handleLastWords = useCallback((r: { word: string; points: number } | null, info?: { fitWord?: string; timedOut?: boolean }) => {
     const card = lastWordsRef.current;
     if (!card || lastWordsAnswered.current === card) return;
     lastWordsAnswered.current = card;
@@ -4109,16 +4112,21 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
     // v7.92.0: the category actually played is the one the card checked against the hand (fjCategory).
     const savedCat = (card.data?.saved as Record<string, unknown> | undefined)?.fjCategory;
     const category = FINAL_CATEGORIES[String(typeof savedCat === 'string' ? savedCat : card.data?.category ?? '')];
+    let fjSummary: { bet: number; won: boolean; betChange: number; category: string } | undefined;
     if (bet > 0 && category) {
       const won = !!r && category.test(r.word);
       const change = finalJeopardyTotal(gameState.score, r?.points ?? 0, bet, won).betChange;
+      fjSummary = { bet, won, betChange: change, category: category.label };
       score += change;
       log.push({ type: 'event', id: `final-jeopardy-${Date.now()}`, name: 'Final Jeopardy', icon: '💡',
           description: won ? `Bet ${bet.toLocaleString()} on ${category.label}: ${r!.word} fits. +${bet.toLocaleString()}.` : `Bet ${bet.toLocaleString()} on ${category.label}: ${r ? `${r.word} doesn't fit` : 'no last word'}. -${bet.toLocaleString()}.`,
           scoreChange: change, cumulativeScore: score } as EventLogEntry);
     }
     if (score !== gameState.score || log.length !== gameState.log.length) dispatch({ type: 'UPDATE_GAME_STATE', payload: { score, log } });
-    dispatch({ type: 'GAME_OVER_INITIATED', payload: { reason } });
+    // v8.3.0: the run-over card tells the whole Last Words / Final Jeopardy story in one place.
+    const lastWords = { word: r?.word, points: r?.points ?? 0, total: score - gameState.score, ...(fjSummary ?? {}),
+        ...(fjSummary && !fjSummary.won && info?.fitWord ? { fitWord: info.fitWord } : {}), ...(info?.timedOut ? { timedOut: true } : {}) };
+    dispatch({ type: 'GAME_OVER_INITIATED', payload: { reason, lastWords } });
   }, [gameState]);
 
   const handleCloseModal = useCallback(() => {
