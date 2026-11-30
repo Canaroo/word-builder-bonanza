@@ -181,6 +181,23 @@ export const charmMultiplierPoints = (bonuses: { name: string; description: stri
     return multiplier > 1 && charmNames.length ? Math.round(charmPointsIn(bonuses, charmNames) * (multiplier - 1)) : 0;
 };
 
+/**
+ * What a charm's pop-up card should say it paid (v8.0.3, the owner's ask: Ditto's and Golden Ticket's cards said
+ * +350 / +250 even when an upgrade, a long word or a multiplier made the word pay more). Mirrors the three boosts
+ * completeSubmission adds after the charm's own line: the upgrade (CHARM_UPGRADE.percent), the long-word boost
+ * and an item multiplier. Each is rounded on its own, so the total can be 1 off the word's combined lines.
+ */
+export const charmCardPay = (base: number, o: { upgraded: boolean; lengthBoost: boolean; length: number; multiplier: number; locked?: boolean }) => {
+    const lines: { icon: string; label: string; points: number }[] = [];
+    if (!o.locked) {
+        if (o.upgraded) lines.push({ icon: '⭐', label: 'Upgraded', points: Math.round(base * CHARM_UPGRADE.percent / 100) });
+        const pct = o.lengthBoost ? charmLengthBoostFor(o.length) : 0;
+        if (pct > 0) lines.push({ icon: '📏', label: `${o.length}-letter word`, points: Math.round(base * pct / 100) });
+        if (o.lengthBoost && o.multiplier > 1) lines.push({ icon: '✖️', label: `x${o.multiplier} multiplier`, points: Math.round(base * (o.multiplier - 1)) });
+    }
+    return { total: base + lines.reduce((s, l) => s + l.points, 0), lines };
+};
+
 /** How much PowerPlay point prizes are multiplied by at this level (1 at level 1, up to PRIZE_GROWTH.max). */
 export const prizeScaleFor = (level: number): number =>
     Math.min(PRIZE_GROWTH.max, Math.round((1 + PRIZE_GROWTH.perLevel * (Math.max(1, level) - 1)) * 100) / 100);

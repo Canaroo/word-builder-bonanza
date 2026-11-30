@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import type { Charm, GameState, PowerPlay } from '../types';
-import { CHARM_BONUS, CHARM_SLOTS, GENRE_VALUES, COLLECTOR, CHARM_SET_BONUS } from '../config/gameplay';
+import { CHARM_BONUS, CHARM_SLOTS, GENRE_VALUES, COLLECTOR, CHARM_SET_BONUS, CHARM_UPGRADE } from '../config/gameplay';
 import { GENRES, starsOf, perStar, playsPerStar, collectorInfo, COLLECTOR_RULE, COLLECTOR_TILES, genreEarned } from '../data/videoStore';
 import TileComponent from './Tile';
 import { CHARMS_LIST, CHARM_TIME_SECONDS, UPGRADABLE_CHARM_IDS } from '../data/charms';
 import { CHARM_SETS, setPayFor } from '../data/charmSets';
-import { clockSpeedFor, hammerClockFor, prizeScaleFor, wordTimeScaleFor, insertCoinStatus } from '../services/rules';
+import { clockSpeedFor, hammerClockFor, prizeScaleFor, wordTimeScaleFor, insertCoinStatus, charmUpgradePreview } from '../services/rules';
 import { hitsBoard } from '../services/greatestHits';
 import { GREATEST_HITS } from '../config/gameplay';
 import ArcadeButton from './ArcadeButton';
@@ -22,6 +22,12 @@ const plainQuotes = (s: string) => s.replace(/[‘’]/g, "'");
  * "Golden Ticket!" or "Sands of Time! +5s next round"; matching the exact name missed them, so the
  * Gear menu showed nothing earned for charms that were paying. Scoring matches the same way.
  */
+/** v8.0.3: an upgraded charm says what it pays now ("⭐ Upgraded: +350 → +525 each time it pays"). */
+const upgradeNote = (description: string): string => {
+  const nums = charmUpgradePreview(description);
+  return nums ? `\n\n⭐ Upgraded: ${nums.map(n => `+${n.from.toLocaleString()} → +${n.to.toLocaleString()}`).join(', ')} each time it pays, before long-word and multiplier boosts.` : `\n\n⭐ Upgraded: its points pay ${CHARM_UPGRADE.percent}% more.`;
+};
+
 export const lineIsFrom = (lineName: string, name: string): boolean => {
   const want = plainQuotes(name);
   return [lineName, lineName.replace(/^\S+\s/, '')].some(n => {
@@ -194,7 +200,7 @@ const GearMenu: React.FC<{
                 label={<>{c.name}{up ? ' ⭐' : ''}{c.breaks ? ' 💔' : ''}{prog ? <span className="osd-text text-base text-neon-yellow"> {prog}</span> : null}</>}
                 right={earned}
                 onClick={() => choose(c.id, { icon: c.icon, name: c.name, tag: tags || undefined,
-                  text: `${c.description}${c.finePrint ? `\n\n${c.finePrint}` : ''}${c.id === 'strikeBank' ? `\n\nRight now: ${insertCoinStatus(gs).sentence}` : earnedText ? `\n\nThis run: ${earnedText}.` : paysDirectly(c) ? '\n\nNothing earned from it yet this run.' : "\n\nIt changes the rules instead of paying points or time, so there's no total to show."}`, flavor: c.flavorText })} />
+                  text: `${c.description}${up ? upgradeNote(c.description) : ''}${c.finePrint ? `\n\n${c.finePrint}` : ''}${c.id === 'strikeBank' ? `\n\nRight now: ${insertCoinStatus(gs).sentence}` : earnedText ? `\n\nThis run: ${earnedText}.` : paysDirectly(c) ? '\n\nNothing earned from it yet this run.' : "\n\nIt changes the rules instead of paying points or time, so there's no total to show."}`, flavor: c.flavorText })} />
             );
           })}
         </Box>
