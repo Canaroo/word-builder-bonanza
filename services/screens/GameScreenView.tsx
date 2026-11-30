@@ -750,10 +750,12 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     onDeadline={at => dispatch({ type: 'SET_GAMBLE_STATE', payload: { key: 'fjDeadline', value: at } })}
                     onDone={r => handleLastWords?.(r)} />;
 
-            case 'heads-up':
+            // v7.109.2: its own case. v7.108.5 slotted it between 'heads-up' and 'genre-up', so every heads-up card (power
+            // word, genre level, Collector's Tile) fell through into the boss card and crashed on data.reward.points.
             case 'boss-intro':
                 return <BossIntroCard data={data} onClose={handleCloseModal} />;
 
+            case 'heads-up':
             case 'genre-up':
                 // v7.91.0: a "look here" card for the power word hint; OK flashes the notice. v7.96.5: the board behind is
                 // fully dark, so the tiles can't be read while it says a power word is hiding in them. v7.105.0: an event card.
