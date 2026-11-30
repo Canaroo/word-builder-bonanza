@@ -1085,6 +1085,12 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   repeated the title and stayed light cyan on parchment). Parchment now also maps Tailwind's own colours (`text-red-*`,
   `text-cyan-*`, `text-green-*`, `text-amber-*`...) to dark inks, not only the `neon` ones. Gotta Catch 'Em All says "+10
   sec on your next hand" (was "+10s next round", against the writing rule). Tests in `eventLook.test.ts`.
+- **Put a tape back (v7.107.2, the owner's ask: a picked tape felt locked in, with only a small walk-out link).**
+  Picking a tape costs nothing until Check out. While one is picked, the bottom bar shows **↩ Put back**
+  (`store-put-back`, outline) beside **▶ Check out −N sec** (`store-rent`), and tapping the same tape again also puts
+  it back (`aria-pressed` toggles). The hint reads "Just looking. Check out to keep it, or put it back. Nothing's spent
+  yet." The empty detail says "Take one tape, a few, or none." Walk out stays a link under them while a tape is picked.
+  Browser-checked at 390x844 and 360x640: the clock stays 49 → 49, and Walk out comes back as the main button.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
