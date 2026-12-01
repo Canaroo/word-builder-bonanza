@@ -622,6 +622,13 @@ export const POWER_WORD_EFFECTS = {
   healFallbackPoints: 100, // HEAL with no strike to remove
   rewindLevelOneSeconds: 3, // REWIND at level 1, where the clock can't go slower
   spiceMultiplier: 3,      // SPICE: the next word's multiplier
+  // v8.9.0: five more power words. Each pays `fallbackPoints` when it has nothing to give
+  // (ANVIL with no charm to upgrade, DECK at the shuffle cap, GOLDEN when a Golden Round is already
+  // starting, SHINY with a bigger gem already waiting).
+  deckShuffles: 2,         // DECK: free shuffles
+  deckMaxShuffles: 5,      // DECK never takes you past this many shuffles (like L Train Shuffle's cap)
+  shinyGem: 3,             // SHINY: the gem tile's word multiplier
+  fallbackPoints: 150,
 } as const;
 
 /** Most charms a player can have at once; a new one beyond this replaces one. */

@@ -19,6 +19,8 @@ export interface Tile {
   /** 💿 A Collector's Tile (v7.96.0): which kind, and the owned tile it belongs to (GameState.collectorTiles). */
   collector?: 'chrome' | 'holo' | 'static' | 'rewind';
   collectorId?: string;
+  /** 🤡 JOKER's wild tile (v8.9.0): a "?" that becomes any letter you pick (worth 0), gone after this hand. */
+  wild?: boolean;
 }
 
 export interface GameConfig {
@@ -137,7 +139,9 @@ export type MiniGameId = 'pong' | 'mole' | 'claw' | 'darts' | 'goal' | 'dice' | 
   | 'password' | 'bonusStage';
 
 /** What a power word does when spelled. */
-export type PowerWordEffect = 'slot' | 'freeze' | 'heal' | 'slow' | 'twin' | 'shield' | 'rewind' | 'sword' | 'spice' | 'cake';
+export type PowerWordEffect = 'slot' | 'freeze' | 'heal' | 'slow' | 'twin' | 'shield' | 'rewind' | 'sword' | 'spice' | 'cake'
+  // v8.9.0: five more (ANVIL, DECK, GOLDEN, SHINY, JOKER)
+  | 'anvil' | 'deck' | 'golden' | 'shiny' | 'joker';
 
 export interface WordBonus {
     id: string;
@@ -401,6 +405,11 @@ export interface GameState {
   skillShot?: { level: number; tileId: string; streak: number } | null;
   /** Gem Tiles: the word multiplier of a gem waiting to land in the next hand (0: none). */
   pendingGem?: number;
+  /** 🤡 JOKER (v8.9.0): a wild tile lands in the next normal hand (this hand only). */
+  pendingWild?: boolean;
+  /** 🌟 GOLDEN (v8.9.0): the Golden Round streak to restore after the round the power word started
+   * (so it doesn't cost the streak or raise the next target). */
+  goldenPowerWord?: number | null;
   /** Power word hint: the level it was given on and the power word (secret bonus id); one hint a level. */
   /** v7.97.0: `lit` once the player paid to light its tiles (kept with the run, so a resume stays lit). */
   powerHint?: { level: number; id: string; lit?: boolean } | null;

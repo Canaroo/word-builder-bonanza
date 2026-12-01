@@ -159,7 +159,8 @@ const StatsPage: React.FC = () => {
                   ? POWER_WORD_EFFECTS.slot.map(o => `${o.reels}${pct(x.payouts[o.seconds] ?? 0, x.fired)}`).join(' ')
                   : p.effect === 'heal' ? `${pct(x.strikes, x.fired)} healed a strike`
                   : p.effect === 'shield' ? `${pct(x.strikes, x.fired)} already shielded`
-                  : ['slow', 'rewind', 'sword', 'spice', 'cake'].includes(p.effect) ? '—'
+                  : ['slow', 'rewind', 'sword', 'spice', 'cake', 'joker'].includes(p.effect) ? '—'
+                  : ['anvil', 'deck', 'golden', 'shiny'].includes(p.effect) ? `${pct(x.strikes, x.fired)} paid in full`
                   : `avg ${Math.round((x.seconds / x.fired) * 10) / 10}s`;
                 return [`${p.icon} ${p.word}`, x.fired, x.repeats, detail];
               })

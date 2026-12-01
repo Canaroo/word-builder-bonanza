@@ -688,9 +688,9 @@ describe('v7.22 power words', () => {
         expect(spiced.bonuses.some(b => b.name.includes('Spice'))).toBe(true);
         expect(calculateScore('cat', tilesFor('CAT'), start().gameState).totalScore).toBe(3);
     });
-    test('there are 10 power words, none paying points', () => {
+    test('there are 15 power words, none paying points', () => {
         const power = SECRET_BONUSES.filter(b => b.effect);
-        expect(power.map(b => b.word).sort()).toEqual(['CAKE', 'HEAL', 'REWIND', 'RINGS', 'SLOT', 'SLOW', 'SNOW', 'SPICE', 'SWORD', 'TWIN']);
+        expect(power.map(b => b.word).sort()).toEqual(['ANVIL', 'CAKE', 'DECK', 'GOLDEN', 'HEAL', 'JOKER', 'REWIND', 'RINGS', 'SHINY', 'SLOT', 'SLOW', 'SNOW', 'SPICE', 'SWORD', 'TWIN']);
         for (const b of power) expect(b.points).toBeUndefined();
     });
 });

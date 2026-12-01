@@ -49,7 +49,7 @@ tap ▶ Continue (wait out the 3-2-1 countdown before tapping tiles).
 | Charm sets, Mystery Tape, Phoenix Down, power word hint (v7.41) | `data/charmSets.ts`, `CHARM_SET_BONUS` and `MYSTERY_TAPE` in `config/gameplay.ts`, `PHOENIX_DOWN` in `config/progression.ts`, `services/powerWordHint.ts` |
 | Borrowed mechanics (v7.42-7.44): Last Words, Head Start, Skill Shot, Gem Tiles, Hold Slot, Grudge Match, Bones; the scratch-off ticket (v7.66, where the Fork was) | `LAST_WORDS`, `HEAD_START`, `SKILL_SHOT`, `GEM_TILES`, `SCRATCH`, `HOLD_SLOT`, `GRUDGE`, `BONES` in `config/gameplay.ts`; `services/headStart.ts`, `services/grudges.ts`, `services/bones.ts`, `services/scratch.ts`; cards in `components/` (`LastWordsCard`, `ScratchCard`, `BonesCard`) |
 | Video Store, Genre Levels, Collector's Tiles (v7.96) | `data/videoStore.ts` (genres, tiles, shelf), `VIDEO_STORE`, `GENRE_VALUES`, `COLLECTOR` in `config/gameplay.ts`, `components/VideoStore.tsx`, `STORE_*` and `landCollectors` in `GameScreen.tsx`, `services/intros.ts` |
-| Secret bonuses (122 words, 10 scores) | `data/secretBonuses.ts`; preview all at `/?bonuses` |
+| Secret bonuses (127 words, 10 scores) | `data/secretBonuses.ts`; preview all at `/?bonuses` |
 | Hidden desktop pages | `/?stats` and `/?bonuses` (tabs: `&tab=words`, `scores`, `counts`, `charms`, `powerPlays`) render full-width outside the phone frame (`showToolPage` in `App.tsx`) |
 | Bosses (26) and Boss Bling | `data/bosses.ts` (villains, rules), `BOSS` in `config/gameplay.ts` (timing, rewards); Boss Bling in the profile (`recordBossBadge`) and the locker |
 | The locker: flair (80 on 4 sheets), Boss Bling, reveal (v7.110-7.112) | `data/flair.ts`, `services/flair.ts`, `services/lockerData.ts`, `components/LockerArt.tsx`, `Locker.tsx`, `LockerReveal.tsx`, `MyLocker.tsx`, `services/shareLocker.ts` |
@@ -1505,6 +1505,24 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   over? Pay 150 Credits to keep going with no strikes and 30 seconds on the clock." Now no charm is over 20 words and only 3
   PowerPlays are (Groundhog's Day, The Price Is Right, Life Finds a Way: 21-22). Six older tests that checked exact phrases
   now check the new wording or the fine print.
+- **Five more power words (v8.9.0, the owner's picks; 15 now).** Rarer to spell than the first ten, since each
+  can fire once every level (fresh 8-tile hands, 200,000 simulated: SLOT 1%, REWIND 0.07%; the new ones 0.04-0.21%).
+  Each pays `POWER_WORD_EFFECTS.fallbackPoints` (150) when it has nothing to give. **⚒️ ANVIL** (Minecraft, 0.21%): an
+  `anvil` card (CharmOffer's `anvil` mode: only the upgrade step, any slot count, no way back) upgrades one charm for
+  free through `UPGRADE_CHARM` (`handleAnvilUpgrade`, no charm_offer stat or cooldowns); nothing upgradable → +150.
+  **🃏 DECK** (Yu-Gi-Oh!, 0.14%): +2 shuffles (`deckShuffles`), never past 5 (`deckMaxShuffles`); at 5 → +150.
+  **🌟 GOLDEN** (GoldenEye 007, 0.05%): the next hand is a Golden Round (the streak is set to one short of the target
+  so this word's trigger starts it); the streak this word made is kept in `goldenPowerWord` and put back after the
+  round, played or missed, and the target isn't raised (`afterGoldenRound` in `GameScreen.tsx`). A word already
+  starting a Golden Round → +150. GOLDEN was a Password Gate password; it's BUCKET now. **💎 SHINY** (Firefly,
+  0.05%): `pendingGem` = x3 (`shinyGem`), so the next hand gets a x3 gem like a 6-letter word's; a bigger gem already
+  waiting → +150. **🤡 JOKER** (Batman, 0.04%): `pendingWild` lands a wild "?" tile (`Tile.wild`, purple-and-green
+  `collector-wild` frame and a 🃏) on a plain tile of the next normal hand in `START_NEXT_ROUND` (its letter goes back in
+  the bag); tapping it opens the Static Tile picker titled WILD TILE (`SET_STATIC_LETTER` takes either), it's worth 0,
+  a shuffle keeps it, HOLD refuses it, and the refill after the next word drops it (this hand only, the owner's pick).
+  All five are hinted like the others. Stats: `power_word` `strike` is true when the buff was given (not the
+  fallback); **paste the new `power` regex from `docs/LEADERBOARD.md`** or these events are dropped. Tests in
+  `newPowerWords.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
@@ -1862,7 +1880,7 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   (clock frozen 10s), HEAL (remove a strike, else +100), SLOW (half-speed clock for 3 words), TWIN
   (clone your best word's time + a Word Combo step), RINGS (a strike shield), REWIND (clock one speed
   step slower for the level), SWORD (fills the PowerPlay meter), SPICE (next word x3), CAKE (charm
-  offer). They fire on submit and can fire again once per level; other secrets are once per run.
+  offer); v8.9.0 added ANVIL, DECK, GOLDEN, SHINY, JOKER (see above). They fire on submit and can fire again once per level; other secrets are once per run.
   New ones should be harder to spell than the existing ones (they can be abused). Values in
   `POWER_WORD_EFFECTS`; player-facing text in `powerWordInfo()` (`services/rules.ts`).
   **v7.66.2-3 (the owner: "talk like a human", then "but don't lose the flavor"):** every `does`
