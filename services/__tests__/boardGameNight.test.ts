@@ -20,8 +20,8 @@ describe('Board Game Night', () => {
     expect(PRIZE_POWER_PLAY_IDS.has('boardGameNight')).toBe(true);
     expect(pp.activate(createInitialGameState()).activePowerPlays?.boardGameNight).toEqual({ words: B.words });
     // The text reads its numbers from config.
-    expect(pp.description).toContain(`next ${B.words} words`);
-    expect(pp.description).toContain(`+${B.goldPerPoint} for each point`);
+    expect(pp.description).toContain(`for ${B.words} words`);
+    expect(pp.description).toContain(`+${B.goldPerPoint} a point`);
     expect(pp.description).toContain(`x${B.starMultiplier}`);
   });
 

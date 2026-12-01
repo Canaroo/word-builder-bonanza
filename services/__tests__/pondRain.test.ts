@@ -16,7 +16,7 @@ describe('the two v8.6.0 PowerPlay games', () => {
       expect(PRIZE_POWER_PLAY_IDS.has(id)).toBe(true);
     }
     expect(POWER_PLAYS_LIST.find(p => p.id === 'fishAreFriends')!.description).toContain(`${V.fishSeconds} seconds`);
-    expect(POWER_PLAYS_LIST.find(p => p.id === 'cloudyLetters')!.description).toContain(`pays ${V.rainPerPoint} for every letter point`);
+    expect(POWER_PLAYS_LIST.find(p => p.id === 'cloudyLetters')!.description).toContain(`pays ${V.rainPerPoint} a letter point`);
     expect(V.fishSeconds).toBeLessThanOrEqual(30); // the owner's cap
     expect(V.rainSeconds).toBeLessThanOrEqual(30);
   });
