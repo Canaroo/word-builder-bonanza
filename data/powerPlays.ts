@@ -1532,6 +1532,42 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
     durationTag: 'ONE_TIME',
     activate: () => ({}), // Handled in GameScreen (a gamble card: LetterRain in GambleCard.tsx)
   },
+  {
+    id: 'yoMtvRaps',
+    name: 'Yo! MTV Raps',
+    description: `For your next ${POWER_PLAY_VALUES.rapWords} words, a word that rhymes with the one before it pays +${POWER_PLAY_VALUES.rapPoints}. Rhyming means ending in the same last ${POWER_PLAY_VALUES.rapEnding} letters, like CAT and HAT.`,
+    finePrint: `Playing the same word again doesn't count. Plan your endings: words ending in ER, ED or ES are the easiest to match.`,
+    flavorText: 'Fab 5 Freddy hands you the mic. (Yo! MTV Raps)',
+    icon: '📺',
+    subtheme: 'score',
+    effectType: 'next_word',
+    durationTag: 'LIMITED',
+    activate: arm('yoMtvRaps', { words: POWER_PLAY_VALUES.rapWords }),
+  },
+  {
+    id: 'countdownLetters',
+    name: 'Countdown',
+    description: `Build your next hand yourself: call "vowel" or "consonant" ${POWER_PLAY_VALUES.countdownCalls} times. Your next word then pays +${POWER_PLAY_VALUES.countdownPerLetter} for every letter.`,
+    finePrint: `Your current tiles go back, gems included. You need at least ${POWER_PLAY_VALUES.countdownMinVowels} vowels and ${POWER_PLAY_VALUES.countdownMinConsonants} consonants. Your run's clock waits while you call.`,
+    flavorText: 'One from the top, please, Carol. (Countdown)',
+    icon: '🔡',
+    subtheme: 'rack',
+    effectType: 'immediate',
+    durationTag: 'ONE_TIME',
+    activate: () => ({}), // Handled in GameScreen (a gamble card: CountdownCard in GambleCard.tsx)
+  },
+  {
+    id: 'pawnStars',
+    name: 'Pawn Stars',
+    description: `Sell up to ${POWER_PLAY_VALUES.pawnMax} tiles from your hand for ${POWER_PLAY_VALUES.pawnPerPoint} points per letter point (a Q sells for +${POWER_PLAY_VALUES.pawnPerPoint * 10}). They're gone until your next hand.`,
+    finePrint: `Great for a Q or Z you can't use. Your run's clock waits while you haggle.`,
+    flavorText: 'Best I can do is 25 a point. (Pawn Stars)',
+    icon: '🤝',
+    subtheme: 'rack',
+    effectType: 'immediate',
+    durationTag: 'ONE_TIME',
+    activate: () => ({}), // Handled in GameScreen (a gamble card: PawnShop in GambleCard.tsx)
+  },
 ];
 
 /** PowerPlays that pay a flat point prize, which grows with the run level (PRIZE_GROWTH, prizeFor).
@@ -1547,4 +1583,5 @@ export const PRIZE_POWER_PLAY_IDS: ReadonlySet<string> = new Set([
   'fifthGrader', // v7.65.0
   'boardGameNight', // v8.5.0: the gold square's points
   'fishAreFriends', 'cloudyLetters', // v8.6.0
+  'yoMtvRaps', 'countdownLetters', 'pawnStars', // v8.7.0
 ]);

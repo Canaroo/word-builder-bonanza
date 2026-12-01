@@ -50,7 +50,7 @@ const PiggyBar: React.FC<{ bank: number; full: boolean; ms: number; onHold?: () 
 
 import type { GameState } from '../types';
 import { POWER_PLAY_VALUES as V, FRAGILE } from '../config/gameplay';
-import { tamagotchiPot, blackjackPayout, jengaPot, prizeFor, levelFor, CENTER_SQUARES, centerSquareLines } from '../services/rules';
+import { tamagotchiPot, blackjackPayout, jengaPot, prizeFor, levelFor, CENTER_SQUARES, centerSquareLines, lastValidWord, rhymeEnding } from '../services/rules';
 import { hitInProgress } from '../services/greatestHits';
 
 // Small chips above the hand for PowerPlays that play out over several words (v7.28): the
@@ -103,6 +103,12 @@ const PowerPlayTrackers: React.FC<{ gameState: GameState; upcomingTiles?: string
       </span>);
   }
   if (a.schruteBucks && typeof a.schruteBucks === 'object') chips.push(<Chip key="beets" icon="💵" label={`Schrute Bucks: ${a.schruteBucks.pot} banked, ${a.schruteBucks.words} words left`}>BUCKS {a.schruteBucks.pot} · {a.schruteBucks.words} left · B/E/T +{V.schruteBucksPerLetter}</Chip>);
+  // v8.7.0: Yo! MTV Raps says which ending rhymes; Countdown says what the next word pays.
+  if (a.yoMtvRaps) {
+    const prev = lastValidWord(gameState.log ?? []), end = rhymeEnding(prev);
+    chips.push(<Chip key="rap" icon="📺" label={end ? `Yo! MTV Raps: end your word in ${end} to rhyme with ${prev}. ${a.yoMtvRaps.words} words left.` : `Yo! MTV Raps: ${a.yoMtvRaps.words} words left.`}>{end ? <>RHYME WITH {prev}: END IN -{end}</> : 'RHYME TIME'} · +{prizeFor(V.rapPoints, levelFor((gameState.log ?? []).filter(e => e.type === 'word' && e.status === 'valid').length))} · {a.yoMtvRaps.words} left</Chip>);
+  }
+  if (a.countdownLetters) chips.push(<Chip key="countdown" icon="🔡" label="Countdown: your next word pays for every letter">NEXT WORD +{prizeFor(V.countdownPerLetter, levelFor((gameState.log ?? []).filter(e => e.type === 'word' && e.status === 'valid').length))} A LETTER</Chip>);
   if (a.tamagotchi) chips.push(<Chip key="tama" icon="🥚" label={`Tamagotchi: fed ${a.tamagotchi.feeds} of ${V.tamagotchiWords}`}>{a.tamagotchi.feeds}/{V.tamagotchiWords} · pot {tamagotchiPot(a.tamagotchi.feeds)}</Chip>);
   if (a.timeCapsule && a.timeCapsule !== true) chips.push(<Chip key="capsule" icon="📦" label={`Time Capsule: ${a.timeCapsule.points} points in ${a.timeCapsule.words} words`}>+{a.timeCapsule.points} in {a.timeCapsule.words}</Chip>);
   if (a.smellYaLater) {

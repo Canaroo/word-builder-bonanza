@@ -6,6 +6,8 @@ import ArcadeButton, { NamedLabel } from './ArcadeButton';
 import { POWER_PLAY_VALUES as V, TIME_BONUS } from '../config/gameplay';
 import { dealDoors, minesweeperPot, bankerOffer, dealGame, cardSharksPot, drawCard, cardFace, hotTubSeconds, WHAMMY_BOARD, whammySpin, whammySquareFor, PLINKO_SLOTS, PLINKO_ROWS, plinkoSlotFor, plinkoPath, plinkoPayout, blackjackHands, blackjackTotal, blackjackResult, blackjackPrize, gumpRoll, type GumpPrize, surveyBoard, surveySlotFor, surveyPayout, CENTER_SQUARES, CENTER_SQUARE_LINES, centerSquareDeal, centerSquareFill, centerSquarePay, centerSquareDoneLines, fortuneRoll, fortunePoints, FORTUNE_ANSWERS, type FortuneKind } from '../services/rules';
 import { createTile, createTileBag, shuffleArray, dealNewHand } from '../services/gameUtils';
+import { TILE_DISTRIBUTION } from '../constants';
+import { countdownCanCall, pawnPrice } from '../services/rules';
 import { dictionaryService } from '../services/dictionaryService';
 import { WordPad, gateTiles } from './MiniGames';
 import { timesProblem, type TimesProblem } from '../services/miniGameRules';
@@ -33,6 +35,10 @@ export interface GambleResult {
   credits?: number;
   /** Gump Luck (v7.67.1): extra shuffles. */
   shuffles?: number;
+  /** 🔡 Countdown (v8.7.0): the called letters become the whole hand. */
+  hand?: string[];
+  /** 💰 Pawn Stars (v8.7.0): ids of the tiles sold out of the hand. */
+  sell?: string[];
 }
 
 // A gamble card's board is saved with the run (v7.28.9). Without it, quitting and resuming brought
@@ -2023,6 +2029,107 @@ const LetterRain: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onReso
   );
 };
 
+
+// ---------------------------------------------------------------------------------------------------------
+// 🔡 Countdown (v8.7.0, the owner's pick): call "vowel" or "consonant" 8 times to build your next hand, with a
+// minimum of each kind. Every call is saved, so a quit can't redraw. Your next valid word pays per letter.
+// ---------------------------------------------------------------------------------------------------------
+const PILE = (vowel: boolean): string[] => Object.entries(TILE_DISTRIBUTION).filter(([l]) => 'AEIOU'.includes(l) === vowel).flatMap(([l, d]) => Array<string>(d.count).fill(l));
+const CountdownCard: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Record<string, unknown> }> = ({ onResolve, extra }) => {
+  const [letters, setLetters] = useSaved<string[]>('called', []);
+  const level = Number(extra?.level ?? 1);
+  const per = prizeFor(V.countdownPerLetter, level);
+  const vowels = letters.filter(l => 'AEIOU'.includes(l)).length;
+  const done = letters.length >= V.countdownCalls;
+  const call = (kind: 'vowel' | 'consonant') => {
+    if (!countdownCanCall(letters, kind)) return;
+    const pile = PILE(kind === 'vowel');
+    setLetters([...letters, pile[Math.floor(Math.random() * pile.length)]]);
+    soundService.playTileClick(); buzz(12);
+  };
+  const needV = Math.max(0, V.countdownMinVowels - vowels), needC = Math.max(0, V.countdownMinConsonants - (letters.length - vowels));
+  return (
+    <>
+      <EventChips chips={[
+        { icon: '🅰️', value: `${V.countdownMinVowels}+`, label: 'vowels', tone: 'info' },
+        { icon: '🅱️', value: `${V.countdownMinConsonants}+`, label: 'consonants', tone: 'info' },
+        { icon: '💰', value: `+${per}`, label: 'a letter', tone: 'good' },
+      ]} />
+      <p className="text-slate-100 text-base leading-snug" data-testid="countdown-rules">Call a vowel or a consonant, one tile at a time. These {V.countdownCalls} tiles become your next hand, and your next word pays +{per} for every letter.</p>
+      <div className="grid grid-cols-8 gap-1 w-full" data-testid="countdown-board">
+        {Array.from({ length: V.countdownCalls }, (_, i) => {
+          const l = letters[i];
+          return l
+            ? <div key={i} className="tile-land aspect-square rounded-md grid place-items-center font-tile font-extrabold text-xl tile-3d bg-[#f6e7c1] text-crt-900 relative" aria-label={`Tile ${l}`}>{l}<span className="absolute bottom-0 right-0.5 font-osd text-[0.6rem]">{letterPoints(l)}</span></div>
+            : <div key={i} className="aspect-square rounded-md tile-socket" />;
+        })}
+      </div>
+      <p className="osd-text text-base text-[#e8c98a] leading-tight min-h-[1.25rem]" aria-live="polite">
+        {done ? `YOUR HAND: ${letters.join(' ')}` : `${letters.length} OF ${V.countdownCalls}${needV ? ` · ${needV} MORE ${needV === 1 ? 'VOWEL' : 'VOWELS'} NEEDED` : ''}${needC ? ` · ${needC} MORE ${needC === 1 ? 'CONSONANT' : 'CONSONANTS'} NEEDED` : ''}`}
+      </p>
+      {!done ? (
+        <div className="w-full grid grid-cols-2 gap-2">
+          <ArcadeButton color="yellow" size="lg" data-testid="countdown-vowel" disabled={!countdownCanCall(letters, 'vowel')} onClick={() => call('vowel')}>Vowel</ArcadeButton>
+          <ArcadeButton color="yellow" size="lg" data-testid="countdown-consonant" disabled={!countdownCanCall(letters, 'consonant')} onClick={() => call('consonant')}>Consonant</ArcadeButton>
+        </div>
+      ) : (
+        <ArcadeButton color="green" size="lg" className="w-full" data-testid="countdown-play" onClick={() => onResolve({ points: 0,
+          headline: 'YOUR HAND IS READY', detail: `You called ${letters.join(' ')}. Your next word pays +${per} for every letter.`, tone: 'neutral', shown: true,
+          hand: letters, arm: { value: { words: 1 }, description: `Your next word pays +${per} for every letter.` } })}>Play these tiles ▶</ArcadeButton>
+      )}
+    </>
+  );
+};
+
+// ---------------------------------------------------------------------------------------------------------
+// 💰 Pawn Stars (v8.7.0, the owner's pick): pick up to 3 tiles from your hand and sell them for points per letter
+// point. They leave the hand until the next one is dealt. "No deal" uses it up for nothing.
+// ---------------------------------------------------------------------------------------------------------
+const PawnShop: React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile | null)[]; extra?: Record<string, unknown> }> = ({ onResolve, hand, extra }) => {
+  const tiles = (hand ?? []).filter((t): t is Tile => !!t);
+  const [picked, setPicked] = useState<string[]>([]);
+  const level = Number(extra?.level ?? 1);
+  const value = (t: Tile) => t.tempPoints ?? t.points ?? 0;
+  const sold = tiles.filter(t => picked.includes(t.id));
+  const base = pawnPrice(sold);
+  const offer = prizeFor(base, level);
+  const toggle = (t: Tile) => {
+    if (value(t) <= 0) return;
+    if (!picked.includes(t.id) && picked.length >= V.pawnMax) { buzz(40); return; }
+    soundService.playTileClick(); buzz(12);
+    setPicked(p => (p.includes(t.id) ? p.filter(x => x !== t.id) : [...p, t.id]));
+  };
+  return (
+    <>
+      <EventChips chips={[
+        { icon: '🤝', value: `${V.pawnMax}`, label: 'tiles max', tone: 'info' },
+        { icon: '💵', value: `+${prizeFor(V.pawnPerPoint, level)}`, label: 'a point', tone: 'good' },
+        { icon: '🃏', value: 'gone', label: 'this hand', tone: 'bad' },
+      ]} />
+      <p className="text-slate-100 text-base leading-snug" data-testid="pawn-rules">Pick up to {V.pawnMax} tiles to sell. Each pays +{prizeFor(V.pawnPerPoint, level)} for every point it's worth. Sold tiles are gone until your next hand, so keep what you need to spell.</p>
+      <div className="grid grid-cols-4 gap-2 w-full" data-testid="pawn-hand">
+        {tiles.map(t => {
+          const on = picked.includes(t.id);
+          return (
+            <button key={t.id} type="button" disabled={value(t) <= 0} onPointerDown={e => { e.preventDefault(); toggle(t); }} aria-pressed={on}
+              aria-label={`Tile ${t.letter} with ${value(t)} points, sells for ${prizeFor(value(t) * V.pawnPerPoint, level)}`}
+              className={`relative aspect-square rounded-lg grid place-items-center font-tile font-extrabold text-2xl tile-3d select-none touch-none disabled:opacity-40 ${on ? 'bg-neon-green text-crt-900 -translate-y-1' : 'bg-[#f6e7c1] text-crt-900'}`}>
+              {t.letter}
+              <span className="absolute bottom-0.5 right-1 font-osd text-xs">{value(t)}</span>
+              <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full px-1.5 bg-[#24160b] ring-1 ring-[#d8b26a] text-[#e8c98a] font-osd text-sm leading-tight">+{prizeFor(value(t) * V.pawnPerPoint, level)}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="ev-score"><span className="l">🤝 SELLING</span><span className="n">{sold.length}/{V.pawnMax}</span><span className="l">OFFER</span><span className="n">+{offer}</span></div>
+      <ArcadeButton color="green" size="lg" className="w-full" data-testid="pawn-sell" disabled={!sold.length} onClick={() => onResolve({ points: base,
+        headline: `SOLD! +${offer}`, detail: `You sold ${sold.map(t => t.letter).join(', ')} for +${offer}. ${sold.length === 1 ? 'It\'s' : 'They\'re'} gone until your next hand.`, tone: 'win', shown: true,
+        sell: sold.map(t => t.id) })}>{sold.length ? `🤝 Sell for +${offer}` : 'Pick tiles to sell'}</ArcadeButton>
+      <button type="button" data-testid="pawn-no-deal" className="text-slate-300 underline text-sm" onClick={() => onResolve({ points: 0, headline: 'NO DEAL', detail: 'You walked out of the pawn shop with all your tiles.', tone: 'neutral', shown: true })}>No deal: keep my tiles (uses it up)</button>
+    </>
+  );
+};
+
 const GAMES: Record<string, React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile | null)[]; extra?: Record<string, unknown> }>> = {
   letsMakeADeal: Doors, dealOrNoDeal: Deal, noWhammies: Whammies, minesweeper: Mines,
   priceIsRight: PriceIsRight, psychicFriends: PsychicCall, draftDay: DraftDay, cardSharks: CardSharks, plinko: Plinko,
@@ -2030,6 +2137,7 @@ const GAMES: Record<string, React.FC<{ onResolve: (r: GambleResult) => void; han
   shakeItLikeAPolaroid: Polaroid, duckHunt: DuckHunt, scroogeSwipe: MoneyBin, warioWarp: WarioBags, missionImpossible: Mission,
   fifthGrader: FifthGrader, chickenDinner: Blackjack, gumpLuck: GumpBox, fortunesFavor: FortuneBall, surveySays: SurveySays, centerSquare: CenterSquareCard,
   fishAreFriends: FishPond, cloudyLetters: LetterRain, // v8.6.0
+  countdownLetters: CountdownCard, pawnStars: PawnShop, // v8.7.0
 };
 
 /** The interactive part of a gamble PowerPlay. */

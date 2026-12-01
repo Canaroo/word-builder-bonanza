@@ -43,7 +43,7 @@ import { dealScratch, type ScratchPrize } from '../scratch';
 import { dealShelf, storeOpensAt, restockCost, canAfford, tradeInValue, genreById, collectorInfo, earlierKeys, genrePay, countGenrePlays, playsPerStar, GENRES, COLLECTOR_RULE, canTakeBack, returnBlock, type Tape, type StoreLine } from '../../data/videoStore';
 import { introSeen, markIntro } from '../intros';
 import { VIDEO_STORE, GENRE_VALUES, COLLECTOR } from '../../config/gameplay';
-import { gemMultiplierFor, boardGoldSquare, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, insertCoinStatus, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
+import { gemMultiplierFor, boardGoldSquare, lastValidWord, rhymesWith, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, insertCoinStatus, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
 import { findPowerWordHint, powerWordHintStands, canLightPowerWord } from '../powerWordHint';
 import { BOSSES, bossById, pickBoss } from '../../data/bosses';
 import { sendStat, statId } from '../stats';
@@ -298,6 +298,8 @@ type GameAction =
     | { type: 'RETURN_BUILD_ROW' }
     | { type: 'SET_GAMBLE_STATE', payload: { key: string; value: unknown } }
     | { type: 'DRAFT_TILES', payload: { letters: string[] } }
+    | { type: 'REPLACE_HAND', payload: { letters: string[] } }
+    | { type: 'SELL_TILES', payload: { ids: string[] } }
     | { type: 'ADD_FREE_TILE', payload: { letter: string } }
     | { type: 'STORE_RENT', payload: { index: number } }
     | { type: 'STORE_RESTOCK' }
@@ -339,7 +341,7 @@ export const maxStrikesFor = (gs: (Pick<GameState, 'charmUses'> & Partial<Pick<G
 };
 
 // Multi-word PowerPlays: activePowerPlays[id] = { words } counts down one valid word at a time.
-const WORD_COUNTDOWN_POWER_PLAYS = ['konamiCode', 'bigHeadMode', 'letterUpgrade', 'polish', 'comboBreaker', 'redrum', 'over9000', 'quackAttack', 'blueSteel', 'boardGameNight'];
+const WORD_COUNTDOWN_POWER_PLAYS = ['konamiCode', 'bigHeadMode', 'letterUpgrade', 'polish', 'comboBreaker', 'redrum', 'over9000', 'quackAttack', 'blueSteel', 'boardGameNight', 'yoMtvRaps', 'countdownLetters'];
 
 // Time bank (config/gameplay.ts): the clock never resets between words. A Golden Round runs on
 // its own short clock; the bank is set aside when it starts and given back when it ends.
@@ -1487,6 +1489,23 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                 ...state, isPaused: true,
                 modalContent: outcome(charm, `-${gameState.score - score} POINTS`, 'Chomp! That clock was the croc. It bit off some points.', 'lose'),
                 gameState: { ...gameState, score, log: [...gameState.log, entry] },
+            };
+        }
+        // 🔡 Countdown (v8.7.0): the called letters become the whole hand; the old tiles go back in the bag.
+        case 'REPLACE_HAND': {
+            const letters: string[] = action.payload.letters;
+            const old = [...state.hand, ...state.buildRow.map(item => item?.tile)].filter((t): t is Tile => !!t && t.letter !== '?').map(t => t.letter);
+            const hand: (Tile | null)[] = Array(RACK_SIZE).fill(null);
+            letters.slice(0, RACK_SIZE).forEach((l, i) => { hand[i] = gameUtils.createTile(l); });
+            return { ...state, hand, buildRow: Array(BUILD_ROW_SIZE).fill(null), tileBag: gameUtils.shuffleArray([...state.tileBag, ...old]) };
+        }
+        // 💰 Pawn Stars (v8.7.0): sold tiles leave the hand until the next one is dealt.
+        case 'SELL_TILES': {
+            const ids: string[] = action.payload.ids;
+            return {
+                ...state,
+                hand: state.hand.map(t => (t && ids.includes(t.id) ? null : t)),
+                buildRow: state.buildRow.map(item => (item && ids.includes(item.tile.id) ? null : item)),
             };
         }
         case 'DRAFT_TILES': {
@@ -5714,6 +5733,23 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           }
       }
 
+      // 📺 Yo! MTV Raps (v8.7.0): a word that rhymes with the one before it (same last letters) pays a prize.
+      if (newState.activePowerPlays.yoMtvRaps && newState.roundType === 'normal' && !wordLocked) {
+          const prev = lastValidWord(gameState.log);
+          if (rhymesWith(word, prev)) {
+              const pts = prizeFor(POWER_PLAY_VALUES.rapPoints, levelFor(totalWords));
+              runningScore += pts;
+              scoreResult.bonuses.push({ name: '📺 Yo! MTV Raps', description: `+${pts} pts (${word.toUpperCase()} rhymes with ${prev})` });
+              showMessage(`📺 ${word.toUpperCase()} RHYMES WITH ${prev}! +${pts}`, 2500);
+          }
+      }
+      // 🔡 Countdown (v8.7.0): the first valid word after building your hand pays a prize per letter.
+      if (newState.activePowerPlays.countdownLetters && newState.roundType === 'normal' && !wordLocked) {
+          const pts = prizeFor(POWER_PLAY_VALUES.countdownPerLetter * word.length, levelFor(totalWords));
+          runningScore += pts;
+          scoreResult.bonuses.push({ name: '🔡 Countdown', description: `+${pts} pts (${word.length} letters)` });
+      }
+
       // Gem Tiles (v7.42): a long word puts a gem (a word-multiplier tile) in the next hand.
       const gem = gemMultiplierFor(word.length, newState.activeCharms.some(c => c.id === 'shineBright'));
       if (gem > 0) newState.pendingGem = Math.max(newState.pendingGem ?? 0, gem);
@@ -6678,6 +6714,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         } });
         // Draft Day: the picked pack joins the hand.
         if (r.draft) dispatch({ type: 'DRAFT_TILES', payload: { letters: r.draft } });
+        // v8.7.0: Countdown's called hand, Pawn Stars' sold tiles.
+        if (r.hand) dispatch({ type: 'REPLACE_HAND', payload: { letters: r.hand } });
+        if (r.sell) dispatch({ type: 'SELL_TILES', payload: { ids: r.sell } });
         // Scrooge's Money Bin (v7.55.0): caught coins are Credits, paid outside the run.
         if (r.credits) onLexCoinChange(r.credits, `🎩 Money Bin: +${r.credits}`);
         // WILDCARD: the free tile joins the hand.
@@ -6837,6 +6876,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         // --- v7.25 gambles ---
         if (GAMBLE_CARD_IDS.includes(powerPlay.id)) {
             soundService.playPowerUp();
+            // v8.7.0: Countdown and Pawn Stars work on the whole hand, so the word row goes back first.
+            if (powerPlay.id === 'countdownLetters' || powerPlay.id === 'pawnStars') dispatch({ type: 'RETURN_BUILD_ROW' });
             // WILDCARD's card says up front whether a shield would take its strike.
             const shielded = powerPlay.id === 'wildcard' && !!(gameState.activePowerPlays.strikeShield || gameState.activePowerPlays.plotArmor);
             // Wario's bags (v7.55.0) grey out any that would cost more seconds than the clock has.

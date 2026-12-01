@@ -116,6 +116,16 @@ export const POWER_PLAY_VALUES = {
   comboBreakerMinLength: 4,
   comboBreakerMultiplier: 3,
   comboBreakerWords: 3,
+  // v8.7.0 (the owner's picks): 🎤 Yo! MTV Raps: for the next rapWords valid words, a word that ends in the same last
+  // rapEnding letters as the word before it (CAT → HAT) pays rapPoints (a prize). Simulated: a random hand can match a
+  // random word's ending 33% of the time, so a planner (-ER, -ED, -ES endings) lands 2-3 of 4, a casual player about 1.
+  rapWords: 4, rapEnding: 2, rapPoints: 150,
+  // 🔡 Countdown: call vowel or consonant countdownCalls times to build your next hand (at least countdownMinVowels
+  // vowels and countdownMinConsonants consonants), then your next valid word pays countdownPerLetter a letter (a prize).
+  countdownCalls: 8, countdownMinVowels: 2, countdownMinConsonants: 3, countdownPerLetter: 50,
+  // 💰 Pawn Stars: sell up to pawnMax tiles from your hand for pawnPerPoint a letter point (a prize); they're gone until
+  // the next hand. Simulated: the 3 tiles left out of a hand's best word average 6.8 points (about +170); a Q or Z +250.
+  pawnMax: 3, pawnPerPoint: 25,
   // 🐠 Fish Are Friends, Not Food (v8.6.0, the owner's pick): 30 seconds at the pond. Drag the hook to a depth; a
   // fish that swims into it is reeled into your bucket (fishReelMs). You start with fishStart fish (fishStartVowels
   // of them vowels); the bucket holds fishBucket. Spell words with the catch: each pays fishPerPoint x the letters'

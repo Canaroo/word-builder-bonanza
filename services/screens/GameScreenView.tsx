@@ -47,7 +47,7 @@ import GambleCard, { type GambleResult } from '../../components/GambleCard';
 import PowerPlayTrackers, { HitsChip } from '../../components/PowerPlayTrackers';
 import MiniGameCard from '../../components/MiniGames';
 import CharmTimeNote from '../../components/CharmTimeNote';
-import { nextGateFor, previousGateFor, powerWordInfo, prizeFor, speedStreakPoints, insertCoinStatus } from '../rules';
+import { nextGateFor, previousGateFor, powerWordInfo, prizeFor, speedStreakPoints, insertCoinStatus, lastValidWord, rhymesWith } from '../rules';
 import ModalTapGuard, { GUARDLESS_MODALS } from '../../components/ModalTapGuard';
 import { POWER_PLAY_VALUES, POWER_WORD_EFFECTS } from '../../config/gameplay';
 import { canLightPowerWord } from '../powerWordHint';
@@ -1502,6 +1502,11 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
           if (letters + n >= needed) effects.push({ text: '⚡ FILLS YOUR POWERPLAY METER!', tone: 'text-neon-purple' });
           if ((gameState?.consecutiveValidWords ?? 0) + 1 >= (gameState?.goldenRoundThreshold ?? 11)) effects.push({ text: '★ STARTS A GOLDEN ROUND!', tone: 'text-neon-yellow' });
           if ((gameState?.powerSurgeProgress ?? 0) >= 4) effects.push({ text: '🔗 COMBO x2 ON THIS WORD!', tone: 'text-[#e8c98a]' });
+          // v8.7.0: the word on the stage rhymes for Yo! MTV Raps.
+          if (gameState?.activePowerPlays?.yoMtvRaps) {
+            const prev = lastValidWord(gameState.log ?? []);
+            if (rhymesWith(wordFromBuildRow ?? '', prev)) effects.unshift({ text: `📺 RHYMES WITH ${prev}: +${prizeFor(POWER_PLAY_VALUES.rapPoints, level)}!`, tone: 'text-neon-yellow' });
+          }
           // v7.86.0 (the owner's ask): this play completes a Greatest Hits record.
           const record = hitIfPlayed(gameState?.log ?? [], gameState?.hitsClaimed ?? [], wordFromBuildRow ?? '');
           if (record) effects.unshift({ text: `${record.icon} ${(wordFromBuildRow ?? '').toUpperCase()} GOES ${record.title}: +${record.points.toLocaleString()}!`, tone: 'text-neon-yellow' });
