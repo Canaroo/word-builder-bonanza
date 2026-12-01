@@ -2,7 +2,7 @@ import { PHOENIX_DOWN } from '../config/progression';
 import { Charm, GameState, EventLogEntry } from '../types';
 import { labelize } from '../services/durationTags';
 import { clockSpeedFor, hammerClockFor } from '../services/rules';
-import { BOSS, CHARM_BONUS, CHARM_SLOTS, GAMEPLAY, POWER_GLOVE_BANK_MAX, TIME_BONUS, SHINE_BRIGHT_GEMS, GEM_TILES, GATES , FRAGILE } from '../config/gameplay';
+import { BOSS, CHARM_BONUS, CHARM_SLOTS, GAMEPLAY, POWER_GLOVE_BANK_MAX, POWER_GLOVE_FULL_TIME_UNTIL, TIME_BONUS, SHINE_BRIGHT_GEMS, GEM_TILES, GATES , FRAGILE } from '../config/gameplay';
 
 // The 'activate' function is for effects that happen immediately upon selection for passive buffs.
 // For selection buffs, it's called after the player makes their choice.
@@ -34,7 +34,8 @@ export const CHARMS_LIST: Charm[] = [
   {
     id: 'powerGlove',
     name: 'Power Glove',
-    description: `Your clock holds up to ${POWER_GLOVE_BANK_MAX} seconds instead of ${GAMEPLAY.timeBank.max}. You also get 15 seconds right now.`,
+    description: `Your clock holds up to ${POWER_GLOVE_BANK_MAX} seconds instead of ${GAMEPLAY.timeBank.max}, and your words add their full time until the clock passes ${POWER_GLOVE_FULL_TIME_UNTIL} (normally ${GAMEPLAY.timeBank.overflowAbove}). You also get 15 seconds right now.`,
+    finePrint: `Normally, once your clock is over ${GAMEPLAY.timeBank.overflowAbove} seconds, each word adds only half its time. With the glove that starts at ${POWER_GLOVE_FULL_TIME_UNTIL}: at 70 seconds, a 5-letter word adds +5 instead of +2. Charm time still halves over ${GAMEPLAY.timeBank.overflowAbove}.`,
     flavorText: 'I love the Power Glove. It’s so bad.',
     icon: '🧤',
     subtheme: 'game',

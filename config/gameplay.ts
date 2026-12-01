@@ -820,6 +820,11 @@ export const PRIZE_GROWTH = { perLevel: 0.1, max: 2.5 } as const;
 
 /** Time bank maximum while the Power Glove charm is equipped. */
 export const POWER_GLOVE_BANK_MAX = 120;
+/** v8.8.1 (the owner's pick): while Power Glove is held, words keep their full time until the clock passes this
+ * (normally timeBank.overflowAbove, 60). Simulated over 4,000 runs on the real clock rules: today's glove (only the
+ * 120 ceiling and +15 sec) bought a casual player about 2 words and a strong player none; with this, about 5 more words
+ * for a casual player and 8 for a strong one (237 → 245), no extra level. 90 gave strong players +15 words and a level. */
+export const POWER_GLOVE_FULL_TIME_UNTIL = 75;
 
 /**
  * Greatest Hits (v7.52.0, the owner's idea): replay a word until it "goes platinum". The first

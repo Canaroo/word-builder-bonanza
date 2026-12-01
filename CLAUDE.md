@@ -1468,6 +1468,18 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   now 8 early / 9 mid / 9 late (`pickBoss` draws at random within a tier). The first label ("SMALL WORDS: 4+ LETTERS, 6
   PTS OR LESS") wrapped the boss banner to 3 lines. Browser-checked: TONE a hit and ZONE a miss on Farquaad with Z, W and
   CH dimmed; BADGE a hit and LEMON a miss on Two-Face.
+- **🧤 Power Glove keeps word time full until 75 (v8.8.1, the owner's pick after an evaluation).** The owner asked whether it
+  should be an instant that fires on pick. Stats: the most-picked charm (30 of 35 offers, 86%, vs 26% average), but its
+  120-second ceiling did nothing: the half-time rule (words add half above 60) keeps clocks low (the old Fork snapshots: median
+  42, max 65). An instant +15 sec would copy Most Excellent Detour and, with no slot cost, crowd charm offers the way time
+  cards crowded PowerPlay offers before `limitTimeCards`. So it stays a charm, and while it's held words add their full
+  time until the clock passes `POWER_GLOVE_FULL_TIME_UNTIL` (75; `wordTaxAboveFor` in `services/rules.ts`, passed to
+  `taxWordTime` in `settleTimeBank` and `START_NEXT_ROUND`). Charm time (`bonusTime`) keeps the 60 line, PowerPlay time was
+  never halved. Simulated, 4,000 runs a row on the real clock rules, paced from 217 real runs (3.7 s a word casual, ~2.8 strong):
+  words survived casual 55 (no glove) / 57 (old glove) / 62 (75) / 64 (90); strong 237 / 237 / 245 / 252, and 90 gave strong
+  players a level (14 → 15) against Overtime's intent, so 75. Text: description and a `finePrint` with the "at 70 seconds a
+  5-letter word adds +5 instead of +2" example; How to Play's overflow line mentions it. Browser-checked: TOAST at 70 s
+  → 71 without the glove, 74 with it; at 80 → 81; at 45 → 49. Tests in `powerGloveFullTime.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

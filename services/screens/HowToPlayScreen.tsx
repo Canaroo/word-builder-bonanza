@@ -2,7 +2,7 @@ import { Sec } from '../../components/Seconds';
 import React from 'react';
 import { FLAIR, FLAIR_YEARS } from '../../data/flair';
 import { soundService } from '../soundService';
-import { VIDEO_STORE, GENRE_VALUES, COLLECTOR, SCRATCH, GAMEPLAY, CHARM_BONUS, CHARM_SLOTS, CHARM_UPGRADE, CHARM_LENGTH_BOOST, PRIZE_GROWTH, BOSS, CHARM_SET_BONUS, MYSTERY_TAPE, LAST_WORDS, FINAL_JEOPARDY, HEAD_START, SKILL_SHOT, GEM_TILES, HOLD_SLOT, GRUDGE, BONES, GATES, GREATEST_HITS , FRAGILE } from '../../config/gameplay';
+import { VIDEO_STORE, GENRE_VALUES, COLLECTOR, SCRATCH, GAMEPLAY, CHARM_BONUS, CHARM_SLOTS, CHARM_UPGRADE, CHARM_LENGTH_BOOST, PRIZE_GROWTH, BOSS, CHARM_SET_BONUS, MYSTERY_TAPE, LAST_WORDS, FINAL_JEOPARDY, HEAD_START, SKILL_SHOT, GEM_TILES, HOLD_SLOT, GRUDGE, BONES, GATES, GREATEST_HITS , FRAGILE, POWER_GLOVE_FULL_TIME_UNTIL } from '../../config/gameplay';
 import { PHOENIX_DOWN } from '../../config/progression';
 import { DAILY_RUN, DAILY_RESET_HOUR } from '../../config/progression';
 import ArcadeButton from '../../components/ArcadeButton';
@@ -116,7 +116,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
             {Math.round(GAMEPLAY.overtime.wordTimePerLevel * 100)}% less time (down to {Math.round(GAMEPLAY.overtime.wordTimeFloor * 100)}%).
           </p>
           <p>
-            <Key>Overflow tax:</Key> above {timeBank.overflowAbove}s, words add only half their time (½ on the clock).
+            <Key>Overflow tax:</Key> above {timeBank.overflowAbove}s, words add only half their time (½ on the clock). The 🧤 Power Glove charm moves that line to {POWER_GLOVE_FULL_TIME_UNTIL}s.
             Bonus seconds from charms follow the same rule, and shrink{' '}
             {Math.round(timeBank.bonusShrinkPerLevel * 100)}% each level, down to half. Time from a <Key>PowerPlay</Key> always
             pays its full amount.
