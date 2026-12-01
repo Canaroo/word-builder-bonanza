@@ -222,7 +222,7 @@ Adding a cosmetic needs no rules change as long as its id follows the existing p
         "tier":    { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3" },
 
         // Power words
-        "power":   { ".validate": "newData.isString() && newData.val().matches(/^(slot|freeze|heal|slow|twin|shield|rewind|sword|spice|cake)$/)" },
+        "power":   { ".validate": "newData.isString() && newData.val().matches(/^(slot|freeze|heal|slow|twin|shield|rewind|sword|spice|cake|anvil|deck|golden|shiny|joker)$/)" },
         "repeat":  { ".validate": "newData.isBoolean()" },
         "seconds": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60" },
         "strike":  { ".validate": "newData.isBoolean()" },
@@ -304,7 +304,7 @@ Firebase rules allow `//` comments, so paste the block as-is.
 | `bones` | `taken`, `level` | v7.44: another player's fallen run was found on a level-up (`taken`: a charm was won from it) |
 | `pw_hint` | `power`, `level` | v7.41: the power word hint chip appears (a `power_word` played while it shows carries the extra `hinted`) |
 | `pp_use` | `pp`, `level` | A PowerPlay is used (an instant one counts when picked) |
-| `power_word` | `power`, `repeat`, `seconds`, `strike` | A power word fires (slot payout, freeze, cloned or REWIND seconds; `strike`: HEAL removed one, or RINGS found a shield already up) |
+| `power_word` | `power`, `repeat`, `seconds`, `strike` | A power word fires (slot payout, freeze, cloned or REWIND seconds; `strike`: HEAL removed one, or RINGS found a shield already up; v8.9.0: for ANVIL, DECK, GOLDEN and SHINY, it gave its buff rather than the fallback points) |
 | `fork` | `choice` (`easy`, `danger` or `bail`), `level`, `clock`, `advice` | v7.61.1: a Fork route is picked (`advice`: the route the card marked, `either` for a close call), or the player cools off from the Danger Zone (`bail`) |
 | `golden` | `level`, `score`, `tile`, `ok` | v7.61.1: a Golden Round ends (`ok` false: its clock ran out or the word was invalid; `tile`: the Golden Tile was used) |
 | `gate` | `gate`, `result` (`played` or `skip`), `points` | v7.61.1: a Score Gate event ends |

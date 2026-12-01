@@ -485,6 +485,16 @@ export const storeShelf = (gs: GameState, level: number, deal: number): Tape[] =
     genreStars: gs.genreStars, collectorOwned: (gs.collectorTiles ?? []).length,
 });
 /** 💿 Puts owned Collector's Tiles that aren't in play onto plain tiles of the hand (see START_NEXT_ROUND). */
+/**
+ * After a Golden Round (v8.9.0): a played one raises the next target by 5 and resets the streak; a missed one
+ * only resets the streak. A round the GOLDEN power word started does neither: the streak goes back to where
+ * that word left it (never a full one) and the target stays.
+ */
+export const afterGoldenRound = (gs: Pick<GameState, 'goldenPowerWord' | 'goldenRoundThreshold'>, played: boolean): Pick<GameState, 'consecutiveValidWords' | 'goldenRoundThreshold' | 'goldenPowerWord'> =>
+    gs.goldenPowerWord != null
+        ? { consecutiveValidWords: Math.min(gs.goldenPowerWord, gs.goldenRoundThreshold - 1), goldenRoundThreshold: gs.goldenRoundThreshold, goldenPowerWord: null }
+        : { consecutiveValidWords: 0, goldenRoundThreshold: gs.goldenRoundThreshold + (played ? 5 : 0), goldenPowerWord: null };
+
 export const landCollectors = (
     hand: (Tile | null)[], buildRow: GameScreenState['buildRow'], gs: Pick<GameState, 'collectorTiles' | 'goldenTileId' | 'holdTile'>, rand: () => number = gameUtils.tileRoll,
 ): { hand: (Tile | null)[]; owned: NonNullable<GameState['collectorTiles']>; messages: string[] } => {
@@ -585,7 +595,7 @@ const levelUpModal = (wordsBefore: number, gs?: GameState): ModalContent | null 
  * stuck in the old round: v7.19.0's level-up card was, so a word whose only pop-up was a
  * level-up lost its word time, and Groundhog's Day saw a word "already played" and didn't fire.
  */
-export const POST_WORD_MODALS: NonNullable<ModalContent>['type'][] = ['blue-steel', 'milestone', 'easter-egg', 'minigame', 'word-bonus', 'powerplay-selection', 'charm-selection', 'super-hand', 'info', 'slot-machine', 'level-up', 'outcome', 'fork', 'scratch', 'bones', 'croc', 'greatest-hit', 'quack', 'video-store', 'genre-up', 'boss-intro'];
+export const POST_WORD_MODALS: NonNullable<ModalContent>['type'][] = ['blue-steel', 'milestone', 'easter-egg', 'minigame', 'word-bonus', 'powerplay-selection', 'charm-selection', 'super-hand', 'info', 'slot-machine', 'level-up', 'outcome', 'fork', 'scratch', 'bones', 'croc', 'greatest-hit', 'quack', 'video-store', 'genre-up', 'boss-intro', 'anvil'];
 
 /**
  * A chance PowerPlay's result (a roll, a coin flip, a random tile): a centered card that waits
@@ -1205,7 +1215,7 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
         case 'SET_STATIC_LETTER': {
             const letter = action.payload.letter.toUpperCase();
             if (!/^[A-Z]$/.test(letter)) return state;
-            const fix = (t: Tile | null) => (t && t.id === action.payload.tileId && t.collector === 'static' ? { ...t, letter, points: 0 } : t);
+            const fix = (t: Tile | null) => (t && t.id === action.payload.tileId && (t.collector === 'static' || t.wild) ? { ...t, letter, points: 0 } : t);
             return { ...state, hand: state.hand.map(fix),
                 buildRow: state.buildRow.map(b => (b && b.tile.id === action.payload.tileId ? { ...b, tile: fix(b.tile)! } : b)) };
         }
@@ -2201,6 +2211,18 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                     hand = hand.map(t => (t && t.id === pick.id ? { ...t, multiplier, isGem: true } : t));
                     newGameState.lastPowerPlayResult = { message: `💎 Gem tile! Your ${pick.letter} is a x${multiplier} word tile.`, scoreChange: 0 };
                     newGameState.pendingGem = 0;
+                }
+            }
+
+            // 🃏 JOKER (v8.9.0): the wild tile lands on a plain tile of this hand as a "?" (pick its letter on tap).
+            if (newGameState.pendingWild && newGameState.roundType !== 'golden') {
+                const plain = hand.filter((t): t is Tile => !!t && !t.isCombo && !t.isSuper && !t.isGem && !t.collector && !t.wild && !(t.multiplier && t.multiplier > 1) && t.id !== newGameState.goldenTileId && t.letter.length === 1);
+                if (plain.length > 0) {
+                    const pick = [...plain].sort((a, b) => a.id.localeCompare(b.id))[Math.floor(gameUtils.dailyRank(newGameState.runSeed, newGameState.log.length, 'wild') * plain.length)];
+                    hand = hand.map(t => (t && t.id === pick.id ? { ...t, letter: '?', points: 0, wild: true } : t));
+                    tileBag = [...tileBag, pick.letter];
+                    newGameState.lastPowerPlayResult = { message: '🃏 Wild tile! Tap the ? tile to make it any letter. It only lasts this hand.', scoreChange: 0 };
+                    newGameState.pendingWild = false;
                 }
             }
 
@@ -3822,7 +3844,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         roundType: 'normal' as const,
         // v7.60.0: a missed Golden Round doesn't raise the next target (only a played one does).
         goldenTileId: null,
-        consecutiveValidWords: 0,
+        ...afterGoldenRound(gameState, false),
     };
 
     // Dispatch the state update first so resetRound deals a normal hand and restores the time bank.
@@ -4441,6 +4463,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
   };
 
    const handleMoveToBuild = (tile: Tile, fromIndex: number) => {
+    if (holdArmed && tile.wild) {
+        showMessage("🃏 The wild tile only lasts this hand, so it can't be held.", 2500);
+        setHoldArmed(false);
+        return;
+    }
     if (holdArmed && !gameState?.holdTile && !tile.isLocked && !isChallengeLock) {
         soundService.playTileClick();
         dispatch({ type: 'HOLD_STASH', payload: { tile, fromIndex } });
@@ -4449,9 +4476,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
     }
     if (tile.isLocked || isChallengeLock || (buildRow?.filter(t => t).length ?? 0) >= BUILD_ROW_SIZE) return;
     // 📺 A Static Tile's blank asks for its letter first (the clock waits while you pick).
-    if (tile.collector === 'static' && tile.letter === '?') {
+    if ((tile.collector === 'static' || tile.wild) && tile.letter === '?') {
         soundService.playModalOpen();
-        dispatch({ type: 'SET_MODAL_CONTENT', payload: { type: 'static-tile', title: 'Static Tile', data: { tileId: tile.id } } });
+        dispatch({ type: 'SET_MODAL_CONTENT', payload: { type: 'static-tile', title: tile.wild ? 'Wild Tile' : 'Static Tile', data: { tileId: tile.id, wild: !!tile.wild } } });
         return;
     }
     
@@ -4482,12 +4509,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
     const allTilesInPlay = [...(hand ?? []), ...(buildRow ?? []).map(item => item?.tile)].filter((t): t is Tile => t != null);
     // One-turn tile boosts (One Tile, Captain Planet, Rescue Drop) go back in the bag on a shuffle.
     // v7.100.1: a Captain Planet / Rescue Rangers tile stays in the hand (it used to go back in the bag, losing the boost).
-    const kept = allTilesInPlay.filter(tile => tile.tempPointsSource && KEPT_BOOSTS.has(tile.tempPointsSource));
+    // v8.9.0: JOKER's wild tile stays too (it lasts this hand, and a shuffle isn't a new hand).
+    const kept = allTilesInPlay.filter(tile => tile.wild || (tile.tempPointsSource && KEPT_BOOSTS.has(tile.tempPointsSource)));
     const boosted = allTilesInPlay.find(tile => tile.tempPointsSource && tile.tempPointsSource !== TREEHOUSE_NAME && !KEPT_BOOSTS.has(tile.tempPointsSource));
     if (boosted) {
         showMessage(`${boosted.tempPointsSource}: your ${boosted.tempPoints}-point ${boosted.letter} went back in the bag.`, 2500);
-    } else if (kept.length) {
-        showMessage(`${kept[0].tempPointsSource}: your ${kept[0].tempPoints}-point ${kept[0].letter} stays in your hand.`, 2500);
+    } else if (kept.some(t => t.tempPointsSource)) {
+        const k = kept.find(t => t.tempPointsSource)!;
+        showMessage(`${k.tempPointsSource}: your ${k.tempPoints}-point ${k.letter} stays in your hand.`, 2500);
     }
 
     const tilesToReturn = [...(hand ?? []), ...(buildRow ?? []).map(item => item?.tile)].filter((t): t is Tile => t != null && !kept.includes(t));
@@ -4638,9 +4667,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
             if (goldenGateLog.length) newState.log = [...newState.log, ...goldenGateLog];
             
             newState.roundType = 'normal';
-            newState.goldenRoundThreshold += 5;
             newState.goldenTileId = null;
-            newState.consecutiveValidWords = 0; // Reset streak after successful Golden Round
+            Object.assign(newState, afterGoldenRound(newState, true));
             newState.pendingTimeBonus = timeForWordAtLevel(word.length, levelFor(totalWords)); // Added back onto the time bank
             const levelUp = levelUpModal(totalWords, newState);
             if (levelUp) modalQueue.push(levelUp);
@@ -5948,6 +5976,47 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               powerWordOffer = 'cake';
               return note('The cake is real!', 'Pick a charm.');
           }
+          // v8.9.0: five more power words. Each pays POWER_WORD_EFFECTS.fallbackPoints when it has nothing to give.
+          const fallback = (title: string, why: string): ModalContent => {
+              const pts = POWER_WORD_EFFECTS.fallbackPoints;
+              runningScore += pts;
+              return note(title, `${why} +${pts} points instead.`, pts);
+          };
+          if (effect === 'anvil') {
+              const upgradable = newState.activeCharms.filter(c => UPGRADABLE_CHARM_IDS.has(c.id) && !(newState.charmUpgrades ?? []).includes(c.id));
+              track(0, upgradable.length > 0);
+              if (!upgradable.length) return fallback('Enchanted!', newState.activeCharms.length ? 'None of your charms can take an upgrade right now, so' : 'You have no charms to upgrade, so');
+              note('Enchanted!', 'Pick a charm to upgrade.');
+              return { type: 'anvil', title: head || '⚒️ ENCHANTED!', content: `Minecraft's anvil is ready: one of your charms comes back stronger.${again ? `\n\n🔁 ${info.again}` : ''}` };
+          }
+          if (effect === 'deck') {
+              const cap = POWER_WORD_EFFECTS.deckMaxShuffles;
+              track(0, newState.shuffleCount < cap);
+              if (newState.shuffleCount >= cap) return fallback('Heart of the Cards!', `You already have ${newState.shuffleCount} shuffles, the most it gives, so`);
+              const got = Math.min(cap, newState.shuffleCount + POWER_WORD_EFFECTS.deckShuffles) - newState.shuffleCount;
+              newState.shuffleCount += got;
+              return note('Heart of the Cards!', `+${got} free ${got === 1 ? 'shuffle' : 'shuffles'}: you have ${newState.shuffleCount} now.`);
+          }
+          if (effect === 'golden') {
+              track(0, !willTriggerGoldenRound);
+              if (willTriggerGoldenRound) return fallback('GoldenEye!', 'Your streak is already starting a Golden Round, so');
+              // The Golden Round trigger below sees a full streak; the streak this word made comes back after the round.
+              newState.goldenPowerWord = newState.consecutiveValidWords + 1;
+              newState.consecutiveValidWords = newState.goldenRoundThreshold - 1;
+              return note('GoldenEye!', 'Your next hand is a Golden Round. Your Golden streak picks up where it was afterward.');
+          }
+          if (effect === 'shiny') {
+              const gem = POWER_WORD_EFFECTS.shinyGem;
+              track(0, (newState.pendingGem ?? 0) < gem);
+              if ((newState.pendingGem ?? 0) >= gem) return fallback('Shiny!', `A x${newState.pendingGem} gem is already on its way, so`);
+              newState.pendingGem = gem;
+              return note('Shiny!', `Your next hand gets a x${gem} gem tile. Use it in a word to triple that word's score.`);
+          }
+          if (effect === 'joker') {
+              newState.pendingWild = true;
+              track();
+              return note('Wild card!', "Your next hand gets a wild ? tile: tap it to make it any letter. It's worth 0 points and only lasts that hand.");
+          }
           // twin: your best word is cloned. No points, but its time and a Word Combo step.
           const best = gameState.highestScoringWord?.word ?? word;
           const seconds = timeForWordAtLevel(best.length, thisWordLevel);
@@ -6254,7 +6323,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       let tempNewHand: (Tile | null)[];
       let newBag: string[];
       
-      const cleanHand = (hand ?? []).filter(t => t === null || !t.isDuplicate);
+      // v8.9.0: JOKER's wild tile only lasts the hand it landed in.
+      const handNoWild = (hand ?? []).map(t => (t?.wild ? null : t));
+      const cleanHand = handNoWild.filter(t => t === null || !t.isDuplicate);
       while (cleanHand.length < RACK_SIZE) {
           cleanHand.push(null);
       }
@@ -6272,7 +6343,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           tempNewHand = paddedDeal;
           newBag = deal.tileBag;
       } else {
-          const handTilesRemainingCount = (hand ?? []).filter(t => t !== null).length;
+          const handTilesRemainingCount = handNoWild.filter(t => t !== null).length;
           // Top the hand back up to the standard hand size (config/gameplay.ts).
           const replenishCount = refillCount(handTilesRemainingCount, handSizeFor(gameState));
           
@@ -6323,9 +6394,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               type: 'info',
               title: '🌟 GOLDEN ROUND! 🌟',
               data: { golden: true },
-              content: `Your streak unlocked a Golden Round: one word, scored big.\n\n- ${GAMEPLAY.goldenRoundSeconds}-second clock (your time bank waits)\n- No strikes\n- Your word scores in full (charms too), then x${GAMEPLAY.goldenRound.multiplier}\n- Use the glowing ★ Golden Tile and it's x${GAMEPLAY.goldenRound.tileMultiplier}!`
+              content: `${newState.goldenPowerWord != null ? '🌟 GOLDEN unlocked' : 'Your streak unlocked'} a Golden Round: one word, scored big.\n\n- ${GAMEPLAY.goldenRoundSeconds}-second clock (your time bank waits)\n- No strikes\n- Your word scores in full (charms too), then x${GAMEPLAY.goldenRound.multiplier}\n- Use the glowing ★ Golden Tile and it's x${GAMEPLAY.goldenRound.tileMultiplier}!`
           });
           
+          // A Golden Round started by the GOLDEN power word keeps its streak in goldenPowerWord (restored after the round).
           newState.consecutiveValidWords = 0;
           
           // Dispatch and return early for Golden Round trigger
@@ -7088,6 +7160,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         handleCloseModal();
     };
 
+    // ⚒️ ANVIL (v8.9.0): a free upgrade, outside any charm offer (no charm_offer stat, no cooldowns).
+    const handleAnvilUpgrade = (charmId: string) => {
+        soundService.playUIClick();
+        dispatch({ type: 'UPGRADE_CHARM', payload: { charmId, allOffered: [] } });
+        handleCloseModal();
+    };
+
     const handlePassCharm = (allOffered: Charm[]) => {
         soundService.playUIClick();
         sendStat({ type: 'charm_offer', offered: allOffered.map(c => statId(c.id)).join(','), picked: '', level: levelFor(totalWords) });
@@ -7228,6 +7307,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         handleChooseCharm,
         handlePassCharm,
         handleUpgradeCharm,
+        handleAnvilUpgrade,
         handleKeepPowerPlay,
         handleAddTileToSwap,
         handleRemoveTileFromSwap,

@@ -428,6 +428,11 @@ export const powerWordInfo = (effect: PowerWordEffect): { prize: string; label: 
         sword: { prize: 'FREE POWERPLAY', label: 'TAKE THIS', does: "It's dangerous to go alone: your PowerPlay meter fills up, so you pick a PowerPlay right now." },
         spice: { prize: 'NEXT WORD x3', label: 'SPICE IT UP', does: `Spice up your life: your next word scores triple (x${E.spiceMultiplier}).` },
         cake: { prize: 'FREE CHARM', label: 'CAKE', does: 'The cake is real this time: you pick a new charm right now.' },
+        anvil: { prize: 'CHARM UPGRADE', label: 'ENCHANT', does: `Minecraft's anvil: pick one of your charms to upgrade for free (its points pay ${CHARM_UPGRADE.percent}% more). Nothing to upgrade? +${E.fallbackPoints} points instead.` },
+        deck: { prize: `+${E.deckShuffles} SHUFFLES`, label: 'HEART OF THE CARDS', does: `Believe in the heart of the cards: you get ${E.deckShuffles} free shuffles (up to ${E.deckMaxShuffles}). Already full? +${E.fallbackPoints} points instead.` },
+        golden: { prize: 'GOLDEN ROUND', label: 'GOLDENEYE', does: `Licence to spell: your next hand is a Golden Round, and your Golden streak keeps counting where it was. One already starting? +${E.fallbackPoints} points instead.` },
+        shiny: { prize: `x${E.shinyGem} GEM TILE`, label: 'SHINY', does: `Shiny! Your next hand gets a x${E.shinyGem} gem tile: use it in a word to triple that word's score. A bigger gem already waiting? +${E.fallbackPoints} points instead.` },
+        joker: { prize: 'WILD TILE', label: 'WILD CARD', does: "Wait'll they get a load of you: your next hand gets a wild tile: tap it and it becomes any letter you need. It's worth 0 points and only lasts that hand." },
     }[effect];
     return { ...info, again: 'Works once per level: play it again on a later level to use it again.' };
 };

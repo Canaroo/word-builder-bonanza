@@ -55,7 +55,7 @@ import BossBurst from '../../components/BossBurst';
 import RunOverCard from '../../components/RunOverCard';
 
 export type ModalContent = {
-  type: 'milestone' | 'blue-steel' | 'charm-selection' | 'powerplay-selection' | 'word-log' | 'info' | 'powerplay-activation' | 'word-bonus' | 'charm-activation' | 'buff-info' | 'easter-egg' | 'super-hand' | 'save-confirmation' | 'game-over-summary' | 'milestone-info' | 'event-log' | 'slot-machine' | 'level-up' | 'outcome' | 'gamble' | 'minigame' | 'continue-offer' | 'last-words' | 'fork' | 'scratch' | 'bones' | 'skill-intro' | 'gem-intro' | 'croc' | 'greatest-hit' | 'quack' | 'triforce' | 'gear' | 'heads-up' | 'video-store' | 'static-tile' | 'genre-up' | 'boss-intro' | 'board-game-night';
+  type: 'milestone' | 'blue-steel' | 'charm-selection' | 'powerplay-selection' | 'word-log' | 'info' | 'powerplay-activation' | 'word-bonus' | 'charm-activation' | 'buff-info' | 'easter-egg' | 'super-hand' | 'save-confirmation' | 'game-over-summary' | 'milestone-info' | 'event-log' | 'slot-machine' | 'level-up' | 'outcome' | 'gamble' | 'minigame' | 'continue-offer' | 'last-words' | 'fork' | 'scratch' | 'bones' | 'skill-intro' | 'gem-intro' | 'croc' | 'greatest-hit' | 'quack' | 'triforce' | 'gear' | 'heads-up' | 'video-store' | 'static-tile' | 'genre-up' | 'boss-intro' | 'board-game-night' | 'anvil';
   title: string;
   content?: React.ReactNode;
   data?: any;
@@ -399,6 +399,7 @@ export interface GameScreenViewProps {
   handleChooseCharm: (charm: Charm, allOffered: Charm[], replaceId?: string) => void;
   handlePassCharm: (allOffered: Charm[]) => void;
   handleUpgradeCharm: (charmId: string, allOffered: Charm[]) => void;
+  handleAnvilUpgrade?: (charmId: string) => void;
   handleKeepPowerPlay: (allOffered: PowerPlay[]) => void;
   handleAddTileToSwap: (tile: Tile, originalIndex: number) => void;
   handleRemoveTileFromSwap: (originalIndex: number) => void;
@@ -413,7 +414,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
     handleMuteToggle, handleCloseModal, handlePhoneAFriend, handleShowMilestoneInfo, handleShowEventLog,
     handleMoveToBuild, handleReturnToHand, handleShuffle, handleSubmit, handleClear,
     handleChallenge, handleSaveClick, handleConfirmSave, handleEndRun, endRun, onLostSave, showBuffInfo,
-    handleActivatePowerPlay, handleActivateCharm, handleChoosePowerPlay, handleChooseCharm, handlePassCharm, handleUpgradeCharm, handleKeepPowerPlay,
+    handleActivatePowerPlay, handleActivateCharm, handleChoosePowerPlay, handleChooseCharm, handlePassCharm, handleUpgradeCharm, handleAnvilUpgrade, handleKeepPowerPlay,
     handleAddTileToSwap, handleRemoveTileFromSwap, handleExecuteSwap, dispatch, landed = null, onTally
 }) => {
     const [landedShown, setLandedShown] = useState(false);
@@ -732,10 +733,12 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
 
             case 'static-tile':
                 return (
-                    <div className="sheet-overlay absolute inset-0 z-50 bg-crt-950/85 flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Static Tile">
+                    <div className="sheet-overlay absolute inset-0 z-50 bg-crt-950/85 flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label={data?.wild ? 'Wild Tile' : 'Static Tile'}>
                         <div className="sheet-box w-full max-w-sm rounded-2xl wood-panel ring-4 ring-[#c99a5a] p-4 flex flex-col gap-2" data-testid="static-picker">
-                            <h2 className="font-display text-xl text-[#e8c98a] text-center leading-tight">📺 STATIC TILE</h2>
-                            <p className="text-slate-100 text-[15px] leading-snug text-center">Wild card! Pick any letter you need. It's worth 0 points itself. The clock waits.</p>
+                            <h2 className="font-display text-xl text-[#e8c98a] text-center leading-tight">{data?.wild ? '🃏 WILD TILE' : '📺 STATIC TILE'}</h2>
+                            <p className="text-slate-100 text-[15px] leading-snug text-center">{data?.wild
+                                ? "JOKER's wild card! Pick any letter you need. It's worth 0 points and only lasts this hand. The clock waits."
+                                : "Wild card! Pick any letter you need. It's worth 0 points itself. The clock waits."}</p>
                             <LetterPicker key={String(data?.tileId)} tone="green" onConfirm={l => handleStaticLetter?.(l)} />
                             <button type="button" onClick={handleCloseModal} className="w-full mt-1 text-sm text-slate-400 hover:text-white">Not now</button>
                         </div>
@@ -920,6 +923,24 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     />
                 );
             }
+
+            // ⚒️ ANVIL (v8.9.0): the charm upgrade step on its own.
+            case 'anvil':
+                return (
+                    <CharmOffer
+                        key="anvil"
+                        anvil
+                        title={title}
+                        reason={content}
+                        offered={[]}
+                        equipped={gameState?.activeCharms ?? []}
+                        upgradedIds={gameState?.charmUpgrades ?? []}
+                        onUpgrade={charmId => handleAnvilUpgrade?.(charmId)}
+                        onChoose={() => undefined}
+                        onPass={handleCloseModal}
+                        level={levelFor(totalWords)}
+                    />
+                );
 
             case 'charm-selection': {
                 const offered = data as Charm[];

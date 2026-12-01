@@ -268,16 +268,18 @@ export const CharmOffer: React.FC<{
   onPass: () => void;
   /** The run level: time charms show what their seconds pay here (v7.40.2). */
   level?: number;
-}> = ({ title, reason, offered, equipped, upgradedIds = [], onChoose, onUpgrade, onPass, level = 1 }) => {
+  /** ⚒️ ANVIL (v8.9.0): only the upgrade step, with any number of slots filled and no way back to an offer. */
+  anvil?: boolean;
+}> = ({ title, reason, offered, equipped, upgradedIds = [], onChoose, onUpgrade, onPass, level = 1, anvil = false }) => {
   const [picked, setPicked] = useState<Charm | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);
-  const [upgrading, setUpgrading] = useState(false);
+  const [upgrading, setUpgrading] = useState(anvil);
   const [upId, setUpId] = useState<string | null>(null);
   const full = equipped.length >= CHARM_SLOTS;
   const equippedIds = equipped.map(c => c.id);
   const setsHeld = payingSets(equippedIds);
   const canUpgrade = (c: Charm) => UPGRADABLE_CHARM_IDS.has(c.id) && !upgradedIds.includes(c.id);
-  const upgradeOpen = full && !!onUpgrade && equipped.some(canUpgrade);
+  const upgradeOpen = (full || anvil) && !!onUpgrade && equipped.some(canUpgrade);
   const upgradable = equipped.filter(canUpgrade);
   // NEW callout: read once when the offer opens, then count this showing.
   const [showTip] = useState(() => upgradeOpen && upgradeTipCount() < UPGRADE_TIP_SHOWS);
@@ -289,9 +291,10 @@ export const CharmOffer: React.FC<{
     const target = equipped.find(c => c.id === upId);
     return (
       <Overlay tone="purple">
-        <h2 className="font-display text-xl text-neon-yellow text-center leading-tight">⭐ UPGRADE A CHARM</h2>
+        <h2 className="font-display text-xl text-neon-yellow text-center leading-tight">{anvil ? title : '⭐ UPGRADE A CHARM'}</h2>
+        {anvil && reason && <p className="text-sm text-slate-300 text-center mt-1">{reason}</p>}
         <p className="text-sm text-slate-300 text-center mt-1">
-          Its point bonuses pay <span className="text-neon-yellow">{CHARM_UPGRADE.percent}% more</span> for the rest of the run. One upgrade per charm. Swapping it out later loses the upgrade.
+          {anvil ? 'Tap a charm, then upgrade it.' : null} Its point bonuses pay <span className="text-neon-yellow">{CHARM_UPGRADE.percent}% more</span> for the rest of the run. One upgrade per charm. Swapping it out later loses the upgrade.
         </p>
         <div className="mt-3 space-y-2 overflow-y-auto overscroll-contain p-1 -m-1">
           {equipped.map(c => {
@@ -313,9 +316,11 @@ export const CharmOffer: React.FC<{
         <ArcadeButton color="yellow" className="w-full mt-3" disabled={!target} onClick={() => target && upgrade(target.id)}>
           {target ? <NamedLabel action="Upgrade" icon={target.icon} name={target.name} /> : 'Pick one to upgrade'}
         </ArcadeButton>
-        <button type="button" onClick={() => { setUpgrading(false); setUpId(null); }} className="osd-text text-lg text-slate-400 hover:text-white mt-2">
-          ◀ BACK TO THE OFFER
-        </button>
+        {!anvil && (
+          <button type="button" onClick={() => { setUpgrading(false); setUpId(null); }} className="osd-text text-lg text-slate-400 hover:text-white mt-2">
+            ◀ BACK TO THE OFFER
+          </button>
+        )}
       </Overlay>
     );
   }

@@ -1743,6 +1743,7 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .collector-frame-glow { position: absolute; inset: -5px -5px -10px -5px; border-radius: 14px; pointer-events: none; z-index: -1; box-shadow: 0 0 12px 1px var(--glow); }
 .collector-chrome { --frame: linear-gradient(135deg, #ffffff 0%, #9aa6b6 28%, #f4f8fc 50%, #6f7a8b 74%, #e3e9f0 100%); --glow: rgba(220, 230, 245, 0.7); }
 .collector-holo { --frame: conic-gradient(from 0deg, #ff5fd2, #ffd23f, #3dff8c, #22e4ff, #b45cff, #ff5fd2); --glow: rgba(255, 122, 224, 0.7); }
+.collector-wild { --frame: repeating-linear-gradient(45deg, #7c3aed 0 6px, #22c55e 6px 12px); --glow: rgba(124, 58, 237, 0.7); } /* v8.9.0: JOKER's wild tile */
 .collector-static { --frame: repeating-linear-gradient(90deg, #22e4ff 0 3px, #0a5a6e 3px 5px, #b9f6ff 5px 7px, #22e4ff 7px 10px); --glow: rgba(34, 228, 255, 0.7); }
 .collector-rewind { --frame: linear-gradient(180deg, #ffc067 0%, #ff8a2a 50%, #e2560e 100%); --glow: rgba(255, 138, 42, 0.75); }
 @keyframes holo-shift { 0%,100% { filter: hue-rotate(0deg); } 50% { filter: hue-rotate(140deg); } }

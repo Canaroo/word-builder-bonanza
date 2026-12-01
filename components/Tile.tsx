@@ -64,7 +64,7 @@ const TileComponent: React.FC<TileProps> = ({ tile, onClick, packTileClass, hint
   
   const tileStyle = isGolden
     ? 'golden-tile'
-    : tile.collector
+    : tile.collector || tile.wild
     ? 'tile-key'
     : tile.isCombo
     ? 'bg-green-500 text-white'
@@ -86,7 +86,7 @@ const TileComponent: React.FC<TileProps> = ({ tile, onClick, packTileClass, hint
       onContextMenu={e => e.preventDefault()}
       disabled={tile.isLocked}
       className={`tile-3d relative w-full h-full rounded-lg flex items-center justify-center cursor-pointer select-none ${tileStyle} ${glimmerClass} ${tile.isLocked ? 'opacity-50 cursor-not-allowed' : ''} ${powerLit ? 'power-tile-glow' : bossHint === 'dim' ? 'boss-tile-dim' : bossHint === 'glow' ? 'boss-tile-glow' : ''}`}
-      aria-label={`Tile ${tile.letter} with ${tile.tempPoints ?? tile.points} points${hintOrder ? `, hint letter ${hintOrder}` : ''}${isGolden ? ', Golden Tile' : ''}${skillShot ? `, Skill Shot tile: use it in this word for ${skillShot} points` : ''}${tile.isGem ? `, gem x${tile.multiplier}` : ''}${tile.collector ? `, ${tile.collector} Collector's Tile${tile.collector === 'static' && tile.letter === '?' ? ': tap to pick its letter' : ''}` : ''}${tile.isLocked ? ' (locked for this turn)' : ''}${bossHint === 'dim' ? ', breaks the boss rule' : bossHint === 'glow' ? ', the boss rule needs this tile' : ''}${powerLit ? ', part of the hidden power word' : ''}`}
+      aria-label={`Tile ${tile.letter} with ${tile.tempPoints ?? tile.points} points${hintOrder ? `, hint letter ${hintOrder}` : ''}${isGolden ? ', Golden Tile' : ''}${skillShot ? `, Skill Shot tile: use it in this word for ${skillShot} points` : ''}${tile.isGem ? `, gem x${tile.multiplier}` : ''}${tile.wild ? `, wild tile${tile.letter === '?' ? ': tap to pick its letter' : ''}` : ''}${tile.collector ? `, ${tile.collector} Collector's Tile${tile.collector === 'static' && tile.letter === '?' ? ': tap to pick its letter' : ''}` : ''}${tile.isLocked ? ' (locked for this turn)' : ''}${bossHint === 'dim' ? ', breaks the boss rule' : bossHint === 'glow' ? ', the boss rule needs this tile' : ''}${powerLit ? ', part of the hidden power word' : ''}`}
     >
       {/* v7.80.0: the dished face of the keycap (cream on plain tiles, a soft see-through dish on special ones). */}
       {!isGolden && <span className="tile-face" aria-hidden="true" />}
@@ -122,6 +122,8 @@ const TileComponent: React.FC<TileProps> = ({ tile, onClick, packTileClass, hint
       )}
       {tile.isGem && !tile.isSuper && <span className="absolute top-0.5 left-0.5 text-[10px] z-10 leading-none" aria-hidden="true">💎</span>}
       {/* v7.96.0: a Collector's Tile wears its icon in the corner; v7.96.3: and a frame of its own (collector-*). */}
+      {/* v8.9.0: JOKER's wild tile wears a 🃏 and a purple-and-green frame of its own. */}
+      {tile.wild && <><span className="absolute top-0.5 left-0.5 text-[10px] z-10 leading-none" aria-hidden="true">🃏</span><span className="collector-frame-glow collector-wild" aria-hidden="true" /><span className="collector-frame collector-wild" aria-hidden="true" data-testid="wild-frame" /></>}
       {tile.collector && <span className="absolute top-0.5 left-0.5 text-[10px] z-10 leading-none" aria-hidden="true">{COLLECTOR_ICON[tile.collector]}</span>}
       {tile.collector && <><span className={`collector-frame-glow collector-${tile.collector}`} aria-hidden="true" /><span className={`collector-frame collector-${tile.collector}`} aria-hidden="true" data-testid="collector-frame" /></>}
       {skillShot && (
