@@ -142,7 +142,7 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'groundhogsDay',
     name: 'Groundhog’s Day',
-    description: `Works as soon as you take it: if your clock runs out before you play a word on this hand, you get the same tiles and a fresh clock.`,
+    description: `Works as soon as you take it: run out of time on this hand and you replay it with a fresh clock.`,
     flavorText: 'Same tiles. Same time. One more shot.',
     icon: '🔄',
     subtheme: 'timer',
@@ -220,7 +220,7 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'lifeFindsAWay',
     name: 'Life Finds a Way',
-    description: `Works as soon as you take it: when a strike would end your run, you survive with one strike to spare and +20 seconds.`,
+    description: `Works as soon as you take it: the strike that would end your run doesn't count, and you get +20 seconds.`,
     flavorText: 'Life, uh, finds a way.',
     icon: '🥚',
     subtheme: 'strike',
@@ -658,8 +658,8 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'centerSquare',
     name: 'Center Square',
-    description: `Starts right away: Hollywood Squares with fresh tiles, ${POWER_PLAY_VALUES.centerSquareTurns} words in ${POWER_PLAY_VALUES.centerSquareSeconds} seconds. Each word fills a square it fits (like ENDS IN S): +${POWER_PLAY_VALUES.centerSquarePerSquare} a square, +${POWER_PLAY_VALUES.centerSquareLineBonus} a line, +${POWER_PLAY_VALUES.centerSquareFullBonus} a full board.`,
-    finePrint: `No shuffles. Your run's clock waits while you play.`,
+    description: `Hollywood Squares, starting now: ${POWER_PLAY_VALUES.centerSquareTurns} words in ${POWER_PLAY_VALUES.centerSquareSeconds} seconds with fresh tiles. +${POWER_PLAY_VALUES.centerSquarePerSquare} a square, +${POWER_PLAY_VALUES.centerSquareLineBonus} a line.`,
+    finePrint: `Each word fills one square it fits, like ENDS IN S. A full board pays +${POWER_PLAY_VALUES.centerSquareFullBonus} more. No shuffles; your clock waits.`,
     flavorText: 'I\'ll take Paul Lynde to block! (Hollywood Squares)',
     icon: '⭕',
     subtheme: 'score',
@@ -670,7 +670,7 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'surveySays',
     name: 'Survey Says!',
-    description: `Find ${POWER_PLAY_VALUES.surveyPrizes.length} hidden words your tiles can spell in ${POWER_PLAY_VALUES.surveySeconds} seconds. They pay ${POWER_PLAY_VALUES.surveyPrizes.map(p => `+${p}`).join(', ')}, plus +${POWER_PLAY_VALUES.surveyClear} for all ${POWER_PLAY_VALUES.surveyPrizes.length}.`,
+    description: `Find ${POWER_PLAY_VALUES.surveyPrizes.length} hidden words your tiles can spell in ${POWER_PLAY_VALUES.surveySeconds} seconds: +${Math.min(...POWER_PLAY_VALUES.surveyPrizes)} to +${Math.max(...POWER_PLAY_VALUES.surveyPrizes)} each, +${POWER_PLAY_VALUES.surveyClear} more for all ${POWER_PLAY_VALUES.surveyPrizes.length}.`,
     finePrint: `The board shows each word's length, longest first. A fake word or one that fits no open slot is a miss; ${POWER_PLAY_VALUES.surveyStrikes} misses end it.`,
     flavorText: 'Good answer! Good answer! (Family Feud)',
     icon: '📊',
@@ -721,7 +721,7 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'cassiesClue',
     name: 'Cassie’s Clue',
-    description: `Swap up to 3 tiles for C, A and T. The first word you play with all three (CAT, ACT, TACO, COAT) scores x3.`,
+    description: `Swap up to 3 tiles for C, A and T. Your first word with all three (CAT, TACO) scores x3.`,
     flavorText: 'Cassie the cat left you a clue: C, A, T.',
     icon: '🐈',
     subtheme: 'rack',
@@ -1007,7 +1007,8 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   { 
     id: 'scroogeSwipe', 
     name: 'Scrooge’s Money Bin', 
-    description: `${POWER_PLAY_VALUES.moneyBinSeconds} seconds of falling coins: tap them for +${POWER_PLAY_VALUES.moneyBinCoins.map(c => c.seconds).join(', +').replace(/, \+(\d+)$/, ' or +$1')} seconds each, up to +${POWER_PLAY_VALUES.moneyBinMaxSeconds}. Bombs and bolts cost ${POWER_PLAY_VALUES.moneyBinHazardSeconds} second each.`, 
+    description: `${POWER_PLAY_VALUES.moneyBinSeconds} seconds of falling coins: tap them for +${POWER_PLAY_VALUES.moneyBinCoins[0].seconds} to +${POWER_PLAY_VALUES.moneyBinCoins[POWER_PLAY_VALUES.moneyBinCoins.length - 1].seconds} seconds each, up to +${POWER_PLAY_VALUES.moneyBinMaxSeconds}. Dodge the bombs.`,
+    finePrint: `Each bomb or bolt you tap costs ${POWER_PLAY_VALUES.moneyBinHazardSeconds} second.`,
     flavorText: 'Some say fortune favors the bold. Others say it favors the rich duck in a top hat.',
     icon: '🎩',
     subtheme: 'utility',
@@ -1123,7 +1124,7 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'continueScreen',
     name: 'Continue?',
-    description: `Works as soon as you take it: the first time your clock hits 0, keep playing with ${TIME_BONUS.continueScreen} seconds for ${POWER_PLAY_VALUES.continueCost.toLocaleString()} points.`,
+    description: `Works as soon as you take it: when your clock first hits 0, ${POWER_PLAY_VALUES.continueCost.toLocaleString()} points buys ${TIME_BONUS.continueScreen} more seconds.`,
     flavorText: 'Continue? 9… 8… 7…',
     icon: '🕹️',
     subtheme: 'timer',
@@ -1165,7 +1166,8 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'letsMakeADeal',
     name: "Let's Make a Deal",
-    description: `${POWER_PLAY_VALUES.doorPrizes.length + 1} doors: ${POWER_PLAY_VALUES.doorPrizes.length} prizes (+${POWER_PLAY_VALUES.doorPrizes[0]} to +${POWER_PLAY_VALUES.doorPrizes[POWER_PLAY_VALUES.doorPrizes.length - 1]}) and a Zonk that wipes your pot. Open doors and walk away any time; all ${POWER_PLAY_VALUES.doorPrizes.length} prizes pay +${POWER_PLAY_VALUES.doorSweepBonus} more.`,
+    description: `Open doors for prizes (+${POWER_PLAY_VALUES.doorPrizes[0]} to +${POWER_PLAY_VALUES.doorPrizes[POWER_PLAY_VALUES.doorPrizes.length - 1]}) and walk away any time. Find the Zonk and your pot is gone.`,
+    finePrint: `${POWER_PLAY_VALUES.doorPrizes.length + 1} doors: ${POWER_PLAY_VALUES.doorPrizes.length} prizes and 1 Zonk. Find all ${POWER_PLAY_VALUES.doorPrizes.length} prizes for +${POWER_PLAY_VALUES.doorSweepBonus} more.`,
     flavorText: 'Do you want what is behind Door Number 2?',
     icon: '🚪',
     subtheme: 'utility',
@@ -1176,7 +1178,8 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'dealOrNoDeal',
     name: 'Deal or No Deal',
-    description: `You hold 1 of ${POWER_PLAY_VALUES.dealCases.length} cases (${POWER_PLAY_VALUES.dealCases[0]} to ${POWER_PLAY_VALUES.dealCases[POWER_PLAY_VALUES.dealCases.length - 1].toLocaleString()} points). Take the Banker's offer, or keep going and open your case at the end.`,
+    description: `Take the Banker's deal, or ride your case (${POWER_PLAY_VALUES.dealCases[0]} to ${POWER_PLAY_VALUES.dealCases[POWER_PLAY_VALUES.dealCases.length - 1].toLocaleString()} points) to the end.`,
+    finePrint: `You hold 1 of ${POWER_PLAY_VALUES.dealCases.length} cases. The Banker makes an offer after each round.`,
     flavorText: 'Deal... or no deal?',
     icon: '💼',
     subtheme: 'score',
@@ -1187,7 +1190,8 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'noWhammies',
     name: 'No Whammies!',
-    description: `Hit STOP up to ${POWER_PLAY_VALUES.whammySpins} times: each spin adds +${POWER_PLAY_VALUES.whammyCash[0].points} to +${POWER_PLAY_VALUES.whammyCash[POWER_PLAY_VALUES.whammyCash.length - 1].points} to your pot, but a Whammy (${POWER_PLAY_VALUES.whammyChance * 100}% a spin) wipes it. Bank any time.`,
+    description: `Hit STOP up to ${POWER_PLAY_VALUES.whammySpins} times: each spin adds +${POWER_PLAY_VALUES.whammyCash[0].points} to +${POWER_PLAY_VALUES.whammyCash[POWER_PLAY_VALUES.whammyCash.length - 1].points}. Bank any time; a Whammy wipes your pot.`,
+    finePrint: `Each spin has a ${POWER_PLAY_VALUES.whammyChance * 100}% chance of a Whammy.`,
     flavorText: 'No whammies, no whammies... STOP!',
     icon: '🎰',
     subtheme: 'score',
@@ -1209,7 +1213,7 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'minesweeper',
     name: 'Minesweeper',
-    description: `Open squares one at a time: each safe one grows your pot (up to +${POWER_PLAY_VALUES.minesweeperLadder.reduce((a, b) => a + b, 0).toLocaleString()}). 1 of ${POWER_PLAY_VALUES.minesweeperSquares} hides a mine that wipes it. Bank any time.`,
+    description: `Open squares to grow your pot, up to +${POWER_PLAY_VALUES.minesweeperLadder.reduce((a, b) => a + b, 0).toLocaleString()}. Bank any time; the 1 mine in ${POWER_PLAY_VALUES.minesweeperSquares} wipes it.`,
     flavorText: "Don't click the mine. Don't click the mine.",
     icon: '💣',
     subtheme: 'strike',
@@ -1284,7 +1288,8 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'missionImpossible',
     name: 'Mission: Impossible',
-    description: `Starts right away: you get a secret mission (like a word ending in ING). Pull it off within ${POWER_PLAY_VALUES.missionWords} words for +${POWER_PLAY_VALUES.missionPrize}; fail and you lose nothing.`,
+    description: `Starts right away: a secret mission, like a word ending in ING. Pull it off in ${POWER_PLAY_VALUES.missionWords} words for +${POWER_PLAY_VALUES.missionPrize}.`,
+    finePrint: `Fail and you lose nothing.`,
     flavorText: 'Your mission, should you choose to accept it...',
     icon: '🕵️',
     subtheme: 'score',
@@ -1309,7 +1314,8 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'priceIsRight',
     name: 'The Price Is Right',
-    description: `Starts right away: bid what your next word will score. ${POWER_PLAY_VALUES.priceIsRightBids.map(b => `${b.bid}+ pays +${b.prize}`).join(', ')}; fall short and you lose ${POWER_PLAY_VALUES.priceIsRightBids[0].miss} to ${POWER_PLAY_VALUES.priceIsRightBids[POWER_PLAY_VALUES.priceIsRightBids.length - 1].miss}.`,
+    description: `Starts right away: bid on your next word's score. Hit it to win up to +${POWER_PLAY_VALUES.priceIsRightBids[POWER_PLAY_VALUES.priceIsRightBids.length - 1].prize}; miss and lose up to ${POWER_PLAY_VALUES.priceIsRightBids[POWER_PLAY_VALUES.priceIsRightBids.length - 1].miss}.`,
+    finePrint: `Bids: ${POWER_PLAY_VALUES.priceIsRightBids.map(b => `${b.bid}+ pays +${b.prize}`).join(', ')}. Missing costs ${POWER_PLAY_VALUES.priceIsRightBids[0].miss} to ${POWER_PLAY_VALUES.priceIsRightBids[POWER_PLAY_VALUES.priceIsRightBids.length - 1].miss}.`,
     flavorText: 'Come on down!',
     icon: '🏷️',
     subtheme: 'score',
@@ -1403,8 +1409,8 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'smellYaLater',
     name: 'Smell Ya Later!',
-    description: `Starts right away: race Gary over your next ${POWER_PLAY_VALUES.rivalWords} words. He scores every second at your pace; beat him for +${POWER_PLAY_VALUES.rivalPrize}.`,
-    finePrint: `He scores at least ${POWER_PLAY_VALUES.rivalPointsPerSecond} points a second.`,
+    description: `Starts right away: race Gary over your next ${POWER_PLAY_VALUES.rivalWords} words. Outscore him for +${POWER_PLAY_VALUES.rivalPrize}.`,
+    finePrint: `He scores every second at your pace, at least ${POWER_PLAY_VALUES.rivalPointsPerSecond} points a second.`,
     flavorText: 'Smell ya later!',
     icon: '🏃',
     subtheme: 'timer',
@@ -1439,8 +1445,8 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'cardSharks',
     name: 'Card Sharks',
-    description: `Call higher or lower on each card. Right calls grow your pot (${POWER_PLAY_VALUES.cardSharksLadder.join(', ')}); a wrong call wipes it. Bank any time.`,
-    finePrint: `A tie is a free pass.`,
+    description: `Call higher or lower to grow your pot, up to +${POWER_PLAY_VALUES.cardSharksLadder[POWER_PLAY_VALUES.cardSharksLadder.length - 1]}. A wrong call wipes it; bank any time.`,
+    finePrint: `Pot: ${POWER_PLAY_VALUES.cardSharksLadder.join(', ')}. A tie is a free pass.`,
     flavorText: 'Higher or lower?',
     icon: '🃏',
     subtheme: 'score',
@@ -1451,8 +1457,8 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'psychicFriends',
     name: 'Psychic Friends Network',
-    description: `Starts right away: call your next word's length. ${POWER_PLAY_VALUES.psychicCalls.map(c => `${c.letters}${c.orMore ? '+' : ''} letters +${c.prize.toLocaleString()}`).join(', ')}.`,
-    finePrint: `A wrong call costs nothing.`,
+    description: `Starts right away: call your next word's length. The longer the call, the bigger the prize, up to +${POWER_PLAY_VALUES.psychicCalls[POWER_PLAY_VALUES.psychicCalls.length - 1].prize.toLocaleString()}.`,
+    finePrint: `${POWER_PLAY_VALUES.psychicCalls.map(c => `${c.letters}${c.orMore ? '+' : ''} letters +${c.prize.toLocaleString()}`).join(', ')}. A wrong call costs nothing.`,
     flavorText: 'Call now! Your psychic friend is waiting.',
     icon: '🔮',
     subtheme: 'score',
@@ -1488,7 +1494,8 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'fifthGrader',
     name: 'Are You Smarter Than a 5th Grader?',
-    description: `Starts right away: ${POWER_PLAY_VALUES.fifthGraderSeconds} seconds of times tables. Right answers climb the grades (+${POWER_PLAY_VALUES.fifthGraderLadder[0]} up to +${POWER_PLAY_VALUES.fifthGraderLadder[POWER_PLAY_VALUES.fifthGraderLadder.length - 1].toLocaleString()}), wrong ones drop one; you win where you finish.`,
+    description: `Starts right away: ${POWER_PLAY_VALUES.fifthGraderSeconds} seconds of times tables. Right answers climb the grades, up to +${POWER_PLAY_VALUES.fifthGraderLadder[POWER_PLAY_VALUES.fifthGraderLadder.length - 1].toLocaleString()}.`,
+    finePrint: `A wrong answer drops a grade. You win the grade you finish on.`,
     flavorText: "I'm not smarter than a 5th grader!",
     icon: '🎒',
     subtheme: 'score',
@@ -1511,7 +1518,7 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
   {
     id: 'fishAreFriends',
     name: 'Fish Are Friends, Not Food',
-    description: `Hook letter fish for ${POWER_PLAY_VALUES.fishSeconds} seconds, then spell words with your catch. Each fish pays +${POWER_PLAY_VALUES.fishPerCatch}; words pay ${POWER_PLAY_VALUES.fishPerPoint} a letter point.`,
+    description: `Hook letter fish for ${POWER_PLAY_VALUES.fishSeconds} seconds and spell with your catch: +${POWER_PLAY_VALUES.fishPerCatch} a fish, ${POWER_PLAY_VALUES.fishPerPoint} a letter point.`,
     finePrint: `Rare letters swim deep, and longer words pay more. ⭐ Golden fish make a word x2; 🐡 pufferfish tangle your line. Your clock waits.`,
     flavorText: 'Bruce never said anything about letters. (Finding Nemo)',
     icon: '🐠',

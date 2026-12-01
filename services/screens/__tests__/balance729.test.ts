@@ -52,7 +52,7 @@ describe('reworked PowerPlays (v7.29.1)', () => {
             expect(GAMBLE_CARD_IDS, id).toContain(id);
             expect(INSTANT_POWER_PLAY_IDS.has(id), id).toBe(false);
         }
-        expect(pp('scroogeSwipe').description).toContain(`+1, +2 or +3 seconds each`); // v7.55.1: time, not Credits
+        expect(pp('scroogeSwipe').description).toContain(`+1 to +3 seconds each`); // v7.55.1: time, not Credits (v8.8.4 wording)
         expect(pp('scroogeSwipe').description).toContain(`up to +${V.moneyBinMaxSeconds}`);
         expect(pp('duckHunt').description).toContain(`+${V.duckPoints} a 🦆 duck`); // v7.66.2: doves and the dog cost points
         expect(pp('duckHunt').effectType).toBe('immediate'); // no tile pick any more

@@ -19,7 +19,7 @@ describe('v7.62.0 charms', () => {
     test('all five exist with descriptions that read their numbers from config', () => {
         for (const id of ['stonks', 'shineBright', 'needForSpeed', 'keymaster', 'freakyFriday']) expect(charm(id)).toBeTruthy();
         expect(charm('stonks').description).toContain(`+${CHARM_BONUS.stonksPerLevel * 10} at level 10`);
-        expect(charm('needForSpeed').description).toContain(`up to +${CHARM_BONUS.speedMax} a word`);
+        expect(charm('needForSpeed').description).toContain(`up to +${CHARM_BONUS.speedMax}.`);
     });
 
     test('Stonks pays per level on 4+ letter words, nothing on 3-letter words', () => {

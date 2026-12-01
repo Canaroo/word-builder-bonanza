@@ -223,7 +223,8 @@ describe('random-tile PowerPlays pick from the whole rack (v7.28.1)', () => {
 describe('The Price Is Right: a missed bid costs points (v7.28.3)', () => {
     test('each bid risks half its prize, and the description says so', () => {
         for (const b of V.priceIsRightBids) expect(b.miss).toBe(b.prize / 2);
-        expect(pp('priceIsRight').description).toContain('fall short and you lose 50 to 225');
+        expect(pp('priceIsRight').description).toContain('miss and lose up to 225');
+        expect(pp('priceIsRight').finePrint).toContain('Missing costs 50 to 225'); // v8.8.4: the full range is in the fine print
     });
 });
 
