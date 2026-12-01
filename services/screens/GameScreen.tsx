@@ -16,7 +16,7 @@ import { WORD_BONUSES } from '../../data/wordBonuses';
 import { soundService } from '../soundService';
 import { playCounts, greatestHitFor, nextHit } from '../greatestHits';
 import { dictionaryService } from '../dictionaryService';
-import { seededStream, type DailyRun } from '../daily';
+import { seededStream, markScoredRunPlayed, type DailyRun } from '../daily';
 import { missedWordsService } from '../missedWordsService';
 import { storage, STORAGE_KEYS } from '../storage';
 import { playerKey } from '../players';
@@ -3869,6 +3869,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       storage.setJSON(saveSlot, { playerName, gameScreenState: withDailyStream(savableScreenState(state)) });
   };
   useEffect(() => { autoSave.current(); }, [state.gameState?.log.length, state.gameState?.strikes, state.modalContent, state.awaitingNextRound]);
+  // v8.9.1: the scored Daily's try is used by its first word (valid or not), not by starting the run.
+  const dailyPlayed = !!daily && !daily.practice && !!state.gameState?.log.some(e => e.type === 'word');
+  useEffect(() => { if (dailyPlayed && daily) markScoredRunPlayed(daily.key); }, [dailyPlayed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
       const saveNow = () => autoSave.current();
       const onHide = () => { if (document.visibilityState === 'hidden') saveNow(); else if (!ownsSave() && !leaving.current) { leaving.current = true; setLostSave(true); dispatch({ type: 'PAUSE_GAME' }); } };
@@ -7298,7 +7301,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         handleSaveClick,
         handleConfirmSave,
         handleEndRun: () => setEndingRun(true),
-        endRun: endingRun ? { summary: runSummary, onCancel: () => setEndingRun(false), onConfirm: endRunForGood } : null,
+        endRun: endingRun ? { summary: runSummary, onCancel: () => setEndingRun(false), onConfirm: endRunForGood,
+            // v8.9.1: on the scored Daily, say whether ending it uses today's try.
+            dailyNote: daily && !daily.practice ? (dailyPlayed ? 'used' as const : 'unused' as const) : undefined } : null,
         onLostSave: lostSave ? () => { gameUtils.setTileStream(null); onLeaveRun?.(); } : null,
         showBuffInfo,
         handleActivatePowerPlay,

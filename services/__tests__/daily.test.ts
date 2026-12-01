@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The Daily Run (v7.30): one seeded deal a day, one scored try per player.
 import { describe, test, expect, beforeEach, afterEach } from 'vitest';
-import { seededStream, dailySeed, dailyNumber, todaysRun, markScoredRunStarted, recordScoredRun, scoredRunUsed, dailyCredits, dailyShareText, hashString } from '../daily';
+import { seededStream, dailySeed, dailyNumber, todaysRun, markScoredRunStarted, markScoredRunPlayed, recordScoredRun, scoredRunUsed, dailyCredits, dailyShareText, hashString } from '../daily';
 import * as gameUtils from '../gameUtils';
 import { DAILY_RUN } from '../../config/progression';
 import { POWER_PLAYS_LIST } from '../../data/powerPlays';
@@ -70,18 +70,31 @@ describe('the same deal for everyone', () => {
 });
 
 describe('one scored try a day', () => {
-    test('starting the scored run makes later runs practice', () => {
+    test('v8.9.1: starting the scored run costs nothing until its first word', () => {
         const run = todaysRun(new Date('2026-11-09T12:00:00'));
         expect(run.practice).toBe(false);
         markScoredRunStarted(run.key);
+        // Backed out before a word (or an older version's start-only record): still today's scored try.
+        expect(scoredRunUsed(run.key)).toBe(false);
+        expect(todaysRun(new Date('2026-11-09T15:00:00')).practice).toBe(false);
+    });
+    test('the first word uses the try and makes later runs practice', () => {
+        const run = todaysRun(new Date('2026-11-09T12:00:00'));
+        markScoredRunStarted(run.key);
+        markScoredRunPlayed(run.key);
         expect(scoredRunUsed(run.key)).toBe(true);
         expect(todaysRun(new Date('2026-11-09T15:00:00')).practice).toBe(true);
         // The next game day (after the 8 AM reset) is a fresh scored run.
         expect(todaysRun(new Date('2026-11-10T09:00:00')).practice).toBe(false);
     });
     test('a finished run is recorded with its rank', () => {
-        markScoredRunStarted('2026-11-09');
-        expect(recordScoredRun('2026-11-09', { score: 18420, level: 9, bosses: 2, rank: 7 })).toEqual({ key: '2026-11-09', score: 18420, level: 9, bosses: 2, rank: 7 });
+        markScoredRunPlayed('2026-11-09');
+        expect(recordScoredRun('2026-11-09', { score: 18420, level: 9, bosses: 2, rank: 7 })).toEqual({ key: '2026-11-09', played: true, score: 18420, level: 9, bosses: 2, rank: 7 });
+        expect(scoredRunUsed('2026-11-09')).toBe(true);
+    });
+    test('a finished run counts as used even without the played mark (older saves)', () => {
+        recordScoredRun('2026-11-09', { score: 500, level: 2, rank: 0 });
+        expect(scoredRunUsed('2026-11-09')).toBe(true);
     });
 });
 

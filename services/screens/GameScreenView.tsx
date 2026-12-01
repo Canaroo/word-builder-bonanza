@@ -389,7 +389,7 @@ export interface GameScreenViewProps {
   /** Opens the End run card (two confirmations; the run is thrown away). */
   handleEndRun?: () => void;
   /** The End run card while it's open (v7.67.5). */
-  endRun?: { summary?: string; onCancel: () => void; onConfirm: () => void } | null;
+  endRun?: { summary?: string; onCancel: () => void; onConfirm: () => void; dailyNote?: 'used' | 'unused' } | null;
   /** Another open copy of the game took this run's save slot: back to the start screen (v7.67.5). */
   onLostSave?: (() => void) | null;
   showBuffInfo: (buff: Charm | PowerPlay) => void;
@@ -1291,7 +1291,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
     <div className="flex flex-col h-full min-h-0 p-3 text-slate-200 gap-2 [@media(max-height:700px)]:gap-1.5 [@media(max-height:700px)]:py-2">
       {/* --- MODALS --- */}
       {renderModal()}
-      {endRun && <EndRunCard summary={endRun.summary} onCancel={endRun.onCancel} onConfirm={endRun.onConfirm} />}
+      {endRun && <EndRunCard summary={endRun.summary} onCancel={endRun.onCancel} onConfirm={endRun.onConfirm} dailyNote={endRun.dailyNote} />}
       {onLostSave && (
         <div className="sheet-overlay absolute inset-0 z-[80] bg-crt-950/95 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="This run is open in another window">
           <div className="sheet-box wood-panel ring-4 ring-[#c99a5a] rounded-2xl px-5 py-6 max-w-sm w-full flex flex-col items-center text-center gap-3">
