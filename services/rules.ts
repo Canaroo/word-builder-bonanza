@@ -1,5 +1,5 @@
 // Pure gameplay rules. No React, no DOM: easy to test and to tune via config/gameplay.ts.
-import { BOSS, CHARM_BONUS, CHARM_LENGTH_BOOST, CHARM_UPGRADE, GAMEPLAY, PRIZE_GROWTH, POWER_GLOVE_BANK_MAX, POWER_PLAY_VALUES, POWER_WORD_EFFECTS, GEM_TILES, SKILL_SHOT, GATES, SHINE_BRIGHT_GEMS, FINAL_JEOPARDY } from '../config/gameplay';
+import { BOSS, CHARM_BONUS, CHARM_LENGTH_BOOST, CHARM_UPGRADE, GAMEPLAY, PRIZE_GROWTH, POWER_GLOVE_BANK_MAX, POWER_GLOVE_FULL_TIME_UNTIL, POWER_PLAY_VALUES, POWER_WORD_EFFECTS, GEM_TILES, SKILL_SHOT, GATES, SHINE_BRIGHT_GEMS, FINAL_JEOPARDY } from '../config/gameplay';
 import { BossRound, PowerWordEffect, ScoreCalculationResult } from '../types';
 
 const lookupByLength = (table: Record<number, number>, length: number, below: number): number => {
@@ -208,8 +208,11 @@ export const prizeFor = (points: number, level: number): number =>
     points > 0 ? Math.round(points * prizeScaleFor(level) / 5) * 5 : points;
 
 /** Overflow tax: while the bank is above overflowAbove, word time is halved (rounded down). */
-export const taxWordTime = (seconds: number, bank: number): number =>
-    seconds > 0 && bank > GAMEPLAY.timeBank.overflowAbove ? Math.floor(seconds / 2) : seconds;
+export const taxWordTime = (seconds: number, bank: number, above: number = GAMEPLAY.timeBank.overflowAbove): number =>
+    seconds > 0 && bank > above ? Math.floor(seconds / 2) : seconds;
+/** Where word time starts being halved: 60 normally, 75 while Power Glove is held (v8.8.1). Charm time keeps 60. */
+export const wordTaxAboveFor = (gameState: WithCharms): number =>
+    gameState?.activeCharms?.some(c => c.id === 'powerGlove') ? POWER_GLOVE_FULL_TIME_UNTIL : GAMEPLAY.timeBank.overflowAbove;
 
 /** How much of a charm/PowerPlay time bonus survives at this level (1 at level 1, down to half). */
 export const bonusTimeScale = (level: number): number => {

@@ -43,7 +43,7 @@ import { dealScratch, type ScratchPrize } from '../scratch';
 import { dealShelf, storeOpensAt, restockCost, canAfford, tradeInValue, genreById, collectorInfo, earlierKeys, genrePay, countGenrePlays, playsPerStar, GENRES, COLLECTOR_RULE, canTakeBack, returnBlock, type Tape, type StoreLine } from '../../data/videoStore';
 import { introSeen, markIntro } from '../intros';
 import { VIDEO_STORE, GENRE_VALUES, COLLECTOR } from '../../config/gameplay';
-import { gemMultiplierFor, boardGoldSquare, lastValidWord, rhymesWith, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, insertCoinStatus, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
+import { wordTaxAboveFor, gemMultiplierFor, boardGoldSquare, lastValidWord, rhymesWith, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, insertCoinStatus, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
 import { findPowerWordHint, powerWordHintStands, canLightPowerWord } from '../powerWordHint';
 import { BOSSES, bossById, pickBoss } from '../../data/bosses';
 import { sendStat, statId } from '../stats';
@@ -349,11 +349,11 @@ const WORD_COUNTDOWN_POWER_PLAYS = ['konamiCode', 'bigHeadMode', 'letterUpgrade'
 const settleTimeBank = (time: number, gs: GameState): { time: number; gs: GameState } => {
     const pending = gs.pendingTimeBonus ?? 0;
     if (gs.roundType === 'golden' && gs.bankedTime == null) {
-        const bankedTime = clampTime(time + taxWordTime(pending, time), bankMax(gs));
+        const bankedTime = clampTime(time + taxWordTime(pending, time, wordTaxAboveFor(gs)), bankMax(gs));
         return { time: GAMEPLAY.goldenRoundSeconds, gs: creditTime({ ...gs, bankedTime, pendingTimeBonus: 0 }, 'words', bankedTime - time) };
     }
     if (gs.roundType !== 'golden' && gs.bankedTime != null) {
-        const restored = clampTime(gs.bankedTime + taxWordTime(pending, gs.bankedTime), bankMax(gs));
+        const restored = clampTime(gs.bankedTime + taxWordTime(pending, gs.bankedTime, wordTaxAboveFor(gs)), bankMax(gs));
         return { time: restored, gs: creditTime({ ...gs, bankedTime: null, pendingTimeBonus: 0 }, 'words', restored - gs.bankedTime) };
     }
     return { time, gs };
@@ -2016,7 +2016,7 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
             const settled = settleTimeBank(state.time, { ...state.gameState, activePowerPlays: { ...state.gameState.activePowerPlays } });
             let newGameState = settled.gs;
             const wordTime = newGameState.pendingTimeBonus ?? 0;
-            const taxedWordTime = taxWordTime(wordTime, settled.time);
+            const taxedWordTime = taxWordTime(wordTime, settled.time, wordTaxAboveFor(newGameState));
             let timerDuration = settled.time + taxedWordTime;
             newGameState.pendingTimeBonus = 0;
     
