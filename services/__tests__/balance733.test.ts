@@ -57,11 +57,11 @@ describe('boss balance (v7.33)', () => {
     const follows = (id: string, word: string, last = '') => bossById(id)!.check(word, [] as Tile[], { ...ctx, last });
 
     test('the hardest rules need 4 hits, Drago 5 (v7.54.2), the rest 6', () => {
-        for (const id of ['bigBoss', 'cruella', 'jafar']) expect(bossHitsToWin(null, bossById(id)), id).toBe(4);
-        expect(bossHitsToWin(null, bossById('ivanDrago'))).toBe(5);
+        for (const id of ['bigBoss', 'cruella', 'jafar', 'twoFace']) expect(bossHitsToWin(null, bossById(id)), id).toBe(4);
+        for (const id of ['ivanDrago', 'farquaad']) expect(bossHitsToWin(null, bossById(id)), id).toBe(5); // farquaad: v8.8.0
         expect(bossHitsToWin(null, bossById('theNoid'))).toBe(BOSS.hitsToWin);
         expect(bossHitsToWin(null)).toBe(BOSS.hitsToWin);
-        expect(BOSSES.filter(b => b.hitsToWin).length).toBe(4);
+        expect(BOSSES.filter(b => b.hitsToWin).length).toBe(6); // v8.8.0: + Lord Farquaad, Two-Face
     });
 
     test('Little Mac still takes one hit off', () => {
