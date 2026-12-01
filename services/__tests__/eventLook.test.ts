@@ -38,3 +38,11 @@ describe('eventLook', () => {
     expect(eventLook('🔮 TEX', 'A secret.', null, 'word-bonus').kicker).toBe('Secret word');
   });
 });
+
+describe('a zero is not a prize (v8.9.0)', () => {
+    it('"worth 0 points" gets no plaque and a plain Continue', () => {
+        const look = eventLook('🤡 Wild card!', "Your next hand gets a wild ? tile. It's worth 0 points and only lasts that hand.");
+        expect(look.stat).toBeUndefined();
+        expect(look.action).toBe('Continue');
+    });
+});

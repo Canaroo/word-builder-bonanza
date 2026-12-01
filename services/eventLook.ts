@@ -53,7 +53,8 @@ export const eventLook = (rawTitle: string, content: unknown, data?: { reward?: 
     const p = text.match(/([+-]?\d[\d,]*)[\s-]*(?:point|pts)/i);
     const sec = text.match(/(\d+)[\s-]*(?:seconds?|sec)\b/i);
     // v7.107.1: the sign comes from the text, once ("+300 points" was shown as "++300").
-    if (p && !golden) stat = { value: `${p[1].startsWith('-') ? '−' : '+'}${p[1].replace(/^[+-]/, '')}`, label: 'points' };
+    // v8.9.0: "worth 0 points" (JOKER's wild tile) isn't a prize, so it gets no plaque.
+    if (p && !golden && /[1-9]/.test(p[1])) stat = { value: `${p[1].startsWith('-') ? '−' : '+'}${p[1].replace(/^[+-]/, '')}`, label: 'points' };
     else if (sec && !golden) stat = { value: sec[1], label: 'sec' };
   }
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
