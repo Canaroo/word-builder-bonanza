@@ -16,9 +16,12 @@ const follows = (id: string, word: string, tiles: Tile[] = rack(word), c: Partia
 beforeEach(() => localStorage.clear());
 
 describe('the boss roster', () => {
-    test('24 bosses with unique ids, 8 per tier', () => {
+    test('26 bosses with unique ids: 8 early, 9 mid, 9 late (v8.8.0 added Lord Farquaad and Two-Face)', () => {
+        expect(BOSSES).toHaveLength(26);
         expect(new Set(BOSSES.map(b => b.id)).size).toBe(BOSSES.length);
-        for (const tier of ['early', 'mid', 'late'] as const) expect(BOSSES.filter(b => b.tier === tier)).toHaveLength(8);
+        expect(BOSSES.filter(b => b.tier === 'early')).toHaveLength(8);
+        expect(BOSSES.filter(b => b.tier === 'mid')).toHaveLength(9);
+        expect(BOSSES.filter(b => b.tier === 'late')).toHaveLength(9);
         for (const b of BOSSES) expect(b.rule && b.description && b.taunt && b.source).toBeTruthy();
     });
 
@@ -41,6 +44,10 @@ describe('the boss roster', () => {
             ['cruella', 'PIZZA', 'PLANT'],
             ['gru', 'CAT', 'TREE'],
             ['zurg', 'TOMATO', 'TRAIN'],
+            ['farquaad', 'TONE', 'ZONE'],
+            ['farquaad', 'RATS', 'CAT'],   // CAT is small but too short
+            ['twoFace', 'BADGE', 'LEMON'],
+            ['twoFace', 'TORN', 'TRAIN'],
         ];
         for (const [id, yes, no] of cases) {
             expect(follows(id, yes), `${id} should accept ${yes}`).toBe(true);
@@ -156,5 +163,17 @@ describe('permanent Boss Badges', () => {
         localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify({ bossBadges: ['ursula', 'ursula', 'nope'] }));
         expect(getProfile().bossBadges).toEqual(['ursula']);
         expect(recordBossBadge('nope')).toEqual({ isNew: false, total: 1 });
+    });
+    test('v8.8.0: Farquaad and Two-Face say why a word missed, and Farquaad dims tiles too big to fit', () => {
+        const farquaad = bossById('farquaad')!, twoFace = bossById('twoFace')!;
+        const ctx = { last: '', score: 0, lastScore: 0 };
+        expect(farquaad.missReason!('CAT', [], ctx)).toBe('too short: 3 letters, needs 4+');
+        expect(farquaad.missReason!('ZONE', [], ctx)).toBe('too big: worth 13 points, needs 6 or less');
+        const t = (letter: string, points: number) => ({ id: letter, letter, points }) as any;
+        expect(farquaad.tileHint!(t('W', 4), [], ctx)).toBe('dim');
+        expect(farquaad.tileHint!(t('C', 3), [], ctx)).toBeNull();
+        expect(twoFace.missReason!('LEMON', [], ctx)).toBe('mixed halves: L, E, M (A-M) and O, N (N-Z)');
+        expect(twoFace.hitsToWin).toBe(4);
+        expect(farquaad.hitsToWin).toBe(5);
     });
 });

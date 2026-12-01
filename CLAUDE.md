@@ -51,7 +51,7 @@ tap ▶ Continue (wait out the 3-2-1 countdown before tapping tiles).
 | Video Store, Genre Levels, Collector's Tiles (v7.96) | `data/videoStore.ts` (genres, tiles, shelf), `VIDEO_STORE`, `GENRE_VALUES`, `COLLECTOR` in `config/gameplay.ts`, `components/VideoStore.tsx`, `STORE_*` and `landCollectors` in `GameScreen.tsx`, `services/intros.ts` |
 | Secret bonuses (122 words, 10 scores) | `data/secretBonuses.ts`; preview all at `/?bonuses` |
 | Hidden desktop pages | `/?stats` and `/?bonuses` (tabs: `&tab=words`, `scores`, `counts`, `charms`, `powerPlays`) render full-width outside the phone frame (`showToolPage` in `App.tsx`) |
-| Bosses (24) and Boss Bling | `data/bosses.ts` (villains, rules), `BOSS` in `config/gameplay.ts` (timing, rewards); Boss Bling in the profile (`recordBossBadge`) and the locker |
+| Bosses (26) and Boss Bling | `data/bosses.ts` (villains, rules), `BOSS` in `config/gameplay.ts` (timing, rewards); Boss Bling in the profile (`recordBossBadge`) and the locker |
 | The locker: flair (80 on 4 sheets), Boss Bling, reveal (v7.110-7.112) | `data/flair.ts`, `services/flair.ts`, `services/lockerData.ts`, `components/LockerArt.tsx`, `Locker.tsx`, `LockerReveal.tsx`, `MyLocker.tsx`, `services/shareLocker.ts` |
 | Cosmetics, streak milestones, themes, missions | `data/cosmetics.ts`, `data/packs.ts`, `data/missions.ts` |
 | Dictionary | `data/internalWords.ts` (words with definitions), `words/custom.txt`, `words/blocked.txt`, `words/no-suggest.txt` |
@@ -1456,6 +1456,18 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   cards return the word row to the hand when opened and close with `shown: true` (no repeat outcome card).
   Browser-checked at 390x844 and 360x640: WATER after LATER +150, PLANE +0 (still a turn), TOAST after Countdown +250,
   called hand dealt with the chip, Q and Z sold for +500 and gone from the hand.
+- **Two new bosses (v8.8.0, the owner's picks): 🏰 Lord Farquaad (mid, Shrek) and 🪙 Two-Face (late, Batman).** Both rules
+  are new kinds (`data/bosses.ts`, tests in `bosses.test.ts`). **Farquaad:** "4+ LETTERS · 6 PTS MAX": 4+ letters whose
+  printed tile points add up to 6 or less (`FARQUAAD_MAX`, `letterPoints`; TONE yes, ZONE no); tiles worth 4+ are dimmed
+  (one plus three 1-point tiles is already 7); misses say "too short" or "too big: worth 13 points, needs 6 or less";
+  5 hits. **Two-Face:** "ONE HALF: A-M OR N-Z": every letter from one half of the alphabet (BADGE, TORN yes; LEMON no);
+  no tile hint (the player picks the half), misses say "mixed halves: L, E, M (A-M) and O, N (N-Z)"; 4 hits like Jafar
+  and Cruella. Simulated on 2,400 hands (every everyday word a hand can spell): a hand can follow Farquaad 85% and
+  Two-Face 84% of the time, against Cruella 87%, Jafar 93% and the early bosses 99%. Rejected while testing: sharing 2+
+  letters with the last word (100%, free), 3+ (10%, impossible), the same first letter as the last word (30%). Tiers are
+  now 8 early / 9 mid / 9 late (`pickBoss` draws at random within a tier). The first label ("SMALL WORDS: 4+ LETTERS, 6
+  PTS OR LESS") wrapped the boss banner to 3 lines. Browser-checked: TONE a hit and ZONE a miss on Farquaad with Z, W and
+  CH dimmed; BADGE a hit and LEMON a miss on Two-Face.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
@@ -1513,7 +1525,7 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
 - **Balance from usage stats (v7.33.0, 90 runs):** bosses were either free or impossible, so
   Ursula, The Noid and Magneto also need 4+ letters (they were beaten 34 of 35 times), the four
   hardest need 4 hits (Drago was 1 win in 8), and Doctor Doom (36% as a first boss) swapped tiers
-  with Hades. Keep 8 bosses per tier. **Charm upgrades:** with all 5 slots full, a charm offer also
+  with Hades. Keep 8 bosses per tier (v8.8.0, the owner's call: 8 early, 9 mid, 9 late after two new ones). **Charm upgrades:** with all 5 slots full, a charm offer also
   lets the player upgrade one equipped charm (once each, lost if it's swapped out): its "+N pts"
   lines pay `CHARM_UPGRADE.percent` (50%) more, as a "⭐ Charm upgrades" line (`charmUpgradePoints`
   in `services/rules.ts`, state `gameState.charmUpgrades`). Only charms in `UPGRADABLE_CHARM_IDS`

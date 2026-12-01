@@ -3,7 +3,7 @@
 // rule still score normally: a boss can only be beaten, never lost to.
 // Timing and rewards live in config/gameplay.ts (BOSS); the round logic is in services/rules.ts.
 import type { Tile } from '../types';
-import { VOWELS } from '../constants';
+import { VOWELS, TILE_DISTRIBUTION } from '../constants';
 
 export type BossTier = 'early' | 'mid' | 'late';
 
@@ -63,6 +63,10 @@ const tileValue = (t: Tile) => t.tempPoints ?? t.points ?? 0;
 const rarestPoints = (tiles: Tile[]) => Math.max(0, ...tiles.map(tileValue));
 /** Lord Business (v7.67.6): every tile ties for the top value, so any word counts and nothing glows.
  * It used to light every tile red (about 1 hand in 20 is all 1-point tiles), which read as a bug. */
+/** Lord Farquaad (v8.8.0): the most a word's letters can be worth. */
+const FARQUAAD_MAX = 6;
+/** What a word's letters are worth on the tiles (their printed points). */
+const letterPoints = (word: string) => [...word].reduce((sum, l) => sum + (TILE_DISTRIBUTION[l]?.points ?? 0), 0);
 const allTied = (tiles: Tile[]) => tiles.length > 0 && tiles.every(t => tileValue(t) === rarestPoints(tiles));
 
 export const BOSSES: Boss[] = [
@@ -232,6 +236,31 @@ export const BOSSES: Boss[] = [
     rule: 'ALTERNATE VOWELS', description: 'Letters must alternate vowel, consonant, vowel… (like TOMATO or LEMON).',
     taunt: 'Surrender, Space Ranger! Vowel, consonant, vowel... resistance is futile.',
     check: word => [...word].every((l, i) => i === 0 || VOWELS.has(l) !== VOWELS.has(word[i - 1])),
+  },
+  // --- v8.8.0 (the owner's picks): two new rules, simulated on 2,400 hands (Cruella's rule fits 87% of hands) ---
+  {
+    // A hand can follow it 84% of the time, so it needs fewer hits like Cruella and Jafar.
+    id: 'farquaad', name: 'Lord Farquaad', icon: '🏰', tier: 'mid', source: 'Shrek',
+    hitsToWin: 5,
+    rule: `${MIN_HIT_LETTERS}+ LETTERS · ${FARQUAAD_MAX} PTS MAX`,
+    description: `Every word needs ${MIN_HIT_LETTERS} or more letters worth ${FARQUAAD_MAX} points or less in all (the small numbers on the tiles). TONE (4) works, ZONE (13) doesn't. Tiles worth 4 or more are too big to fit, so they're dimmed.`,
+    taunt: 'Some of you may die. Small words only, and that is a sacrifice I am willing to make.',
+    check: word => word.length >= MIN_HIT_LETTERS && letterPoints(word) <= FARQUAAD_MAX,
+    // A 4+ point tile plus three 1-point tiles is already 7, so it can never be in a hit.
+    tileHint: tile => (tileValue(tile) >= FARQUAAD_MAX - MIN_HIT_LETTERS + 2 ? 'dim' : null),
+    missReason: word => word.length < MIN_HIT_LETTERS ? tooShort(word) : `too big: worth ${letterPoints(word)} points, needs ${FARQUAAD_MAX} or less`,
+  },
+  {
+    id: 'twoFace', name: 'Two-Face', icon: '🪙', tier: 'late', source: 'Batman',
+    hitsToWin: HARD_RULE_HITS,
+    rule: 'ONE HALF: A-M OR N-Z',
+    description: 'Every letter in a word must come from one half of the alphabet: all A to M, or all N to Z. BADGE works, TORN works, LEMON doesn\'t.',
+    taunt: 'Heads, A to M. Tails, N to Z. Pick a side and stick to it.',
+    check: word => [...word].every(l => l <= 'M') || [...word].every(l => l >= 'N'),
+    missReason: word => {
+      const low = [...new Set([...word].filter(l => l <= 'M'))].join(', '), high = [...new Set([...word].filter(l => l >= 'N'))].join(', ');
+      return `mixed halves: ${low} (A-M) and ${high} (N-Z)`;
+    },
   },
 ];
 
