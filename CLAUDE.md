@@ -45,7 +45,7 @@ tap ▶ Continue (wait out the 3-2-1 countdown before tapping tiles).
 | Scoring | `services/gameUtils.ts` `calculateScore` |
 | Game state, reducer, turn logic | `services/screens/GameScreen.tsx` (large) |
 | Game UI and pop-ups | `services/screens/GameScreenView.tsx` |
-| PowerPlays / charms (109 / 112) | `data/powerPlays.ts`, `data/charms.ts` |
+| PowerPlays / charms (112 / 112) | `data/powerPlays.ts`, `data/charms.ts` |
 | Charm sets, Mystery Tape, Phoenix Down, power word hint (v7.41) | `data/charmSets.ts`, `CHARM_SET_BONUS` and `MYSTERY_TAPE` in `config/gameplay.ts`, `PHOENIX_DOWN` in `config/progression.ts`, `services/powerWordHint.ts` |
 | Borrowed mechanics (v7.42-7.44): Last Words, Head Start, Skill Shot, Gem Tiles, Hold Slot, Grudge Match, Bones; the scratch-off ticket (v7.66, where the Fork was) | `LAST_WORDS`, `HEAD_START`, `SKILL_SHOT`, `GEM_TILES`, `SCRATCH`, `HOLD_SLOT`, `GRUDGE`, `BONES` in `config/gameplay.ts`; `services/headStart.ts`, `services/grudges.ts`, `services/bones.ts`, `services/scratch.ts`; cards in `components/` (`LastWordsCard`, `ScratchCard`, `BonesCard`) |
 | Video Store, Genre Levels, Collector's Tiles (v7.96) | `data/videoStore.ts` (genres, tiles, shelf), `VIDEO_STORE`, `GENRE_VALUES`, `COLLECTOR` in `config/gameplay.ts`, `components/VideoStore.tsx`, `STORE_*` and `landCollectors` in `GameScreen.tsx`, `services/intros.ts` |
@@ -1436,6 +1436,26 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   Browser-played at 390x844 and 360x640 spelling real words: +240 to +450 fishing, +440 to +595 in the storm, payouts
   matching the cards; under 700 px tall the rule chips hide so the start button stays on screen. Tests in
   `pondRain.test.ts`.
+- **📺 Yo! MTV Raps, 🔡 Countdown and 🤝 Pawn Stars (v8.7.0, the owner's picks; 112 PowerPlays = 112 charms).** All
+  pocket PowerPlays whose points are prizes (grow with the level); values `rap*`, `countdown*`, `pawn*` in
+  `POWER_PLAY_VALUES`; helpers `lastValidWord`, `rhymeEnding`, `rhymesWith`, `countdownCanCall`, `pawnPrice` in
+  `services/rules.ts`; tests in `rapCountdownPawn.test.ts`. Icons 📺 and 🤝 because 🎤 (Slim Shady Shuffle) and 🏷️ (The
+  Price Is Right) were taken; a test checks the three icons are used nowhere else. **Yo! MTV Raps** (`yoMtvRaps`, in
+  `WORD_COUNTDOWN_POWER_PLAYS`, 4 valid words): a word ending in the same last 2 letters as the last valid word, and not
+  the same word, pays +150 (paid in `completeSubmission` after the gold square; 0 means 0); a tracker chip says "RHYME
+  WITH LATER: END IN -ER" and the stage says "📺 RHYMES WITH LATER: +150!" while spelling. A random hand can match a
+  random word's ending 33% of the time (1,500 hands), so planning endings (-ER, -ED, -ES) is the play. **Countdown**
+  (`countdownLetters`, `CountdownCard` in `GambleCard.tsx`): call vowel or consonant 8 times (at least 2 vowels and 3
+  consonants: `countdownCanCall` greys out the button that would make that impossible), each call saved; "Play these
+  tiles" resolves with `hand` (new `REPLACE_HAND` action: the old tiles, word row included, go back in the bag) and arms
+  `countdownLetters: { words: 1 }`, so the next valid word pays +50 a letter (chip "NEXT WORD +50 A LETTER"). Calling
+  alone barely changes the longest word (5.3 → 5.6 letters), so the per-letter pay is the prize. **Pawn Stars**
+  (`pawnStars`, `PawnShop`): pick up to 3 hand tiles, each priced on its keycap (+25 a point at the value it shows, a Q
+  +250), "Sell for +N" resolves with `sell` (new `SELL_TILES`: gone from the hand and word row until the next deal);
+  "No deal" uses it up for nothing. The three tiles left out of a hand's best word average 6.8 points (~+170). Both
+  cards return the word row to the hand when opened and close with `shown: true` (no repeat outcome card).
+  Browser-checked at 390x844 and 360x640: WATER after LATER +150, PLANE +0 (still a turn), TOAST after Countdown +250,
+  called hand dealt with the chip, Q and Z sold for +500 and gone from the hand.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

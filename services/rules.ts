@@ -855,3 +855,28 @@ export const boardGoldSquare = (tiles: { letter: string; points: number; tempPoi
 
 /** Does a word of this many tiles reach Board Game Night's 2× WORD square? */
 export const reachesBoardStar = (tileCount: number): boolean => tileCount >= POWER_PLAY_VALUES.boardGameNight.starSquare;
+
+// --- v8.7.0: Yo! MTV Raps, Countdown, Pawn Stars ---
+/** The last valid word in a run's log, or ''. */
+export const lastValidWord = (log: { type: string; status?: string; word?: string }[]): string =>
+    ([...log].reverse().find(e => e.type === 'word' && e.status === 'valid')?.word ?? '').toUpperCase();
+/** 🎤 The ending a word has to match to rhyme with `prev` ('' when there's nothing to rhyme with). */
+export const rhymeEnding = (prev: string): string => (prev.length >= POWER_PLAY_VALUES.rapEnding ? prev.slice(-POWER_PLAY_VALUES.rapEnding).toUpperCase() : '');
+/** 🎤 Does `word` rhyme with `prev`: the same last letters, and not the same word? */
+export const rhymesWith = (word: string, prev: string): boolean => {
+    const w = word.toUpperCase(), p = prev.toUpperCase(), end = rhymeEnding(p);
+    return !!end && w.length >= 3 && w !== p && w.endsWith(end);
+};
+/** 🔡 Can the player still call this kind of letter and leave room for the minimum of the other kind? */
+export const countdownCanCall = (letters: string[], kind: 'vowel' | 'consonant'): boolean => {
+    const V = POWER_PLAY_VALUES;
+    const vowels = letters.filter(l => 'AEIOU'.includes(l)).length, cons = letters.length - vowels;
+    const left = V.countdownCalls - letters.length;
+    if (left <= 0) return false;
+    return kind === 'vowel'
+        ? Math.max(0, V.countdownMinConsonants - cons) <= left - 1
+        : Math.max(0, V.countdownMinVowels - vowels) <= left - 1;
+};
+/** 💰 What tiles sell for: pawnPerPoint for every point they show. */
+export const pawnPrice = (tiles: { points: number; tempPoints?: number }[]): number =>
+    tiles.reduce((s, t) => s + (t.tempPoints ?? t.points ?? 0), 0) * POWER_PLAY_VALUES.pawnPerPoint;
