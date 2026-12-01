@@ -296,7 +296,7 @@ const App: React.FC = () => {
     const resume = savedDaily?.key === run.key && saved?.playerName === name;
     if (!resume) {
       storage.remove(STORAGE_KEYS.savedDailyGame);
-      // Starting the scored run uses up today's try, even if it's never finished.
+      // v8.9.1: starting doesn't use today's try; the run's first word does (GameScreen, markScoredRunPlayed).
       if (!run.practice) markScoredRunStarted(run.key);
     }
     setDailyRun(resume ? { key: savedDaily.key, number: savedDaily.number, seed: savedDaily.seed, practice: savedDaily.practice } : run);

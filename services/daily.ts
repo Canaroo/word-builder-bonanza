@@ -20,6 +20,8 @@ export interface DailyRun {
 /** What the player did with a day's scored run. */
 export interface DailyRecord {
     key: string;
+    /** v8.9.1: set once the scored run's first word is played; from then on the day's try is used. */
+    played?: boolean;
     /** Set once the run ends. */
     score?: number;
     level?: number;
@@ -69,10 +71,23 @@ export const dailyRecord = (key: string): DailyRecord | null => {
     const r = readRecord();
     return r && r.key === key ? r : null;
 };
-export const scoredRunUsed = (key: string): boolean => !!dailyRecord(key);
-/** Starting the scored run uses up the day's try, even if it's never finished. */
+/**
+ * v8.9.1 (the owner's call, after a player backed out to spin their Power Word and was locked out): the day's
+ * scored try is used once its first word is played (or the run ends), not when it starts. Starting and leaving
+ * before a word costs nothing; coming back deals the same opening hand. A record with only the key (written by
+ * older versions on start) no longer counts, which gives today's locked-out players their try back.
+ */
+export const scoredRunUsed = (key: string): boolean => {
+    const r = dailyRecord(key);
+    return !!r && (r.played === true || r.score !== undefined);
+};
+/** The scored run's first word: from now on today's try is used (an unfinished run stays resumable). */
+export const markScoredRunPlayed = (key: string): void => {
+    if (!scoredRunUsed(key)) storage.setJSON(playerKey(STORAGE_KEYS.dailyRecord), { ...(dailyRecord(key) ?? {}), key, played: true });
+};
+/** v8.9.1: starting no longer uses the try (see scoredRunUsed); kept for callers, it only marks the day. */
 export const markScoredRunStarted = (key: string): void => {
-    if (!scoredRunUsed(key)) storage.setJSON(playerKey(STORAGE_KEYS.dailyRecord), { key });
+    if (!dailyRecord(key)) storage.setJSON(playerKey(STORAGE_KEYS.dailyRecord), { key });
 };
 export const recordScoredRun = (key: string, result: Omit<DailyRecord, 'key'>): DailyRecord => {
     const record = { ...(dailyRecord(key) ?? { key }), ...result, key };

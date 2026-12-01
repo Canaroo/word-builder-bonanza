@@ -1523,6 +1523,19 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   All five are hinted like the others. Stats: `power_word` `strike` is true when the buff was given (not the
   fallback); **paste the new `power` regex from `docs/LEADERBOARD.md`** or these events are dropped. Tests in
   `newPowerWords.test.ts`.
+- **The Daily try counts from the first word (v8.9.1, a player's report: they started the Daily, backed out to spin
+  their Power Word and were locked out; the owner's picks).** Starting used the try at once (`markScoredRunStarted` in
+  `handlePlayDaily`), and a run left in its first seconds (swiped closed before the first auto-save, or "End this run
+  without saving") had no save to resume. Now `scoredRunUsed` (`services/daily.ts`) counts a day's record only with
+  `played` (set by `markScoredRunPlayed` when the run logs its first word, valid or not, from an effect in `GameScreen`)
+  or a `score`; a start-only `{ key }` record (what older versions wrote) doesn't count, so today's locked-out players
+  got their try back on update. Leaving before a word costs nothing; coming back deals the same opening hand. A started
+  run with words stays resumable from its save as before. On the scored Daily, the end-run card says which applies
+  (`dailyNote` on `EndRunCard`, `DAILY_END_NOTES`, `end-run-daily`): "You haven't played a word yet, so today's scored
+  Daily try isn't used" (green) or "...ending it uses up today's try. Save & Quit instead" (red). The Daily intro says
+  "It counts once you play your first word." Browser-checked at 390x844: back out with no word → note "not played yet";
+  RILE → `played: true` and the red note; Save & Quit → "unfinished: resume"; a start-only record → "not played yet".
+  Small leak, accepted: a player can look at the opening hand, leave and come back to it with a fresh clock.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

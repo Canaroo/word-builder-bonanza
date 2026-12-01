@@ -19,7 +19,7 @@ import { collectionProgress } from '../collection';
 import { BOSSES } from '../../data/bosses';
 import { listPlayers, switchToPlayer, currentPlayer, sameName, playerKey } from '../players';
 import { storage, STORAGE_KEYS } from '../storage';
-import { todaysRun, dailyRecord, dailyShareText } from '../daily';
+import { todaysRun, dailyRecord, dailyShareText, scoredRunUsed } from '../daily';
 import { DAILY_RUN, DAILY_RESET_HOUR } from '../../config/progression';
 import { showToast } from '../toast';
 import MissionsPanel from '../../components/MissionsPanel';
@@ -361,13 +361,14 @@ const StartScreen: React.FC<StartScreenProps> = ({
   // Before the scored Daily Run starts, a pop-up explains it (one shared deal, one scored try,
   // where the score shows up). Backing out costs nothing: the try is only used once it starts.
   const [showDailyIntro, setShowDailyIntro] = useState(false);
-  const startsScoredDaily = !todayRecord && !(dailySave && dailySave.playerName === name.trim());
+  const tryUsed = useMemo(() => scoredRunUsed(today.key), [today]);
+  const startsScoredDaily = !tryUsed && !(dailySave && dailySave.playerName === name.trim());
   // What the Today's Run card shows: not played, an unfinished run to resume, done (with its score),
   // or a try that was started and never finished (replays are practice).
   const dailyState: 'new' | 'resume' | 'done' | 'started' =
     dailySave && dailySave.playerName === name.trim() && todayRecord?.score === undefined ? 'resume'
       : todayRecord?.score !== undefined ? 'done'
-      : todayRecord ? 'started'
+      : tryUsed ? 'started'
       : 'new';
   const handleDailyClick = () => {
     if (!name.trim()) return;
@@ -603,7 +604,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
               <strong className="text-white"> same tiles, offers and bosses</strong> today, so it's a fair fight.
             </p>
             <ul className="text-left text-sm text-slate-200 space-y-1.5 rounded-lg bg-crt-950/90 ring-1 ring-white/10 p-3">
-              <li>🎯 <strong className="text-white">One scored try.</strong> Once you start, this is the one that counts. Replays later are just practice.</li>
+              <li>🎯 <strong className="text-white">One scored try.</strong> It counts once you play your first word. Back out before that and it's still waiting for you. Replays after are just practice.</li>
               <li>📅 Your score goes on <strong className="text-white">today's Daily board</strong>, and you can add it to the <strong className="text-white">🏆 Top 50</strong> too.</li>
               <li>🪙 Finish for <strong className="text-neon-yellow">+{DAILY_RUN.finishCredits} Credits</strong>, plus <strong className="text-neon-yellow">+{DAILY_RUN.topCredits}</strong> for a top-{DAILY_RUN.topRank} finish.</li>
             </ul>

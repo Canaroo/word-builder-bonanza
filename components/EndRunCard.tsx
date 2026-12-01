@@ -28,7 +28,13 @@ const SecondStep: React.FC<{ summary?: string; onCancel: () => void; onConfirm: 
   );
 };
 
-const EndRunCard: React.FC<{ summary?: string; onCancel: () => void; onConfirm: () => void }> = ({ summary, onCancel, onConfirm }) => {
+/** v8.9.1: on the scored Daily Challenge, what ending it does to today's one scored try. */
+export const DAILY_END_NOTES = {
+  used: "📅 This is today's scored Daily Challenge. You've played a word, so ending it uses up today's try. Save & Quit instead to finish it later.",
+  unused: "📅 You haven't played a word yet, so today's scored Daily try isn't used. You can start it again from the 📅 Daily note.",
+} as const;
+
+const EndRunCard: React.FC<{ summary?: string; onCancel: () => void; onConfirm: () => void; dailyNote?: keyof typeof DAILY_END_NOTES }> = ({ summary, onCancel, onConfirm, dailyNote }) => {
   const [step, setStep] = useState<1 | 2>(1);
   return (
     <EventFrame theme="red" z="z-[70]" kicker="End run" title="End this run?" label="End this run?">
@@ -38,6 +44,11 @@ const EndRunCard: React.FC<{ summary?: string; onCancel: () => void; onConfirm: 
             <p className="text-slate-200 text-sm leading-snug">
               The run{summary ? <> (<strong className="text-white">{summary}</strong>)</> : null} won't be saved and its score won't count anywhere. You'll go back to the start screen.
             </p>
+            {dailyNote && (
+              <p className={`text-sm leading-snug rounded-lg px-3 py-2 ${dailyNote === 'used' ? 'bg-red-950/60 text-red-200 ring-1 ring-red-400/50' : 'bg-emerald-950/50 text-emerald-200 ring-1 ring-emerald-400/40'}`} data-testid="end-run-daily">
+                {DAILY_END_NOTES[dailyNote]}
+              </p>
+            )}
             <ArcadeButton color="red" className="w-full" onClick={() => setStep(2)}>End this run</ArcadeButton>
             <button type="button" className="osd-text text-lg text-slate-300 underline" onClick={onCancel}>Keep playing</button>
           </>
