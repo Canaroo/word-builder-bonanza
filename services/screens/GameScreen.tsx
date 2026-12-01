@@ -5987,7 +5987,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               track(0, upgradable.length > 0);
               if (!upgradable.length) return fallback('Enchanted!', newState.activeCharms.length ? 'None of your charms can take an upgrade right now, so' : 'You have no charms to upgrade, so');
               note('Enchanted!', 'Pick a charm to upgrade.');
-              return { type: 'anvil', title: head || '⚒️ ENCHANTED!', content: `Minecraft's anvil is ready: pick one of your charms. Its points pay ${CHARM_UPGRADE.percent}% more for the rest of the run.${again ? `\n\n🔁 ${info.again}` : ''}` };
+              return { type: 'anvil', title: head || '⚒️ ENCHANTED!', content: `Minecraft's anvil is ready: one of your charms comes back stronger.${again ? `\n\n🔁 ${info.again}` : ''}` };
           }
           if (effect === 'deck') {
               const cap = POWER_WORD_EFFECTS.deckMaxShuffles;

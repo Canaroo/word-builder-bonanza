@@ -20,6 +20,7 @@
 //   lastWords     words played just before, newest last, e.g. ["PLANT"]
 //   state         any other GameState fields, e.g. { "score": 1000, "pokedexVowels": "AEI" }
 //   tap           aria-label of something to tap and screenshot, e.g. "Charm: The Opposite"
+//   afterTap      aria-label start of something to tap after the word and its pop-ups (screenshots <name>-hand/-after.png)
 //   taps          with usePowerPlay: things to tap in order on the pop-up it opens, by aria-label or
 //                 "text:Button text", e.g. ["Square 1", "text:Stop and bank"]; screenshot <name>-taps.png
 //   waitMs        how long to wait after the word (or after resuming, with no word); default 2500
@@ -73,6 +74,16 @@ const saveRun = async (page) => {
 const dismissPopups = async (page) => {
   const seen = [];
   for (let i = 0; i < 8; i++) {
+    // v8.9.0: the ANVIL card (an upgrade-only charm picker) needs a charm tapped first, then "Upgrade …".
+    const pickUpgrade = page.locator('button:visible', { hasText: /^\s*Pick one to upgrade/i }).first();
+    if (await pickUpgrade.count()) {
+      await page.waitForTimeout(1100);
+      seen.push(text(await page.locator('[data-testid=static-picker], .sheet-box, [role="dialog"]').last().innerText()).slice(0, 240));
+      await page.getByText(/\+\d+.*→/).first().click();
+      await page.locator('button:visible', { hasText: /^\s*Upgrade/i }).first().click();
+      await page.waitForTimeout(700);
+      continue;
+    }
     let button = page.locator('button:visible', { hasText: /^\s*(continue|take|equip|keep|close|face)/i }).first();
     if (!(await button.count())) button = page.locator('[role="dialog"] button:visible').last();
     if (!(await button.count())) break;
@@ -189,6 +200,19 @@ const runScenario = async (browser, base, sc, index) => {
   await page.screenshot({ path: join(outDir, `${name}.png`) });
   out.popups.push(...await dismissPopups(page));
   await page.waitForTimeout(400);
+  if (sc.afterTap) {
+    // v8.9.0: tap something once the word's pop-ups are gone (e.g. a tile the word's effect put in the next hand).
+    const target = page.locator(`[aria-label^="${sc.afterTap}"]`).first();
+    if (!(await target.count())) out.error = `Nothing to tap after the word: ${sc.afterTap}`;
+    else {
+      await page.screenshot({ path: join(outDir, `${name}-hand.png`) });
+      await target.dispatchEvent('pointerdown');
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: join(outDir, `${name}-after.png`) });
+      const close = page.locator('button:visible', { hasText: /^\s*(not now|close)/i }).first();
+      if (await close.count()) await close.click();
+    }
+  }
 
   const save = (await page.locator('[data-testid=gear-button]').count()) ? await saveRun(page) : null;
   if (!save) {
