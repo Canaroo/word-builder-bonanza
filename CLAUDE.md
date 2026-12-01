@@ -1480,6 +1480,14 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   players a level (14 → 15) against Overtime's intent, so 75. Text: description and a `finePrint` with the "at 70 seconds a
   5-letter word adds +5 instead of +2" example; How to Play's overflow line mentions it. Browser-checked: TOAST at 70 s
   → 71 without the glove, 74 with it; at 80 → 81; at 45 → 49. Tests in `powerGloveFullTime.test.ts`.
+- **The Word Ladder says you're out and shows a word you could have made (v8.8.2, the owner's ask).** A rung ends only when
+  its clock runs out (a fake word just flashes). The card now reads "YOU SLIPPED! YOU'RE OUT" with "Time ran out on the
+  3-letter rung, so you're off the ladder [and the 1,000 pot is gone]. Your tiles could have made AGE, or even GAUNTER (7
+  letters)." (`ladderMissDetail` in `services/miniGameRules.ts`). The words come from the rung's own tiles when it's dealt:
+  `dealLadderHand` now returns the word it already found (`answer`), and `ladderAnswers` picks, from
+  `dictionaryService.playableWords`, the shortest word that climbs the rung (exactly its length when there is one) and the
+  longest; the first alone when they're the same. Browser-checked at 390x844 and 360x640 by crossing 50,000 and letting the
+  first rung run out. Tests in `ladderMiss.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
