@@ -206,3 +206,26 @@ export const timesProblem = (rand: () => number, hard: boolean): TimesProblem =>
     for (let d = 3; choices.size < 4; d++) choices.add(answer + d);
     return { a, b, answer, choices: [...choices].sort(() => rand() - 0.5) };
 };
+
+/** 🪜 The Word Ladder (v8.8.2, the owner's ask): what the card says when a rung's clock runs out. You're off the
+ * ladder, the pot is gone, and here's a word your tiles could have made (one of the rung's length, and the longest when
+ * it's longer), so you learn it was there. */
+export const ladderMissDetail = (need: number, pot: number, answer: string, longest = ''): string => {
+    const a = answer.toUpperCase(), l = longest.toUpperCase();
+    const reveal = !a && !l ? ''
+        : !a || a === l ? ` Your tiles could have made ${a || l} (${(a || l).length} letters).`
+        : l && l.length > a.length ? ` Your tiles could have made ${a}, or even ${l} (${l.length} letters).`
+        : ` Your tiles could have made ${a} (${a.length} letters).`;
+    return `Time ran out on the ${need}-letter rung, so you're off the ladder${pot ? ` and the ${pot.toLocaleString()} pot is gone` : ''}.` + reveal;
+};
+
+/** 🪜 From every word the tiles make, the two to reveal: one of exactly the rung's length (the shortest that climbs
+ * it otherwise) and the longest. */
+export const ladderAnswers = (words: string[], need: number): { answer: string; longest: string } => {
+    const fit = words.map(w => w.toUpperCase()).filter(w => w.length >= need);
+    if (!fit.length) return { answer: '', longest: '' };
+    const shortest = Math.min(...fit.map(w => w.length));
+    const answer = fit.filter(w => w.length === shortest).sort()[0];
+    const longest = fit.reduce((a, b) => (b.length > a.length ? b : a));
+    return { answer, longest };
+};

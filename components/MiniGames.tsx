@@ -12,7 +12,7 @@ import { calculateScore } from '../services/gameUtils';
 import { TILE_DISTRIBUTION } from '../constants';
 import { soundService } from '../services/soundService';
 import { dartPoints, dicePrize, bowlFirstBall, bowlSecondBall, bowlPrize, hoopShot, hoopsPrize, goalPrize, golfStroke, golfPrize, GOLF_CUP, ringTossPoints, riffPrize, strikerSwing, strikerPrize, pitStopPrize, coasterRide, coasterPrize, sealPrize, montePrize,
-  lureCatch, lurePrize, dialDistance, dialCombo, dialPrize, wireBomb, wirePrize, eggKind, eggPoints, leapPrize, leapHit, LEAP_FROG, mathProblem, mathPoints, type MathProblem } from '../services/miniGameRules';
+  lureCatch, lurePrize, dialDistance, dialCombo, dialPrize, wireBomb, wirePrize, eggKind, eggPoints, leapPrize, leapHit, LEAP_FROG, mathProblem, mathPoints, ladderMissDetail, ladderAnswers, type MathProblem } from '../services/miniGameRules';
 import type { LureCatch, WireBomb, WireColor, EggKind } from '../services/miniGameRules';
 
 // Arcade mini-games (v7.38.0). Spelling an arcade word (GAME, MOLE, CLAW, DART, GOAL, DICE, BOWL,
@@ -1086,16 +1086,17 @@ export const gateTiles = (letters: string[]): Tile[] =>
 const shuffled = <T,>(xs: T[]): T[] => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /** A hand of `size` tiles that can spell a common word of `min`+ letters (dealt in if luck won't). */
-const dealLadderHand = async (min: number, size: number): Promise<string[]> => {
+const dealLadderHand = async (min: number, size: number): Promise<{ hand: string[]; answer: string }> => {
   for (let tries = 0; tries < 12; tries++) {
     const hand = stageHand(size).map(t => t.letter);
     const w = await dictionaryService.findPlayableWord(hand, { minLength: min, longest: true });
-    if (w && w.length >= min) return hand;
+    if (w && w.length >= min) return { hand, answer: w.toUpperCase() };
   }
   const pool = LADDER_FALLBACK[Math.min(8, Math.max(3, min))];
   const word = pool[Math.floor(Math.random() * pool.length)];
   const fill = Array.from({ length: Math.max(0, size - word.length) }, (_, i) => stageTile(i % 3 === 0).letter);
-  return shuffled([...word, ...fill]);
+  // v8.8.2: the word that proves the rung could be climbed, shown if the clock runs out.
+  return { hand: shuffled([...word, ...fill]), answer: word.toUpperCase() };
 };
 
 /** Shared word builder for the gate games: tap tiles, Clear, Submit. */
@@ -1135,13 +1136,22 @@ const Ladder: React.FC<GameProps> = ({ finish }) => {
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const ended = useRef(false);
+  /** A word this rung's tiles can make (v8.8.2): revealed if the clock runs out. */
+  const answer = useRef({ answer: '', longest: '' });
   const need = L.rungs[Math.min(state.rung, L.rungs.length - 1)];
   const end = (points: number, headline: string, detail: string) => { if (ended.current) return; ended.current = true; setPhase('done'); finish({ points, headline, detail }); };
   // Deal a hand for the rung, then start its clock.
   useEffect(() => {
     if (phase !== 'deal' || ended.current) return;
     let alive = true;
-    dealLadderHand(need, L.handSize).then(h => { if (!alive) return; setTiles(gateTiles(h)); setLeft(L.secondsPerRung * 1000); setFlash(null); setPhase('climb'); });
+    dealLadderHand(need, L.handSize).then(async h => {
+      if (!alive) return;
+      // v8.8.2: the words to reveal if the clock runs out (a word of the rung's length, and the longest).
+      const found = ladderAnswers(await dictionaryService.playableWords(h.hand, need).catch(() => []), need);
+      answer.current = { answer: found.answer || h.answer, longest: found.longest || h.answer };
+      if (!alive) return;
+      setTiles(gateTiles(h.hand)); setLeft(L.secondsPerRung * 1000); setFlash(null); setPhase('climb');
+    });
     return () => { alive = false; };
   }, [phase, state.rung]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -1151,7 +1161,7 @@ const Ladder: React.FC<GameProps> = ({ finish }) => {
       const now = performance.now();
       setLeft(l => {
         const n = Math.max(0, l - (now - last)); last = now;
-        if (n <= 0 && !ended.current) { soundService.playInvalidWord(); buzz(80); end(0, 'YOU SLIPPED!', state.pot ? `Time ran out on the ${need}-letter rung. The ${state.pot.toLocaleString()} pot is gone.` : `Time ran out on the ${need}-letter rung.`); }
+        if (n <= 0 && !ended.current) { soundService.playInvalidWord(); buzz(80); end(0, "YOU SLIPPED! YOU'RE OUT", ladderMissDetail(need, state.pot, answer.current.answer, answer.current.longest)); }
         return n;
       });
     }, 100);
