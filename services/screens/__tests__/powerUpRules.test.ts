@@ -382,7 +382,7 @@ describe('v7.8 additions', () => {
     const played = (...words: string[]) => words.map(word => ({ type: 'word', word, status: 'valid', score: 5 } as any));
 
     test('descriptions read their numbers from config', () => {
-        expect(pp('continueScreen').description).toContain(`${TIME_BONUS.continueScreen} seconds`);
+        expect(pp('continueScreen').description).toContain(`${TIME_BONUS.continueScreen} more seconds`);
         expect(pp('actClear').description).toContain(`+${POWER_PLAY_VALUES.actClearMaxSeconds * POWER_PLAY_VALUES.actClearPointsPerSecond}`);
         expect(charm('sandsOfTime').description).toContain(`${TIME_BONUS.sandsOfTimeLetters}+ letters add +${TIME_BONUS.sandsOfTime} seconds`);
         expect(charm('finishHim').description).toContain(`${CHARM_BONUS.finishHimBelow} seconds or less`);
@@ -797,9 +797,9 @@ describe('v7.25 gamble PowerPlays', () => {
 
 describe('Mission: Impossible', () => {
     test('v7.55.0: a secret mission within a few words for a prize; failing costs nothing', () => {
-        const d = pp('missionImpossible').description;
-        expect(d).toContain(`within ${POWER_PLAY_VALUES.missionWords} words for +${POWER_PLAY_VALUES.missionPrize}`);
-        expect(d).toContain('fail and you lose nothing');
+        const d = pp('missionImpossible').description, fine = pp('missionImpossible').finePrint ?? '';
+        expect(d).toContain(`in ${POWER_PLAY_VALUES.missionWords} words for +${POWER_PLAY_VALUES.missionPrize}`);
+        expect(fine).toContain('Fail and you lose nothing'); // v8.8.4: moved to the fine print
         expect(PRIZE_POWER_PLAY_IDS.has('missionImpossible')).toBe(true);
     });
     test('each mission tests what it says', () => {
@@ -934,7 +934,8 @@ describe('Psychic Friends Network: Call It! (v7.54.0)', () => {
         expect(INSTANT_POWER_PLAY_IDS.has('psychicFriends')).toBe(true);
         expect(PRIZE_POWER_PLAY_IDS.has('psychicFriends')).toBe(true);
         expect(GAMBLE_CARD_IDS).toContain('psychicFriends');
-        expect(p.description).toContain('3 letters +50, 4 letters +100, 5 letters +250, 6 letters +500, 7+ letters +1,500');
+        expect(p.finePrint).toContain('3 letters +50, 4 letters +100, 5 letters +250, 6 letters +500, 7+ letters +1,500'); // v8.8.4: in the fine print
+        expect(p.description).toContain('up to +1,500');
         expect(MYSTERY_TAPE.pool).not.toContain('psychicFriends'); // a bet never hides in a Mystery Tape
     });
     test('the old tile peek is gone: arming from the pocket no longer sets a word countdown', () => {

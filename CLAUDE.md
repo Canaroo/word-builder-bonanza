@@ -1495,6 +1495,16 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   meatball, "your clock waits"). Numbers still come from config. Examples: "Game on: for 10 words, your 3rd letter pays +10 a
   point, and 6+ letter words score x2."; "Sell up to 3 tiles for 25 points per letter point. They're gone until your next
   hand." Tests in `boardGameNight.test.ts` and `pondRain.test.ts` follow the new wording.
+- **Copy trim, the long ones (v8.8.4, the owner approved all 25).** Every PowerPlay and charm description over 20 words
+  (18 PowerPlays, 7 charms; the typical one is 12-13) was cut to 14-22 words: the main line says what you do and what you
+  get, and detail tables (bid tiers, prize ladders, odds, pots) and edge cases moved to `finePrint`. Rules unchanged;
+  numbers still read from config (e.g. The Price Is Right's top prize and loss from `priceIsRightBids`, Card Sharks' top pot
+  from `cardSharksLadder`). Openers kept ("Starts right away:", "Works as soon as you take it:", "💔 FRAGILE:").
+  Examples: Center Square "Hollywood Squares, starting now: 9 words in 60 seconds with fresh tiles. +60 a square, +50 a
+  line."; Deal or No Deal "Take the Banker's deal, or ride your case (0 to 1,500 points) to the end."; Phoenix Down "Run
+  over? Pay 150 Credits to keep going with no strikes and 30 seconds on the clock." Now no charm is over 20 words and only 3
+  PowerPlays are (Groundhog's Day, The Price Is Right, Life Finds a Way: 21-22). Six older tests that checked exact phrases
+  now check the new wording or the fine print.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
