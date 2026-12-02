@@ -24,7 +24,7 @@ import { showToast } from '../toast';
 import { assignTilesToWord } from '../rackMatch';
 import { useDocumentVisible } from '../useDocumentVisible';
 import { explainScoreBonus } from '../scoreBonus';
-import { addWordMultiplier, lengthMultiplier, refillCount, clampTime, advancePowerPlayMeter, bankMax, handSizeFor, levelFor, bossCloseHits, charmUpgradePoints, charmLengthPoints, charmLengthBoostFor, charmMultiplierPoints, itemMultiplierIn, prizeFor, prizeScaleFor, charmCardPay, tickMsFor, clockSpeedFor, timeForWordAtLevel, taxWordTime, snitchTargetFor, catchVowels, slotPayout, powerWordReady, bossNumberFor, bossRewardFor, advanceBoss, bossHitsToWin, levelUpInfo, powerWordInfo, continueCost, plinkoPayout, hotTubSeconds, dailyDoubleWager, bonusTime, charmTimeAt, wordTimeScaleFor, meterLettersFor, levelTierFor, tamagotchiFeed, tamagotchiPot, blackjackPayout, blackjackCard, rivalScore, rivalRateFor, redrumReverse , missionById } from '../rules';
+import { addWordMultiplier, lengthMultiplier, refillCount, clampTime, advancePowerPlayMeter, bankMax, handSizeFor, levelFor, bossCloseHits, charmUpgradePoints, charmLengthPoints, charmLengthBoostFor, charmMultiplierPoints, itemMultiplierIn, prizeFor, prizeScaleFor, charmCardPay, tickMsFor, clockSpeedFor, timeForWordAtLevel, taxWordTime, snitchTargetFor, catchVowels, slotPayout, powerWordReady, twinSeconds, bossNumberFor, bossRewardFor, advanceBoss, bossHitsToWin, levelUpInfo, powerWordInfo, continueCost, plinkoPayout, hotTubSeconds, dailyDoubleWager, bonusTime, charmTimeAt, wordTimeScaleFor, meterLettersFor, levelTierFor, tamagotchiFeed, tamagotchiPot, blackjackPayout, blackjackCard, rivalScore, rivalRateFor, redrumReverse , missionById } from '../rules';
 import { GAMEPLAY, CHARM_BONUS, CHARM_SLOTS, CHARM_UPGRADE, POWER_GLOVE_BANK_MAX, TIME_BONUS, POWER_PLAY_VALUES, BOSS, POWER_WORD_EFFECTS, GATES, GEM_INTRO_SHOWS, QUACK_ATTACK, BLUE_STEEL , FRAGILE } from '../../config/gameplay';
 import { GameScreenView, GameScreenViewProps, ModalContent } from './GameScreenView';
 import { recordMissionEvent } from '../missions';
@@ -3866,7 +3866,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           storage.remove(saveSlot);
           return;
       }
-      storage.setJSON(saveSlot, { playerName, gameScreenState: withDailyStream(savableScreenState(state)) });
+      storage.setJSON(saveSlot, { playerName, savedAt: Date.now(), gameScreenState: withDailyStream(savableScreenState(state)) });
   };
   useEffect(() => { autoSave.current(); }, [state.gameState?.log.length, state.gameState?.strikes, state.modalContent, state.awaitingNextRound]);
   // v8.9.1: the scored Daily's try is used by its first word (valid or not), not by starting the run.
@@ -5914,9 +5914,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           if (effect === 'slot') {
               const pay = slotPayout(Math.random());
               track(pay.seconds);
-              newState.powerWordTimeBonus = (newState.powerWordTimeBonus || 0) + pay.seconds;
-              scoreResult.bonuses.push({ name: '🎰 Slot machine', description: `+${pay.seconds}s next round` });
-              eventLogQueue.push({ type: 'event', id: `pw-${egg.id}-${now}`, name: 'Slot machine', icon: '🎰', description: `Pulled the lever: +${pay.seconds}s next round.`, scoreChange: 0, cumulativeScore: runningScore });
+              // v8.10.0: paid in full like PowerPlay time, so you always get what the reels show.
+              newState.ppTimeBonus = (newState.ppTimeBonus || 0) + pay.seconds;
+              scoreResult.bonuses.push({ name: '🎰 Slot machine', description: `+${pay.seconds} sec on your next hand` });
+              eventLogQueue.push({ type: 'event', id: `pw-${egg.id}-${now}`, name: 'Slot machine', icon: '🎰', description: `Pulled the lever: +${pay.seconds} sec on your next hand.`, scoreChange: 0, cumulativeScore: runningScore });
               return { type: 'slot-machine', title: head || '🎰 PULL THE LEVER!', data: { seconds: pay.seconds, reels: pay.reels, jackpot: pay.seconds === Math.max(...POWER_WORD_EFFECTS.slot.map(p => p.seconds)) } };
           }
           if (effect === 'freeze') {
@@ -6020,13 +6021,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               track();
               return note('Wild card!', "Your next hand gets a wild ? tile: tap it to make it any letter. It's worth 0 points and only lasts that hand.");
           }
-          // twin: your best word is cloned. No points, but its time and a Word Combo step.
-          const best = gameState.highestScoringWord?.word ?? word;
-          const seconds = timeForWordAtLevel(best.length, thisWordLevel);
-          newState.pendingTimeBonus = (newState.pendingTimeBonus ?? 0) + seconds;
+          // twin (v8.10.0): x3 the word time of your longest word so far, up to 20 sec, paid in full; plus a Word Combo step.
+          const played = newState.log.filter((e): e is WordLogEntry => e.type === 'word' && e.status === 'valid').map(e => e.word);
+          const twin = twinSeconds([...played, word], thisWordLevel);
+          newState.ppTimeBonus = (newState.ppTimeBonus ?? 0) + twin.seconds;
           newState.powerSurgeProgress = Math.min(4, newState.powerSurgeProgress + 1);
-          track(seconds);
-          return note('Cloned!', `Your best word, ${best.toUpperCase()}, earned ${seconds} seconds: you get them again on your next turn, plus one step on your Word Combo.`);
+          track(twin.seconds);
+          return note('Cloned!', `+${twin.seconds} seconds on your next hand: ${POWER_WORD_EFFECTS.twinMultiplier}x what your longest word, ${twin.word.toUpperCase()}, earns (${twin.base} sec), up to ${POWER_WORD_EFFECTS.twinMaxSeconds}. Plus one step on your Word Combo.`);
       };
 
       // Easter eggs: word bonuses and score-number bonuses add their points on top of the turn.
