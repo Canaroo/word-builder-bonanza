@@ -139,11 +139,16 @@ const LastWordsCard: React.FC<{
       <div className="sheet-box rounded-2xl px-4 py-5 max-w-md w-full flex flex-col items-center text-center gap-3 level-stage-in wood-panel ring-4 ring-[#c99a5a] shadow-[0_0_28px_rgba(201,154,90,0.4)]" data-testid="fj-bet-card">
         <p className="osd-text text-base tracking-[0.25em] text-slate-200">{reason === 'strikes' ? 'STRUCK OUT' : "TIME'S UP"} · ONE LAST CHANCE</p>
         <h2 className="font-display text-3xl leading-none"><span aria-hidden="true">💡 </span><span className="carved-title">FINAL JEOPARDY</span><span className="carved-rule" aria-hidden="true" /></h2>
+        {/* v8.9.3 (the owner: players should see the score they're betting from): the score on a brass plaque. */}
+        <div className="fj-score w-full rounded-xl bg-[#1a1008] ring-2 ring-[#d8b26a] px-3 py-1.5 flex items-baseline justify-center gap-3" data-testid="fj-score">
+          <span className="osd-text text-sm tracking-[0.2em] text-[#e8c98a]">YOUR SCORE</span>
+          <span className="font-osd text-4xl leading-none text-neon-yellow">{gameState.score.toLocaleString()}</span>
+        </div>
         {piggyLost > 0 && <p className="text-sm text-neon-red leading-snug" data-testid="piggy-lost">🐷 Time ran out before you smashed Hamm: his {piggyLost.toLocaleString()} in savings are gone.</p>}
         {/* v7.109.0 (the owner: players tapped the tiles before choosing, and the category came as a surprise): beat 1 is
             only the choice. Each option is a box that says what it means, with its own button(s) inside it. The tiles show
             small, dimmed and locked, so nothing here looks tappable but the buttons. */}
-        <p className="text-[15px] text-slate-200 leading-snug">Your last word scores <strong className="text-neon-yellow">x{LAST_WORDS.multiplier}</strong> either way. First, choose:</p>
+        <p className="fj-lead text-[15px] text-slate-200 leading-snug">Your last word scores <strong className="text-neon-yellow">x{LAST_WORDS.multiplier}</strong> either way. First, choose:</p>
         <div className="w-full rounded-xl ring-2 ring-neon-yellow bg-neon-yellow/10 p-3 text-left flex flex-col gap-2" data-testid="fj-choice">
           <p className="font-display text-xl leading-none text-neon-yellow">⏱ Bet some points</p>
           <ul className="fj-steps text-[15px] text-white leading-snug flex flex-col gap-1" data-testid="fj-steps">
@@ -161,12 +166,21 @@ const LastWordsCard: React.FC<{
                 <span className="flex flex-col items-center leading-tight"><span>Bet {b.amount.toLocaleString()}</span><span className="text-[0.7em] opacity-80 normal-case tracking-normal">{b.percent}% of your score{b.amount === FINAL_JEOPARDY.cap ? ', max' : ''}</span></span>
               </ArcadeButton>
             ))}
+            {/* v8.9.3: where each bet leaves the score (before the last word's own points). */}
+            {bets.map(b => (
+              <p key={`odds-${b.percent}`} className="text-[13px] leading-tight text-center text-slate-200" data-testid="fj-bet-odds">
+                <span className="text-neon-green">✔ {(gameState.score + b.amount).toLocaleString()}</span>
+                <span className="text-slate-400"> · </span>
+                <span className="text-neon-red">✘ {Math.max(0, gameState.score - b.amount).toLocaleString()}</span>
+              </p>
+            ))}
           </div>
+          {bets.length > 0 && <p className="fj-odds-note text-[12px] leading-tight text-slate-300 text-center -mt-1">✔ win / ✘ lose, plus your last word's points.</p>}
         </div>
         <div className="w-full rounded-xl ring-1 ring-white/25 bg-white/5 px-3 py-2.5 text-left flex items-center gap-3">
           <div className="flex-1 min-w-0">
             <p className="font-display text-lg leading-none text-slate-100">🛋️ No bet</p>
-            <p className="text-[14px] text-white leading-snug mt-1">No category, no clock.</p>
+            <p className="text-[14px] text-white leading-snug mt-1">No category, no clock. Your <strong className="text-neon-yellow">{gameState.score.toLocaleString()}</strong> is safe.</p>
           </div>
           <ArcadeButton color="slate" variant="outline" size="sm" className="shrink-0" disabled={!armed || dealing} data-testid="fj-no-bet" onClick={() => { if (armed && !dealing) onBet!(0); }}>Just spell</ArcadeButton>
         </div>
