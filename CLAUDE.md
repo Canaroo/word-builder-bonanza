@@ -1536,6 +1536,10 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   "It counts once you play your first word." Browser-checked at 390x844: back out with no word → note "not played yet";
   RILE → `played: true` and the red note; Save & Quit → "unfinished: resume"; a start-only record → "not played yet".
   Small leak, accepted: a player can look at the opening hand, leave and come back to it with a fresh clock.
+- **Game Over's Daily button fits (v8.9.2, the owner's screenshot).** "▶ Practice the Daily Challenge" was too long for
+  the large carved button and clipped ("PRACTICE THE DAILY CHALLENG"); it reads "▶ Practice Daily" now
+  (`GameOverScreen.tsx`). Measured at 390x844 and 360x640: the text fits the button (no overflow). Keep big-button labels
+  around 16 characters.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
