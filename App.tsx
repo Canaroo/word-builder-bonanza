@@ -322,6 +322,7 @@ const App: React.FC = () => {
   const handleSaveGame = useCallback((gameScreenState: any) => {
     const saveData = {
         playerName: playerName,
+        savedAt: Date.now(), // v8.10.0: the start screen offers the newer of a saved regular run and a saved Daily first
         gameScreenState: gameScreenState,
     };
     storage.setJSON(gameScreenState?.gameState?.daily ? STORAGE_KEYS.savedDailyGame : STORAGE_KEYS.savedGame, saveData);

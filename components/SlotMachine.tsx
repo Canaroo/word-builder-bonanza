@@ -1,3 +1,4 @@
+import { POWER_WORD_EFFECTS } from '../config/gameplay';
 import { Sec, withSec } from './Seconds';
 import React, { useEffect, useRef, useState } from 'react';
 import { soundService } from '../services/soundService';
@@ -37,14 +38,14 @@ const SlotMachine: React.FC<{ title: string; seconds: number; reels: string; jac
     setPhase('spinning');
   };
 
-  const label = jackpot ? 'JACKPOT!' : seconds >= 3 ? 'NICE PULL!' : 'WINNER!';
+  const label = jackpot ? 'JACKPOT!' : seconds >= 5 ? 'NICE PULL!' : 'WINNER!';
 
   return (
     <div className="sheet-overlay absolute inset-0 z-50 flex items-center justify-center p-4 bg-crt-950/85 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true" aria-label="Slot machine">
       <div className="sheet-box w-full max-w-sm rounded-2xl p-[3px] bg-gradient-to-b from-neon-yellow via-neon-orange to-neon-pink shadow-[0_6px_18px_rgba(0,0,0,0.5)]">
         <div className="rounded-[14px] bg-crt-900 p-4 flex flex-col items-center gap-4">
           <h2 className="font-display text-2xl carved-title text-center leading-none">{title}</h2>
-          <p className="osd-text text-base text-slate-400 text-center leading-tight">{withSec('EVERY PULL WINS: 🍒 +1s · 🔔 +3s · 7️⃣ +10s')}</p>
+          <p className="osd-text text-base text-slate-400 text-center leading-tight">{withSec(`EVERY PULL WINS: ${POWER_WORD_EFFECTS.slot.map(o => `${o.reels} +${o.seconds}s`).join(' · ')}`)}</p>
           <div className="flex gap-2 items-center">
             <div className="flex gap-2 rounded-xl bg-crt-950 ring-2 ring-neon-yellow/60 p-2" aria-live="polite" aria-label={phase === 'done' ? `${reels} ${reels} ${reels}: plus ${seconds} seconds` : 'Reels'}>
               {faces.map((f, i) => (

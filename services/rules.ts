@@ -412,6 +412,13 @@ export const levelUpInfo = (level: number, gs?: WithCharms): LevelUpInfo => {
 
 /** What a power word does, in plain words, for the reveal, the Collection and the Bonus Vault. */
 /** v7.61.0: `prize` is the short reward the hint chip shows (so a player knows why to stop and look). */
+/** v8.10.0: TWIN pays twinMultiplier x the word time of the longest word so far (at this level), up to twinMaxSeconds. */
+export const twinSeconds = (words: readonly string[], level: number): { word: string; base: number; seconds: number } => {
+    const longest = words.reduce((a, w) => (w.length > a.length ? w : a), '');
+    const base = timeForWordAtLevel(longest.length, level);
+    return { word: longest, base, seconds: Math.min(POWER_WORD_EFFECTS.twinMaxSeconds, base * POWER_WORD_EFFECTS.twinMultiplier) };
+};
+
 export const powerWordInfo = (effect: PowerWordEffect): { prize: string; label: string; does: string; again: string } => {
     const E = POWER_WORD_EFFECTS;
     // v7.66.3 (the owner): clear AND funny. Each line opens with a nod to its reference, then says
@@ -422,7 +429,7 @@ export const powerWordInfo = (effect: PowerWordEffect): { prize: string; label: 
         freeze: { prize: 'FROZEN CLOCK', label: 'FREEZE', does: `Let it go: your clock stops for ${E.freezeSeconds} seconds at the start of your next turn. Free thinking time.` },
         heal: { prize: 'REMOVE A STRIKE', label: 'HEAL', does: `Heroes never die: one of your strikes disappears. No strikes? You get +${E.healFallbackPoints} points instead.` },
         slow: { prize: 'HALF-SPEED CLOCK', label: 'SLOW MOTION', does: `Your clock moves like a DMV sloth: half speed for your next ${E.slowWords} words.` },
-        twin: { prize: 'BONUS TIME', label: 'CLONE', does: "Double trouble: you get the seconds your best word earned all over again (a longer best word means more time). It also adds one step to your Word Combo." },
+        twin: { prize: 'BONUS TIME', label: 'CLONE', does: `Double trouble, times three: you get ${E.twinMultiplier}x the seconds your longest word earns (up to ${E.twinMaxSeconds}). It also adds one step to your Word Combo.` },
         shield: { prize: 'STRIKE SHIELD', label: 'RING SHIELD', does: "Like Sonic's rings: your next strike doesn't count, so one mistake is free." },
         rewind: { prize: 'SLOWER CLOCK', label: 'REWIND', does: `Rewind the tape: your clock goes back to last level's slower speed until the next level. (On level 1: +${E.rewindLevelOneSeconds} seconds instead.)` },
         sword: { prize: 'FREE POWERPLAY', label: 'TAKE THIS', does: "It's dangerous to go alone: your PowerPlay meter fills up, so you pick a PowerPlay right now." },

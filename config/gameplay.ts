@@ -339,14 +339,15 @@ export const POWER_PLAY_VALUES = {
   // coins rain for moneyBinSeconds, worth 1, 2 or 3 seconds each; the faster a coin falls, the more
   // it's worth. About 22 seconds fall in all; a catch is capped at moneyBinMaxSeconds.
   moneyBinSeconds: 8,
-  moneyBinCoins: [{ seconds: 1, fallMs: 2400, weight: 0.5 }, { seconds: 2, fallMs: 1700, weight: 0.3 }, { seconds: 3, fallMs: 1100, weight: 0.2 }],
+  // v8.10.0 (the owner: a little harder): every coin falls 25% faster (was 2400 / 1700 / 1100 ms).
+  moneyBinCoins: [{ seconds: 1, fallMs: 1800, weight: 0.5 }, { seconds: 2, fallMs: 1275, weight: 0.3 }, { seconds: 3, fallMs: 825, weight: 0.2 }],
   moneyBinMaxSeconds: 15,
   // v7.83.0 (the owner's ask: make it harder): bombs and bolts fall in with the coins. Each one you
   // tap costs a second. About a third of the drops are hazards, falling at the same speeds as the
   // coins, often right next to the coin before them; drops come faster, so there are as many coins
   // as before. The bolt is grey and coin-sized: look before you tap.
   moneyBinEveryMs: 300,
-  moneyBinHazardShare: 0.35,
+  moneyBinHazardShare: 0.45, // v8.10.0: was 0.35
   moneyBinHazardSeconds: 1,
   moneyBinHazards: ['💣', '🔩'],
   moneyBinMaxCredits: 6, // (the v7.55.0 Credits version; unused)
@@ -611,11 +612,17 @@ export const POWER_WORD_EFFECTS = {
   // v7.97.0 (the owner's call): lighting a hinted power word's tiles costs this many seconds off the clock
   // (one flat cost for every power word; the prize stays whole). Never leaves the clock under 1 second.
   lightSeconds: 5,
+  // v8.10.0 (the owner: SLOT usually paid 1 second): 3 / 5 / 10 seconds (was 1 / 3 / 10), and it pays exactly what the
+  // reels show at any level (it went through the charm-time shrink and the half-above-60 rule before).
   slot: [
-    { seconds: 1, chance: 0.5, reels: '🍒' },
-    { seconds: 3, chance: 0.35, reels: '🔔' },
+    { seconds: 3, chance: 0.5, reels: '🍒' },
+    { seconds: 5, chance: 0.35, reels: '🔔' },
     { seconds: 10, chance: 0.15, reels: '7️⃣' },
   ],
+  // v8.10.0 (the owner: TWIN gave about 3 seconds): x3 the word time of your longest word so far (at this level), up to
+  // twinMaxSeconds, paid in full. It used the highest-scoring word, which could be a 3-letter word worth 0 seconds.
+  twinMultiplier: 3,
+  twinMaxSeconds: 20,
   freezeSeconds: 10,
   slowWords: 3,
   slowFactor: 2,          // the clock ticks this many times slower

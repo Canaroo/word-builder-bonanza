@@ -1550,6 +1550,19 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   (`fj-bet-odds`: "✔ 22,880 · ✘ 18,720", before the word's own points) and No bet says "Your 20,800 is safe."
   Under 700 px tall the plaque slims and the footnote hides, so both choices stay on screen. Browser-checked at 390x844
   and 360x640 from 20,800 (No bet's button ends at 532 of 640 px).
+- **Continue Daily, SLOT and TWIN pay more, a harder Money Bin (v8.10.0, the owner's asks and picks).** **Resume:** players
+  saved a Daily, came back, tapped the big button and thought the run was lost (only the 📅 note resumed it). Now an
+  unfinished Daily gets the big brass button ("▶ CONTINUE DAILY", "📅 #26 · LV 3 · 4,210 PTS", `data-resume="daily"`); with a
+  regular run saved too, the newer save (`savedAt`, written by the auto-save and Save & Quit) gets the big button and the
+  other a smaller one under it (`continue-regular` / `continue-daily`). `dailyFirst`, `dailyRunLabel` in `StartScreen.tsx`.
+  **SLOT** pays 3 / 5 / 10 sec at 50 / 35 / 15% (was 1 / 3 / 10; average 4.75, was 3.05 before cuts) and pays in full through
+  `ppTimeBonus` (it went through the charm-time shrink and the half-above-60 rule, so it usually paid 1); the slot card
+  lists the payouts from config. **TWIN** pays `twinMultiplier` (3) x the word time of the longest word so far at this level,
+  up to `twinMaxSeconds` (20), in full (`twinSeconds` in `services/rules.ts`); it used the highest-scoring word, which could
+  be a 3-letter word worth 0 sec from level 3. Browser-checked at level 10 with 70 sec on the clock: SLOT +5 → 70 to 74;
+  TWIN after GRAVITY +20 (capped from 24). **Scrooge's Money Bin:** coins fall 25% faster (1800 / 1275 / 825 ms) and hazards
+  are 45% of drops (was 35%); simulated over 5,000 deals: 12.2 coins / 21.2 sec on offer and 10.0 hazards (was 13.6 / 24.2
+  and 7.3), cap still +15. Tests in `powerWords.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
@@ -1903,9 +1916,9 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   at levels 2, 4 and 5. Now `BONES.fetch` is 200, `pickBone` takes a ghost that fell at or below the level reached
   (an exact-level one first), and each level-up has `BONES.chance` (50%) so it spreads over levels: Dad 4-17 ghosts a
   level, about 87% to meet one by level 4. Still one a run.
-- **Power words** (10 secret words with `effect`, no points): SLOT (slot machine, +1/3/10s), SNOW
+- **Power words** (10 secret words with `effect`, no points): SLOT (slot machine, +3/5/10 sec since v8.10.0), SNOW
   (clock frozen 10s), HEAL (remove a strike, else +100), SLOW (half-speed clock for 3 words), TWIN
-  (clone your best word's time + a Word Combo step), RINGS (a strike shield), REWIND (clock one speed
+  (3x your longest word's time, up to 20, + a Word Combo step; v8.10.0), RINGS (a strike shield), REWIND (clock one speed
   step slower for the level), SWORD (fills the PowerPlay meter), SPICE (next word x3), CAKE (charm
   offer); v8.9.0 added ANVIL, DECK, GOLDEN, SHINY, JOKER (see above). They fire on submit and can fire again once per level; other secrets are once per run.
   New ones should be harder to spell than the existing ones (they can be abused). Values in

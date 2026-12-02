@@ -135,7 +135,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
   const todayRecord = useMemo(() => dailyRecord(today.key), [today]);
   const dailySave = useMemo(() => {
     const saved = storage.getJSON<any>(STORAGE_KEYS.savedDailyGame, null);
-    return saved?.gameScreenState?.gameState?.daily?.key === today.key ? saved as { playerName: string } : null;
+    return saved?.gameScreenState?.gameState?.daily?.key === today.key ? saved as { playerName: string; savedAt?: number; gameScreenState?: any } : null;
   }, [today]);
   const streak = currentStreak(profile);
   const bankedToday = playedToday(profile);
@@ -169,6 +169,15 @@ const StartScreen: React.FC<StartScreenProps> = ({
     const words = (gs.log ?? []).filter((e: any) => e.type === 'word' && e.status === 'valid').length;
     return { label: `${savedGame.playerName} · LV ${levelFor(words)} · ${(gs.score ?? 0).toLocaleString()} PTS` };
   }, [savedGame]);
+  // v8.10.0 (the owner: players saved a Daily, came back, tapped the big button and thought the run was lost): an
+  // unfinished Daily gets the big CONTINUE button too. With a regular run also saved, the newer save gets the big
+  // button and the other a smaller one under it.
+  const dailyRunLabel = useMemo(() => {
+    const gs = dailySave?.gameScreenState?.gameState;
+    if (!gs) return '';
+    const words = (gs.log ?? []).filter((e: any) => e.type === 'word' && e.status === 'valid').length;
+    return `LV ${levelFor(words)} · ${(gs.score ?? 0).toLocaleString()} PTS`;
+  }, [dailySave]);
   
   const [showLeaderboardModal, setShowLeaderboardModal] = useState(false);
   const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
@@ -370,6 +379,8 @@ const StartScreen: React.FC<StartScreenProps> = ({
       : todayRecord?.score !== undefined ? 'done'
       : tryUsed ? 'started'
       : 'new';
+  const dailyResumable = dailyState === 'resume';
+  const dailyFirst = dailyResumable && (!continueRun || (dailySave?.savedAt ?? 0) >= ((savedGame as any)?.savedAt ?? 0));
   const handleDailyClick = () => {
     if (!name.trim()) return;
     if (startsScoredDaily && !showDailyIntro) {
@@ -797,12 +808,22 @@ const StartScreen: React.FC<StartScreenProps> = ({
                 <p className="font-book text-[15px] leading-none text-[#e6d6b6]">{isNewName ? '✨ NEW PLAYER · PRESS START TO MAKE YOUR ID' : 'ENTER YOUR NAME TO PLAY'}</p>
               </div>
             )}
-            {continueRun ? (
+            {dailyFirst ? (
+              <>
+                <button type="button" className="brass-btn brass-breathe w-full h-[64px] [@media(max-height:700px)]:h-[56px] flex flex-col items-center justify-center" data-testid="play-button" data-resume="daily" onClick={handleDailyClick}>
+                  <span className="font-rpg font-black text-[22px] tracking-[.1em] leading-none [text-shadow:0_1px_0_rgba(255,255,255,.4)]">▶ CONTINUE DAILY</span>
+                  <span className="font-book font-bold text-[14px] leading-none text-[#5a3a0c] mt-1">📅 #{today.number} · {dailyRunLabel}</span>
+                </button>
+                {continueRun && <ArcadeButton color="yellow" variant="outline" className="w-full" onClick={handleResumeClick} data-testid="continue-regular">▶ Continue my game</ArcadeButton>}
+                <ArcadeButton color="yellow" variant="outline" className="w-full" disabled={!name.trim()} onClick={handlePlayClick}>New Game</ArcadeButton>
+              </>
+            ) : continueRun ? (
               <>
                 <button type="button" className="brass-btn brass-breathe w-full h-[64px] [@media(max-height:700px)]:h-[56px] flex flex-col items-center justify-center" data-testid="play-button" onClick={handleResumeClick}>
                   <span className="font-rpg font-black text-[24px] tracking-[.12em] leading-none [text-shadow:0_1px_0_rgba(255,255,255,.4)]">▶ CONTINUE</span>
                   <span className="font-book font-bold text-[14px] leading-none text-[#5a3a0c] mt-1">{continueRun.label}</span>
                 </button>
+                {dailyResumable && <ArcadeButton color="yellow" variant="outline" className="w-full" onClick={handleDailyClick} data-testid="continue-daily">▶ Continue Daily #{today.number}</ArcadeButton>}
                 <ArcadeButton color="yellow" variant="outline" className="w-full" disabled={!name.trim()} onClick={handlePlayClick}>New Game</ArcadeButton>
                 <button type="button" className="osd-text text-base leading-none text-slate-500 underline hover:text-neon-red -mt-0.5" onClick={() => { soundService.playUIClick(); setEndingSaved(true); }}>🗑️ End the saved run</button>
               </>
