@@ -1540,6 +1540,8 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   the large carved button and clipped ("PRACTICE THE DAILY CHALLENG"); it reads "▶ Practice Daily" now
   (`GameOverScreen.tsx`). Measured at 390x844 and 360x640: the text fits the button (no overflow). Keep big-button labels
   around 16 characters.
+  Also: two `flair.test.ts` tests failed when the suite ran between midnight and 4 AM (a run ending "now" also earned
+  Graveyard Shift); the file pins the clock to midday (`vi.setSystemTime`), and tests that need an hour pass `now`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

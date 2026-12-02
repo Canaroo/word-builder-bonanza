@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, test, expect, beforeEach } from 'vitest';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import { FLAIR, flairById, flairFromBadge, byRarity, LEGACY_BADGES, FLAIR_LEVEL, flairForYear, isSecret, yearOpen } from '../../data/flair';
 import { MINI_GAMES } from '../../data/miniGames';
 import { flairForRun, awardFlair, settleRun, pendingFlair, markRevealed, migrateFlair, earnedFlair, recordBlingWin, blingFacts, type FlairRun } from '../flair';
@@ -13,6 +13,10 @@ const run = (over: Partial<FlairRun> = {}): FlairRun => ({ score: 0, log: words(
 const levelWords = (level: number) => (level - 1) * GAMEPLAY.levels.wordsPerLevel;
 
 beforeEach(() => localStorage.clear());
+// v8.9.2: Graveyard Shift is earned by finishing between midnight and 4 AM local time, so tests that end a run "now"
+// earned it too when the suite ran after midnight. Pin the default clock to midday; tests that need an hour pass `now`.
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 10, 15, 12, 0)); });
+afterEach(() => { vi.useRealTimers(); });
 
 describe('the 20 flair (v7.110.0)', () => {
   test('four sheets of 20 (Freshman to Senior), each 5 easy, 10 mid, 5 hard; unique ids; every secret one carries a clue', () => {
