@@ -1542,6 +1542,14 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   around 16 characters.
   Also: two `flair.test.ts` tests failed when the suite ran between midnight and 4 AM (a run ending "now" also earned
   Graveyard Shift); the file pins the clock to midday (`vi.setSystemTime`), and tests that need an hour pass `now`.
+- **Cloudy's special tiles stand out; Final Jeopardy shows the score (v8.9.3, the owner's screenshots).** In 🍝 Cloudy
+  with a Chance of Letters the gold tile was a flat yellow close to the cream ones: now `.rain-tile.rain-gold` is a
+  metallic gradient with a bright rim, a ⭐ corner badge (`rain-star`) and a breathing gold glow (`rain-gold-glow`, off
+  under reduced motion); the meatball is tomato red with a warm glow; a picked special tile still turns green. Final
+  Jeopardy's bet card has a YOUR SCORE plaque under the title (`fj-score`), each bet shows where it leaves the score
+  (`fj-bet-odds`: "✔ 22,880 · ✘ 18,720", before the word's own points) and No bet says "Your 20,800 is safe."
+  Under 700 px tall the plaque slims and the footnote hides, so both choices stay on screen. Browser-checked at 390x844
+  and 360x640 from 20,800 (No bet's button ends at 532 of 640 px).
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

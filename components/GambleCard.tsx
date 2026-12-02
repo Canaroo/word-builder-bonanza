@@ -1989,14 +1989,14 @@ const LetterRain: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onReso
               <button key={cell.id} type="button" aria-label={`Tile ${cell.letter} with ${letterPoints(cell.letter)} points${cell.kind === 'gold' ? ', gold' : cell.kind === 'meatball' ? ', meatball' : ''}`}
                 onPointerDown={e => { e.preventDefault(); toggle(cell.id); }}
                 className={`rain-cell rain-tile rain-${cell.kind} ${on ? 'rain-picked' : ''} tile-land`}>
-                {cell.letter}<span className="rain-pts">{letterPoints(cell.letter)}</span>{cell.kind === 'meatball' && <span className="rain-badge" aria-hidden="true">🍝</span>}
+                {cell.letter}<span className="rain-pts">{letterPoints(cell.letter)}</span>{cell.kind === 'meatball' && <span className="rain-badge" aria-hidden="true">🍝</span>}{cell.kind === 'gold' && <span className="rain-star" aria-hidden="true">⭐</span>}
               </button>
             );
           }))}
           {falling && (
             <span className={`rain-cell rain-tile rain-${falling.kind} rain-falling`} aria-hidden="true"
               style={{ left: `calc(${(s.fallCol * 100) / V.rainCols}% + 1px)`, top: `calc(${(fallT * landRow * 100) / V.rainRows}%)`, width: `calc(${100 / V.rainCols}% - 4px)` }}>
-              {falling.letter}{falling.kind === 'meatball' && <span className="rain-badge">🍝</span>}
+              {falling.letter}{falling.kind === 'meatball' && <span className="rain-badge">🍝</span>}{falling.kind === 'gold' && <span className="rain-star">⭐</span>}
             </span>
           )}
         </div>

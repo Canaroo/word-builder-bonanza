@@ -2160,7 +2160,23 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .rain-tile { background: #f6e7c1; color: #2b1d0c; font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: 1.15rem; line-height: 1; box-shadow: inset 0 -3px 0 #c9b28a, 0 2px 3px rgba(0,0,0,.5); }
 .rain-gold { background: #f2c14e; box-shadow: inset 0 -3px 0 #b8892a, 0 0 8px rgba(242,193,78,.8); }
 .rain-meatball { background: #e9b08a; }
-.rain-picked { background: #8fd18f; transform: translateY(-2px); }
+/* v8.9.3 (the owner: the gold and meatball tiles blended in with the plain cream ones): gold is a shiny metal tile with
+   a bright rim and a breathing gold glow and a ⭐; the meatball is tomato red with a warm glow. */
+.rain-tile.rain-gold { background: linear-gradient(155deg, #fff3b0 0%, #ffd24a 38%, #e0a21c 70%, #f7c948 100%); color: #3a2400;
+  box-shadow: 0 0 0 2px #fff1a8, inset 0 -3px 0 #a8740f, 0 0 10px 3px rgba(255,200,40,.85), 0 0 22px 6px rgba(255,180,0,.45); z-index: 1; }
+.rain-tile.rain-meatball { background: linear-gradient(160deg, #ff8a6a, #d9432b); color: #fff8ec; text-shadow: 0 1px 0 rgba(0,0,0,.35);
+  box-shadow: 0 0 0 2px #ffc3a8, inset 0 -3px 0 #8f2414, 0 0 10px 2px rgba(255,90,50,.65); z-index: 1; }
+.rain-tile.rain-meatball .rain-pts { color: #ffe3d6; }
+.rain-tile.rain-gold .rain-pts { color: #6b4300; }
+.rain-star { position: absolute; left: -3px; top: -5px; font-size: .7rem; filter: drop-shadow(0 0 2px rgba(255,220,80,.9)); }
+@media (prefers-reduced-motion: no-preference) {
+  .rain-tile.rain-gold { animation: rain-gold-glow 1.6s ease-in-out infinite; }
+  @keyframes rain-gold-glow {
+    0%, 100% { box-shadow: 0 0 0 2px #fff1a8, inset 0 -3px 0 #a8740f, 0 0 8px 2px rgba(255,200,40,.7), 0 0 16px 4px rgba(255,180,0,.35); }
+    50% { box-shadow: 0 0 0 2px #fffbe0, inset 0 -3px 0 #a8740f, 0 0 14px 5px rgba(255,210,60,.95), 0 0 28px 9px rgba(255,180,0,.55); }
+  }
+}
+.rain-picked, .rain-tile.rain-picked { background: #8fd18f; color: #2b1d0c; transform: translateY(-2px); } /* a picked special tile turns green too, its glow stays */
 .rain-pts { position: absolute; right: 2px; bottom: 1px; font: 600 .5rem/1 'Poppins', system-ui, sans-serif; color: #6b5332; }
 .rain-badge { position: absolute; left: -2px; top: -4px; font-size: .7rem; }
 .rain-falling { position: absolute; z-index: 2; pointer-events: none; opacity: .95; }
@@ -2173,3 +2189,13 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   [data-testid=fish-rules], [data-testid=rain-rules] { font-size: .9rem !important; line-height: 1.3 !important; }
 }
 @media (max-height: 700px) { .rain-cell { aspect-ratio: 1 / 0.86; } }
+
+/* v8.9.3: Final Jeopardy's score plaque took room on short phones; under 700 px tall it slims down and the extra lines go,
+   so both choices still fit on screen. */
+@media (max-height: 700px) {
+  [data-testid=fj-bet-card] .fj-score { padding-top: .15rem; padding-bottom: .15rem; }
+  [data-testid=fj-bet-card] .fj-score .font-osd { font-size: 1.75rem; }
+  [data-testid=fj-bet-card] .fj-odds-note { display: none; }
+  [data-testid=fj-bet-card] .fj-lead { font-size: 14px; }
+  [data-testid=fj-bet-card] h2 { font-size: 1.6rem; }
+}
