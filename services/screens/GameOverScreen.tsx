@@ -401,7 +401,8 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
           </ArcadeButton>
         )}
         <ArcadeButton color="yellow" size="lg" className="w-full" onClick={handlePlayAgainClick} disabled={isActionLocked}>
-          {daily ? '▶ Practice the Daily Challenge' : '▶ Play Again'}
+          {/* v8.9.2: shorter, so it fits the large button at phone width (it clipped as "Practice the Daily Challeng") */}
+          {daily ? '▶ Practice Daily' : '▶ Play Again'}
         </ArcadeButton>
         <div className="grid grid-cols-3 gap-2">
           <ArcadeButton color="slate" variant="outline" size="sm" onClick={handleShowWordLogClick} disabled={isActionLocked}>📼 Log</ArcadeButton>
