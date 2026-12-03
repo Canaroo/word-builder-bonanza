@@ -315,6 +315,9 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
       )}
       {lockerOpen && <MyLocker onClose={() => setLockerOpen(false)} />}
 
+      {/* v8.11.3: the header, stats and buttons scroll as one page. The stats box used to be the only scroller, squeezed
+          to 41 px on an iPhone SE between the big score and the buttons; the buttons stay pinned at the bottom. */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col -mx-4 px-4 md:-mx-6 md:px-6" data-testid="gameover-scroll">
       {/* Header */}
       <div className="flex-shrink-0 pt-2">
           <h1 className="font-display text-4xl min-[375px]:text-5xl whitespace-nowrap carved-title">GAME OVER</h1><span className="carved-rule" aria-hidden="true" />
@@ -345,7 +348,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
       </div>
 
       {/* Stats Panel */}
-      <div className="my-4 bg-crt-950/70 ring-1 ring-[#d8b26a]/30 px-4 py-2 rounded-xl flex-grow min-h-0 overflow-y-auto">
+      <div className="my-4 bg-crt-950/70 ring-1 ring-[#d8b26a]/30 px-4 py-2 rounded-xl flex-grow" data-testid="gameover-stats">
           <RunReviewBox gameState={gameState} isNewBest={isNewBest} />
           {recap && (
             <div className="text-left pb-2 border-b border-dashed border-white/10 space-y-2">
@@ -388,7 +391,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
       </div>
 
       {/* Actions */}
-      <div className="w-full max-w-sm mx-auto flex flex-col gap-3 flex-shrink-0 pb-1">
+      <div className="w-full max-w-sm mx-auto flex flex-col gap-3 flex-shrink-0 pb-1 sticky bottom-0 z-10 pt-3" style={{ background: 'linear-gradient(to bottom, transparent, rgba(14, 9, 5, .94) 1.25rem)' }} data-testid="gameover-actions">
         {daily?.run.practice ? (
           <p className="osd-text text-base text-slate-400 leading-tight">PRACTICE RUNS DON'T POST TO THE TOP 50</p>
         ) : autoPost.status === 'posted' ? (
@@ -410,6 +413,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ playerName, gameState, 
           <ArcadeButton color="slate" variant="outline" size="sm" onClick={handleMenuClick} disabled={isActionLocked}>Menu</ArcadeButton>
         </div>
         <p className="osd-text text-sm text-slate-500 leading-tight">RUN SAVED · PIN IT ANYTIME FROM EVENT LOGS</p>
+      </div>
       </div>
     </div>
   );
