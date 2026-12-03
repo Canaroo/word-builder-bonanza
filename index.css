@@ -2240,6 +2240,12 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .juice-pop.juice-good { color: #a8f0b0; }
 .juice-pop.juice-bad { color: #ff9a8f; }
 .juice-pop.juice-info { color: #bfeefa; }
+/* v8.16.0: copies of the word's tiles flying off the stage (wordFx in services/juice.ts). */
+.juice-board { position: absolute; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.juice-board .juice-spark { position: absolute; }
+.juice-ghost { position: absolute; display: block; will-change: transform, opacity; }
+.juice-ghost-good { filter: drop-shadow(0 0 6px rgba(255,226,160,.7)); }
+.juice-ghost-bad { filter: sepia(1) saturate(6) hue-rotate(-45deg) brightness(.85) drop-shadow(0 0 6px rgba(224,84,94,.75)); }
 
 /* Button kinds: a choice between equals sits on oak with brass lettering. */
 .enamel-btn[data-kind="choice"] { text-shadow: 0 1px 0 rgba(0,0,0,.6); }
@@ -2716,3 +2722,20 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-height: 700px) { .survey-slot { padding-top: 2px; padding-bottom: 2px; } .survey-slot > span:nth-child(2) { font-size: 1rem; } }
 .survey-rules-short { display: none; }
 @media (max-height: 700px) { [data-testid=survey-rules] { display: none; } .survey-rules-short { display: block; } [data-testid=survey-board] { gap: 4px; } }
+
+/* v8.16.0: the empty stage's target line ("YOUR TILES CAN MAKE 7 LETTERS"), a brass-ruled plate. */
+.stage-target { color: #b8a47f; padding: .3rem .7rem; border-radius: .5rem; background: rgba(20,12,5,.55);
+  border-top: 1px solid rgba(216,178,106,.35); border-bottom: 1px solid rgba(216,178,106,.35); }
+
+/* v8.16.0: a meter bar jumps when it fills a step; a strike bubble cracks in when it lands. */
+@media (prefers-reduced-motion: no-preference) {
+  .meter-bump { animation: meter-bump .55s ease-out; }
+  .strike-crack { animation: strike-crack .6s cubic-bezier(.3,1.6,.5,1); }
+}
+@keyframes meter-bump { 0% { filter: brightness(2.2); box-shadow: 0 0 10px rgba(255,226,160,.9); } 100% { filter: none; box-shadow: none; } }
+@keyframes strike-crack {
+  0% { transform: scale(2.1); filter: brightness(2); }
+  45% { transform: scale(.8) rotate(-12deg); }
+  70% { transform: scale(1.15) rotate(6deg); }
+  100% { transform: scale(1); filter: none; }
+}

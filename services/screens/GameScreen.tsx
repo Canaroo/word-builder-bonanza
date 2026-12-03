@@ -14,6 +14,7 @@ import { EASTER_EGGS } from '../../data/easterEggs';
 import { recordFound, collectionProgress } from '../collection';
 import { WORD_BONUSES } from '../../data/wordBonuses';
 import { soundService } from '../soundService';
+import { wordFx } from '../juice';
 import { playCounts, greatestHitFor, nextHit } from '../greatestHits';
 import { dictionaryService } from '../dictionaryService';
 import { seededStream, markScoredRunPlayed, type DailyRun } from '../daily';
@@ -6590,6 +6591,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
     
     // v7.80.0: a short buzz on submit, a double pulse on a word that isn't one (phones that support it).
     soundService.haptic(validationResult.isValid ? 20 : [30, 40, 30]);
+    // v8.16.0: the word lifts off the stage with sparks (a bigger burst for 6+ letters or a word that fills
+    // the PowerPlay meter), or shakes and drops away when it isn't a word.
+    wordFx(validationResult.isValid ? 'valid' : 'invalid', {
+        big: word.length >= 6 || (gameState.roundType === 'normal' && (gameState.powerPlayProgress?.letters ?? 0) + word.length >= meterLettersFor(levelFor(totalWords ?? 0), gameState)),
+    });
     if (validationResult.isValid) {
         soundService.playValidWord(word.length);
         

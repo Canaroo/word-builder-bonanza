@@ -81,7 +81,7 @@ const ShuffleButton: React.FC<ShuffleButtonProps> = ({ count, seconds, disabled,
     <>
       <ArcadeButton
         ref={buttonRef}
-        color="cyan"
+        kind="choice"
         onPointerDown={handlePointerDown}
         onPointerUp={handleRelease}
         onPointerCancel={handleRelease}
@@ -95,7 +95,7 @@ const ShuffleButton: React.FC<ShuffleButtonProps> = ({ count, seconds, disabled,
         {holding !== null && (
           <span
             key={holding}
-            className="shuffle-hold-fill absolute inset-y-0 left-0 bg-white/45 pointer-events-none"
+            className="shuffle-hold-fill absolute inset-y-0 left-0 bg-[#d8b26a]/45 pointer-events-none"
             style={{ animationDuration: `${holdMs}ms` }}
             aria-hidden="true"
           />
@@ -104,7 +104,7 @@ const ShuffleButton: React.FC<ShuffleButtonProps> = ({ count, seconds, disabled,
           <>
             <span className="relative text-xl leading-none" aria-hidden="true">{nudge ? '✋' : '🔀'}</span>
             <span className="relative text-xs leading-none">{nudge ? 'HOLD IT' : 'SHUFFLE'}</span>
-            <span className={`relative font-osd normal-case text-sm leading-none ${disabled ? 'text-slate-400' : 'text-crt-900/80'}`}>+{seconds} SEC</span>
+            <span className={`relative font-osd normal-case text-sm leading-none ${disabled ? 'text-slate-400' : 'text-[#8fe0a5]'}`}>+{seconds} SEC</span>
             <span className={`absolute top-1 right-1 min-w-[1.25rem] h-5 px-1 rounded-full font-osd text-base leading-5 text-center ${disabled ? 'bg-crt-600 text-slate-400' : 'bg-crt-900 text-white'}`} data-testid="shuffle-count">{count}</span>
           </>
         ) : (<>
