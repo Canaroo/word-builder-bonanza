@@ -230,9 +230,7 @@ export const SetNote: React.FC<{ charmId: string; after: readonly string[]; drop
       >{text}</span>
   );
   const names = (ids: string[], joiner: string) => ids.map(charmLabel).join(joiner);
-  return (
-    <span className="block" style={{ fontFamily: "'Poppins', sans-serif", letterSpacing: 'normal', textShadow: 'none' }}>
-      {sets.map(set => {
+  const boxes = sets.map(set => {
         const p = setProgress(set, dropping ? [...after, charmId] : after);
         const n = set.members.length;
         const title = <strong className="text-white">🧩 {set.icon} {set.name}</strong>;
@@ -252,7 +250,13 @@ export const SetNote: React.FC<{ charmId: string; after: readonly string[]; drop
         return box(set.id, 'ring-[#d8b26a]/40 bg-crt-950/60 text-slate-200', n - p.held.length > 1
           ? <>Part of the {title} set (this makes {p.held.length} of {n}). Also hold {names(p.missing, ' or ')} and every word earns <strong className="text-[#e8c98a]">+{next}</strong>; all {n} earn <strong className="text-[#e8c98a]">+{setBonusFor(set)}</strong>.</>
           : <>Part of the {title} set (this makes {p.held.length} of {n}). Also hold {names(p.missing, ' and ')} and every word earns <strong className="text-[#e8c98a]">+{next}</strong>.</>);
-      })}
+      }).filter(Boolean);
+  // v8.11.5: with nothing to say (a drop that costs the set nothing), render nothing, so the card's notes footer stays
+  // empty and hides itself instead of showing an empty dark band.
+  if (boxes.length === 0) return null;
+  return (
+    <span className="block" style={{ fontFamily: "'Poppins', sans-serif", letterSpacing: 'normal', textShadow: 'none' }}>
+      {boxes}
     </span>
   );
 };
