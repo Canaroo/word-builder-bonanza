@@ -5924,12 +5924,15 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           const head = again ? `⚡ POWER WORD · ${word.toUpperCase()} AGAIN!` : '';
           const info = powerWordInfo(effect);
           const track = (seconds = 0, strike = false) => sendStat({ type: 'power_word', power: effect, repeat: again, seconds, strike }, newState.powerHint?.id === egg.id && newState.powerHint.level === thisWordLevel ? { hinted: true } : undefined);
-          const note = (title: string, content: string, change = 0): ModalContent => {
+          // v8.19.1 (the owner: a second card after the reveal only repeated it): on a first find the result
+          // goes on the reveal card itself (`powerResult`), and only when it says something the card doesn't
+          // (`news`: a fallback, the exact seconds, a count). A repeat still gets its own card, since it has no reveal.
+          const note = (title: string, content: string, change = 0, news = false): ModalContent => {
               scoreResult.bonuses.push({ name: `${icon} ${title}`, description: content });
               eventLogQueue.push({ type: 'event', id: `pw-${egg.id}-${now}`, name: title, icon, description: content, scoreChange: change, cumulativeScore: runningScore });
               return again
                   ? { type: 'info', title: head, content: `${icon} ${title} ${content}\n\n🔁 ${info.again}` }
-                  : { type: 'info', title: `${icon} ${title}`, content };
+                  : { type: 'info', title: `${icon} ${title}`, content, data: { powerResult: news ? content : null } };
           };
           if (effect === 'slot') {
               const pay = slotPayout(Math.random());
@@ -5958,11 +5961,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               }
               const pts = POWER_WORD_EFFECTS.healFallbackPoints;
               runningScore += pts;
-              return note('Full health!', `No strikes to heal, so +${pts} points instead.`, pts);
+              return note('Full health!', `No strikes to heal, so +${pts} points instead.`, pts, true);
           }
           if (effect === 'shield') {
               track(0, !!newState.activePowerPlays.strikeShield);
-              if (newState.activePowerPlays.strikeShield) return note('Ring Shield', 'You already have a shield. It still blocks your next strike.');
+              if (newState.activePowerPlays.strikeShield) return note('Ring Shield', 'You already have a shield. It still blocks your next strike.', 0, true);
               const shield = POWER_PLAYS_LIST.find(p => p.id === 'strikeShield');
               newState.activePowerPlays = { ...newState.activePowerPlays, strikeShield: true };
               // v7.65.0: the buff says Ring Shield (it showed the Hylian Shield PowerPlay's name, so
@@ -5975,11 +5978,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
                   const seconds = POWER_WORD_EFFECTS.rewindLevelOneSeconds;
                   newState.powerWordTimeBonus = (newState.powerWordTimeBonus || 0) + seconds;
                   track(seconds);
-                  return note('Rewind!', `The clock is already at its slowest, so +${seconds}s next round instead.`);
+                  return note('Rewind!', `The clock is already at its slowest, so +${seconds} sec on your next hand instead.`, 0, true);
               }
               newState.rewindLevel = thisWordLevel;
               track();
-              return note('Rewind!', `The clock runs at x${clockSpeedFor(thisWordLevel - 1)} instead of x${clockSpeedFor(thisWordLevel)} for the rest of this level.`);
+              return note('Rewind!', `The clock runs at x${clockSpeedFor(thisWordLevel - 1)} instead of x${clockSpeedFor(thisWordLevel)} for the rest of this level.`, 0, true);
           }
           if (effect === 'sword') {
               // Fill the meter; the PowerPlay offer check below opens the offer.
@@ -6004,7 +6007,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           const fallback = (title: string, why: string): ModalContent => {
               const pts = POWER_WORD_EFFECTS.fallbackPoints;
               runningScore += pts;
-              return note(title, `${why} +${pts} points instead.`, pts);
+              return note(title, `${why} +${pts} points instead.`, pts, true);
           };
           if (effect === 'anvil') {
               const upgradable = newState.activeCharms.filter(c => UPGRADABLE_CHARM_IDS.has(c.id) && !(newState.charmUpgrades ?? []).includes(c.id));
@@ -6019,7 +6022,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               if (newState.shuffleCount >= cap) return fallback('Heart of the Cards!', `You already have ${newState.shuffleCount} shuffles, the most it gives, so`);
               const got = Math.min(cap, newState.shuffleCount + POWER_WORD_EFFECTS.deckShuffles) - newState.shuffleCount;
               newState.shuffleCount += got;
-              return note('Heart of the Cards!', `+${got} free ${got === 1 ? 'shuffle' : 'shuffles'}: you have ${newState.shuffleCount} now.`);
+              return note('Heart of the Cards!', `+${got} free ${got === 1 ? 'shuffle' : 'shuffles'}: you have ${newState.shuffleCount} now.`, 0, true);
           }
           if (effect === 'golden') {
               track(0, !willTriggerGoldenRound);
@@ -6047,7 +6050,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           newState.ppTimeBonus = (newState.ppTimeBonus ?? 0) + twin.seconds;
           newState.powerSurgeProgress = Math.min(4, newState.powerSurgeProgress + 1);
           track(twin.seconds);
-          return note('Cloned!', `+${twin.seconds} seconds on your next hand: ${POWER_WORD_EFFECTS.twinMultiplier}x what your longest word, ${twin.word.toUpperCase()}, earns (${twin.base} sec), up to ${POWER_WORD_EFFECTS.twinMaxSeconds}. Plus one step on your Word Combo.`);
+          return note('Cloned!', `+${twin.seconds} seconds on your next hand: ${POWER_WORD_EFFECTS.twinMultiplier}x what your longest word, ${twin.word.toUpperCase()}, earns (${twin.base} sec), up to ${POWER_WORD_EFFECTS.twinMaxSeconds}. Plus one step on your Word Combo.`, 0, true);
       };
 
       // Easter eggs: word bonuses and score-number bonuses add their points on top of the turn.
@@ -6088,7 +6091,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               trackMission({ type: 'secret', id: egg.id, firstFind, media: getBonusMedia(egg.id).media, isScore: !!egg.scorePattern });
               const eggIcon = egg.name.split(' ')[0];
               eventLogQueue.push({ type: 'event', id: `egg-${egg.id}`, name: egg.name, icon: eggIcon, description: explanation ? `${explanation} ${egg.reward.message}` : egg.reward.message, scoreChange: eggScoreChange, cumulativeScore: runningScore });
-              if (egg.reward.effect) modalQueue.push(firePowerWord(egg, false));
+              if (egg.reward.effect) {
+                  // v8.19.1: a plain result rides on the reveal card (just queued) instead of a second card.
+                  const pw = firePowerWord(egg, false);
+                  const reveal = modalQueue[modalQueue.length - 1];
+                  if (pw.type === 'info' && reveal?.type === 'easter-egg') reveal.data = { ...reveal.data, powerResult: pw.data?.powerResult ?? null };
+                  else modalQueue.push(pw);
+              }
           }
       }
 
@@ -6972,10 +6981,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
                 !(c.id === 'mrGlass' && gameState.strikes >= maxStrikesFor({ ...gameState, activeCharms: [...gameState.activeCharms, c] })));
             const charm = pool[Math.floor(Math.random() * pool.length)];
             if (!charm) { showMessage('🍀 No charms left to give!', 2500); return; }
-            const replaced = gameState.activeCharms.length >= CHARM_SLOTS ? gameState.activeCharms[Math.floor(Math.random() * gameState.activeCharms.length)] : undefined;
             // Picked now and carried in the pop-up's data (saved with the run), so the box can't be re-shaken.
+            // v8.19.1 (the owner): with full slots the card lets the player pick which charm goes, or keep
+            // theirs; it used to bump a random one out.
             soundService.playPowerUp();
-            dispatch({ type: 'SET_MODAL_CONTENT', payload: { type: 'gamble', title: powerPlay.name, data: { id: powerPlay.id, icon: powerPlay.icon, charmId: charm.id, replaceId: replaced?.id } } });
+            dispatch({ type: 'SET_MODAL_CONTENT', payload: { type: 'gamble', title: powerPlay.name, data: { id: powerPlay.id, icon: powerPlay.icon, charmId: charm.id } } });
             return;
         }
         // --- v7.25 gambles ---

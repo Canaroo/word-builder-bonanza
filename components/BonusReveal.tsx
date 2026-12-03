@@ -15,6 +15,8 @@ interface BonusRevealProps {
     /** First time this bonus has ever been found on this device. */
     firstFind?: boolean;
     collection?: { found: number; total: number };
+    /** v8.19.1: a power word's result this time, when the rule doesn't already say it. */
+    powerResult?: string | null;
   };
   onClose: () => void;
 }
@@ -128,12 +130,14 @@ const MEDIA_LABEL: Record<BonusMedia['media'], string> = {
 };
 
 /** Power words: what this one does, and that it can be played again. */
-const PowerWordPanel: React.FC<{ effect: NonNullable<EasterEgg['reward']['effect']> }> = ({ effect }) => {
+const PowerWordPanel: React.FC<{ effect: NonNullable<EasterEgg['reward']['effect']>; result?: string | null }> = ({ effect, result }) => {
   const info = powerWordInfo(effect);
   return (
     <div className="w-full rounded-xl bg-neon-purple/15 ring-2 ring-neon-purple px-3 py-2.5 text-left">
       <div className="osd-text text-lg leading-none text-neon-purple">⚡ POWER WORD · {info.label}</div>
       <p className="text-white text-base leading-snug mt-1.5">{info.does}</p>
+      {/* v8.19.1: what happened this time, when the rule above doesn't already say it (a fallback, the exact seconds). */}
+      {result && <p className="text-neon-green text-base font-semibold leading-snug mt-1.5" data-testid="power-result">✔ {result}</p>}
       <p className="text-[#e8c98a] text-sm leading-snug mt-1">🔁 {info.again}</p>
     </div>
   );
@@ -182,7 +186,7 @@ const BonusReveal: React.FC<BonusRevealProps> = ({ egg, onClose }) => {
         {egg.scorePattern && egg.triggerScore !== undefined && <ScoreExplanation score={egg.triggerScore} pattern={egg.scorePattern} />}
         <p className="pc-flavor text-[1.15rem] leading-snug">{egg.reward.message}</p>
       </div>
-      {egg.reward.effect && <PowerWordPanel effect={egg.reward.effect} />}
+      {egg.reward.effect && <PowerWordPanel effect={egg.reward.effect} result={egg.powerResult} />}
       <ArcadeButton color="yellow" size="lg" className="ev-wake w-full mt-auto" onClick={onClose} autoFocus>
         {points ? <>▶ Collect +{points.toLocaleString()}</> : '▶ Continue'}
       </ArcadeButton>
