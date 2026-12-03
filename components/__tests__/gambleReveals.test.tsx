@@ -34,9 +34,9 @@ describe("Let's Make a Deal (v7.68.0): open doors one at a time", () => {
         act(() => doors(el)[prizeAt[1]].click());
         // Only the two opened doors show what's behind them; nothing names the Zonk's door yet.
         expect(labels(el).filter(l => /\+|Zonk/.test(l))).toHaveLength(2);
-        expect(el.textContent).not.toContain('🐐'); // the Zonk's door isn't shown
+        expect(el.querySelector('[data-testid=doors-stage]')!.textContent).not.toContain('🐐'); // the Zonk's door isn't shown (v8.15: the rule chips name it)
         const pot = board[prizeAt[0]] + board[prizeAt[1]];
-        expect(el.textContent).toContain(`POT: ${pot}`);
+        expect(el.textContent).toMatch(new RegExp(`POT:?\\s*${pot}`));
         act(() => button('walk away').click());
         expect(onResolve).not.toHaveBeenCalled();
         expect(labels(el).filter(l => /not opened/.test(l))).toHaveLength(3);
@@ -102,7 +102,7 @@ describe('No Whammies! board (v7.39.1)', () => {
 describe('Deal or No Deal reveal', () => {
     test('taking the deal opens your case, then pays the offer on Take', () => {
         const { el, onResolve, button } = render('dealOrNoDeal');
-        const offer = Number(/OFFER: \+(\d+)/.exec(el.textContent ?? '')?.[1]);
+        const offer = Number(/OFFER:?\s*\+?(\d+)/.exec(el.textContent ?? '')?.[1]);
         act(() => button('Deal').click());
         expect(onResolve).not.toHaveBeenCalled();
         const mine = Number(el.querySelector('[aria-label^="Your case: "]')?.getAttribute('aria-label')?.split(': ')[1]);
@@ -121,7 +121,7 @@ describe('a resumed gamble card picks up where it was (v7.28.9)', () => {
         const el = document.createElement('div');
         act(() => createRoot(el).render(<GambleCard id="cardSharks" icon="🃏" name="Card Sharks" onResolve={onResolve} saved={{ card: 14, right: 2, last: null, banked: null }} />));
         expect(el.querySelector('[aria-label="Card: A"]')).toBeTruthy();
-        expect(el.textContent).toContain('POT: 125');
+        expect(el.textContent).toMatch(/POT:?\s*125/);
     });
     test('a fresh card saves its opening deal right away', () => {
         const onSave = vi.fn();

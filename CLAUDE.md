@@ -1680,6 +1680,25 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   (it only replaced "+60" before). Browser-checked at 390x844 and 360x640 (all 14 games, Village and the 5 gates: no
   sideways scroll, no errors); played Mathletes +1,040, Pit Stop +390 (300 boosted), High Striker +390, Yahtzee +90.
   Tests in `arcadeBoards.test.tsx` and `boostHeadline.test.ts`.
+- **UI overhaul, batch 4: gamble cards (v8.15.0).** The gamble cards in `GambleCard.tsx` keep their rules, odds and
+  payouts; they share one template now (helpers at the top of the file): `Rules` (number chips through `EventChips`, and
+  one `.gb-rule` parchment line), `Stage scene="…"` (a picture that fills the card: `arcade-board ev-grow gb-stage
+  gb-<scene>`, test id `<scene>-stage` unless given), `Pot` (a brass plaque, `gb-pot-good` / `-bad`) and `Status` (one
+  line under the picture). Scenes (`.gb-*` in `index.css`, "v8.15.0: gamble cards"): Let's Make a Deal is a game-show
+  stage with a red curtain and five painted doors; Deal or No Deal an amounts board and a silver briefcase; No Whammies! a
+  lit board; Minesweeper a lawn of turf (🌼 a safe dig); The Price Is Right price tags; Psychic Friends a crystal ball and
+  tarot cards; Draft Day foil packs; Card Sharks and Chicken Dinner real cards on felt (burgundy backs, they were neon
+  pink; the dealer line says where the dealer stands); Plinko a wooden board with brass pegs and a red chip (`aimAt`
+  accounts for the letterboxed board); Hot Tub a year dial over water; Lucky Charms a cereal box on a breakfast table;
+  Wildcard the clip in a copper frame; Polaroid a photo pinned to cork; Duck Hunt hills and grass; Money Bin a vault;
+  Wario three bags on a treasure pile; Mission: Impossible a dossier on a desk; 5th Grader a chalkboard; Fortune's Favor
+  velvet. Survey Says, Countdown, Pawn Stars, Fish and Cloudy put their rules on parchment. Buttons use `kind`: a win is
+  `go`, a loss `quiet` (no more pink lose buttons), Higher/Lower and Hit/Stand `choice`. Under 700 px tall the chips pack
+  tighter (icon beside the number), the 5th Grader's chips hide (its ladder lists the prizes) and Survey shows a short rule
+  line with a smaller word pad. Measured at 360x640: Survey scrolls 15 px inside the card (was 159), Cloudy 13 (was 22),
+  the rest none; 390x844 none. Played: doors +260, Minesweeper +130, Plinko aimed right +910 (prizes x1.3 at level 3),
+  a Card Sharks miss and a dealer win pay nothing. Tests in `gambleTemplate.test.tsx`; older reveal tests match the
+  status lines case-insensitively.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
