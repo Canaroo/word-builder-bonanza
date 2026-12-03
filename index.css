@@ -1674,6 +1674,8 @@ body {
 .pc-flavor { font-family: 'Crimson Pro', Georgia, serif; font-style: italic; color: #6a5233; }
 .pc-flavor::before { content: '❦ '; font-style: normal; color: var(--rim2); }
 .pc-foot { background: var(--wn-noise), linear-gradient(#2e1d0e, #1e1208); color: #f1e6cf; border-top: 1px solid #7a5418; }
+/* v8.11.4: a charm with no set or charm-time note rendered an empty dark band at the bottom of its card. */
+.pc-foot:empty { display: none; }
 .pc-badges > * { background-color: #2e1d0e !important; }
 /* Kinds: the frame metal and gem say what an item is. */
 .pcard.k-fragile { --rim1: #b9474a; --rim2: #4a0f12; --gemc: #ff6b6b; --acc: #9a1d22; --sky1: #9a3b3b; --sky2: #240c0c; }
