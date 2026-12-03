@@ -869,6 +869,15 @@ export const GREATEST_HITS = {
  * 4% of 180-word and 18% of 292-word runs by chance, and 86-87% of 180+ word runs for a player
  * who keeps Q, U and A until they meet.
  */
+/**
+ * 🤠 The Magnificent Seven (v8.11.0, the owner's design): level 7's own event, once a run. The first word of
+ * `wordLength`+ letters played on level `level` calls the Seven to Defend the Village: a card where the run's
+ * clock waits, `seconds` on its own clock and a fresh `handSize`-tile hand. Every letter of a real word knocks
+ * out one of Calvera's `bandits` bandits (a word of `volleyLetters`+ letters counts double). Pays `perBandit`
+ * a bandit (a prize: grows with the level); driving off the whole gang adds `fiestaPoints` (also a prize) and
+ * `fiestaSeconds` on the run's clock, paid in full. Falling short costs nothing.
+ */
+export const MAGNIFICENT_SEVEN = { level: 7, wordLength: 7, bandits: 40, seconds: 45, handSize: 10, volleyLetters: 7, perBandit: 15, fiestaPoints: 500, fiestaSeconds: 7 } as const;
 export const QUACK_ATTACK = { word: 'QUA', plays: 4, multiplier: 4, words: 4, flairId: 'quackPack' } as const;
 
 /**

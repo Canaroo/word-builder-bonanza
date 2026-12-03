@@ -1563,6 +1563,21 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   TWIN after GRAVITY +20 (capped from 24). **Scrooge's Money Bin:** coins fall 25% faster (1800 / 1275 / 825 ms) and hazards
   are 45% of drops (was 35%); simulated over 5,000 deals: 12.2 coins / 21.2 sec on offer and 10.0 hazards (was 13.6 / 24.2
   and 7.3), cap still +15. Tests in `powerWords.test.ts`.
+- **🤠 The Magnificent Seven: Defend the Village (v8.11.0, the owner's design and picks).** Level 7's own event, once a
+  run (`MAGNIFICENT_SEVEN` in `config/gameplay.ts`, `gameState.magSevenDone`). On level 7 a WANTED notice in the rail
+  (`mag7-wanted`) says the village needs seven guns; the first word of 7+ letters played on level 7 (the word that levels
+  up to 8 counts; Golden words don't) calls them in (`magnificentSevenModal` in `GameScreen.tsx`, after `openGates`; an
+  event log line). The card is an arcade-style `minigame` (`id: 'village'`, `event: true`; `Village` in `MiniGames.tsx`,
+  kicker "🤠 Level 7 event", gold): the run's clock waits, 45 sec on its own clock, a fresh 10-tile hand (saved, so a quit
+  can't redeal), Calvera's 40 bandits (`village-gang`). Each real word downs a bandit a letter, a 7+ letter word double
+  (`villageHits`); fake words just miss, repeats don't count. Pays +15 a bandit and, for all 40, +500 more and +7 sec
+  (`villagePay`): points are a prize (grow with the level, x1.6 on level 7), the seconds go through `APPLY_MINIGAME`'s new
+  `seconds` (paid in full like PowerPlay time). Simulated on 10-tile hands, 45 sec: a casual player downs ~24 (never
+  clears), a good one ~38 (clears 48%), an expert ~39 (79%); a full clear is 1,100 listed, 1,760 on level 7. About 1 hand
+  in 10 can spell 7+ letters, so it's a feat players hunt for. Under 700 px tall the intro drops its art and flavor so Play
+  stays on screen. The Sophomore sticker that shared the name is now **🍀 Lucky Number Seven** (same id
+  `magnificentSeven` and rule). Browser-checked at 390x844 and 360x640: PLANETS on level 7 → the card, 40 bandits down in
+  5-6 words, +1,760 and +7 sec. Tests in `magnificentSeven.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

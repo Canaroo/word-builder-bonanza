@@ -5,7 +5,7 @@ import EventCard, { EventRows } from '../../components/EventCard';
 import { BoardRow, BoardPreview } from '../../components/BoardGameNight';
 import { eventLook } from '../eventLook';
 import GearMenu from '../../components/GearMenu';
-import { FRAGILE } from '../../config/gameplay';
+import { FRAGILE, MAGNIFICENT_SEVEN } from '../../config/gameplay';
 import VideoStore from '../../components/VideoStore';
 import { genrePay, earlierKeys } from '../../data/videoStore';
 import { ParchmentRow, kindFor, typeLineFor } from '../../components/ParchmentCard';
@@ -1562,6 +1562,13 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                 id: 'skill', icon: '🎯', tone: 'pink', title: `SKILL SHOT +${skillShotPrize}`,
                 text: `Use the pink +${skillShotPrize} tile in your next word.`,
                 label: `Skill Shot: use the lit tile in your next word for ${skillShotPrize} points`,
+              });
+              // 🤠 v8.11.0: on level 7, a WANTED poster says how to call in the Magnificent Seven (once a run).
+              if (level === MAGNIFICENT_SEVEN.level && normal && gameState && !gameState.magSevenDone) notices.push({
+                id: 'mag7', icon: '🤠', tone: 'yellow', testId: 'mag7-wanted',
+                title: `WANTED: ${MAGNIFICENT_SEVEN.wordLength} LETTERS`,
+                text: `The village needs seven guns. Spell a word of ${MAGNIFICENT_SEVEN.wordLength}+ letters before level ${MAGNIFICENT_SEVEN.level} ends to call them in.`,
+                label: `Wanted: spell a word of ${MAGNIFICENT_SEVEN.wordLength} or more letters on level ${MAGNIFICENT_SEVEN.level} to start the Magnificent Seven event, Defend the Village.`,
               });
               if ((gameState?.headStart ?? 0) > 0 && totalWords === 0) notices.push({
                 id: 'head', icon: '🛠️', tone: 'green', title: <>HEAD START +{gameState?.headStart}<Sec /></>,

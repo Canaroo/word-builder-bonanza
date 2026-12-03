@@ -133,6 +133,8 @@ export type MiniGameId = 'pong' | 'mole' | 'claw' | 'darts' | 'goal' | 'dice' | 
   | 'wheel'
   /** v7.49: the 50,000 and 70,000 gates. */
   | 'ladder' | 'bigOne'
+  /** v8.11.0: 🤠 The Magnificent Seven's Defend the Village (level 7's event). */
+  | 'village'
   /** v7.76.0: the 20,000 gate. */
   | 'winners'
   /** Score gates (v7.39.0), opened by crossing a score rather than by a word. */
@@ -395,6 +397,8 @@ export interface GameState {
   hitsClaimed?: number[];
   /** Quack Attack (v7.54.0): QUA's fourth play already paid this run. */
   quackDone?: boolean;
+  /** 🤠 The Magnificent Seven (v8.11.0): the level-7 event already rode in this run. */
+  magSevenDone?: boolean;
   /** Blue Steel (v7.57): ZOO's fourth play has armed or used the x5, once a run. */
   blueSteelDone?: boolean;
   /** Last Words (v7.42): the parting-word card has been shown this run. */

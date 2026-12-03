@@ -1,6 +1,6 @@
 // Arcade mini-games (v7.38.0): a secret word opens a quick side game. The intro card shows the name,
 // one line of rules and the prize, with Play or Skip. Rules read their numbers from MINI_GAME_VALUES.
-import { MINI_GAME_VALUES as M, GATES as G } from '../config/gameplay';
+import { MINI_GAME_VALUES as M, GATES as G, MAGNIFICENT_SEVEN as S7 } from '../config/gameplay';
 import type { MiniGameId } from '../types';
 
 export interface MiniGameInfo { name: string; icon: string; rules: string; prize: string; /** A quip on the intro card (v7.56). */ flavor?: string }
@@ -157,5 +157,12 @@ export const MINI_GAMES: Record<MiniGameId, MiniGameInfo> = {
     name: 'The Big One', icon: '💎',
     rules: `This hand hides an 8-letter word. You have ${G.bigOne.seconds} seconds: find the longest word you can. Reaching this gate earns the 💎 70K Club flair for your locker.`,
     prize: `8 letters +${G.bigOne.prizes[8].toLocaleString()} · 7 +${G.bigOne.prizes[7].toLocaleString()} · 6 +${G.bigOne.prizes[6].toLocaleString()}`,
+  },
+  // v8.11.0: level 7's own event, called in by the first 7-letter word on level 7.
+  village: {
+    name: 'Defend the Village', icon: '🤠',
+    rules: `Calvera's ${S7.bandits} bandits are riding in. Your clock waits: you get ${S7.seconds} seconds and fresh tiles. Every letter of a real word knocks out one bandit, and a ${S7.volleyLetters}+ letter word counts double. Fake words just miss.`,
+    prize: `+${S7.perBandit} a bandit · drive off all ${S7.bandits}: +${S7.fiestaPoints} and +${S7.fiestaSeconds} sec`,
+    flavor: 'Seven guns, one village, zero bandits by sundown. (The Magnificent Seven, 1960)',
   },
 };

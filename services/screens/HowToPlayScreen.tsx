@@ -2,7 +2,7 @@ import { Sec } from '../../components/Seconds';
 import React from 'react';
 import { FLAIR, FLAIR_YEARS } from '../../data/flair';
 import { soundService } from '../soundService';
-import { VIDEO_STORE, GENRE_VALUES, COLLECTOR, SCRATCH, GAMEPLAY, CHARM_BONUS, CHARM_SLOTS, CHARM_UPGRADE, CHARM_LENGTH_BOOST, PRIZE_GROWTH, BOSS, CHARM_SET_BONUS, MYSTERY_TAPE, LAST_WORDS, FINAL_JEOPARDY, HEAD_START, SKILL_SHOT, GEM_TILES, HOLD_SLOT, GRUDGE, BONES, GATES, GREATEST_HITS , FRAGILE, POWER_GLOVE_FULL_TIME_UNTIL } from '../../config/gameplay';
+import { VIDEO_STORE, GENRE_VALUES, COLLECTOR, SCRATCH, GAMEPLAY, CHARM_BONUS, CHARM_SLOTS, CHARM_UPGRADE, CHARM_LENGTH_BOOST, PRIZE_GROWTH, BOSS, CHARM_SET_BONUS, MYSTERY_TAPE, LAST_WORDS, FINAL_JEOPARDY, HEAD_START, SKILL_SHOT, GEM_TILES, HOLD_SLOT, GRUDGE, BONES, GATES, GREATEST_HITS , FRAGILE, POWER_GLOVE_FULL_TIME_UNTIL, MAGNIFICENT_SEVEN as S7 } from '../../config/gameplay';
 import { PHOENIX_DOWN } from '../../config/progression';
 import { DAILY_RUN, DAILY_RESET_HOUR } from '../../config/progression';
 import ArcadeButton from '../../components/ArcadeButton';
@@ -325,6 +325,18 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
             <Key>{GATES.bigOne.score.toLocaleString()}</Key> 💎 The Big One: the hand hides an 8-letter word. Find it in {GATES.bigOne.seconds}<Sec /> for{' '}
             <Key>+{GATES.bigOne.prizes[8].toLocaleString()}</Key> (7 letters +{GATES.bigOne.prizes[7].toLocaleString()}, 6 +{GATES.bigOne.prizes[6].toLocaleString()}).
             Just getting there earns the <Key>💎 70K Club</Key> flair for your locker.
+          </p>
+        </Section>
+
+        <Section title="The Magnificent Seven" icon="🤠" tone="text-[#e8c98a]">
+          <p>
+            Level {S7.level} has its own event, once a run. A WANTED poster asks for seven guns: play a word of{' '}
+            <Key>{S7.wordLength}+ letters on level {S7.level}</Key> and the Seven ride in to <Key>Defend the Village</Key>.
+          </p>
+          <p>
+            Your clock waits. You get {S7.seconds}<Sec /> and fresh tiles to drive off Calvera's {S7.bandits} bandits: every letter of a
+            real word knocks out one, and a {S7.volleyLetters}+ letter word counts double. <Key>+{S7.perBandit}</Key> a bandit; drive off all{' '}
+            {S7.bandits} for <Key>+{S7.fiestaPoints}</Key> more and <Key>+{S7.fiestaSeconds}<Sec /></Key> on your clock. Points grow with your level.
           </p>
         </Section>
 

@@ -37,7 +37,7 @@ import { headStartSeconds } from '../headStart';
 import { grudgeFor, grudgeTaunt, recordBossResult } from '../grudges';
 import { pickBone, refreshBones, markLooted, type Bone } from '../bones';
 import { currentPlayer } from '../players';
-import { BONES } from '../../config/gameplay';
+import { BONES, MAGNIFICENT_SEVEN } from '../../config/gameplay';
 import { SCRATCH, HOLD_SLOT, GRUDGE, SKILL_SHOT } from '../../config/gameplay';
 import { dealScratch, type ScratchPrize } from '../scratch';
 import { dealShelf, storeOpensAt, restockCost, canAfford, tradeInValue, genreById, collectorInfo, earlierKeys, genrePay, countGenrePlays, playsPerStar, GENRES, COLLECTOR_RULE, canTakeBack, returnBlock, type Tape, type StoreLine } from '../../data/videoStore';
@@ -81,6 +81,7 @@ const BUILD_ROW_SIZE = 8;
 export const createInitialGameState = (): GameState => ({
   skillShot: null, // a run never inherits a lit tile or a streak
   quackDone: false, // Quack Attack: once a run (v7.54.1)
+  magSevenDone: false, // 🤠 The Magnificent Seven: once a run (v8.11.0)
   blueSteelDone: false, // Blue Steel: once a run (v7.57.0)
   score: 0,
   log: [],
@@ -241,7 +242,7 @@ type GameAction =
     | { type: 'RESUME_GAME' }
     | { type: 'TICK_TIMER'; ms?: number }
     | { type: 'TICK_FREEZE' }
-    | { type: 'APPLY_MINIGAME'; payload: { name: string; icon: string; points: number; headline: string; detail: string; flat?: boolean } }
+    | { type: 'APPLY_MINIGAME'; payload: { name: string; icon: string; points: number; headline: string; detail: string; flat?: boolean; seconds?: number } }
     | { type: 'ADD_TIME', payload: number }
     | { type: 'CTU_RESCUE' }
     | { type: 'SET_TIME', payload: number }
@@ -444,6 +445,19 @@ const openGates = (gs: GameState, modalQueue: ModalContent[], logQueue: EventLog
             logQueue.push({ type: 'event', id: `gate-${gate.score}-${now}`, name: `The ${gate.score.toLocaleString()} Gate`, icon: '🚪', description: `Crossed the gate: ${GATE_NAMES[kind]}.${badgeNew ? ' Earned the 💎 70K Club flair.' : ''}`, scoreChange: 0, cumulativeScore: gs.score } as EventLogEntry);
         }
     }
+};
+
+/**
+ * 🤠 The Magnificent Seven (v8.11.0): a word of MAGNIFICENT_SEVEN.wordLength+ letters played on level
+ * MAGNIFICENT_SEVEN.level (the level before this word counts, so the word that levels up to 8 still
+ * does) opens Defend the Village, once a run. Marks it on `gs` (a copy the caller owns).
+ */
+export const magnificentSevenModal = (gs: GameState, word: string, wordsBefore: number, logQueue: EventLogEntry[], now: number): ModalContent | null => {
+    const S = MAGNIFICENT_SEVEN;
+    if (gs.magSevenDone || levelFor(wordsBefore) !== S.level || word.length < S.wordLength) return null;
+    gs.magSevenDone = true;
+    logQueue.push({ type: 'event', id: `mag7-${now}`, name: 'The Magnificent Seven', icon: '🤠', description: `${word.toUpperCase()} called the Seven in to defend the village.`, scoreChange: 0, cumulativeScore: gs.score } as EventLogEntry);
+    return { type: 'minigame', title: 'The Magnificent Seven', data: { id: 'village', event: true, word: word.toUpperCase() } };
 };
 
 /**
@@ -1276,7 +1290,7 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
         // and the outcome card opens. A strike result is dispatched separately (ADD_STRIKE).
         case 'APPLY_MINIGAME': {
             // Arcade mini-game payout (v7.38.0): points only, a prize that grows with the level.
-            const { name, icon, points: listed, headline, detail, flat } = action.payload;
+            const { name, icon, points: listed, headline, detail, flat, seconds = 0 } = action.payload;
             const level = runLevel(gameState);
             // Gates pay exactly what their card says (flat); arcade games are prizes that grow with the level.
             // Are You the Keymaster? (v7.62.0; flat since v7.89.0): Score Gate events that pay anything pay CHARM_BONUS.keymaster more.
@@ -1286,14 +1300,19 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
             const boostNote = keymaster ? `🗝️ Keymaster +${CHARM_BONUS.keymaster.toLocaleString()}: ${listed.toLocaleString()} → ${points.toLocaleString()} points.` : `⬆ Level ${level} prize boost: ${listed} → ${points} points.`;
             const score = gameState.score + points;
             const entry: EventLogEntry = { type: 'event', id: `mg-${name}-${Date.now()}`, name, icon, description: headline, scoreChange: keymaster ? listed : points, cumulativeScore: keymaster ? gameState.score + listed : score };
+            // v8.11.0: the Magnificent Seven's fiesta adds seconds, paid in full like PowerPlay time.
+            const gained = seconds > 0 ? powerPlaySeconds(seconds) : 0;
+            const time = gained ? clampTime(state.time + gained, bankMax(gameState)) : state.time;
+            const timeNote = time > state.time ? `\n\n⏱ +${time - state.time} sec on your clock.` : '';
             // v7.72.4: Keymaster's extra gets its own entry, so the event log and the Gear menu credit it.
             const keyEntry: EventLogEntry[] = keymaster ? [{ type: 'event', id: `keymaster-${Date.now()}`, name: 'Are You the Keymaster?', icon: '🗝️', description: `+${CHARM_BONUS.keymaster.toLocaleString()} on ${name}.`, scoreChange: points - listed, cumulativeScore: score }] : [];
             return {
-                ...state,
+                ...state, time,
+                timeGain: time !== state.time ? { seconds: time - state.time, key: Date.now() } : state.timeGain,
                 isPaused: true,
                 modalContent: {
                     type: 'outcome', title: name,
-                    content: boosted ? `${detail}\n\n${boostNote}` : detail,
+                    content: (boosted ? `${detail}\n\n${boostNote}` : detail) + timeNote,
                     data: { icon, headline: boosted ? headline.replace(`+${listed.toLocaleString()}`, `+${points.toLocaleString()}`).replace(`+${listed}`, `+${points}`) : headline, tone: points > 0 ? 'win' : 'lose' },
                 },
                 gameState: { ...gameState, score, log: [...gameState.log, entry, ...keyEntry] },
@@ -6094,6 +6113,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       // Score gates (v7.39.0): the first word at or past a gate opens its event, once per run.
       openGates(newState, modalQueue, eventLogQueue, now);
 
+      // 🤠 The Magnificent Seven (v8.11.0): the first 7+ letter word played on level 7 calls the Seven in, once a run.
+      const s7 = magnificentSevenModal(newState, word, totalWords, eventLogQueue, now);
+      if (s7) modalQueue.push(s7);
+
       // --- Handle Coin Award ---
       const turnScore = newState.score - oldScore;
       
@@ -6767,12 +6790,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
 
     /** A gamble card's decision is in: apply it (and a Minesweeper strike) and show the outcome. */
     /** An arcade mini-game finished (or was skipped). Skipping closes the card with nothing paid. */
-    const handleResolveMiniGame = (r: { points: number; headline: string; detail: string } | null) => {
+    const handleResolveMiniGame = (r: { points: number; headline: string; detail: string; seconds?: number } | null) => {
         const data = state.modalContent?.data as { id?: MiniGameId; gate?: number } | undefined;
         const info = data?.id ? MINI_GAMES[data.id] : undefined;
         if (data?.gate) sendStat({ type: 'gate', gate: data.gate, result: r ? 'played' : 'skip', points: Math.max(0, Math.round(r?.points ?? 0)) });
         if (!r || !info) { handleCloseModal(); return; }
-        dispatch({ type: 'APPLY_MINIGAME', payload: { name: info.name, icon: info.icon, points: r.points, headline: r.headline, detail: r.detail, flat: !!data?.gate } });
+        dispatch({ type: 'APPLY_MINIGAME', payload: { name: info.name, icon: info.icon, points: r.points, headline: r.headline, detail: r.detail, flat: !!data?.gate, seconds: r.seconds } });
     };
 
     const handleResolveGamble = (r: GambleResult) => {
