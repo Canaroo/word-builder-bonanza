@@ -23,7 +23,7 @@ const ITEM_ART: Record<string, string> = { wildcard: WILDCARD_GIF };
 const Overlay: React.FC<{ tone: 'green' | 'purple'; children: React.ReactNode }> = ({ tone, children }) => (
   <div className="sheet-overlay absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in">
     <div
-      className={`sheet-box relative wood-panel border-2 rounded-2xl p-4 w-full max-w-md flex flex-col modal-max-h overflow-y-auto overscroll-contain bonus-insert ${
+      className={`sheet-box sheet-top relative wood-panel border-2 rounded-2xl p-4 w-full max-w-md flex flex-col modal-max-h overflow-y-auto overscroll-contain bonus-insert ${
         tone === 'green' ? 'border-[#6f8fc9] shadow-[0_10px_24px_rgba(0,0,0,0.55)]' : 'border-[#c9a24a] shadow-[0_10px_24px_rgba(0,0,0,0.55)]'
       }`}
       role="dialog"

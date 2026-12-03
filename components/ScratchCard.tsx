@@ -54,6 +54,8 @@ const ScratchCard: React.FC<{
   const { skulls, left } = skullOdds(squares, opened);
   const prizesLeft = left - skulls;
   const heldLabel = held && !busted ? scratchLabel(held, level) : null;
+  // v8.11.7: a named prize (charm, PowerPlay, tile) is already shown big above, and its name ran off the button.
+  const heldShort = held && (held.kind === 'charm' || held.kind === 'powerplay' || held.kind === 'tile') ? 'it' : heldLabel?.plain;
   const revealAll = banked || busted;
   const infoSq = info !== null ? squares[info] : null;
   const infoItem = infoSq?.kind === 'charm' ? (() => { const c = charmById(infoSq.id); return c && { kind: 'CHARM', icon: c.icon, name: c.name, description: c.description, flavor: c.flavorText }; })()
@@ -145,9 +147,9 @@ const ScratchCard: React.FC<{
         {busted ? (
           <ArcadeButton color="red" className="w-full" onClick={() => finish(null)}>Tear it up</ArcadeButton>
         ) : banked && held ? (
-          <ArcadeButton color="green" className="w-full" onClick={() => finish(held)}>Take {heldLabel?.plain}</ArcadeButton>
+          <ArcadeButton color="green" className="w-full" onClick={() => finish(held)}>Take {heldShort} ▶</ArcadeButton>
         ) : held ? (
-          <ArcadeButton color="green" className="w-full" onClick={bank}>✋ Bank it: {heldLabel?.plain}</ArcadeButton>
+          <ArcadeButton color="green" className="w-full" onClick={bank}>✋ Bank it{heldShort === 'it' ? '' : `: ${heldShort}`}</ArcadeButton>
         ) : null}
     </EventFrame>
   );

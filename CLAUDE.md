@@ -1619,6 +1619,17 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   its ▶ USE). Tapping the same thing again closes it, and an opened detail scrolls into view. Measured at 320x568: one
   434 px scroll area (was 207 + 215), 530 px on the 13. The "tap anything for details" line under the title stays as
   the hint. Test in `gearMenu.test.tsx`.
+- **Four fixes from the owner's screenshots (v8.11.7).** (1) **Scratch-off buttons fit:** "Take the Most Excellent
+  Detour PowerPlay" ran off the green button. A charm, PowerPlay or Collector's Tile prize (its name is already shown big
+  above) now reads "✋ Bank it" / "Take it ▶"; points, time, shuffles and STUCK? keep their amount ("Take +450 points ▶").
+  (2) **The store receipt starts open** (`<details open>`), so a trade-in's ↩ TAKE BACK is in view. (3) **Take-backs are
+  never blocked before Done** (the owner: nothing should stop a change of mind before the purchase is processed):
+  `takeBackBlock` dropped the "you spent those seconds" rule, which compared the clock to `keepAtLeast` and the clock at
+  the trade, so two trade-ins (10 → 14 → 18) and one take-back (14) locked the other. Now only full slots, a charm already
+  held, or a clock that would hit 0 ("Return a checkout first") refuse it. Browser-checked: 10 → 14 → 18 → 14 → 10.
+  (4) **Offers start at the top:** phone sheets centre their content, so Charm Earned's title sat far down. Offer boxes
+  (`Overlay` in `OfferModals.tsx`) carry `sheet-top`, which pins the first child to the top; the spare space goes above
+  the pinned buttons. Measured: title at 22 px at 390x844 and 390x664. Tests in `storeTakeBack.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
