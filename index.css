@@ -2380,3 +2380,174 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 }
 /* The ball, keeper and labels never catch a tap meant for a target under them. */
 .goal-ball, .goal-keeper, .goal-call, .goal-spot, .goal-net, .hoops-call, .monte-call { pointer-events: none; }
+
+/* ---------- v8.14.0: arcade games, part 2 ---------- */
+.game-hud .gh-main small { font-size: .75rem; }
+.aim-meter .am-danger { position: absolute; top: 0; bottom: 0; background: rgba(224,84,94,.45); }
+.aim-meter .am-fill-soft { background: rgba(255,231,163,.22); }
+/* Vertical meter (High Striker). */
+.v-meter { position: relative; width: 22px; height: 86%; align-self: center; border-radius: 999px; overflow: hidden; background: linear-gradient(90deg, #120b06, #2a1a0d); border: 2px solid #6b4524; }
+.v-meter .vm-zone { position: absolute; left: 0; right: 0; background: rgba(230,181,76,.3); }
+.v-meter .vm-band { position: absolute; left: 0; right: 0; background: rgba(79,191,104,.6); box-shadow: inset 0 0 0 2px #8fe39a; }
+.v-meter .vm-needle { position: absolute; left: -2px; right: -2px; height: 4px; margin-bottom: -2px; background: #fff6dc; box-shadow: 0 0 0 1px #2a1804; }
+
+/* RING TOSS: a booth with a striped awning over wooden planks. */
+.toss-booth { background:
+  linear-gradient(180deg, transparent 0 13%, rgba(0,0,0,.35) 13% 15%, transparent 15%),
+  repeating-linear-gradient(90deg, #b8323c 0 12.5%, #f4ead2 12.5% 25%) top / 100% 13% no-repeat,
+  repeating-linear-gradient(180deg, #8a5a33 0 26px, #7a4e2c 26px 28px); }
+
+/* REPEAT THE RIFF: four big pads on a console. */
+.riff-deck { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: linear-gradient(#2e1c0c, #1c120a); }
+.riff-call { font: 1.4rem/1 'VT323', monospace; color: #e8c98a; min-height: 1.4rem; }
+.riff-call.is-you { color: #a8f0b0; }
+.riff-pads { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+.riff-pad { border-radius: 18px; border: 3px solid #120b06; box-shadow: inset 0 -6px 0 rgba(0,0,0,.35), inset 0 3px 0 rgba(255,255,255,.18), 0 3px 0 #000; transition: filter .08s, translate .08s; }
+.riff-pad span { display: block; width: 34%; max-width: 64px; aspect-ratio: 1; margin: auto; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.22), rgba(255,255,255,.04)); box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+.riff-pad.is-lit { filter: brightness(1.25); translate: 0 2px; box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 0 22px currentColor; }
+
+/* HIGH STRIKER: a fairground tower. */
+.striker-fair { display: flex; justify-content: center; gap: 18px; padding: 12px;
+  background: repeating-conic-gradient(from 0deg at 50% 110%, #3a2414 0 6deg, #2a1a0d 6deg 12deg); }
+.striker-tower { position: relative; width: 96px; height: 100%; }
+.striker-rail { position: absolute; left: 50%; top: 9%; bottom: 6%; width: 18px; translate: -50% 0; border-radius: 9px; background: linear-gradient(90deg, #8a5a33, #c9955b, #8a5a33); border: 2px solid #3e2611; }
+.striker-zone { position: absolute; left: 50%; top: 10%; height: 15%; width: 26px; translate: -50% 0; border-radius: 6px; background: rgba(79,191,104,.55); box-shadow: inset 0 0 0 2px #8fe39a; }
+.striker-mark { position: absolute; left: 0; font: 800 .58rem 'Poppins', sans-serif; letter-spacing: .08em; color: #f4ead2; background: #b8323c; padding: 1px 4px; border-radius: 3px; rotate: -8deg; }
+.striker-bell { position: absolute; left: 50%; top: 0; translate: -50% 0; font-size: 2rem; line-height: 1; }
+@media (prefers-reduced-motion: no-preference) { .striker-bell.is-rung { animation: bell-ring .5s ease-in-out 2; } }
+@keyframes bell-ring { 25% { rotate: -18deg; } 75% { rotate: 18deg; } }
+.striker-puck { position: absolute; left: 50%; width: 34px; height: 18px; translate: -50% 0; border-radius: 6px; background: linear-gradient(#ffe7a3, #c99432); border: 2px solid #6b4512; transition-property: bottom; transition-timing-function: ease-out; }
+.striker-base { position: absolute; left: 50%; bottom: 0; width: 70px; height: 7%; translate: -50% 0; border-radius: 6px 6px 0 0; background: linear-gradient(#5b3a1e, #2e1c0c); }
+
+/* PIT STOP: asphalt and a painted pit box. */
+.pit-lane { display: grid; place-items: center; padding: 10px; background: repeating-linear-gradient(90deg, transparent 0 46%, #e6b54c 46% 47%, transparent 47% 100%), radial-gradient(#3a3a3e, #1d1d21); }
+.pit-box { position: relative; width: min(100%, 17rem); height: 100%; max-height: 22rem; border: 3px dashed #f4ead2aa; border-radius: 10px; }
+.pit-car { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -90deg; font-size: 8.5rem; line-height: 1; }
+.pit-tire { position: absolute; width: 30%; height: 34%; border-radius: 14px; display: grid; place-items: center; touch-action: none;
+  background: repeating-linear-gradient(180deg, #2a2a2e 0 6px, #1a1a1d 6px 12px); border: 4px solid #0d0d0f; box-shadow: inset 0 0 0 3px #4a4a50, 0 3px 6px rgba(0,0,0,.5); }
+.pit-tire b { font: 2rem/1 'VT323', monospace; color: #fff6dc; background: #0d0d0f; padding: 2px 8px; border-radius: 8px; }
+.pit-tire:active { scale: .95; }
+.pit-tire.is-done { border-color: #1f5a2c; box-shadow: inset 0 0 0 3px #8fe39a, 0 3px 6px rgba(0,0,0,.5); }
+.pit-tire.is-done b { color: #8fe39a; }
+
+/* LOOP THE LOOP: a night sky over the park. */
+.coaster-park { min-height: 10rem; background: radial-gradient(circle at 80% 18%, #fff6dc 0 3%, transparent 3.5%), radial-gradient(circle at 20% 30%, #fff6dc55 0 .5%, transparent 1%), linear-gradient(#1a1f3a, #3a2a3a 70%, #2a1a0d); }
+.coaster-call { position: absolute; top: 10px; left: 50%; translate: -50% 0; font: 1.6rem/1 'VT323', monospace; padding: 2px 12px; border-radius: 8px; background: rgba(18,11,6,.85); border: 2px solid #d8b26a; pointer-events: none; }
+.coaster-call.is-good { color: #a8f0b0; } .coaster-call.is-bad { color: #ff9a8f; }
+
+/* BALANCE ACT: a circus ring. */
+.seal-circus { background: radial-gradient(ellipse at 50% 100%, #c9955b 0 22%, transparent 22.5%), repeating-conic-gradient(from 0deg at 50% -10%, #b8323c 0 7deg, #f4ead2 7deg 14deg); }
+.seal-spot { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%, rgba(255,246,220,.35), transparent 55%); pointer-events: none; }
+.seal-ball { position: absolute; top: 22%; translate: -50% 0; font-size: 2.4rem; line-height: 1; }
+.seal-seal { position: absolute; left: 50%; bottom: 20%; translate: -50% 0; font-size: 5rem; line-height: 1; }
+.seal-stool { position: absolute; left: 50%; bottom: 6%; width: 30%; height: 15%; translate: -50% 0; border-radius: 8px 8px 4px 4px; background: linear-gradient(#e6b54c, #c99432); border: 3px solid #6b4512; }
+.seal-tilt { position: absolute; left: 10%; right: 10%; top: 10px; height: 6px; border-radius: 3px; background: rgba(18,11,6,.6); }
+.seal-tilt i { position: absolute; top: -3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #8fe39a; }
+.seal-tilt.is-danger i { background: #e0545e; }
+
+/* GONE FISHIN': a lake at dusk. */
+.lure-lake { display: block; background: linear-gradient(#e08a5a, #b8628a 30%, #5a4a8a 45%); }
+.lure-hills { position: absolute; left: -10%; right: -10%; top: 32%; height: 16%; border-radius: 50% 50% 0 0; background: #2a3a4a; }
+.lure-water { position: absolute; left: 0; right: 0; top: 45%; bottom: 0; background: repeating-linear-gradient(180deg, rgba(255,255,255,.06) 0 2px, transparent 2px 14px), linear-gradient(#2a4a6a, #0d2238); }
+.lure-reeds { position: absolute; left: 0; bottom: 0; width: 26%; height: 40%; background: repeating-linear-gradient(95deg, #2d5a22 0 3px, transparent 3px 9px); clip-path: polygon(0 100%, 0 20%, 20% 0, 40% 30%, 60% 5%, 80% 40%, 100% 100%); }
+.lure-dock { position: absolute; right: 0; bottom: 10%; width: 34%; height: 9%; background: repeating-linear-gradient(90deg, #8a5a33 0 18px, #6b4524 18px 20px); border-top: 3px solid #a8743d; }
+.lure-line { position: absolute; left: 50%; top: 0; width: 1px; background: rgba(255,255,255,.6); transition: height .15s; }
+.lure-bobber { position: absolute; left: 50%; width: 22px; height: 22px; translate: -50% -50%; border-radius: 50%; transition: top .1s; background: linear-gradient(#e0545e 0 50%, #fbf6ea 50%); border: 2px solid #2a1804; }
+@media (prefers-reduced-motion: no-preference) { .lure-bobber.is-wait { animation: bob 1.2s ease-in-out infinite; } }
+@keyframes bob { 50% { translate: -50% -40%; } }
+.lure-ripple { position: absolute; left: 50%; top: 57%; width: 60px; height: 10px; translate: -50% 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); }
+.lure-splash { position: absolute; left: 50%; top: 50%; translate: -50% -100%; font-size: 1.8rem; }
+.lure-catch { position: absolute; inset: 0; display: grid; place-items: center; font-size: 4rem; }
+.lure-rod { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3.5rem; }
+
+/* SAFECRACKER: a steel safe door. */
+.safe-door { display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 35% 30%, #8a8f96, #4a4f56 60%, #2a2e33); border-color: #1d2024; }
+.safe-bolt { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e8e2d0, #6a6458); box-shadow: 0 1px 2px #000; }
+.safe-bolt:nth-of-type(1) { left: 10px; top: 10px; } .safe-bolt:nth-of-type(2) { right: 10px; top: 10px; }
+.safe-bolt:nth-of-type(3) { left: 10px; bottom: 10px; } .safe-bolt:nth-of-type(4) { right: 10px; bottom: 10px; }
+.safe-pointer { position: absolute; left: 50%; top: 6px; translate: -50% 0; color: #e6b54c; font-size: 1.2rem; line-height: 1; z-index: 2; text-shadow: 0 1px 0 #000; }
+.safe-dial { width: min(15rem, 78%); aspect-ratio: 1; max-height: 92%; }
+.safe-slot { font: 1.5rem/1 'VT323', monospace; padding: 0 6px; border-radius: 4px; color: #8a7a5a; border: 1px solid #6b4524; }
+.safe-slot.is-open { color: #a8f0b0; border-color: #4fbf68; }
+
+/* CUT THE WIRE: a riveted bomb case. */
+.bomb-case { display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 8px; background: linear-gradient(135deg, #4a4f56, #2a2e33); border-color: #1d2024; }
+.bomb-case.is-boom { border-color: #8f1f28; } .bomb-case.is-defused { border-color: #2f7a45; }
+.bomb-rivet { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d8d2c0, #5a5448); }
+.bomb-rivet:nth-of-type(1) { left: 6px; top: 6px; } .bomb-rivet:nth-of-type(2) { right: 6px; top: 6px; } .bomb-rivet:nth-of-type(3) { left: 6px; bottom: 6px; } .bomb-rivet:nth-of-type(4) { right: 6px; bottom: 6px; }
+.bomb-led { align-self: center; padding: 2px 12px; border-radius: 6px; background: #000; border: 2px solid #1d2024; }
+.bomb-led span { font: 2rem/1 'VT323', monospace; color: #ff5a4f; letter-spacing: .08em; }
+.bomb-wires { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; min-height: 0; }
+.bomb-wire { display: flex; flex-direction: column; align-items: center; touch-action: none; }
+.bw-post { width: 22px; height: 10px; border-radius: 3px; background: linear-gradient(#d8b26a, #8a6a2a); }
+.bw-cable { position: relative; flex: 1; width: 12px; border-radius: 6px; box-shadow: inset -3px 0 0 rgba(0,0,0,.25); }
+.bw-cable.is-cut { background-image: linear-gradient(transparent 46%, #2a2e33 46% 58%, transparent 58%); }
+.bw-label { margin-top: 3px; font: 800 .65rem 'Poppins', sans-serif; letter-spacing: .08em; color: #e8e2d0; text-transform: uppercase; }
+
+/* EGG DROP: a farmyard sky. */
+.nest-farm { min-height: 12rem; background: linear-gradient(#7ec3e8, #bfe3f0 70%); }
+.nest-coop { position: absolute; right: 6%; bottom: 14%; width: 22%; height: 24%; background: linear-gradient(#b8323c, #8f1f28); clip-path: polygon(0 35%, 50% 0, 100% 35%, 100% 100%, 0 100%); opacity: .55; }
+.nest-grass { position: absolute; left: 0; right: 0; bottom: 0; height: 16%; background: linear-gradient(#5aa04a, #2d5a22); }
+.nest-basket { position: absolute; bottom: 6%; width: 24%; height: 26px; translate: -50% 0; border-radius: 0 0 50% 50%;
+  background: repeating-linear-gradient(60deg, #a0703c 0 5px, #7a5233 5px 10px); border: 3px solid #3b2410; border-top-width: 5px; }
+
+/* ROAD HOP: lanes that fill the card. */
+.leap-road { display: flex; flex-direction: column; }
+.leap-row { position: relative; flex: 1; min-height: 34px; overflow: hidden; }
+.leap-row.is-lane { background: #2b2c31; }
+.leap-row.has-line { box-shadow: inset 0 1px 0 0 transparent; background-image: repeating-linear-gradient(90deg, #e6b54c 0 18px, transparent 18px 34px); background-size: 100% 2px; background-repeat: no-repeat; background-position: top; }
+.leap-row.is-curb { background: repeating-linear-gradient(90deg, #5aa04a 0 20px, #4f8a3a 20px 40px); border-top: 4px solid #c9c3b0; }
+.leap-row.is-goal { background: repeating-linear-gradient(90deg, #2d5a22 0 20px, #24481b 20px 40px); border-bottom: 4px solid #c9c3b0; }
+.leap-row > span { font-size: 1.7rem !important; }
+
+/* MATHLETES: chalk on a chalkboard. */
+.math-board { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px; min-height: 9rem;
+  background: radial-gradient(ellipse at 40% 30%, rgba(255,255,255,.06), transparent 60%), #24402e; border: 8px solid #8a5a33; }
+.math-streak { font: 1.1rem/1 'VT323', monospace; color: #f4ead2cc; }
+.math-sum { font: 700 3.2rem/1 'Permanent Marker', 'Comic Sans MS', cursive; color: #f4f1e6; letter-spacing: .04em; text-shadow: 0 0 1px #fff; }
+.math-sum em { font-style: normal; color: #f4ead299; }
+.math-flash { min-height: 1.4rem; font: 1.3rem/1 'VT323', monospace; }
+.math-flash.is-ok { color: #a8f0b0; } .math-flash.is-bad { color: #ff9a8f; }
+.math-tray { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #6b4524; }
+.math-tray i { position: absolute; bottom: 6px; width: 22px; height: 6px; border-radius: 2px; background: #f4f1e6; }
+.math-tray i:first-child { left: 20%; } .math-tray i:last-child { left: 30%; width: 14px; background: #e8c0c0; }
+.math-choice { padding: 14px 0; border-radius: 14px; font: 2.4rem/1 'Permanent Marker', cursive; color: #f4f1e6; touch-action: none;
+  background: #2e4d38; border: 3px solid #8a5a33; box-shadow: 0 3px 0 #3e2611; }
+.math-choice:active { translate: 0 2px; box-shadow: 0 1px 0 #3e2611; background: #3a5e46; }
+
+/* YAHTZEE: dice in a felt tray. */
+.dice-tray { display: grid; place-items: center; padding: 16px; background: radial-gradient(ellipse at 50% 40%, #2f7a45, #1a4a2a 75%); border: 10px solid #6b4524; }
+.dice-row { display: flex; gap: 6%; width: 100%; justify-content: center; }
+.die { position: relative; width: 28%; max-width: 6rem; aspect-ratio: 1; border-radius: 18%; background: linear-gradient(145deg, #fffdf6, #e9dfc8); box-shadow: inset 0 -4px 0 rgba(0,0,0,.12), 0 4px 6px rgba(0,0,0,.45); transition: translate .15s; }
+.die.is-held { translate: 0 -8px; box-shadow: 0 0 0 4px #e6b54c, 0 8px 10px rgba(0,0,0,.45); }
+.die-face { position: absolute; inset: 14%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); place-items: center; }
+.die-face i { width: 62%; aspect-ratio: 1; border-radius: 50%; }
+.die-face i.on { background: radial-gradient(circle at 35% 30%, #4a3a2a, #120b06); }
+.die-keep { position: absolute; left: 50%; bottom: -1.4rem; translate: -50% 0; font: 800 .62rem 'Poppins', sans-serif; letter-spacing: .12em; color: #ffe7a3; }
+
+/* CLAW MACHINE: a cabinet with glass. */
+.claw-cab { display: flex; flex-direction: column; padding: 8px; background: linear-gradient(#b8323c, #7a1f2b); border-color: #4a0f12; }
+.claw-marquee { align-self: center; margin-bottom: 6px; padding: 2px 12px; border-radius: 6px; font: 800 .8rem 'Cinzel', serif; letter-spacing: .14em; color: #2a1804; background: linear-gradient(#ffe7a3, #e6b54c); }
+.claw-glass { position: relative; flex: 1; border-radius: 8px; overflow: hidden; border: 3px solid #2a1804;
+  background: linear-gradient(115deg, rgba(255,255,255,.1) 0 12%, transparent 12% 20%, rgba(255,255,255,.06) 20% 23%, transparent 23%), linear-gradient(#2a2440, #120b06); }
+.claw-rail { position: absolute; left: 0; right: 0; top: 2%; height: 6px; background: linear-gradient(#c9c3b0, #6a6458); }
+.claw-arm { position: absolute; display: flex; flex-direction: column; align-items: center; translate: -50% 0; transition-property: left, top; transition-timing-function: ease-in-out; z-index: 2; }
+.claw-cable { position: absolute; bottom: 100%; width: 2px; height: 600px; background: #c9c3b0; }
+.claw-grip { width: 44px; height: 33px; }
+.claw-carried { font-size: 2rem; line-height: 1; margin-top: -10px; }
+.claw-pile { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; text-align: center; font-size: 2.3rem; line-height: 1; padding-bottom: 6px;
+  background: radial-gradient(ellipse at 50% 120%, rgba(230,181,76,.25), transparent 70%); }
+
+@media (max-height: 700px) {
+  .pit-car { font-size: 6rem; }
+  .seal-seal { font-size: 3.8rem; }
+  .math-sum { font-size: 2.6rem; }
+  .math-choice { padding: 10px 0; font-size: 2rem; }
+}
+/* SPIN & SOLVE: a game-show stage. The wheel keeps its 160 px drawing (labels sit 56 px out) and scales up. */
+.wheel-stage { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 10px; padding: 12px 8px;
+  background: radial-gradient(ellipse at 50% 70%, rgba(255,231,163,.18), transparent 60%), linear-gradient(#2a1a0d, #120b06); }
+.wheel-puzzle { display: flex; gap: 4px; justify-content: center; padding: 8px; border-radius: 10px; background: #120b06; border: 3px solid #d8b26a; }
+.wheel-puzzle > span { width: 2.2rem !important; }
+.wheel-disc { width: 160px; height: 160px; scale: 1.25; margin: 20px 0; }
+@media (max-height: 700px) { .wheel-disc { scale: 1; margin: 4px 0; } }

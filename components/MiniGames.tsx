@@ -37,29 +37,6 @@ function useSaved<T>(key: string, init: T | (() => T)): [T, (value: T) => void] 
   return [value, (next: T) => { setValue(next); save?.(key, next); }];
 }
 
-/**
- * A countdown (v7.39.4): the number in the arcade font with a stopwatch, and "sec" small, lowercase
- * and in a plain font. A bare "30s" in the display font read as "305" (the S looks like a 5).
- */
-const Secs: React.FC<{ ms: number; warnBelow: number; className?: string }> = ({ ms, warnBelow, className = '' }) => {
-  const n = Math.ceil(ms / 1000);
-  const warn = ms < warnBelow;
-  return (
-    <span className={`inline-flex items-baseline gap-1 ${warn ? 'text-neon-red animate-pulse' : 'text-[#e8c98a]'} ${className}`} role="timer" aria-label={`${n} ${n === 1 ? 'second' : 'seconds'} left`}>
-      <span aria-hidden="true" className="text-base self-center">⏱</span>
-      <span className="font-display tabular-nums">{n}</span>
-      <span className="font-sans text-xs font-semibold lowercase tracking-wide opacity-80">sec</span>
-    </span>
-  );
-};
-
-/** A bar that drains as the clock runs down. */
-const TimeBar: React.FC<{ ms: number; total: number; warnBelow: number }> = ({ ms, total, warnBelow }) => (
-  <div className="w-full h-1.5 rounded-full bg-crt-950 ring-1 ring-white/10 overflow-hidden" aria-hidden="true">
-    <div className={`h-full transition-[width] duration-100 ease-linear ${ms < warnBelow ? 'bg-neon-red' : 'bg-[#e8c766]'}`} style={{ width: `${Math.max(0, Math.min(100, (ms / total) * 100))}%` }} />
-  </div>
-);
-
 const buzz = (ms: number | number[]) => { try { navigator.vibrate?.(ms); } catch { /* not supported */ } };
 const tick = () => soundService.playTileClick();
 
@@ -300,29 +277,34 @@ const Claw: React.FC<{ finish: Finish }> = ({ finish }) => {
     if (!box || drop) return;
     setPos(Math.max(0, Math.min(4, ((clientX - box.left) / box.width) * 5 - 0.5)));
   };
-  const clawY = stage === 'down' ? 150 : stage === 'up' || stage === 'done' ? (drop?.slip && stage === 'done' ? 10 : 10) : 10;
+  const clawY = stage === 'down' ? '58%' : '4%';
   const carrying = drop && (stage === 'up' || (stage === 'done' && !drop.slip));
   return (
     <>
-      <div ref={boxRef} className="relative w-full max-w-[19rem] h-56 rounded-xl bg-gradient-to-b from-[#1b1440] to-crt-950 ring-2 ring-neon-pink/60 overflow-hidden touch-none select-none"
-        onPointerDown={e => aimAt(e.clientX)} onPointerMove={e => { if (e.buttons) aimAt(e.clientX); }}>
-        <div className="absolute top-2 left-0 right-0 h-1 bg-slate-500/60" />
-        <div className="absolute transition-all ease-in-out" style={{ left: `${(x + 0.5) * 20}%`, top: clawY, transform: 'translateX(-50%)', transitionDuration: stage === 'aim' ? '60ms' : '700ms' }}>
-          <div className="mx-auto w-0.5 bg-slate-300" style={{ height: 14 }} />
-          <div className="text-3xl leading-none -mt-1" aria-hidden="true">🦾</div>
-          {carrying && <div className="text-3xl leading-none text-center -mt-1">{CLAW_PRIZES[drop!.slot].icon}</div>}
-        </div>
-        <div className="absolute bottom-2 left-0 right-0 grid grid-cols-5 text-4xl text-center">
-          {CLAW_PRIZES.map((p, i) => <span key={i} className={drop && drop.slot === i && (stage === 'up' || (stage === 'done' && !drop.slip)) ? 'opacity-0' : ''}>{p.icon}</span>)}
+      <GameHud><span>🧸 +{M.claw.plush} · 🏆 +{M.claw.trophy}</span></GameHud>
+      {/* v8.14.0: a claw machine cabinet: a marquee, glass, a gantry rail, a pile of prizes and a chute. */}
+      <div className="arcade-board ev-grow claw-cab" data-testid="claw-board">
+        <span className="claw-marquee" aria-hidden="true">GRAB-A-PRIZE</span>
+        <div ref={boxRef} className="claw-glass touch-none select-none" onPointerDown={e => aimAt(e.clientX)} onPointerMove={e => { if (e.buttons) aimAt(e.clientX); }}>
+          <span className="claw-rail" aria-hidden="true" />
+          <div className="claw-arm" style={{ left: `${(x + 0.5) * 20}%`, top: clawY, transitionDuration: stage === 'aim' ? '60ms' : '700ms' }}>
+            <span className="claw-cable" />
+            <svg viewBox="0 0 40 30" className="claw-grip" aria-hidden="true"><rect x="14" y="0" width="12" height="8" rx="2" fill="#c9c3b0" stroke="#3a3a3a" />
+              <path d={carrying || stage === 'down' ? 'M15 8 L8 22 L14 28 M25 8 L32 22 L26 28' : 'M15 8 L3 20 L8 28 M25 8 L37 20 L32 28'} fill="none" stroke="#c9c3b0" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            {carrying && <div className="claw-carried">{CLAW_PRIZES[drop!.slot].icon}</div>}
+          </div>
+          <div className="claw-pile">
+            {CLAW_PRIZES.map((p, i) => <span key={i} className={drop && drop.slot === i && (stage === 'up' || (stage === 'done' && !drop.slip)) ? 'opacity-0' : ''}>{p.icon}</span>)}
+          </div>
         </div>
       </div>
       {!drop ? (
         <div className="w-full flex items-center gap-2">
-          <ArcadeButton color="slate" variant="outline" onClick={() => { tick(); setPos(p => Math.max(0, Math.round(p) - 1)); }} aria-label="Move the claw left">◀</ArcadeButton>
+          <ArcadeButton kind="choice" onClick={() => { tick(); setPos(p => Math.max(0, Math.round(p) - 1)); }} aria-label="Move the claw left">◀</ArcadeButton>
           <ArcadeButton kind="main" className="flex-1" onClick={release}>▼ Drop the Claw</ArcadeButton>
-          <ArcadeButton color="slate" variant="outline" onClick={() => { tick(); setPos(p => Math.min(4, Math.round(p) + 1)); }} aria-label="Move the claw right">▶</ArcadeButton>
+          <ArcadeButton kind="choice" onClick={() => { tick(); setPos(p => Math.min(4, Math.round(p) + 1)); }} aria-label="Move the claw right">▶</ArcadeButton>
         </div>
-      ) : <p className="text-slate-300">{stage === 'done' ? (drop.slip ? 'It slipped…' : 'Got it!') : 'The claw descends…'}</p>}
+      ) : <p className="osd-text text-lg leading-none text-[#e8c98a]">{stage === 'done' ? (drop.slip ? 'IT SLIPPED…' : 'GOT IT!') : 'THE CLAW DESCENDS…'}</p>}
     </>
   );
 };
@@ -456,6 +438,12 @@ const Goal: React.FC<{ finish: Finish }> = ({ finish }) => {
   );
 };
 
+/** v8.14.0: a real die face with pips (it was the ⚀-⚅ characters). */
+const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const DieFace: React.FC<{ n: number }> = ({ n }) => (
+  <span className="die-face" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} className={PIPS[n]?.includes(i) ? 'on' : ''} />)}</span>
+);
+
 // --- DICE: roll, hold, reroll once ----------------------------------------------------------------
 const FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 const Dice: React.FC<{ finish: Finish }> = ({ finish }) => {
@@ -481,19 +469,23 @@ const Dice: React.FC<{ finish: Finish }> = ({ finish }) => {
   const keepAll = () => { setRerolled(true); settle(dice!); };
   return (
     <>
-      <div className="flex gap-3">
-        {shown.map((d, i) => (
-          <button key={i} type="button" disabled={!dice || rerolled || rolling} onClick={() => { tick(); setHeld(h => h.map((x, j) => (j === i ? !x : x))); }}
-            className={`w-20 h-20 rounded-xl text-6xl leading-none grid place-items-center bg-white text-crt-900 ring-4 ${held[i] ? 'ring-neon-yellow -translate-y-1' : 'ring-transparent'} ${rolling && !held[i] ? 'cereal-shake' : ''}`}
-            aria-label={`Die ${i + 1}: ${d}${held[i] ? ', kept' : ''}`}>{FACES[d - 1]}</button>
-        ))}
+      <GameHud right={<span>{!dice ? 'ROLL 1' : !rerolled ? 'ONE REROLL' : 'FINAL'}</span>}><span>🎲 3 DICE</span></GameHud>
+      {/* v8.14.0: dice in a felt-lined wooden tray; kept dice sit up with a brass ring. */}
+      <div className="arcade-board ev-grow dice-tray" data-testid="dice-board">
+        <div className="dice-row">
+          {shown.map((d, i) => (
+            <button key={i} type="button" disabled={!dice || rerolled || rolling} onClick={() => { tick(); setHeld(h => h.map((x, j) => (j === i ? !x : x))); }}
+              className={`die ${held[i] ? 'is-held' : ''} ${rolling && !held[i] ? 'cereal-shake' : ''}`}
+              aria-label={`Die ${i + 1}: ${d}${held[i] ? ', kept' : ''}`}><DieFace n={d} />{held[i] && <span className="die-keep">KEEP</span>}</button>
+          ))}
+        </div>
       </div>
-      {dice && !rerolled && !rolling && <p className="text-slate-300 text-sm">Tap dice to keep them (gold ring), then reroll the rest.</p>}
-      {!dice ? <ArcadeButton color="green" className="w-full" onClick={first}>🎲 Roll!</ArcadeButton>
+      {dice && !rerolled && !rolling && <p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP DICE TO KEEP THEM, THEN REROLL THE REST</p>}
+      {!dice ? <ArcadeButton kind="main" className="w-full" onClick={first}>🎲 Roll!</ArcadeButton>
         : !rerolled && !rolling ? (
           <div className="w-full flex flex-col gap-2">
-            <ArcadeButton color="green" className="w-full" onClick={second} disabled={held.every(Boolean)}>🎲 Reroll the rest</ArcadeButton>
-            <ArcadeButton color="slate" variant="outline" className="w-full" onClick={keepAll}>Keep these</ArcadeButton>
+            <ArcadeButton kind="main" className="w-full" onClick={second} disabled={held.every(Boolean)}>🎲 Reroll the rest</ArcadeButton>
+            <ArcadeButton kind="quiet" className="w-full" onClick={keepAll}>Keep these</ArcadeButton>
           </div>
         ) : null}
     </>
@@ -675,17 +667,27 @@ const RingToss: React.FC<{ finish: Finish }> = ({ finish }) => {
       setTimeout(() => finish({ points: sum, headline: sum ? `${sum} POINTS!` : 'NO PRIZE', detail: `Your rings: ${next.map(d => label(d.pts)).join(', ')}.` }), 700);
     }
   };
+  const left = R.rings - tosses.length;
   return (
     <>
-      <p className="font-display text-xl text-neon-yellow">{tosses.reduce((a, d) => a + d.pts, 0)} · {R.rings - tosses.length} {R.rings - tosses.length === 1 ? 'ring' : 'rings'} left</p>
-      <svg viewBox="-140 -140 280 280" className="w-full max-w-[17rem] select-none" role="img" aria-label="Ring toss: a bottle in the middle">
-        <rect x={-BOARD_R} y={-BOARD_R} width={BOARD_R * 2} height={BOARD_R * 2} rx={18} fill="#2a1630" stroke="#ff4dc4" strokeWidth={3} />
-        <circle r={BOARD_R * 0.75} fill="none" stroke="#ffe27a" strokeWidth={1.5} strokeDasharray="4 6" />
-        <circle r={BOARD_R * 0.4} fill="none" stroke="#3dff8c" strokeWidth={1.5} strokeDasharray="4 6" />
-        <text y={10} textAnchor="middle" fontSize={34}>🍾</text>
-        {tosses.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={13} fill="none" stroke={d.pts >= M.ringToss.ringer ? '#3dff8c' : '#ffe27a'} strokeWidth={4} />)}
-        {tosses.length < R.rings && <circle cx={cx} cy={cy} r={13} fill="none" stroke="#ff4dc4" strokeWidth={4} strokeDasharray="6 3" />}
-      </svg>
+      <GameHud right={<span>{left} {left === 1 ? 'RING' : 'RINGS'} LEFT</span>}><span>+{tosses.reduce((a, d) => a + d.pts, 0)}</span></GameHud>
+      {/* v8.14.0: a carnival booth: striped awning, a wooden backboard, a bottle on a crate, rope rings. */}
+      <div className="arcade-board ev-grow toss-booth" data-testid="ringtoss-board">
+        <svg viewBox="-140 -140 280 280" className="absolute inset-0 w-full h-full select-none" role="img" aria-label="Ring toss: a bottle in the middle">
+          <circle r={BOARD_R * 0.75} fill="none" stroke="#fff6dc" strokeOpacity={0.35} strokeWidth={1.5} strokeDasharray="4 6" />
+          <circle r={BOARD_R * 0.4} fill="rgba(143,227,154,.12)" stroke="#8fe39a" strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="4 6" />
+          <rect x={-22} y={14} width={44} height={22} rx={3} fill="#8a5a33" stroke="#3e2611" strokeWidth={2} />
+          <path d="M-8 -34h16v10c0 4 6 8 6 16v24h-28v-24c0-8 6-12 6-16z" fill="#2f7a45" stroke="#123d20" strokeWidth={2} />
+          <rect x={-6} y={-42} width={12} height={9} rx={2} fill="#c9a24f" />
+          <rect x={-10} y={-6} width={20} height={12} rx={2} fill="#f4ead2" />
+          {tosses.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={13} fill="none" stroke={d.pts >= M.ringToss.ringer ? '#8fe39a' : d.pts ? '#ffe7a3' : '#b8a47f'} strokeWidth={5} />)}
+          {tosses.length < R.rings && (
+            <g><circle cx={cx} cy={cy + 3} r={13} fill="none" stroke="rgba(0,0,0,.35)" strokeWidth={5} />
+              <circle cx={cx} cy={cy} r={13} fill="none" stroke="#e0545e" strokeWidth={5} />
+              <circle cx={cx} cy={cy} r={13} fill="none" stroke="#fff6dc" strokeWidth={1.5} strokeDasharray="5 5" /></g>
+          )}
+        </svg>
+      </div>
       {tosses.length < R.rings && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP TOSS WHEN THE RING IS OVER THE BOTTLE</p><ArcadeButton kind="main" className="w-full" onClick={toss}>🎪 Toss!</ArcadeButton></>}
     </>
   );
@@ -738,13 +740,16 @@ const Riff: React.FC<{ finish: Finish }> = ({ finish }) => {
   };
   return (
     <>
-      <p className="font-display text-xl text-neon-yellow">Riff {Math.min(state.round + 1, R.lengths.length)} of {R.lengths.length} · {len} notes</p>
-      <p className="osd-text text-lg text-slate-300 min-h-[1.5rem]" aria-live="polite">{phase === 'watch' ? 'WATCH…' : phase === 'play' ? `YOUR TURN · ${pos}/${len}` : ''}</p>
-      <div className="grid grid-cols-2 gap-3 w-full max-w-[16rem]">
-        {RIFF_PADS.map((p, i) => (
-          <button key={i} type="button" aria-label={`${p.label} pad`} onPointerDown={e => { e.preventDefault(); press(i); }}
-            className={`h-24 rounded-2xl ring-2 ring-white/20 transition-colors duration-75 select-none touch-none ${lit === i ? `${p.on} shadow-[0_0_24px_currentColor]` : p.off}`} />
-        ))}
+      <GameHud right={<span>{len} NOTES</span>}><span>RIFF {Math.min(state.round + 1, R.lengths.length)} OF {R.lengths.length}</span></GameHud>
+      {/* v8.14.0: four drum pads on a wooden console that fill the card. */}
+      <div className="arcade-board ev-grow riff-deck" data-testid="riff-board">
+        <p className={`riff-call ${phase === 'play' ? 'is-you' : ''}`} aria-live="polite">{phase === 'watch' ? 'WATCH AND LISTEN…' : phase === 'play' ? `YOUR TURN · ${pos}/${len}` : ''}</p>
+        <div className="riff-pads">
+          {RIFF_PADS.map((p, i) => (
+            <button key={i} type="button" aria-label={`${p.label} pad`} onPointerDown={e => { e.preventDefault(); press(i); }}
+              className={`riff-pad select-none touch-none ${lit === i ? `${p.on} is-lit` : p.off}`}><span /></button>
+          ))}
+        </div>
       </div>
     </>
   );
@@ -775,18 +780,22 @@ const Striker: React.FC<{ finish: Finish }> = ({ finish }) => {
   const height = flying ?? 0;
   return (
     <>
-      <p className="font-display text-xl text-neon-yellow">{strikerPrize(swings)} · swing {Math.min(swings.length + 1, S.swings)} of {S.swings}</p>
-      <div className="flex items-end gap-4">
-        <div className="relative w-10 h-56 rounded-full bg-crt-950 ring-2 ring-white/20 overflow-hidden" aria-hidden="true">
-          <span className="absolute left-1/2 -translate-x-1/2 top-1 text-2xl leading-none">🔔</span>
-          <div className="absolute inset-x-0 top-[10%] h-[15%] bg-neon-green/30" />
-          <span className="absolute left-1/2 -translate-x-1/2 w-6 h-4 rounded bg-neon-pink transition-all ease-out" style={{ bottom: `${4 + height * 84}%`, transitionDuration: flying !== null ? '650ms' : '0ms' }} />
+      <GameHud right={<span>SWING {Math.min(swings.length + 1, S.swings)} OF {S.swings}</span>}><span>+{strikerPrize(swings)}</span></GameHud>
+      {/* v8.14.0: a fairground high striker: a tall tower, a bell, a puck that flies up the rail. */}
+      <div className="arcade-board ev-grow striker-fair" data-testid="striker-board">
+        <div className="striker-tower" aria-hidden="true">
+          <span className={`striker-bell ${flying === null && swings.length && height > 0.86 ? 'is-rung' : ''}`}>🔔</span>
+          <span className="striker-rail" />
+          <span className="striker-zone" />
+          {['HERO', 'STRONG', 'OKAY', 'WEAK'].map((t, i) => <span key={t} className="striker-mark" style={{ top: `${14 + i * 21}%` }}>{t}</span>)}
+          <span className="striker-puck" style={{ bottom: `${4 + height * 84}%`, transitionDuration: flying !== null ? '650ms' : '0ms' }} />
+          <span className="striker-base" />
         </div>
         {!over && (
-          <div className="relative w-5 h-56 rounded-full bg-crt-950 ring-1 ring-white/20 overflow-hidden" aria-hidden="true">
-            <div className="absolute inset-x-0 top-0 h-[10%] bg-neon-green/50" />
-            <div className="absolute inset-x-0 top-[10%] h-[25%] bg-neon-yellow/25" />
-            <div className="absolute inset-x-0 h-1 bg-white" style={{ bottom: `${power * 100}%` }} />
+          <div className="v-meter" aria-hidden="true">
+            <div className="vm-zone" style={{ top: '10%', height: '25%' }} />
+            <div className="vm-band" style={{ top: 0, height: '10%' }} />
+            <div className="vm-needle" style={{ bottom: `${power * 100}%` }} />
           </div>
         )}
       </div>
@@ -819,23 +828,71 @@ const PitStop: React.FC<{ finish: Finish }> = ({ finish }) => {
   const shown = doneIn ?? (startedAt === null ? 0 : now);
   return (
     <>
-      <p className="font-display text-3xl text-neon-yellow tabular-nums" role="timer" aria-label={`${shown.toFixed(1)} seconds`}>{shown.toFixed(1)}<span className="font-sans text-sm font-semibold lowercase ml-1">sec</span></p>
-      <p className="osd-text text-lg text-slate-300">{startedAt === null ? 'TAP A TIRE TO START' : doneIn !== null ? 'GO GO GO!' : `${left.reduce((a, b) => a + b, 0)} TAPS TO GO`}</p>
-      <div className="relative w-56 h-64 rounded-[2.5rem] bg-gradient-to-b from-neon-red/40 to-neon-red/10 ring-2 ring-neon-red/60" aria-hidden={false}>
-        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-5xl" aria-hidden="true">🏎️</span>
-        {left.map((n, i) => (
-          <button key={i} type="button" aria-label={`Tire ${i + 1}: ${n} taps left`} onPointerDown={e => { e.preventDefault(); tap(i); }}
-            className={`absolute w-16 h-20 rounded-xl grid place-items-center font-display text-2xl select-none touch-none ring-4 ${n === 0 ? 'bg-neon-green text-crt-900 ring-neon-green' : 'bg-crt-950 text-white ring-slate-500 active:scale-95'}`}
-            style={{ left: i % 2 ? 'auto' : '-1.25rem', right: i % 2 ? '-1.25rem' : 'auto', top: i < 2 ? '0.75rem' : 'auto', bottom: i < 2 ? 'auto' : '0.75rem' }}>
-            {n === 0 ? '✓' : n}
-          </button>
-        ))}
+      <GameHud right={<span>{startedAt === null ? 'TAP A TIRE TO START' : doneIn !== null ? 'GO GO GO!' : `${left.reduce((a, b) => a + b, 0)} TAPS TO GO`}</span>}>
+        <span role="timer" aria-label={`${shown.toFixed(1)} seconds`}>{shown.toFixed(1)} <small className="font-sans text-xs lowercase">sec</small></span>
+      </GameHud>
+      {/* v8.14.0: a pit box on the asphalt, the car from above, four real tires to change. */}
+      <div className="arcade-board ev-grow pit-lane" data-testid="pit-board">
+        <div className="pit-box">
+          <span className="pit-car" aria-hidden="true">🏎️</span>
+          {left.map((n, i) => (
+            <button key={i} type="button" aria-label={`Tire ${i + 1}: ${n} taps left`} onPointerDown={e => { e.preventDefault(); tap(i); }}
+              className={`pit-tire select-none touch-none ${n === 0 ? 'is-done' : ''}`}
+              style={{ left: i % 2 ? 'auto' : '2%', right: i % 2 ? '2%' : 'auto', top: i < 2 ? '6%' : 'auto', bottom: i < 2 ? 'auto' : '6%' }}>
+              <b>{n === 0 ? '✓' : n}</b>
+            </button>
+          ))}
+        </div>
       </div>
     </>
   );
 };
 
 // RIDE: loop the loop.
+/**
+ * v8.14.0: Loop the Loop's track. The car runs along the loop when a ride is settled: all the way round on a clean
+ * or wobbly ride (wobbly shakes), halfway up and back on a stall, and off the top when it flies off.
+ */
+type Ride = 'clean' | 'wobbly' | 'stall' | 'fly';
+const LOOP_PATH = 'M8 150 L118 150 C172 150 196 122 196 90 C196 52 168 30 140 30 C112 30 86 52 86 90 C86 126 112 150 164 150 L292 150';
+const CoasterTrack: React.FC<{ ride: Ride | null; speed: number }> = ({ ride, speed }) => {
+  const path = useRef<SVGPathElement>(null);
+  const [car, setCar] = useState({ x: 22, y: 150, a: 0, o: 1 });
+  useEffect(() => {
+    const el = path.current;
+    if (!ride || !el || typeof el.getTotalLength !== 'function') { setCar({ x: 22, y: 150, a: 0, o: 1 }); return; }
+    const len = el.getTotalLength();
+    const at = (f: number) => { const p = el.getPointAtLength(len * f), q = el.getPointAtLength(Math.min(len, len * f + 1)); return { x: p.x, y: p.y, a: Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI }; };
+    const t0 = performance.now(); let raf = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / 950);
+      let f = t, o = 1, dx = 0, dy = 0;
+      if (ride === 'stall') f = t < 0.6 ? (t / 0.6) * 0.5 : 0.5 - ((t - 0.6) / 0.4) * 0.38;
+      if (ride === 'fly') { f = Math.min(t, 0.56); if (t > 0.56) { const k = (t - 0.56) / 0.44; dx = -k * 60; dy = -k * 90; o = 1 - k; } }
+      const p = at(0.04 + f * 0.92);
+      const wob = ride === 'wobbly' ? Math.sin(t * 60) * 3 : 0;
+      setCar({ x: p.x + dx, y: p.y + dy + wob, a: p.a, o });
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [ride]);
+  return (
+    <svg viewBox="0 0 300 175" className="absolute inset-x-0 bottom-0 w-full h-full" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+      {[40, 70, 100, 130, 160, 190, 220, 250].map(x => <line key={x} x1={x} x2={x} y1={150} y2={172} stroke="#5b3a1e" strokeWidth={3} />)}
+      <path ref={path} d={LOOP_PATH} fill="none" stroke="#3e2611" strokeWidth={9} strokeLinecap="round" />
+      <path d={LOOP_PATH} fill="none" stroke="#d8b26a" strokeWidth={3} strokeDasharray="2 6" strokeLinecap="round" />
+      <g transform={`translate(${car.x} ${car.y}) rotate(${car.a})`} opacity={car.o}>
+        <g transform={`translate(${ride ? 0 : speed * 4} 0)`}>
+          <rect x={-13} y={-16} width={26} height={11} rx={3} fill="#b8323c" stroke="#4a0f12" strokeWidth={1.5} />
+          <circle cx={-7} cy={-4} r={3.2} fill="#1d1713" /><circle cx={7} cy={-4} r={3.2} fill="#1d1713" />
+          <circle cx={-3} cy={-19} r={3} fill="#e0b48a" /><circle cx={5} cy={-19} r={3} fill="#e0b48a" />
+        </g>
+      </g>
+    </svg>
+  );
+};
+
 const Coaster: React.FC<{ finish: Finish }> = ({ finish }) => {
   const C = M.coaster;
   const [rides, setRides] = useSaved<('clean' | 'wobbly' | 'stall' | 'flyoff')[]>('coaster', []);
@@ -865,34 +922,36 @@ const Coaster: React.FC<{ finish: Finish }> = ({ finish }) => {
       }
     }, 1100);
   };
+  const ride: Ride | null = result === 'CLEAN LOOP!' ? 'clean' : result === 'MADE IT (WOBBLY)' ? 'wobbly' : result === 'STALLED' ? 'stall' : result ? 'fly' : null;
+  const shown = holding ? speed : 0;
   return (
     <>
-      <p className="font-display text-xl text-neon-yellow">{coasterPrize(rides)} · ride {Math.min(rides.length + 1, C.rides)} of {C.rides}</p>
-      <div className="relative w-full max-w-[19rem] h-36 rounded-xl bg-gradient-to-b from-crt-800 to-crt-950 ring-1 ring-white/15 grid place-items-center" aria-live="polite">
-        <span className="text-6xl" aria-hidden="true">🎢</span>
-        {result && <span className="absolute bottom-2 font-display text-xl text-white">{result}</span>}
+      <GameHud right={<span>RIDE {Math.min(rides.length + 1, C.rides)} OF {C.rides}</span>}><span>+{coasterPrize(rides)}</span></GameHud>
+      {/* v8.14.0: a night-sky theme park with a real loop; the car rides the loop when you let go. */}
+      <div className="arcade-board ev-grow coaster-park" data-testid="coaster-board" aria-live="polite">
+        <CoasterTrack ride={ride} speed={shown} />
+        {result && <span className={`coaster-call ${ride === 'clean' || ride === 'wobbly' ? 'is-good' : 'is-bad'}`}>{result}</span>}
       </div>
       {!over && (
         <>
-          <div className="relative w-full max-w-[19rem] h-5 rounded-full bg-crt-950 ring-1 ring-white/20 overflow-hidden" aria-label="Speed">
-            <div className="absolute inset-y-0 left-[58%] w-[10%] bg-neon-yellow/30" />
-            <div className="absolute inset-y-0 left-[68%] w-[14%] bg-neon-green/50" />
-            <div className="absolute inset-y-0 left-[82%] w-[10%] bg-neon-yellow/30" />
-            <div className="absolute inset-y-0 left-[92%] right-0 bg-neon-red/40" />
-            <div className="absolute inset-y-0 left-0 bg-white/20" style={{ width: `${(holding ? speed : 0) * 100}%` }} />
-            <div className="absolute inset-y-0 w-1 bg-white" style={{ left: `${(holding ? speed : 0) * 100}%` }} />
+          <div className="aim-meter" aria-label="Speed">
+            <div className="am-zone" style={{ left: '58%', width: '10%' }} />
+            <div className="am-band" style={{ left: '68%', width: '14%' }}><span>CLEAN</span></div>
+            <div className="am-zone" style={{ left: '82%', width: '10%' }} />
+            <div className="am-danger" style={{ left: '92%', right: 0 }} />
+            <div className="am-fill am-fill-soft" style={{ width: `${shown * 100}%` }} />
+            <div className="am-needle" style={{ left: `${shown * 100}%` }} />
           </div>
           {/* v7.67.9: name the zones, so "let go in the green" makes sense. */}
-          <div className="relative w-full max-w-[19rem] h-3 osd-text text-[0.7rem] leading-none text-slate-400" aria-hidden="true">
+          <div className="relative w-full h-3 osd-text text-[0.7rem] leading-none text-slate-400" aria-hidden="true">
             <span className="absolute left-0">STALL</span>
             <span className="absolute left-[75%] -translate-x-1/2 text-neon-green">CLEAN</span>
             <span className="absolute right-0 text-neon-red">FLY OFF</span>
           </div>
-          <button type="button" aria-label="Hold to build speed, let go to launch"
-            onPointerDown={e => { e.preventDefault(); start(); }} onPointerUp={release} onPointerLeave={release} onPointerCancel={release}
-            className={`w-full rounded-xl py-4 font-display text-xl select-none touch-none ${holding ? 'bg-neon-yellow text-crt-900' : 'bg-neon-pink text-white'}`}>
+          <ArcadeButton kind="main" aria-label="Hold to build speed, let go to launch" className="w-full touch-none"
+            onPointerDown={e => { e.preventDefault(); start(); }} onPointerUp={release} onPointerLeave={release} onPointerCancel={release}>
             {holding ? 'LET GO IN THE GREEN!' : '🎢 HOLD TO GO'}
-          </button>
+          </ArcadeButton>
         </>
       )}
     </>
@@ -937,16 +996,19 @@ const Seal: React.FC<{ finish: Finish }> = ({ finish }) => {
   const x = ball.current.x;
   return (
     <>
-      <p className="font-display text-2xl text-neon-yellow tabular-nums">{Math.min(S.seconds, elapsed).toFixed(1)}<span className="font-sans text-sm font-semibold lowercase ml-1">sec</span> / {S.seconds}</p>
-      <div className="relative w-full max-w-[19rem] h-44 rounded-xl bg-gradient-to-b from-[#0b2a44] to-[#05182b] ring-1 ring-white/15 overflow-hidden" aria-label={`Ball ${Math.abs(x) < 0.3 ? 'steady' : x < 0 ? 'leaning left' : 'leaning right'}`}>
-        <span className="absolute text-3xl leading-none -translate-x-1/2 transition-none" style={{ left: `${50 + x * 40}%`, top: '18%' }} aria-hidden="true">⚽</span>
-        <span className="absolute left-1/2 -translate-x-1/2 bottom-2 text-6xl leading-none" aria-hidden="true">🦭</span>
-        <div className="absolute inset-x-0 bottom-0 h-2 bg-[#d8b26a]/30" />
+      <GameHud right={<span>{started ? 'KEEP IT UP!' : 'TAP ◀ OR ▶'}</span>}><span>{Math.min(S.seconds, elapsed).toFixed(1)} / {S.seconds} <small className="font-sans text-xs lowercase">sec</small></span></GameHud>
+      {/* v8.14.0: a circus ring: tent stripes, a spotlight, the seal on a star stool. */}
+      <div className="arcade-board ev-grow seal-circus" data-testid="seal-board" aria-label={`Ball ${Math.abs(x) < 0.3 ? 'steady' : x < 0 ? 'leaning left' : 'leaning right'}`}>
+        <span className="seal-spot" aria-hidden="true" />
+        <span className="seal-ball" style={{ left: `${50 + x * 40}%`, rotate: `${x * 120}deg` }} aria-hidden="true">⚽</span>
+        <span className="seal-seal" aria-hidden="true">🦭</span>
+        <span className="seal-stool" aria-hidden="true" />
+        <span className={`seal-tilt ${Math.abs(x) > 0.6 ? 'is-danger' : ''}`} aria-hidden="true"><i style={{ left: `${50 + x * 46}%` }} /></span>
       </div>
-      <p className="osd-text text-lg text-slate-300">{started ? 'PUSH THE BALL BACK TO THE MIDDLE!' : 'TAP ◀ OR ▶ TO START'}</p>
+      <p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">{started ? 'PUSH THE BALL BACK TO THE MIDDLE!' : 'TAP ◀ OR ▶ TO START'}</p>
       <div className="w-full grid grid-cols-2 gap-2">
-        <button type="button" aria-label="Nudge left" onPointerDown={e => { e.preventDefault(); nudge(-1); }} className="rounded-xl py-4 bg-crt-800 ring-2 ring-[#d8b26a] text-[#e8c98a] font-display text-2xl select-none touch-none active:scale-95">◀</button>
-        <button type="button" aria-label="Nudge right" onPointerDown={e => { e.preventDefault(); nudge(1); }} className="rounded-xl py-4 bg-crt-800 ring-2 ring-[#d8b26a] text-[#e8c98a] font-display text-2xl select-none touch-none active:scale-95">▶</button>
+        <ArcadeButton kind="choice" aria-label="Nudge left" className="touch-none text-2xl" onPointerDown={e => { e.preventDefault(); nudge(-1); }}>◀</ArcadeButton>
+        <ArcadeButton kind="choice" aria-label="Nudge right" className="touch-none text-2xl" onPointerDown={e => { e.preventDefault(); nudge(1); }}>▶</ArcadeButton>
       </div>
     </>
   );
@@ -1078,8 +1140,7 @@ const Password: React.FC<GameProps> = ({ finish, extra }) => {
   };
   return (
     <>
-      <Secs ms={left.current} warnBelow={5001} className="text-2xl leading-none" />
-      <TimeBar ms={left.current} total={P.seconds * 1000} warnBelow={5001} />
+      <GameHud ms={left.current} total={P.seconds * 1000} warnBelow={5001}><span>🔐 {answer.length} LETTERS</span></GameHud>
       {/* The answer slots: tap a letter to take it back. */}
       <div className={`flex gap-1.5 ${wrong ? 'cereal-shake' : ''}`}>
         {Array.from({ length: answer.length }, (_, slot) => {
@@ -1424,25 +1485,28 @@ const Lure: React.FC<{ finish: Finish }> = ({ finish }) => {
   const cast_n = Math.min(state.catches.length + (phase === 'result' ? 0 : 1), L.casts);
   return (
     <>
-      <p className="font-display text-xl text-neon-yellow">Cast {cast_n} of {L.casts} · +{lurePrize(state.catches)}</p>
+      <GameHud right={<span>CAST {cast_n} OF {L.casts}</span>}><span>+{lurePrize(state.catches)}</span></GameHud>
+      {/* v8.14.0: a lake at dusk: sky, hills, reeds, a dock, and a red-and-white bobber that dips on a bite. */}
       <button type="button" onPointerDown={e => { e.preventDefault(); if (phase === 'ready') cast(); else reel(); }} disabled={phase === 'result'}
         aria-label={phase === 'ready' ? 'Cast your line' : phase === 'bite' ? 'Reel it in now' : 'Wait for the bite'}
-        className="relative w-full max-w-[19rem] h-48 rounded-xl overflow-hidden ring-1 ring-white/15 bg-gradient-to-b from-[#123b5c] via-[#0b2a44] to-[#05182b] select-none touch-none">
-        <div className="absolute inset-x-0 top-[42%] h-0.5 bg-[#d8b26a]/40" aria-hidden="true" />
+        className="arcade-board ev-grow lure-lake select-none touch-none" data-testid="lure-board">
+        <span className="lure-hills" aria-hidden="true" />
+        <span className="lure-water" aria-hidden="true" />
+        <span className="lure-reeds" aria-hidden="true" />
+        <span className="lure-dock" aria-hidden="true" />
         {(phase === 'wait' || phase === 'bite') && (
           <>
-            <div className="absolute left-1/2 top-0 w-px bg-white/50 transition-[height] duration-150" style={{ height: phase === 'bite' ? '58%' : '42%' }} aria-hidden="true" />
-            <span className={`absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl leading-none transition-[top] duration-100 ${phase === 'wait' ? 'animate-pulse' : ''}`} style={{ top: phase === 'bite' ? '58%' : '42%' }} aria-hidden="true">🔴</span>
-            {phase === 'bite' && <span className="absolute left-1/2 top-[44%] -translate-x-1/2 text-2xl animate-bounce-in-up" aria-hidden="true">💦</span>}
+            <span className="lure-line" style={{ height: phase === 'bite' ? '64%' : '55%' }} aria-hidden="true" />
+            <span className={`lure-bobber ${phase === 'wait' ? 'is-wait' : 'is-bite'}`} style={{ top: phase === 'bite' ? '64%' : '55%' }} aria-hidden="true" />
+            <span className="lure-ripple" aria-hidden="true" />
+            {phase === 'bite' && <span className="lure-splash" aria-hidden="true">💦</span>}
           </>
         )}
-        {phase === 'result' && last && (
-          <span className="absolute inset-0 grid place-items-center animate-bounce-in-up" aria-hidden="true"><span className="text-6xl">{CATCH_ART[last].icon}</span></span>
-        )}
-        {phase === 'ready' && <span className="absolute inset-0 grid place-items-center text-5xl" aria-hidden="true">🎣</span>}
+        {phase === 'result' && last && <span className="lure-catch animate-bounce-in-up" aria-hidden="true">{CATCH_ART[last].icon}</span>}
+        {phase === 'ready' && <span className="lure-rod" aria-hidden="true">🎣</span>}
       </button>
-      <p className={`osd-text text-xl min-h-[1.75rem] ${phase === 'bite' ? 'text-neon-green animate-pulse' : 'text-slate-300'}`} aria-live="polite">
-        {phase === 'ready' ? 'TAP TO CAST' : phase === 'wait' ? 'WAIT FOR IT…' : phase === 'bite' ? 'TAP NOW!' : last ? CATCH_ART[last].label : ''}
+      <p className={`osd-text text-xl leading-none min-h-[1.5rem] ${phase === 'bite' ? 'text-neon-green animate-pulse' : 'text-[#e8c98a]'}`} aria-live="polite" data-testid="arcade-hint">
+        {phase === 'ready' ? 'TAP THE LAKE TO CAST' : phase === 'wait' ? 'WAIT FOR IT…' : phase === 'bite' ? 'TAP NOW!' : last ? CATCH_ART[last].label : ''}
       </p>
     </>
   );
@@ -1520,16 +1584,15 @@ const Dial: React.FC<{ finish: Finish }> = ({ finish }) => {
   const s = live.current;
   return (
     <>
-      <GameHud ms={s.left} total={D.seconds * 1000} warnBelow={5000}><span>{s.found} / {D.numbers} found</span></GameHud>
-      <div className="flex items-center gap-3">
-        {Array.from({ length: D.numbers }, (_, i) => (
-          <span key={i} className={`font-display text-2xl w-12 text-center rounded-md py-1 ring-1 ${i < s.found ? 'text-neon-green ring-neon-green bg-neon-green/10' : 'text-slate-500 ring-white/15'}`}>{i < s.found ? s.combo[i] : '??'}</span>
-        ))}
-      </div>
-      <div className="relative" aria-hidden="true">
-        <span className="absolute left-1/2 -top-1 -translate-x-1/2 text-neon-yellow text-xl leading-none">▼</span>
-      </div>
-      <div className="relative w-52 h-52 select-none touch-none" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
+      <GameHud ms={s.left} total={D.seconds * 1000} warnBelow={5000}>
+        <span className="sr-only">{s.found} / {D.numbers} found</span>
+        {Array.from({ length: D.numbers }, (_, i) => <span key={i} className={`safe-slot ${i < s.found ? 'is-open' : ''}`} aria-hidden="true">{i < s.found ? s.combo[i] : '??'}</span>)}
+      </GameHud>
+      {/* v8.14.0: a steel safe door with bolts and a handle; the dial sits in the middle and fills it. */}
+      <div className="arcade-board ev-grow safe-door" data-testid="dial-board">
+        <i className="safe-bolt" /><i className="safe-bolt" /><i className="safe-bolt" /><i className="safe-bolt" />
+        <span className="safe-pointer" aria-hidden="true">▼</span>
+      <div className="safe-dial relative select-none touch-none" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
         role="slider" aria-label="Safe dial" aria-valuemin={0} aria-valuemax={D.size - 1} aria-valuenow={num}>
         <div className="absolute inset-0 rounded-full bg-gradient-to-br from-slate-500 to-slate-800 ring-4 ring-slate-900 shadow-inner" style={{ transform: `rotate(${-rot.current}deg)` }}>
           {Array.from({ length: D.size }, (_, i) => (
@@ -1547,6 +1610,7 @@ const Dial: React.FC<{ finish: Finish }> = ({ finish }) => {
           </span>
         </div>
       </div>
+      </div>
       {/* v7.67.8 (a player found the rules unclear): say plainly how close you are and when to tap SET. */}
       <p className="osd-text text-base leading-none text-slate-400">FINDING SECRET NUMBER {Math.min(s.found + 1, D.numbers)} OF {D.numbers}</p>
       <p className={`osd-text text-xl leading-none min-h-[1.5rem] ${flash === 'hit' || (dist === 0 && !flash) ? 'text-neon-green' : flash === 'miss' ? 'text-neon-red' : glow ? 'text-neon-yellow' : 'text-[#e8c98a]'}`} aria-live="polite" data-testid="dial-hint">
@@ -1558,9 +1622,9 @@ const Dial: React.FC<{ finish: Finish }> = ({ finish }) => {
           : '❄️ COLD: KEEP TURNING'}
       </p>
       <div className="w-full grid grid-cols-[1fr_2fr_1fr] gap-2">
-        <button type="button" aria-label="Turn down one" onPointerDown={e => { e.preventDefault(); nudge(-1); }} className="rounded-xl py-3 bg-crt-800 ring-2 ring-[#d8b26a] text-[#e8c98a] font-display text-2xl select-none touch-none active:scale-95">◀</button>
-        <ArcadeButton color="green" className={dist === 0 && !flash ? 'animate-pulse ring-4 ring-neon-green' : ''} onClick={set}>🔓 SET</ArcadeButton>
-        <button type="button" aria-label="Turn up one" onPointerDown={e => { e.preventDefault(); nudge(1); }} className="rounded-xl py-3 bg-crt-800 ring-2 ring-[#d8b26a] text-[#e8c98a] font-display text-2xl select-none touch-none active:scale-95">▶</button>
+        <ArcadeButton kind="choice" aria-label="Turn down one" className="touch-none text-2xl" onPointerDown={e => { e.preventDefault(); nudge(-1); }}>◀</ArcadeButton>
+        <ArcadeButton kind="go" className={dist === 0 && !flash ? 'animate-pulse ring-4 ring-neon-green' : ''} onClick={set}>🔓 SET</ArcadeButton>
+        <ArcadeButton kind="choice" aria-label="Turn up one" className="touch-none text-2xl" onPointerDown={e => { e.preventDefault(); nudge(1); }}>▶</ArcadeButton>
       </div>
     </>
   );
@@ -1608,27 +1672,29 @@ const Wire: React.FC<{ finish: Finish }> = ({ finish }) => {
   const b = state.bomb;
   return (
     <>
-      <div className="w-full flex justify-between items-baseline text-xl"><span className="font-display text-neon-yellow">Bomb {Math.min(state.round + 1, W.bombs)} of {W.bombs} · {state.defused} defused</span><Secs ms={outcome ? 0 : left} warnBelow={3000} /></div>
+      <GameHud ms={outcome ? 0 : left} total={W.seconds * 1000} warnBelow={3000}><span>BOMB {Math.min(state.round + 1, W.bombs)}/{W.bombs} · ✂️ {state.defused}</span></GameHud>
       <div className="w-full rounded-lg bg-[#f5ecd2] text-crt-900 px-3 py-2 text-left shadow ring-1 ring-black/20">
         <p className="text-[0.65rem] font-bold tracking-widest opacity-60">📖 BOMB MANUAL, PAGE {state.round + 1}</p>
         <p className="font-semibold text-lg leading-snug">{b.text}</p>
       </div>
-      <div className={`relative w-full max-w-[19rem] rounded-xl bg-crt-950 ring-2 px-3 pt-3 pb-2 ${outcome === 'boom' ? 'ring-neon-red animate-pulse' : outcome === 'defused' ? 'ring-neon-green' : 'ring-white/15'}`}>
-        <div className="flex justify-center mb-2"><span className="font-digital text-3xl text-neon-red tabular-nums bg-black px-2 rounded">{outcome === 'defused' ? '-- --' : `0:0${Math.ceil(left / 1000)}`}</span></div>
-        <div className="grid grid-cols-4 gap-2">
+      {/* v8.14.0: a riveted steel bomb case, an LED timer, the wires running from terminal to terminal. */}
+      <div className={`arcade-board ev-grow bomb-case ${outcome === 'boom' ? 'is-boom' : outcome === 'defused' ? 'is-defused' : ''}`} data-testid="wire-board">
+        <i className="bomb-rivet" /><i className="bomb-rivet" /><i className="bomb-rivet" /><i className="bomb-rivet" />
+        <div className="bomb-led"><span>{outcome === 'defused' ? '-- --' : `0:0${Math.ceil(left / 1000)}`}</span></div>
+        <div className="bomb-wires">
           {b.wires.map((c, i) => (
             <button key={i} type="button" disabled={!!outcome} onPointerDown={e => { e.preventDefault(); if (!outcome) { tick(); resolve(i); } }} aria-label={`Cut the ${c} wire (wire ${i + 1})`}
-              className="flex flex-col items-center gap-1 select-none touch-none">
-              <span className="relative w-3 h-28 rounded-full" style={{ backgroundColor: WIRE_HEX[c], boxShadow: `0 0 8px ${WIRE_HEX[c]}66` }}>
-                {cut === i && <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-4 bg-crt-950" />}
-              </span>
-              <span className="text-[0.65rem] font-bold tracking-wide text-slate-300 uppercase">{c}</span>
+              className="bomb-wire select-none touch-none">
+              <span className="bw-post" aria-hidden="true" />
+              <span className={`bw-cable ${cut === i ? 'is-cut' : ''}`} style={{ backgroundColor: WIRE_HEX[c] }} aria-hidden="true" />
+              <span className="bw-post" aria-hidden="true" />
+              <span className="bw-label">{c}</span>
             </button>
           ))}
         </div>
         {outcome === 'boom' && <span className="absolute inset-0 grid place-items-center text-7xl animate-bounce-in-up" aria-hidden="true">💥</span>}
       </div>
-      <p className="osd-text text-lg min-h-[1.5rem] text-slate-300" aria-live="polite">{outcome === 'defused' ? '✂️ DEFUSED!' : outcome === 'boom' ? (cut === null ? 'OUT OF TIME. BOOM!' : `WRONG WIRE. It was ${b.wires[b.answer].toUpperCase()}.`) : 'TAP A WIRE TO CUT IT'}</p>
+      <p className="osd-text text-lg leading-none min-h-[1.25rem] text-[#e8c98a]" aria-live="polite" data-testid="arcade-hint">{outcome === 'defused' ? '✂️ DEFUSED!' : outcome === 'boom' ? (cut === null ? 'OUT OF TIME. BOOM!' : `WRONG WIRE. It was ${b.wires[b.answer].toUpperCase()}.`) : 'TAP A WIRE TO CUT IT'}</p>
     </>
   );
 };
@@ -1694,7 +1760,7 @@ const Nest: React.FC<{ finish: Finish }> = ({ finish }) => {
   return (
     <>
       <GameHud ms={s.left} total={N.seconds * 1000} warnBelow={3000}><span>+{s.score}</span></GameHud>
-      <div ref={fieldRef} className="relative w-full max-w-[19rem] h-64 rounded-xl overflow-hidden ring-1 ring-white/15 bg-gradient-to-b from-[#1a2b55] to-[#0b1630] select-none touch-none"
+      <div ref={fieldRef} data-testid="nest-board" className="arcade-board ev-grow nest-farm select-none touch-none"
         onPointerDown={e => { e.preventDefault(); (e.currentTarget as Element).setPointerCapture?.(e.pointerId); steer(e); }} onPointerMove={steer}
         role="application" aria-label="Egg Drop: drag left and right to move the nest">
         {eggs.current.map(e => (
@@ -1704,9 +1770,11 @@ const Nest: React.FC<{ finish: Finish }> = ({ finish }) => {
         {pops.current.map(p => (
           <span key={`p${p.id}`} className={`absolute -translate-x-1/2 font-display text-lg ${p.text.startsWith('-') ? 'text-neon-red' : 'text-neon-yellow'}`} style={{ left: `${p.x}%`, top: `${60 + (p.id % 3) * 6}%` }} aria-hidden="true">{p.text}</span>
         ))}
-        <div className="absolute bottom-2 -translate-x-1/2 w-[24%] h-6 rounded-b-full bg-gradient-to-b from-[#a0703c] to-[#5c3a1a] ring-2 ring-[#3b2410] shadow-[0_-3px_0_#c08a4a_inset]" style={{ left: `${nestX.current}%` }} aria-hidden="true" />
+        <span className="nest-coop" aria-hidden="true" />
+        <span className="nest-grass" aria-hidden="true" />
+        <div className="nest-basket" style={{ left: `${nestX.current}%` }} aria-hidden="true" />
       </div>
-      <p className="osd-text text-lg text-slate-300">DRAG TO MOVE THE NEST</p>
+      <p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">DRAG ANYWHERE TO MOVE THE NEST</p>
     </>
   );
 };
@@ -1774,11 +1842,12 @@ const Leap: React.FC<{ finish: Finish }> = ({ finish }) => {
   return (
     <>
       <GameHud ms={s.left} total={P.seconds * 1000} warnBelow={4000}><span>Lane {s.best}/{P.lanes} · +{leapPrize(s.best, false)}</span></GameHud>
-      <div className="relative w-full max-w-[19rem] rounded-xl overflow-hidden ring-1 ring-white/15" aria-label={`Road Hop: you are ${frog.current === 0 ? 'on the curb' : `in lane ${frog.current} of ${P.lanes}`}`}>
+      {/* v8.14.0: asphalt lanes with lane lines, a grass verge to start from and the far side to reach; it fills the card. */}
+      <div className="arcade-board ev-grow leap-road" data-testid="leap-board" aria-label={`Road Hop: you are ${frog.current === 0 ? 'on the curb' : `in lane ${frog.current} of ${P.lanes}`}`}>
         {rows.map(r => {
           const lane = r >= 1 && r <= P.lanes ? lanes.current[r - 1] : null;
           return (
-            <div key={r} className={`relative h-9 overflow-hidden ${r === P.lanes + 1 ? 'bg-[#1f5130]' : r === 0 ? 'bg-[#4b4f5c]' : 'bg-[#22252d]'} ${lane && r < P.lanes ? 'border-t border-dashed border-white/20' : ''}`}>
+            <div key={r} className={`leap-row ${r === P.lanes + 1 ? 'is-goal' : r === 0 ? 'is-curb' : 'is-lane'} ${lane && r < P.lanes ? 'has-line' : ''}`}>
               {r === P.lanes + 1 && <span className="absolute inset-0 grid place-items-center osd-text text-sm text-neon-green/80">🏁 THE OTHER SIDE</span>}
               {lane?.cars.map((x, k) => (
                 <span key={k} className="absolute top-1/2 -translate-y-1/2 text-2xl leading-none text-center" style={{ left: `${x}%`, width: `${lane.w}%`, transform: `translateY(-50%) ${lane.dir > 0 ? 'scaleX(-1)' : ''}` }} aria-hidden="true">{lane.icon}</span>
@@ -1791,8 +1860,7 @@ const Leap: React.FC<{ finish: Finish }> = ({ finish }) => {
         })}
       </div>
 <p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">HOP WHEN THE LANE ABOVE YOUR FROG IS CLEAR</p>
-      <button type="button" onPointerDown={e => { e.preventDefault(); hop(); }} aria-label="Hop forward"
-        className="w-full rounded-xl py-4 bg-neon-green/15 ring-2 ring-neon-green text-neon-green font-display text-2xl select-none touch-none active:scale-95">⬆ HOP</button>
+      <ArcadeButton kind="main" aria-label="Hop forward" className="w-full touch-none text-2xl" onPointerDown={e => { e.preventDefault(); hop(); }}>⬆ Hop</ArcadeButton>
     </>
   );
 };
@@ -1854,17 +1922,18 @@ const MathQuiz: React.FC<{ finish: Finish }> = ({ finish }) => {
   return (
     <>
       <GameHud ms={s.left} total={Q.seconds * 1000} warnBelow={3000}><span>+{s.score}</span></GameHud>
-      <span className="osd-text text-lg text-slate-300">{s.streak > 0 ? `🔥 ${s.streak} IN A ROW · NEXT +${mathPoints(s.streak + 1)}` : `NEXT +${mathPoints(1)}`}</span>
-      <div className="w-full max-w-[19rem] rounded-xl bg-crt-950/80 ring-1 ring-white/15 py-5 text-center" aria-live="polite" aria-label={`${p.a} ${p.op === '+' ? 'plus' : 'minus'} ${p.b}`}>
-        <span className="font-tile font-extrabold text-5xl text-white tabular-nums">{p.a} {p.op === '-' ? '−' : '+'} {p.b}</span>
-        <span className="font-tile font-extrabold text-5xl text-slate-500"> = ?</span>
+      {/* v8.14.0: the sum is chalk on a green chalkboard in a wooden frame. */}
+      <div className="arcade-board ev-grow math-board" data-testid="math-board" aria-live="polite" aria-label={`${p.a} ${p.op === '+' ? 'plus' : 'minus'} ${p.b}`}>
+        <span className="math-streak">{s.streak > 0 ? `🔥 ${s.streak} IN A ROW · NEXT +${mathPoints(s.streak + 1)}` : `NEXT +${mathPoints(1)}`}</span>
+        <span className="math-sum">{p.a} {p.op === '-' ? '−' : '+'} {p.b} <em>= ?</em></span>
+        <p key={flash?.key} className={`math-flash ${flash ? (flash.ok ? 'is-ok message-pop' : 'is-bad message-pop') : ''}`}>{flash ? (flash.ok ? `✔ ${flash.text}` : `✘ ${flash.text}`) : ' '}</p>
+        <span className="math-tray" aria-hidden="true"><i /><i /></span>
       </div>
-      <p key={flash?.key} className={`osd-text text-lg min-h-[1.5rem] ${flash ? (flash.ok ? 'text-neon-green message-pop' : 'text-neon-red message-pop') : 'text-transparent'}`}>{flash ? (flash.ok ? `✔ ${flash.text}` : `✘ ${flash.text}`) : '.'}</p>
-      <div className="grid grid-cols-2 gap-2 w-full max-w-[19rem]">
+      <div className="grid grid-cols-2 gap-2 w-full">
         {p.choices.map(c => (
           <button key={`${p.a}${p.op}${p.b}-${c}`} type="button" data-testid="math-choice" onPointerDown={e => { e.preventDefault(); answer(c); }} onClick={e => { if (e.detail === 0) answer(c); }}
             aria-label={`Answer ${c}`}
-            className="rounded-xl py-4 bg-[#d8b26a]/10 ring-2 ring-[#d8b26a] text-white font-tile font-extrabold text-3xl tabular-nums select-none touch-none active:scale-95 active:bg-[#d8b26a]/25">{c}</button>
+            className="math-choice select-none touch-none">{c}</button>
         ))}
       </div>
     </>
@@ -1960,14 +2029,16 @@ const Wheel: React.FC<GameProps> = ({ finish }) => {
   return (
     <>
       <GameHud ms={s.left} total={W.seconds * 1000} warnBelow={10000}><span>POT {s.pot}</span></GameHud>
-      <div className="flex gap-1 justify-center w-full" data-testid="wheel-board" aria-label={`Puzzle: ${board.map(x => x || 'blank').join(' ')}`}>
+      {/* v8.14.0: a game-show stage: the puzzle board in a brass frame and a bigger wheel under a spotlight. */}
+      <div className="arcade-board ev-grow wheel-stage">
+      <div className="wheel-puzzle" data-testid="wheel-board" aria-label={`Puzzle: ${board.map(x => x || 'blank').join(' ')}`}>
         {shownBoard.map((x, i) => (
-          <span key={i} className={`w-9 h-11 rounded grid place-items-center font-tile font-extrabold text-2xl ${board[i] ? 'bg-white text-crt-900' : x ? 'bg-neon-yellow text-crt-900' : 'bg-[#0f7a5c] ring-2 ring-[#33d6a0]'}`}>{x}</span>
+          <span key={i} className={`w-9 h-11 rounded grid place-items-center font-tile font-extrabold text-2xl ${board[i] ? 'bg-white text-crt-900' : x ? 'bg-neon-yellow text-crt-900' : 'bg-[#1d4a3e] ring-1 ring-[#d8b26a]/60'}`}>{x}</span>
         ))}
       </div>
-      <div className="relative w-40 h-40" aria-hidden="true">
+      <div className="relative wheel-disc" aria-hidden="true">
         <span className="absolute left-1/2 -translate-x-1/2 -top-2 z-10 text-2xl leading-none">🔻</span>
-        <div className="w-40 h-40 rounded-full ring-4 ring-[#c99a5a] shadow-[0_8px_18px_rgba(0,0,0,0.55)] relative overflow-hidden"
+        <div className="w-full h-full rounded-full ring-4 ring-[#c99a5a] shadow-[0_8px_18px_rgba(0,0,0,0.55)] relative overflow-hidden"
           style={{ transform: `rotate(${s.rot}deg)`, transition: s.phase === 'spinning' ? 'transform 1.6s cubic-bezier(0.15, 0.85, 0.25, 1)' : 'none',
             background: `conic-gradient(${W.wedges.map((_, i) => `${WEDGE_COLORS[i % WEDGE_COLORS.length]} ${i * slice}deg ${(i + 1) * slice}deg`).join(', ')})` }}>
           {W.wedges.map((v, i) => (
@@ -1975,6 +2046,7 @@ const Wheel: React.FC<GameProps> = ({ finish }) => {
               style={{ transform: `translate(-50%, -50%) rotate(${i * slice + slice / 2}deg) translateY(-56px)` }}>{WEDGE_LABEL(v)}</span>
           ))}
         </div>
+      </div>
       </div>
       <p className="osd-text text-lg text-[#e8c98a] min-h-[1.5rem]" data-testid="arcade-hint" aria-live="polite">
         {flash ?? (s.phase === 'spin' ? 'TAP SPIN, THEN PICK A CONSONANT' : '')}

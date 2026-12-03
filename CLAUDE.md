@@ -1662,6 +1662,24 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   next tap there (decorations are `pointer-events: none`), and title emoji no longer turn into gold blobs
   (`.ev-title > span[aria-hidden]`). Browser-checked at 390x844 and 360x640; six games played to their payouts.
   Tests in `arcadeBoards.test.tsx`.
+- **UI overhaul, batch 3: arcade games part 2 (v8.14.0).** The other 14 arcade games keep their rules, odds and payouts;
+  only the boards changed, on the v8.13 pattern (`arcade-board ev-grow <surface>` with a `<game>-board` test id, filling the
+  card, under a `GameHud` strip). Ring Toss: a carnival booth with a bottle on a crate (`toss-booth`). Repeat the Riff: a
+  deck of four lit pads (`riff-pad`, `is-lit`). High Striker: a fairground tower with a bell, HERO / STRONG / OKAY / WEAK
+  marks and a vertical meter (`.v-meter`). Pit Stop: a top-down car in the pit box with four tire buttons (`pit-tire`,
+  `is-done`). Loop the Loop: a drawn coaster track whose car rides the result (`CoasterTrack`, `LOOP_PATH`; a danger band
+  `.am-danger` on the meter). Balance Act: a circus ring with the seal on a stool. Gone Fishin': the lake itself is the
+  button (`lure-lake`; dock, bobber, ripples). Safecracker: a vault door with bolts and found-number slots in the HUD.
+  Cut the Wire: a bomb case with an LED timer and posted cables (`bomb-wire`, `is-cut`). Egg Drop: a farm with a coop
+  and a basket. Road Hop: a road of lanes and curbs. Mathletes: a chalkboard with a chalk tray (`math-choice`). Yahtzee-lite:
+  drawn dice (`DieFace`, `PIPS`) in a felt tray, held dice lifted. Claw: a cabinet with a GRAB-A-PRIZE marquee, a rail, an
+  arm and a prize pile. Spin & Solve: a game-show stage (`wheel-stage`), the puzzle in a brass frame (`wheel-puzzle`),
+  the wheel scaled up (`wheel-disc`). The Password gate's clock is a `GameHud`; the old `Secs`/`TimeBar` are gone.
+  **Result headlines show the boosted prize:** `boostHeadline` (`services/rules.ts`) swaps the listed amount for the level's
+  prize in `APPLY_MINIGAME` and `APPLY_GAMBLE`, so "TAKE 60 POINTS!" reads "TAKE 80 POINTS!" under "prize boost: 60 → 80"
+  (it only replaced "+60" before). Browser-checked at 390x844 and 360x640 (all 14 games, Village and the 5 gates: no
+  sideways scroll, no errors); played Mathletes +1,040, Pit Stop +390 (300 boosted), High Striker +390, Yahtzee +90.
+  Tests in `arcadeBoards.test.tsx` and `boostHeadline.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
