@@ -1592,6 +1592,15 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   scroll under it. They weren't pinned before: outline buttons don't match the `button.arcade-btn` pin rule. Checked in
   Chromium at 320x568, 390x664 and 900x700: a swipe anywhere moves the cards, and the last card ends right above the
   footer. Safari itself couldn't be run here (only Chromium is installed). Rule: a pop-up gets one scroll area, the sheet.
+- **Game Over scrolls as one page too (v8.11.3, the pop-up audit after v8.11.2).** Every pop-up and scroll area was measured
+  at iPhone SE (320x568), 13 mini (375x629) and 13 (390x664). Game Over had the same squeeze as the offers: the stats panel
+  was its own scroller between the header and the buttons, a 41 px window over about 1,000 px of stats on the SE (105 on
+  the 13 mini, 140 on the 13). Now the whole screen scrolls (`gameover-scroll`), the stats panel grows with its content
+  (`gameover-stats`), and Post, Play Again, Log, Share and Menu are a sticky footer (`gameover-actions`, a soft fade above
+  it). Measured: one 536 px scroll area on the SE (632 on the 13), the last stat ends above the buttons. Fine as they are
+  (one scroll area, big window): the event log (416 px on the SE), the Video Store (382), event cards (`.ev-in`), Run
+  Over, Top 50 (272) and Champs. Borderline, left alone: Gear with a description open shows two side-by-side scroll
+  areas of about 210 px each on the SE.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
