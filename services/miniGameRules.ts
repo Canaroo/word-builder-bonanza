@@ -1,6 +1,6 @@
 // Scoring for the arcade mini-games (v7.38.0). Pure, so tests can pin the prizes; the games in
 // components/MiniGames.tsx handle the drawing and timing. Values in MINI_GAME_VALUES.
-import { MINI_GAME_VALUES as M } from '../config/gameplay';
+import { MINI_GAME_VALUES as M, MAGNIFICENT_SEVEN } from '../config/gameplay';
 
 /** Darts: points for a dart that lands `dist` from the center of a board of radius `radius`. */
 export const dartPoints = (dist: number, radius: number): number => {
@@ -228,4 +228,18 @@ export const ladderAnswers = (words: string[], need: number): { answer: string; 
     const answer = fit.filter(w => w.length === shortest).sort()[0];
     const longest = fit.reduce((a, b) => (b.length > a.length ? b : a));
     return { answer, longest };
+};
+
+// --- 🤠 The Magnificent Seven: Defend the Village (v8.11.0) ---
+/** Bandits a real word knocks out: one a letter, double for a 7+ letter volley. */
+export const villageHits = (word: string): number => {
+  const n = word.length;
+  return n >= MAGNIFICENT_SEVEN.volleyLetters ? n * 2 : n;
+};
+/** What the stand-off pays for `downed` bandits (capped at the gang): points, plus the fiesta for all of them. */
+export const villagePay = (downed: number): { bandits: number; cleared: boolean; points: number; seconds: number } => {
+  const S = MAGNIFICENT_SEVEN;
+  const bandits = Math.max(0, Math.min(S.bandits, Math.floor(downed)));
+  const cleared = bandits >= S.bandits;
+  return { bandits, cleared, points: bandits * S.perBandit + (cleared ? S.fiestaPoints : 0), seconds: cleared ? S.fiestaSeconds : 0 };
 };

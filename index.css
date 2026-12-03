@@ -2199,3 +2199,8 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   [data-testid=fj-bet-card] .fj-lead { font-size: 14px; }
   [data-testid=fj-bet-card] h2 { font-size: 1.6rem; }
 }
+
+/* v8.11.0: the Magnificent Seven's intro fits short phones (Play stays on screen): no art window or flavor line. */
+@media (max-height: 700px) {
+  .mg-event-art, .mg-event-flavor { display: none; }
+}

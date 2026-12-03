@@ -128,8 +128,8 @@ export const FLAIR: Flair[] = [
     ref: 'Full House, 1987', rule: `Hold ${FLAIR_TWO.charms} charms at once.`, why: `You held ${FLAIR_TWO.charms} charms at the same time. Every slot full.`, rate: 47 },
   { id: 'lateFee', year: 2, tier: 'easy', name: 'Late Fee', short: 'CHECKED OUT', icon: '📼', shape: 'ticket', colors: ['#ffe08a', '#2f4fa3'], band: '#14204a',
     ref: 'Every video store, ever', rule: 'Check out a tape at the Video Store.', why: 'You checked out a tape at the Video Store. Be kind.', rate: 20, est: true },
-  { id: 'magnificentSeven', year: 2, tier: 'easy', name: 'The Magnificent Seven', short: '7 LETTERS', icon: '🤠', shape: 'shield', colors: ['#f2d3a0', '#a8642a'], band: '#3e2008',
-    ref: 'The Magnificent Seven, 1960', rule: `Play a word of ${FLAIR_TWO.sevenLetters} or more letters.`, why: `You played a word of ${FLAIR_TWO.sevenLetters} letters or more.`, rate: 35, est: true },
+  { id: 'magnificentSeven', year: 2, tier: 'easy', name: 'Lucky Number Seven', short: '7 LETTERS', icon: '🍀', shape: 'shield', colors: ['#f2d3a0', '#a8642a'], band: '#3e2008',
+    ref: 'Lucky Number Slevin, 2006', rule: `Play a word of ${FLAIR_TWO.sevenLetters} or more letters.`, why: `You played a word of ${FLAIR_TWO.sevenLetters} letters or more.`, rate: 35, est: true },
   { id: 'scratchSniff', year: 2, tier: 'easy', name: "Scratch 'n' Sniff", short: 'SCRATCHED', icon: '🍓', shape: 'circle', colors: ['#ffc2d6', '#e0457a'], band: '#4a0b22',
     ref: "'80s scratch-and-sniff stickers", rule: 'Win a prize on a scratch-off ticket.', why: 'You scratched a ticket and walked away with a prize.', rate: 30, est: true },
   // --- Mid: glossy ---

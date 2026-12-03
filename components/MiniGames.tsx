@@ -1,7 +1,7 @@
 import { EventFrame } from './EventCard';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import ArcadeButton from './ArcadeButton';
-import { MINI_GAME_VALUES as M, GATES } from '../config/gameplay';
+import { MINI_GAME_VALUES as M, GATES, MAGNIFICENT_SEVEN } from '../config/gameplay';
 import { MINI_GAMES } from '../data/miniGames';
 import type { GameState, MiniGameId, Tile } from '../types';
 import { scramble, BIG_ONE_WORDS, LADDER_FALLBACK } from '../data/gates';
@@ -12,7 +12,7 @@ import { calculateScore } from '../services/gameUtils';
 import { TILE_DISTRIBUTION } from '../constants';
 import { soundService } from '../services/soundService';
 import { dartPoints, dicePrize, bowlFirstBall, bowlSecondBall, bowlPrize, hoopShot, hoopsPrize, goalPrize, golfStroke, golfPrize, GOLF_CUP, ringTossPoints, riffPrize, strikerSwing, strikerPrize, pitStopPrize, coasterRide, coasterPrize, sealPrize, montePrize,
-  lureCatch, lurePrize, dialDistance, dialCombo, dialPrize, wireBomb, wirePrize, eggKind, eggPoints, leapPrize, leapHit, LEAP_FROG, mathProblem, mathPoints, ladderMissDetail, ladderAnswers, type MathProblem } from '../services/miniGameRules';
+  lureCatch, lurePrize, dialDistance, dialCombo, dialPrize, wireBomb, wirePrize, eggKind, eggPoints, leapPrize, leapHit, LEAP_FROG, mathProblem, mathPoints, ladderMissDetail, ladderAnswers, villageHits, villagePay, type MathProblem } from '../services/miniGameRules';
 import type { LureCatch, WireBomb, WireColor, EggKind } from '../services/miniGameRules';
 
 // Arcade mini-games (v7.38.0). Spelling an arcade word (GAME, MOLE, CLAW, DART, GOAL, DICE, BOWL,
@@ -20,7 +20,7 @@ import type { LureCatch, WireBomb, WireColor, EggKind } from '../services/miniGa
 // points through APPLY_MINIGAME. Progress is saved in the pop-up's data (like the gamble cards), so
 // quitting mid-game and resuming carries on instead of starting over.
 
-export interface MiniGameResult { points: number; headline: string; detail: string }
+export interface MiniGameResult { points: number; headline: string; detail: string; /** Seconds for the run's clock, paid in full (v8.11.0: the Magnificent Seven's fiesta). */ seconds?: number }
 type Finish = (r: MiniGameResult) => void;
 /** What each game receives: the finish callback, the pop-up's data, and the run (the bonus stage scores with it). */
 interface GameProps { finish: Finish; extra?: Record<string, any>; gameState?: GameState }
@@ -2004,10 +2004,89 @@ const Winners: React.FC<GameProps> = ({ finish }) => {
   );
 };
 
+// --- 🤠 The Magnificent Seven: Defend the Village (v8.11.0) ---------------------------------------
+// Level 7's event. A fresh 10-tile hand (plain Math.random, like the Bonus Stage, so the Daily's deal is
+// untouched), 45 seconds on its own clock. Each real word knocks out a bandit a letter, double for 7+.
+const Village: React.FC<GameProps> = ({ finish }) => {
+  const S = MAGNIFICENT_SEVEN;
+  const [progress, setProgress] = useSaved('village', { left: S.seconds * 1000, downed: 0, words: [] as { word: string; hits: number }[] });
+  // The hand is saved too, so a quit and resume can't deal a better one.
+  const [letters, setLetters] = useSaved<string[]>('villageHand', () => stageHand(S.handSize).map(t => t.letter));
+  const tiles = React.useMemo(() => gateTiles(letters), [letters]);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const state = useRef(progress);
+  const ended = useRef(false);
+  const [, setTick] = useState(0);
+  const end = () => {
+    if (ended.current) return;
+    ended.current = true;
+    const s = state.current; setProgress({ ...s });
+    const pay = villagePay(s.downed);
+    const list = s.words.length ? ` ${s.words.map(w => `${w.word} ${w.hits}`).join(', ')}.` : '';
+    finish(pay.cleared
+      ? { points: pay.points, seconds: pay.seconds, headline: `VILLAGE SAVED! +${pay.points.toLocaleString()}`,
+          detail: `All ${S.bandits} bandits ran for the hills: ${S.bandits} x ${S.perBandit}, + ${S.fiestaPoints} for the fiesta.${list}` }
+      : { points: pay.points, headline: pay.points ? `${pay.bandits} BANDITS DOWN: +${pay.points.toLocaleString()}` : 'THE BANDITS RODE OFF',
+          detail: pay.bandits ? `You knocked out ${pay.bandits} of ${S.bandits} bandits, +${S.perBandit} each. Drive off all ${S.bandits} for the fiesta: +${S.fiestaPoints} and +${S.fiestaSeconds} sec.${list}` : 'No bandits down this time. The village will remember the effort.' });
+  };
+  useEffect(() => {
+    let last = performance.now(), saveIn = 1000;
+    const timer = setInterval(() => {
+      const now = performance.now(), s = state.current;
+      if (ended.current) return;
+      s.left = Math.max(0, s.left - (now - last)); saveIn -= now - last; last = now;
+      setTick(t => t + 1);
+      if (saveIn <= 0) { saveIn = 1000; setProgress({ ...s }); }
+      if (s.left <= 0) end();
+    }, 100);
+    return () => clearInterval(timer);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const submit = async (word: string) => {
+    if (busy || ended.current || word.length < 3) return;
+    if (state.current.words.some(w => w.word === word)) { setFlash(`${word}: already fired`); buzz(40); return; }
+    setBusy(true);
+    const ok = await dictionaryService.isValidWord(word.toLowerCase());
+    setBusy(false);
+    if (ended.current) return;
+    if (!ok) { setFlash(`${word}? Missed!`); buzz(60); return; }
+    const s = state.current;
+    const hits = Math.min(villageHits(word), S.bandits - s.downed);
+    s.downed += hits;
+    s.words = [...s.words, { word, hits }];
+    setProgress({ ...s });
+    setFlash(word.length >= S.volleyLetters ? `💥 VOLLEY! ${word} downs ${hits}` : `🔫 ${word} downs ${hits}`);
+    soundService.playPunch(); buzz(15);
+    // Fired tiles are replaced, a vowel by a vowel and a consonant by a consonant.
+    const left = [...letters];
+    for (const ch of word) { const i = left.indexOf(ch); if (i >= 0) left[i] = stageTile('AEIOU'.includes(ch)).letter; }
+    setLetters(left);
+    if (s.downed >= S.bandits) end();
+  };
+  const s = state.current;
+  return (
+    <>
+      <div className="w-full flex justify-between items-baseline text-xl">
+        <span className="font-display text-[#e8c98a]" data-testid="village-left">{S.bandits - s.downed} LEFT</span>
+        <Secs ms={s.left} warnBelow={10000} />
+      </div>
+      <TimeBar ms={s.left} total={S.seconds * 1000} warnBelow={10000} />
+      <div className="village-gang w-full grid grid-cols-10 gap-0.5 rounded-lg bg-[#24160b] ring-1 ring-[#d8b26a]/50 p-1.5" aria-label={`${S.bandits - s.downed} of ${S.bandits} bandits left`} data-testid="village-gang">
+        {Array.from({ length: S.bandits }, (_, i) => (
+          <span key={i} aria-hidden="true" className={`village-bandit text-center text-lg leading-tight ${i < s.downed ? 'is-down' : ''}`}>{i < s.downed ? '💨' : '🏇'}</span>
+        ))}
+      </div>
+      <p className="osd-text text-sm text-slate-300 leading-tight">+{S.perBandit} A BANDIT · {S.volleyLetters}+ LETTERS COUNT DOUBLE</p>
+      <WordPad tiles={tiles} busy={busy} flash={flash} disabled={ended.current} onSubmit={submit} />
+    </>
+  );
+};
+
 const GAMES: Record<MiniGameId, React.FC<GameProps>> = { pong: Pong, mole: Mole, claw: Claw, darts: Darts, goal: Goal, dice: Dice, bowl: Bowl, golf: Golf, hoops: Hoops, password: Password, bonusStage: BonusStage,
   ringToss: RingToss, riff: Riff, striker: Striker, pitStop: PitStop, coaster: Coaster, seal: Seal, monte: Monte,
   lure: Lure, dial: Dial, wire: Wire, nest: Nest, leap: Leap, math: MathQuiz, wheel: Wheel,
-  ladder: Ladder, bigOne: BigOne, winners: Winners };
+  ladder: Ladder, bigOne: BigOne, winners: Winners, village: Village };
 
 /** The arcade card: intro (Play or Skip), the game, then the result. */
 const MiniGameCard: React.FC<{
@@ -2028,23 +2107,26 @@ const MiniGameCard: React.FC<{
 
 const MiniGameFrame: React.FC<{ info: typeof MINI_GAMES[MiniGameId]; title: string; word?: string; firstFind?: boolean; extra?: Record<string, any>; gameState?: GameState; Game?: React.FC<GameProps>; onDone: (r: MiniGameResult | null) => void }> = ({ info, title, word, firstFind, extra, gameState, Game, onDone }) => {
   const gate = typeof extra?.gate === 'number' ? extra.gate as number : null;
+  /** v8.11.0: a level event (the Magnificent Seven), not an arcade secret. */
+  const event = !!extra?.event;
   const [phase, setPhase] = useSaved<'intro' | 'play' | 'done'>('phase', 'intro');
   const [result, setResult] = useSaved<MiniGameResult | null>('result', null);
   if (!info || !Game) return null;
   // v7.106.0 (the owner's design): arcade games and score gates sit in the event-card frame. The intro shows the game
   // in the art window and its rules on parchment; the game is the centrepiece while you play; the result gets a plaque.
   return (
-    <EventFrame theme={gate ? 'gold' : 'teal'} label={info.name}
-      kicker={gate ? `🚪 The ${gate.toLocaleString()} gate` : '🕹️ Arcade bonus'}
+    <EventFrame theme={gate || event ? 'gold' : 'teal'} label={info.name}
+      kicker={gate ? `🚪 The ${gate.toLocaleString()} gate` : event ? `🤠 Level ${MAGNIFICENT_SEVEN.level} event` : '🕹️ Arcade bonus'}
       title={<><span aria-hidden="true">{info.icon} </span>{info.name}</>}>
         {phase === 'intro' && (
           <>
             {gate && <p className="text-slate-100 text-base">You crossed <strong className="text-neon-yellow">{gate.toLocaleString()}</strong> points!</p>}
-            {word && <p className="text-slate-100 text-base">You spelled <strong className="text-white tracking-widest">{word}</strong>! {firstFind && <span className="osd-text text-sm bg-neon-pink text-white px-1.5 py-0.5 rounded">NEW SECRET</span>}</p>}
+            {word && event && <p className="text-slate-100 text-base" data-testid="village-call"><strong className="text-white tracking-widest">{word}</strong>: {word.length} letters on level {MAGNIFICENT_SEVEN.level}. The village sent for seven guns, and they rode in!</p>}
+            {word && !event && <p className="text-slate-100 text-base">You spelled <strong className="text-white tracking-widest">{word}</strong>! {firstFind && <span className="osd-text text-sm bg-neon-pink text-white px-1.5 py-0.5 rounded">NEW SECRET</span>}</p>}
             {!gate && title && <p className="osd-text text-base text-slate-300 leading-none">{title}</p>}
-            <div className={`ev-art ev-scene-${gate ? 'gold' : 'teal'}`}><span className="ev-hero" aria-hidden="true">{info.icon}</span></div>
+            <div className={`ev-art ev-scene-${gate || event ? 'gold' : 'teal'}${event ? ' mg-event-art' : ''}`}><span className="ev-hero" aria-hidden="true">{info.icon}</span></div>
             <div className="ev-body parchment-panel">
-              {info.flavor && <p className="pc-flavor text-[1rem] mb-2">{info.flavor}</p>}
+              {info.flavor && <p className={`pc-flavor text-[1rem] mb-2${event ? ' mg-event-flavor' : ''}`}>{info.flavor}</p>}
               <p>{info.rules}</p>
               <p className="mt-2 font-display text-[1rem]"><strong>{info.prize}</strong></p>
             </div>
@@ -2063,7 +2145,7 @@ const MiniGameFrame: React.FC<{ info: typeof MINI_GAMES[MiniGameId]; title: stri
               <div className="ev-stat" aria-live="polite"><b>{result.headline}</b></div>
             </div>
             <div className="ev-body parchment-panel"><p>{result.detail}</p></div>
-            <ArcadeButton color={result.points ? 'green' : 'slate'} size="lg" className="w-full" onClick={() => onDone(result)}>{result.points ? `Take the ${result.points}` : 'Continue'}</ArcadeButton>
+            <ArcadeButton color={result.points ? 'green' : 'slate'} size="lg" className="w-full" onClick={() => onDone(result)}>{result.points ? `Take the ${result.points}${result.seconds ? ` + ${result.seconds} sec` : ''}` : 'Continue'}</ArcadeButton>
           </>
         )}
     </EventFrame>
