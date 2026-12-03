@@ -1583,6 +1583,15 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   free time. Over 40 hands playing it every time it shows: about 6.9 appearances (+21 sec), was 20.5 (+62 sec). A fresh
   one still lands on the next hand and an unplayed one stays. Its text reads "it only comes back about 1 hand in 7, so
   spend it when the clock is low" (from config). Chrome and Holo stay 50%. Tests in `videoStore.test.ts`.
+- **Offer screens scroll as one page (v8.11.2, an iPhone player couldn't reach the 3rd and 4th cards).** On phones the
+  offer sheet is full screen, but the cards sat in their own scrolling list squeezed between the header and the bottom
+  button. Measured at iPhone SE size (320x568) with a PowerPlay held: the list was a 73 px window over 1,338 px of cards
+  (206 px on an iPhone 13), and a small scroll box inside a pop-up is hard to drag on iOS Safari. Now the whole sheet
+  scrolls (`overflow-y-auto` on `Overlay` in `OfferModals.tsx`; the lists lost theirs), and the bottom buttons (Keep,
+  Pass, Swap, Upgrade with their ◀ BACK links) sit in a `.sheet-actions` footer pinned to the bottom while the cards
+  scroll under it. They weren't pinned before: outline buttons don't match the `button.arcade-btn` pin rule. Checked in
+  Chromium at 320x568, 390x664 and 900x700: a swipe anywhere moves the cards, and the last card ends right above the
+  footer. Safari itself couldn't be run here (only Chromium is installed). Rule: a pop-up gets one scroll area, the sheet.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

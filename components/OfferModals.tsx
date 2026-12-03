@@ -23,7 +23,7 @@ const ITEM_ART: Record<string, string> = { wildcard: WILDCARD_GIF };
 const Overlay: React.FC<{ tone: 'green' | 'purple'; children: React.ReactNode }> = ({ tone, children }) => (
   <div className="sheet-overlay absolute inset-0 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-3 animate-fade-in">
     <div
-      className={`sheet-box relative wood-panel border-2 rounded-2xl p-4 w-full max-w-md flex flex-col modal-max-h bonus-insert ${
+      className={`sheet-box relative wood-panel border-2 rounded-2xl p-4 w-full max-w-md flex flex-col modal-max-h overflow-y-auto overscroll-contain bonus-insert ${
         tone === 'green' ? 'border-[#6f8fc9] shadow-[0_10px_24px_rgba(0,0,0,0.55)]' : 'border-[#c9a24a] shadow-[0_10px_24px_rgba(0,0,0,0.55)]'
       }`}
       role="dialog"
@@ -123,7 +123,7 @@ export const PowerPlayOffer: React.FC<{
       <p className="text-sm text-slate-300 text-center mt-2">Pick one. It waits in your pocket until you tap ▶ USE.</p>
     )}
 
-    <div className="mt-3 space-y-2 overflow-y-auto overscroll-contain p-1 -m-1">
+    <div className="mt-3 space-y-2 p-1 -m-1">
       {offered.map(pp => {
         if (pp.id === mysteryId) {
           // Face down: nothing about the real PowerPlay shows until it's taken.
@@ -159,9 +159,11 @@ export const PowerPlayOffer: React.FC<{
     </div>
 
     {held && (
-      <ArcadeButton color="yellow" variant="outline" className="w-full mt-3" onClick={onKeep}>
-        <NamedLabel action="✋ Keep" icon={held.icon} name={held.name} />
-      </ArcadeButton>
+      <div className="sheet-actions">
+        <ArcadeButton color="yellow" variant="outline" className="w-full mt-3" onClick={onKeep}>
+          <NamedLabel action="✋ Keep" icon={held.icon} name={held.name} />
+        </ArcadeButton>
+      </div>
     )}
   </Overlay>
   );
@@ -296,7 +298,7 @@ export const CharmOffer: React.FC<{
         <p className="text-sm text-slate-300 text-center mt-1">
           {anvil ? 'Tap a charm, then upgrade it.' : null} Its point bonuses pay <span className="text-neon-yellow">{CHARM_UPGRADE.percent}% more</span> for the rest of the run. One upgrade per charm. Swapping it out later loses the upgrade.
         </p>
-        <div className="mt-3 space-y-2 overflow-y-auto overscroll-contain p-1 -m-1">
+        <div className="mt-3 space-y-2 p-1 -m-1">
           {equipped.map(c => {
             const done = upgradedIds.includes(c.id);
             const ok = canUpgrade(c);
@@ -313,14 +315,16 @@ export const CharmOffer: React.FC<{
             );
           })}
         </div>
-        <ArcadeButton color="yellow" className="w-full mt-3" disabled={!target} onClick={() => target && upgrade(target.id)}>
-          {target ? <NamedLabel action="Upgrade" icon={target.icon} name={target.name} /> : 'Pick one to upgrade'}
-        </ArcadeButton>
-        {!anvil && (
-          <button type="button" onClick={() => { setUpgrading(false); setUpId(null); }} className="osd-text text-lg text-slate-400 hover:text-white mt-2">
-            ◀ BACK TO THE OFFER
-          </button>
-        )}
+        <div className="sheet-actions flex flex-col items-center">
+          <ArcadeButton color="yellow" className="w-full mt-3" disabled={!target} onClick={() => target && upgrade(target.id)}>
+            {target ? <NamedLabel action="Upgrade" icon={target.icon} name={target.name} /> : 'Pick one to upgrade'}
+          </ArcadeButton>
+          {!anvil && (
+            <button type="button" onClick={() => { setUpgrading(false); setUpId(null); }} className="osd-text text-lg text-slate-400 hover:text-white mt-2">
+              ◀ BACK TO THE OFFER
+            </button>
+          )}
+        </div>
       </Overlay>
     );
   }
@@ -337,7 +341,7 @@ export const CharmOffer: React.FC<{
         </p>
         <div className="mt-2"><SlotRow charms={equipped} highlightId={dropId ?? undefined} upgradedIds={upgradedIds} /></div>
         {/* All your charms, compact so every one fits; upgraded ones are marked (v7.36.5). */}
-        <div className="mt-3 space-y-1.5 overflow-y-auto overscroll-contain p-1 -m-1">
+        <div className="mt-3 space-y-1.5 p-1 -m-1">
           {equipped.map(c => {
             const up = upgradedIds.includes(c.id);
             return (
@@ -357,12 +361,14 @@ export const CharmOffer: React.FC<{
             );
           })}
         </div>
-        <ArcadeButton color={dropping && upgradedIds.includes(dropping.id) ? 'red' : 'purple'} className="w-full mt-3" disabled={!dropping} onClick={() => dropping && onChoose(picked, dropping.id)}>
-          {!dropping ? 'Pick one to drop' : upgradedIds.includes(dropping.id) ? `Swap ⭐${dropping.icon} for ${picked.icon} anyway` : `Swap ${dropping.icon} for ${picked.icon}`}
-        </ArcadeButton>
-        <button type="button" onClick={() => { setPicked(null); setDropId(null); }} className="osd-text text-lg text-slate-400 hover:text-white mt-2">
-          ◀ BACK TO THE OFFER
-        </button>
+        <div className="sheet-actions flex flex-col items-center">
+          <ArcadeButton color={dropping && upgradedIds.includes(dropping.id) ? 'red' : 'purple'} className="w-full mt-3" disabled={!dropping} onClick={() => dropping && onChoose(picked, dropping.id)}>
+            {!dropping ? 'Pick one to drop' : upgradedIds.includes(dropping.id) ? `Swap ⭐${dropping.icon} for ${picked.icon} anyway` : `Swap ${dropping.icon} for ${picked.icon}`}
+          </ArcadeButton>
+          <button type="button" onClick={() => { setPicked(null); setDropId(null); }} className="osd-text text-lg text-slate-400 hover:text-white mt-2">
+            ◀ BACK TO THE OFFER
+          </button>
+        </div>
       </Overlay>
     );
   }
@@ -383,7 +389,7 @@ export const CharmOffer: React.FC<{
           ? `SLOTS FULL (${CHARM_SLOTS}/${CHARM_SLOTS}): ${upgradeOpen ? 'UPGRADE ONE, SWAP ONE IN, OR PASS' : 'PICK ONE TO SWAP IN, OR PASS'}`
           : `SLOTS ${equipped.length}/${CHARM_SLOTS}`}
       </p>
-      <div className="mt-2 space-y-2 overflow-y-auto overscroll-contain p-1 -m-1">
+      <div className="mt-2 space-y-2 p-1 -m-1">
         {upgradeOpen && (
           // Upgrade sits first, as a card like the offers (v7.36): as a button under the cards it read like "no thanks".
           <ParchmentRow kind="upgrade" icon="⭐" name="Upgrade one of yours" type={['Charm', 'Upgrade']} onClick={() => setUpgrading(true)} shine
@@ -402,9 +408,11 @@ export const CharmOffer: React.FC<{
         ))}
       </div>
       {full && (
-        <ArcadeButton color="slate" variant="outline" className="w-full mt-3" onClick={onPass}>
-          Pass: keep my {CHARM_SLOTS}
-        </ArcadeButton>
+        <div className="sheet-actions">
+          <ArcadeButton color="slate" variant="outline" className="w-full mt-3" onClick={onPass}>
+            Pass: keep my {CHARM_SLOTS}
+          </ArcadeButton>
+        </div>
       )}
     </Overlay>
   );
