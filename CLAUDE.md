@@ -1630,6 +1630,23 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   (4) **Offers start at the top:** phone sheets centre their content, so Charm Earned's title sat far down. Offer boxes
   (`Overlay` in `OfferModals.tsx`) carry `sheet-top`, which pins the first child to the top; the spare space goes above
   the pinned buttons. Measured: title at 22 px at 390x844 and 390x664. Tests in `storeTakeBack.test.ts`.
+- **UI overhaul, batch 1: the foundation kit (v8.12.0, the owner's go-ahead on the "Word Nerd UI Review" plan, batch
+  by batch: 8.13-8.14 arcade games, 8.15 gamble cards, 8.16 the play board, 8.17 menus).** **Button kinds:**
+  `ArcadeButton`'s `kind` picks the look so a colour always means the same thing: `main` brass (the next step), `go`
+  green (take a win), `risk` red, `choice` oak with brass lettering (one of equal options: Higher / Lower, Hit / Stand),
+  `quiet` outline, `link` text (`KIND_LOOK`, `data-kind`). Use `kind` for new buttons; `color`/`variant` still work.
+  Game cards no longer use blue, pink or purple buttons: Spin, Drop, Shake, Toss, Swing and Equip are `main`.
+  **Icons:** `@iconify-json/game-icons` (game-icons.net, CC BY 3.0; credit at the end of How to Play,
+  `icon-credit`). `tools/icons/build-icons.mjs` copies only the listed icons into `data/gameIcons.ts` (42 now,
+  ~29 KB gzipped); `components/GameIcon.tsx` draws one in the text colour (decorative unless it has a `label`).
+  **Game HUD** (`components/GameHud.tsx`, `.game-hud`): one oak strip for timed arcade games, the value on the left
+  (VT323), an hourglass and seconds on the right, a brass bar along the bottom that drains and turns red (and the
+  hourglass flips) under `warnBelow`. 11 games use it (Whac-A-Mole, Bonus Stage, Word Ladder, Big One, Safecracker,
+  Egg Drop, Road Hop, Mathletes, Wheel, Winner's Circle, Village); Pong and Cut the Wire keep their own clocks.
+  **Juice** (`services/juice.ts`): `popNumber` (a +50 jumps up and fades), `burst` (sparks), `shake` (the boss
+  shake on the board), `haptic`, and `hit` (all of them, red with a shake for a loss), drawn in one fixed
+  `juice-layer` that never takes taps and cleans itself up; reduced motion keeps only the fading number. First uses:
+  Whac-A-Mole bops and Duck Hunt shots. Browser-checked at 390x844 and 360x640. Tests in `foundationKit.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

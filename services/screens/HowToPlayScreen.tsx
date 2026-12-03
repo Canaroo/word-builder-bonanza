@@ -357,7 +357,12 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <ArcadeButton color="yellow" className="w-full !mt-4" onClick={handleBackClick}>
+        {/* v8.12.0: the game-icons.net set is CC BY 3.0, which asks for this credit. */}
+        <p className="text-center text-sm text-slate-400 !mt-4" data-testid="icon-credit">
+          Game icons by Lorc, Delapouite and friends at game-icons.net (CC BY 3.0).
+        </p>
+
+        <ArcadeButton kind="main" className="w-full !mt-4" onClick={handleBackClick}>
           ▶ Got It, Let's Play
         </ArcadeButton>
       </div>

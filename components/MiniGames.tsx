@@ -1,5 +1,7 @@
 import { EventFrame } from './EventCard';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import GameHud from './GameHud';
+import { juice } from '../services/juice';
 import ArcadeButton from './ArcadeButton';
 import { MINI_GAME_VALUES as M, GATES, MAGNIFICENT_SEVEN } from '../config/gameplay';
 import { MINI_GAMES } from '../data/miniGames';
@@ -194,22 +196,23 @@ const Mole: React.FC<{ finish: Finish }> = ({ finish }) => {
     }, 50);
     return () => clearInterval(timer);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const bop = (i: number) => {
+  const bop = (i: number, at?: Element) => {
     const m = holes[i];
     if (!m || state.current.left <= 0) return;
-    state.current.score += m.gold ? M.mole.goldMole : M.mole.perMole;
+    const got = m.gold ? M.mole.goldMole : M.mole.perMole;
+    if (at) juice.hit(at, `+${got}`, m.gold ? 'gold' : 'good');
+    state.current.score += got;
     state.current.bops += 1;
     setHoles(h => h.map((x, j) => (j === i ? null : x)));
-    tick(); buzz(m.gold ? [15, 25, 15] : 10);
+    tick();
   };
   const s = state.current;
   return (
     <>
-      <div className="w-full flex justify-between items-baseline text-xl"><span className="font-display text-neon-yellow">+{s.score}</span><Secs ms={s.left} warnBelow={3000} /></div>
-      <TimeBar ms={s.left} total={M.mole.seconds * 1000} warnBelow={3000} />
+      <GameHud ms={s.left} total={M.mole.seconds * 1000} warnBelow={3000}><span>+{s.score}</span></GameHud>
       <div className="grid grid-cols-3 gap-2 w-full max-w-[19rem]">
         {holes.map((m, i) => (
-          <button key={i} type="button" onPointerDown={e => { e.preventDefault(); bop(i); }} aria-label={m ? (m.gold ? 'Gold mole' : 'Mole') : 'Empty hole'}
+          <button key={i} type="button" onPointerDown={e => { e.preventDefault(); bop(i, e.currentTarget); }} aria-label={m ? (m.gold ? 'Gold mole' : 'Mole') : 'Empty hole'}
             className="aspect-square rounded-full bg-gradient-to-b from-[#3b2a1a] to-[#1c120a] ring-2 ring-[#5c4126] grid place-items-center text-4xl select-none touch-none">
             {m ? <span className="animate-bounce-in-up">{m.gold ? '🌟' : '🐹'}</span> : <span className="w-2/3 h-2 rounded-full bg-black/60" />}
           </button>
@@ -271,7 +274,7 @@ const Claw: React.FC<{ finish: Finish }> = ({ finish }) => {
       {!drop ? (
         <div className="w-full flex items-center gap-2">
           <ArcadeButton color="slate" variant="outline" onClick={() => { tick(); setPos(p => Math.max(0, Math.round(p) - 1)); }} aria-label="Move the claw left">◀</ArcadeButton>
-          <ArcadeButton color="pink" className="flex-1" onClick={release}>▼ Drop the Claw</ArcadeButton>
+          <ArcadeButton kind="main" className="flex-1" onClick={release}>▼ Drop the Claw</ArcadeButton>
           <ArcadeButton color="slate" variant="outline" onClick={() => { tick(); setPos(p => Math.min(4, Math.round(p) + 1)); }} aria-label="Move the claw right">▶</ArcadeButton>
         </div>
       ) : <p className="text-slate-300">{stage === 'done' ? (drop.slip ? 'It slipped…' : 'Got it!') : 'The claw descends…'}</p>}
@@ -575,7 +578,7 @@ const RingToss: React.FC<{ finish: Finish }> = ({ finish }) => {
         {tosses.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={13} fill="none" stroke={d.pts >= M.ringToss.ringer ? '#3dff8c' : '#ffe27a'} strokeWidth={4} />)}
         {tosses.length < R.rings && <circle cx={cx} cy={cy} r={13} fill="none" stroke="#ff4dc4" strokeWidth={4} strokeDasharray="6 3" />}
       </svg>
-      {tosses.length < R.rings && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP TOSS WHEN THE RING IS OVER THE BOTTLE</p><ArcadeButton color="pink" className="w-full" onClick={toss}>🎪 Toss!</ArcadeButton></>}
+      {tosses.length < R.rings && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP TOSS WHEN THE RING IS OVER THE BOTTLE</p><ArcadeButton kind="main" className="w-full" onClick={toss}>🎪 Toss!</ArcadeButton></>}
     </>
   );
 };
@@ -679,7 +682,7 @@ const Striker: React.FC<{ finish: Finish }> = ({ finish }) => {
           </div>
         )}
       </div>
-      {!over && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP SWING WHEN THE LINE HITS THE GREEN AT THE TOP</p><ArcadeButton color="pink" className="w-full" onClick={swing} disabled={flying !== null}>🔨 Swing!</ArcadeButton></>}
+      {!over && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP SWING WHEN THE LINE HITS THE GREEN AT THE TOP</p><ArcadeButton kind="main" className="w-full" onClick={swing} disabled={flying !== null}>🔨 Swing!</ArcadeButton></>}
     </>
   );
 };
@@ -1055,8 +1058,7 @@ const BonusStage: React.FC<GameProps> = ({ finish, gameState }) => {
   const s = state.current;
   return (
     <>
-      <div className="w-full flex justify-between items-baseline text-xl"><span className="font-display text-neon-yellow">+{s.total.toLocaleString()}</span><Secs ms={s.left} warnBelow={8000} /></div>
-      <TimeBar ms={s.left} total={B.seconds * 1000} warnBelow={8000} />
+      <GameHud ms={s.left} total={B.seconds * 1000} warnBelow={8000}><span>+{s.total.toLocaleString()}</span></GameHud>
       <p className="osd-text text-lg text-neon-green min-h-[1.5rem]" aria-live="polite">{flash ?? `+${B.perLetter} A LETTER · EVERY WORD x${B.multiplier}`}</p>
       <div className="w-full min-h-[3rem] rounded-lg bg-crt-950 ring-1 ring-white/15 flex items-center justify-center gap-1 px-2 font-tile font-extrabold text-2xl tracking-widest text-white">{word || <span className="text-slate-600 text-base font-sans font-normal">Tap tiles to build a word</span>}</div>
       <div className="grid grid-cols-5 gap-1.5 w-full">
@@ -1198,12 +1200,11 @@ const Ladder: React.FC<GameProps> = ({ finish }) => {
         <>
           <p className="text-slate-200 leading-snug">Next rung: a word of <strong className="text-white">{nextNeed}+ letters</strong> for <strong className="text-neon-yellow">{L.pots[state.rung].toLocaleString()}</strong>. Miss it and you lose the {state.pot.toLocaleString()}.</p>
           <ArcadeButton color="green" className="w-full" onClick={() => end(state.pot, `BANKED +${state.pot.toLocaleString()}`, `You stopped after ${state.rung} ${state.rung === 1 ? 'rung' : 'rungs'}. The next one needed ${nextNeed} letters.`)}>💰 Bank {state.pot.toLocaleString()}</ArcadeButton>
-          <ArcadeButton color="pink" variant="outline" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('deal'); }}>🪜 Climb: {nextNeed}+ letters for {L.pots[state.rung].toLocaleString()}</ArcadeButton>
+          <ArcadeButton kind="quiet" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('deal'); }}>🪜 Climb: {nextNeed}+ letters for {L.pots[state.rung].toLocaleString()}</ArcadeButton>
         </>
       ) : (
         <>
-          <div className="w-full flex justify-between items-baseline"><span className="osd-text text-lg text-white">RUNG: {need}+ LETTERS</span><Secs ms={left} warnBelow={5000} /></div>
-          <TimeBar ms={left} total={L.secondsPerRung * 1000} warnBelow={5000} />
+          <GameHud ms={left} total={L.secondsPerRung * 1000} warnBelow={5000}><span>RUNG: {need}+ LETTERS</span></GameHud>
           {tiles ? <WordPad tiles={tiles} disabled={phase !== 'climb'} busy={busy} flash={flash} onSubmit={submit} /> : <p className="osd-text text-lg text-slate-400">DEALING…</p>}
         </>
       )}
@@ -1257,8 +1258,7 @@ const BigOne: React.FC<GameProps> = ({ finish, extra }) => {
   return (
     <>
       {extra?.badgeNew && <p className="osd-text text-lg text-[#e8c98a] leading-tight">💎 70K CLUB FLAIR EARNED!</p>}
-      <div className="w-full flex justify-between items-baseline"><span className="osd-text text-lg text-white">BEST: {best || '—'}</span><Secs ms={left} warnBelow={10000} /></div>
-      <TimeBar ms={left} total={B.seconds * 1000} warnBelow={10000} />
+      <GameHud ms={left} total={B.seconds * 1000} warnBelow={10000}><span>BEST: {best || '—'}</span></GameHud>
       <WordPad tiles={tiles} busy={busy} flash={flash} onSubmit={submit} />
     </>
   );
@@ -1409,8 +1409,7 @@ const Dial: React.FC<{ finish: Finish }> = ({ finish }) => {
   const s = live.current;
   return (
     <>
-      <div className="w-full flex justify-between items-baseline text-xl"><span className="font-display text-neon-yellow">{s.found} / {D.numbers} found</span><Secs ms={s.left} warnBelow={5000} /></div>
-      <TimeBar ms={s.left} total={D.seconds * 1000} warnBelow={5000} />
+      <GameHud ms={s.left} total={D.seconds * 1000} warnBelow={5000}><span>{s.found} / {D.numbers} found</span></GameHud>
       <div className="flex items-center gap-3">
         {Array.from({ length: D.numbers }, (_, i) => (
           <span key={i} className={`font-display text-2xl w-12 text-center rounded-md py-1 ring-1 ${i < s.found ? 'text-neon-green ring-neon-green bg-neon-green/10' : 'text-slate-500 ring-white/15'}`}>{i < s.found ? s.combo[i] : '??'}</span>
@@ -1583,8 +1582,7 @@ const Nest: React.FC<{ finish: Finish }> = ({ finish }) => {
   const s = live.current;
   return (
     <>
-      <div className="w-full flex justify-between items-baseline text-xl"><span className="font-display text-neon-yellow">+{s.score}</span><Secs ms={s.left} warnBelow={3000} /></div>
-      <TimeBar ms={s.left} total={N.seconds * 1000} warnBelow={3000} />
+      <GameHud ms={s.left} total={N.seconds * 1000} warnBelow={3000}><span>+{s.score}</span></GameHud>
       <div ref={fieldRef} className="relative w-full max-w-[19rem] h-64 rounded-xl overflow-hidden ring-1 ring-white/15 bg-gradient-to-b from-[#1a2b55] to-[#0b1630] select-none touch-none"
         onPointerDown={e => { e.preventDefault(); (e.currentTarget as Element).setPointerCapture?.(e.pointerId); steer(e); }} onPointerMove={steer}
         role="application" aria-label="Egg Drop: drag left and right to move the nest">
@@ -1664,8 +1662,7 @@ const Leap: React.FC<{ finish: Finish }> = ({ finish }) => {
   const rows = Array.from({ length: P.lanes + 2 }, (_, i) => P.lanes + 1 - i); // top (far side) to bottom (curb)
   return (
     <>
-      <div className="w-full flex justify-between items-baseline text-xl"><span className="font-display text-neon-yellow">Lane {s.best}/{P.lanes} · +{leapPrize(s.best, false)}</span><Secs ms={s.left} warnBelow={4000} /></div>
-      <TimeBar ms={s.left} total={P.seconds * 1000} warnBelow={4000} />
+      <GameHud ms={s.left} total={P.seconds * 1000} warnBelow={4000}><span>Lane {s.best}/{P.lanes} · +{leapPrize(s.best, false)}</span></GameHud>
       <div className="relative w-full max-w-[19rem] rounded-xl overflow-hidden ring-1 ring-white/15" aria-label={`Road Hop: you are ${frog.current === 0 ? 'on the curb' : `in lane ${frog.current} of ${P.lanes}`}`}>
         {rows.map(r => {
           const lane = r >= 1 && r <= P.lanes ? lanes.current[r - 1] : null;
@@ -1745,12 +1742,8 @@ const MathQuiz: React.FC<{ finish: Finish }> = ({ finish }) => {
   const p = s.problem;
   return (
     <>
-      <div className="w-full flex justify-between items-baseline text-xl">
-        <span className="font-display text-neon-yellow">+{s.score}</span>
-        <span className="osd-text text-lg text-slate-300">{s.streak > 0 ? `🔥 ${s.streak} IN A ROW · NEXT +${mathPoints(s.streak + 1)}` : `NEXT +${mathPoints(1)}`}</span>
-        <Secs ms={s.left} warnBelow={3000} />
-      </div>
-      <TimeBar ms={s.left} total={Q.seconds * 1000} warnBelow={3000} />
+      <GameHud ms={s.left} total={Q.seconds * 1000} warnBelow={3000}><span>+{s.score}</span></GameHud>
+      <span className="osd-text text-lg text-slate-300">{s.streak > 0 ? `🔥 ${s.streak} IN A ROW · NEXT +${mathPoints(s.streak + 1)}` : `NEXT +${mathPoints(1)}`}</span>
       <div className="w-full max-w-[19rem] rounded-xl bg-crt-950/80 ring-1 ring-white/15 py-5 text-center" aria-live="polite" aria-label={`${p.a} ${p.op === '+' ? 'plus' : 'minus'} ${p.b}`}>
         <span className="font-tile font-extrabold text-5xl text-white tabular-nums">{p.a} {p.op === '-' ? '−' : '+'} {p.b}</span>
         <span className="font-tile font-extrabold text-5xl text-slate-500"> = ?</span>
@@ -1855,11 +1848,7 @@ const Wheel: React.FC<GameProps> = ({ finish }) => {
   const slice = 360 / W.wedges.length;
   return (
     <>
-      <div className="w-full flex justify-between items-baseline">
-        <span className="font-display text-xl text-neon-yellow">POT {s.pot}</span>
-        <Secs ms={s.left} warnBelow={10000} />
-      </div>
-      <TimeBar ms={s.left} total={W.seconds * 1000} warnBelow={10000} />
+      <GameHud ms={s.left} total={W.seconds * 1000} warnBelow={10000}><span>POT {s.pot}</span></GameHud>
       <div className="flex gap-1 justify-center w-full" data-testid="wheel-board" aria-label={`Puzzle: ${board.map(x => x || 'blank').join(' ')}`}>
         {shownBoard.map((x, i) => (
           <span key={i} className={`w-9 h-11 rounded grid place-items-center font-tile font-extrabold text-2xl ${board[i] ? 'bg-white text-crt-900' : x ? 'bg-neon-yellow text-crt-900' : 'bg-[#0f7a5c] ring-2 ring-[#33d6a0]'}`}>{x}</span>
@@ -1904,7 +1893,7 @@ const Wheel: React.FC<GameProps> = ({ finish }) => {
       {(s.phase === 'spin' || s.phase === 'spinning') && (
         <div className="grid grid-cols-3 gap-2 w-full">
           <ArcadeButton color="yellow" onClick={spin} disabled={s.phase !== 'spin'}>🎡 Spin</ArcadeButton>
-          <ArcadeButton color="cyan" variant="outline" onClick={() => { s.phase = 'vowel'; save(); }} disabled={s.phase !== 'spin' || s.pot < W.vowelCost || VOWEL_KEYS.every(v => s.shown.includes(v))}>Vowel -{W.vowelCost}</ArcadeButton>
+          <ArcadeButton kind="quiet" onClick={() => { s.phase = 'vowel'; save(); }} disabled={s.phase !== 'spin' || s.pot < W.vowelCost || VOWEL_KEYS.every(v => s.shown.includes(v))}>Vowel -{W.vowelCost}</ArcadeButton>
           <ArcadeButton color="green" variant="outline" onClick={() => { s.phase = 'solve'; s.guess = []; save(); }} disabled={s.phase !== 'spin'}>Solve</ArcadeButton>
         </div>
       )}
@@ -1977,11 +1966,7 @@ const Winners: React.FC<GameProps> = ({ finish }) => {
   const tiles = React.useMemo(() => gateTiles(c.letters), [s.idx]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <div className="w-full flex justify-between items-baseline">
-        <span className="font-display text-xl text-neon-yellow">+{total(s)}</span>
-        <Secs ms={s.left} warnBelow={10000} />
-      </div>
-      <TimeBar ms={s.left} total={W.seconds * 1000} warnBelow={10000} />
+      <GameHud ms={s.left} total={W.seconds * 1000} warnBelow={10000}><span>+{total(s)}</span></GameHud>
       <div className="flex flex-col items-center gap-1 w-full" data-testid="winners-pyramid" aria-label={`Clue ${Math.min(s.idx + 1, W.rungs.length)} of ${W.rungs.length}`}>
         {[...W.rungs.keys()].reverse().map(i => (
           <div key={i} style={{ width: `${45 + (W.rungs.length - 1 - i) * 18}%` }}
@@ -2067,11 +2052,7 @@ const Village: React.FC<GameProps> = ({ finish }) => {
   const s = state.current;
   return (
     <>
-      <div className="w-full flex justify-between items-baseline text-xl">
-        <span className="font-display text-[#e8c98a]" data-testid="village-left">{S.bandits - s.downed} LEFT</span>
-        <Secs ms={s.left} warnBelow={10000} />
-      </div>
-      <TimeBar ms={s.left} total={S.seconds * 1000} warnBelow={10000} />
+      <GameHud ms={s.left} total={S.seconds * 1000} warnBelow={10000}><span data-testid="village-left">{S.bandits - s.downed} LEFT</span></GameHud>
       <div className="village-gang w-full grid grid-cols-10 gap-0.5 rounded-lg bg-[#24160b] ring-1 ring-[#d8b26a]/50 p-1.5" aria-label={`${S.bandits - s.downed} of ${S.bandits} bandits left`} data-testid="village-gang">
         {Array.from({ length: S.bandits }, (_, i) => (
           <span key={i} aria-hidden="true" className={`village-bandit text-center text-lg leading-tight ${i < s.downed ? 'is-down' : ''}`}>{i < s.downed ? '💨' : '🏇'}</span>

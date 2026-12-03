@@ -2208,3 +2208,38 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-height: 700px) {
   .mg-event-art, .mg-event-flavor { display: none; }
 }
+
+/* ---------- v8.12.0: foundation kit (game HUD, juice, icons) ---------- */
+/* One strip for every timed arcade game: what you've got, the seconds, a draining bar. */
+.game-hud { position: relative; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 12px 10px; border-radius: 10px; background: var(--wn-noise), linear-gradient(#2a1a0d, #120b06);
+  border: 2px solid #6b4524; box-shadow: inset 0 1px 0 rgba(255,226,160,.12); overflow: hidden; }
+.game-hud .gh-main { min-width: 0; display: flex; align-items: baseline; gap: 8px; font: 1.75rem/1 'VT323', monospace; color: #ffe2a0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.game-hud .gh-time { display: inline-flex; align-items: baseline; gap: 4px; color: #e8c98a; flex-shrink: 0; }
+.game-hud .gh-time .gh-glass { align-self: center; width: 1.05rem; height: 1.05rem; color: #d8b26a; }
+.game-hud .gh-time b { font: 1.75rem/1 'VT323', monospace; font-weight: 400; color: #fff1cf; font-variant-numeric: tabular-nums; }
+.game-hud .gh-time i { font: 600 .72rem 'Poppins', system-ui, sans-serif; font-style: normal; text-transform: lowercase; opacity: .85; }
+.game-hud .gh-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0,0,0,.55); }
+.game-hud .gh-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #c99432, #ffe7a3); transition: width .1s linear; }
+.game-hud.gh-warn { border-color: #8f1f28; }
+.game-hud.gh-warn .gh-time b, .game-hud.gh-warn .gh-time .gh-glass { color: #ff8a80; }
+.game-hud.gh-warn .gh-bar > span { background: linear-gradient(90deg, #8f1f28, #e0545e); }
+@media (prefers-reduced-motion: no-preference) {
+  .game-hud.gh-warn .gh-time { animation: gh-warn 1s ease-in-out infinite; }
+  .game-hud.gh-warn .gh-glass { animation: gh-flip 1s ease-in-out infinite; }
+}
+@keyframes gh-warn { 50% { opacity: .55; } }
+@keyframes gh-flip { 0%, 40% { rotate: 0deg; } 60%, 100% { rotate: 180deg; } }
+
+/* Juice: sparks and jumping numbers, drawn above everything, never catching taps. */
+.juice-layer { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
+.juice-spark { position: fixed; width: 7px; height: 7px; border-radius: 2px; rotate: 45deg; box-shadow: 0 0 6px rgba(255,231,163,.5); }
+.juice-pop { position: fixed; font: 2rem/1 'VT323', monospace; white-space: nowrap; color: #ffe7a3;
+  text-shadow: 0 2px 0 #2a1804, 0 0 1px #2a1804, 2px 0 0 #2a1804, -2px 0 0 #2a1804, 0 -2px 0 #2a1804; }
+.juice-pop.juice-good { color: #a8f0b0; }
+.juice-pop.juice-bad { color: #ff9a8f; }
+.juice-pop.juice-info { color: #bfeefa; }
+
+/* Button kinds: a choice between equals sits on oak with brass lettering. */
+.enamel-btn[data-kind="choice"] { text-shadow: 0 1px 0 rgba(0,0,0,.6); }
