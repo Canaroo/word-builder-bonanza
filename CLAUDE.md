@@ -1714,6 +1714,22 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   PowerPlay, the newest Combo pip), and a new strike bubble cracks in (`.strike-crack`, `strike-on`). Browser-checked at
   390x844 and 360x640: PLANT lifts off with sparks under its +11 pop, QZX shakes red and strike 1 cracks in, PLANETS under a
   Gem Tile card (the copies stay under the card). Tests in `playBoard816.test.tsx`.
+- **UI overhaul, batch 6: menus and leftovers (v8.17.0, the last batch of the "Word Nerd UI Review" plan).**
+  **How to Play:** each section leads with a brass medallion (`.howto-medal`, a game-icons.net picture: `art` on `Section`)
+  and a one-line `summary` that shows even folded (`howto-section`, `howto-summary`); numbers in summaries come from config.
+  13 icons added to `tools/icons/build-icons.mjs` (55 now). **Level takeovers** (`LevelUpCard.tsx`): the boss level is dark
+  iron with a blood-red enamel WARNING band (`boss-warning`, `.takeover-boss`, `.takeover-band`), a red skull medallion and a
+  `risk` "⚔️ Face the boss" button; a new tier is the oak table lit in the tier's colour (`tier-takeover`, `.takeover-<tone>`)
+  with a crown medallion and a brass Continue. Titles stamp in (`.takeover-stamp`); the CRT scanlines and RGB glitch are gone.
+  The boss round's board frame and banner are blood-red enamel (`.boss-frame`, `.boss-banner`; were neon pink). **Video Store
+  welcome** (`StoreIntro`): an oak card with a brass rim, the rules on parchment, a brass button. **The tour:** the word row is
+  the real board's leather stage (no sockets; the dashed cursor is where the next tile flies), SUBMIT and Next are brass, the
+  oak table shows behind it (`TableBackdrop` now on every screen but the board). **Transitions:** every screen fades and rises
+  in over 0.24 s (`.screen-enter` wrapper in `App.tsx`, no fill so nothing stays transformed; off with reduced motion).
+  **Village card fits:** the intro ran 23 px past 390x844 and 32 px past 360x640 (Skip hidden), play 9 px at 360x640. Arcade
+  intro pictures now give up height first (`.mg-intro-art`, 5.5-11rem), the event's duplicate subtitle is gone, and under 700 px
+  tall the Village header slims like Hollywood Squares. Measured: no scrolling at either size. Browser-checked at 390x844 and
+  360x640: boss and tier takeovers, How to Play, the store welcome, the tour, Darts and Village intros.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

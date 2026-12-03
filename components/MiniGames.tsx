@@ -2287,8 +2287,8 @@ const MiniGameFrame: React.FC<{ info: typeof MINI_GAMES[MiniGameId]; title: stri
             {gate && <p className="text-slate-100 text-base">You crossed <strong className="text-neon-yellow">{gate.toLocaleString()}</strong> points!</p>}
             {word && event && <p className="text-slate-100 text-base" data-testid="village-call"><strong className="text-white tracking-widest">{word}</strong>: {word.length} letters on level {MAGNIFICENT_SEVEN.level}. The village sent for seven guns, and they rode in!</p>}
             {word && !event && <p className="text-slate-100 text-base">You spelled <strong className="text-white tracking-widest">{word}</strong>! {firstFind && <span className="osd-text text-sm bg-neon-pink text-white px-1.5 py-0.5 rounded">NEW SECRET</span>}</p>}
-            {!gate && title && <p className="osd-text text-base text-slate-300 leading-none">{title}</p>}
-            <div className={`ev-art ev-scene-${gate || event ? 'gold' : 'teal'}${event ? ' mg-event-art' : ''}`}><span className="ev-hero" aria-hidden="true">{info.icon}</span></div>
+            {!gate && !event && title && <p className="osd-text text-base text-slate-300 leading-none">{title}</p>}
+            <div className={`ev-art mg-intro-art ev-scene-${gate || event ? 'gold' : 'teal'}${event ? ' mg-event-art' : ''}`}><span className="ev-hero" aria-hidden="true">{info.icon}</span></div>
             <div className="ev-body parchment-panel">
               {info.flavor && <p className={`pc-flavor text-[1rem] mb-2${event ? ' mg-event-flavor' : ''}`}>{info.flavor}</p>}
               <p>{info.rules}</p>

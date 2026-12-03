@@ -707,9 +707,12 @@ const App: React.FC = () => {
           </>
         )}
         {/* v7.90.0: arcade-cabinet side art behind the start and menu screens (the board keeps its theme). */}
-        {screen !== Screen.Game && screen !== Screen.Tour && <TableBackdrop />}
+        {screen !== Screen.Game && <TableBackdrop />}
         <ErrorBoundary key={screen} onRecover={handleRecoverFromCrash}>
-          <Suspense fallback={<ScreenFallback />}>{renderScreen()}</Suspense>
+          {/* v8.17.0: each screen fades and rises in (0.24 s, no fill, so nothing stays transformed afterwards). */}
+          <div className="screen-enter flex-1 min-h-0 flex flex-col" data-testid="screen-enter" data-screen={String(screen)}>
+            <Suspense fallback={<ScreenFallback />}>{renderScreen()}</Suspense>
+          </div>
         </ErrorBoundary>
         {showUpdated && (
           <div className="absolute top-3 inset-x-0 z-[80] flex justify-center pointer-events-none" role="status" aria-live="polite">

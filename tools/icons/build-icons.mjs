@@ -16,6 +16,9 @@ export const ICONS = [
   'high-punch', 'musical-notes', 'fishing', 'wire-coil', 'egg-clutch', 'frog', 'abacus', 'target-arrows',
   // gambles
   'piggy-bank', 'rolling-dices', 'dice-six-faces-six', 'card-random', 'card-joker', 'spinning-wheel', 'lever', 'treasure-map',
+  // How to Play sections (v8.17.0)
+  'audio-cassette', 'film-projector', 'toolbox', 'flame', 'daemon-skull', 'lockers', 'compact-disc', 'dungeon-gate',
+  'revolver', 'calendar', 'explosion-rays', 'sun', 'open-book',
 ];
 
 const missing = ICONS.filter(n => !set.icons[n]);
