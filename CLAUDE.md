@@ -1605,6 +1605,12 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   dark strip was the card's notes footer (`pc-foot` in `ParchmentCard.tsx`): charm offers always pass a fragment of
   `CharmTimeNote` and `SetNote`, which is truthy even when both render nothing, so every plain charm card got an empty
   dark band. `.pc-foot:empty { display: none; }` hides it; notes with text still show. Test in `pcFootEmpty.test.tsx`.
+  **v8.11.5 (every parchment card checked):** the rule covers every `ParchmentRow` (offers, Mystery Tape, upgrade, the
+  swap screen, the Video Store card, the info pop-up; the start screen's `PortraitCard` has no footer). One leak left:
+  on the drop-a-charm swap screen `SetNote` returned an empty wrapper when dropping the charm cost its set nothing, so
+  the band showed there; it returns `null` now. The other notes are never empty (PowerPlay swap lines, upgrade
+  previews, the store's "what it is" line). A note component must return `null`, not an empty element, when it has
+  nothing to say.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
