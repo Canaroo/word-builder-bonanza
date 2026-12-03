@@ -1578,6 +1578,11 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   stays on screen. The Sophomore sticker that shared the name is now **🍀 Lucky Number Seven** (same id
   `magnificentSeven` and rule). Browser-checked at 390x844 and 360x640: PLANETS on level 7 → the card, 40 bandits down in
   5-6 words, +1,760 and +7 sec. Tests in `magnificentSeven.test.ts`.
+- **The Rewind tile comes back rarely too (v8.11.1, the owner's call, like Static in v7.100.5).** A played ⏪ Rewind tile
+  lands on a new hand 15% of the time (`COLLECTOR.returnChance.rewind`, was 50%): +3 sec on nearly every other hand was
+  free time. Over 40 hands playing it every time it shows: about 6.9 appearances (+21 sec), was 20.5 (+62 sec). A fresh
+  one still lands on the next hand and an unplayed one stays. Its text reads "it only comes back about 1 hand in 7, so
+  spend it when the clock is low" (from config). Chrome and Holo stay 50%. Tests in `videoStore.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
