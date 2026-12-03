@@ -127,7 +127,8 @@ export const takeBackBlock = (line: StoreLine, clock: number, charms: Pick<Charm
   if (!line.trade) return 'Only a trade-in can be taken back.';
   if (charms.some(c => c.id === line.trade!.id)) return 'You already have it.';
   if (charms.length >= CHARM_SLOTS) return 'Your charm slots are full.';
-  if (clock - line.d < Math.min(VIDEO_STORE.keepAtLeast, line.trade.at)) return `You spent those seconds. You need ${line.d} to buy it back.`;
+  // v8.11.7 (the owner: nothing should stop a change of mind before Done): only the clock itself can't hit 0.
+  if (clock - line.d < 1) return `You need ${line.d} seconds on the clock. Return a checkout first.`;
   return null;
 };
 export const canTakeBack = (line: StoreLine, clock: number, charms: Pick<Charm, 'id'>[]) => takeBackBlock(line, clock, charms) === null;

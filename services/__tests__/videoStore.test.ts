@@ -140,10 +140,10 @@ describe('the Video Store (v7.96.0)', () => {
     expect(back.gameState.activeBuffs.map(c => c.id)).toEqual(['stonks']);
     expect(back.gameState.charmUpgrades).toEqual(['stonks']);
     expect(back.modalContent?.data.lines).toHaveLength(0);
-    // Not after Done, and not with the seconds spent or the slots full.
+    // Not after Done, and not with the slots full or the clock too low to pay (v8.11.7: only a clock that would hit 0).
     const left = { ...traded, modalContent: { ...traded.modalContent!, data: { ...traded.modalContent!.data, left: true } } };
     expect(gameReducer(left, { type: 'STORE_UNDO_TRADE', payload: { line: 0 } })).toBe(left);
-    const broke = { ...traded, time: VIDEO_STORE.keepAtLeast };
+    const broke = { ...traded, time: 1 };
     expect(gameReducer(broke, { type: 'STORE_UNDO_TRADE', payload: { line: 0 } })).toBe(broke);
     const others = CHARMS_LIST.filter(c => !c.breaks && c.id !== 'stonks').slice(0, CHARM_SLOTS);
     const full = { ...traded, gameState: { ...traded.gameState, activeCharms: others } };

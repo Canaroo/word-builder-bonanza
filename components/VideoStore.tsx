@@ -195,7 +195,7 @@ const VideoStore: React.FC<{
           )}
 
           {/* The receipt folds into one line; open it to return a tape or take back a trade-in (until Done). */}
-          <details className="rounded-md bg-[#f4f0e2] text-[#222] font-mono text-[13px] leading-snug shadow-inner" data-testid="store-receipt">
+          <details open className="rounded-md bg-[#f4f0e2] text-[#222] font-mono text-[13px] leading-snug shadow-inner" data-testid="store-receipt">
             <summary className="flex justify-between gap-2 px-3 py-2 cursor-pointer list-none font-bold [&::-webkit-details-marker]:hidden">
               <span>🧾 RECEIPT · {lines.length ? `${lines.length} ${lines.length === 1 ? 'LINE' : 'LINES'}` : 'EMPTY'}</span>
               <span>{startClock} → {clock} sec ▾</span>

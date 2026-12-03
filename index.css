@@ -1495,6 +1495,8 @@ body {
 @media (max-width: 639px) {
   .sheet-box > :first-child { margin-top: auto; }
   .sheet-box > :last-child { margin-bottom: auto; }
+  /* v8.11.7: offers start at the top (more cards on screen); the spare space goes above the pinned buttons. */
+  .sheet-box.sheet-top > :first-child { margin-top: 0; }
   .sheet-box:not(.sheet-free) > :is(button.arcade-btn:last-child, button.brass-btn:last-child, .sheet-actions) { margin-top: auto !important; margin-bottom: 0 !important; position: sticky; bottom: 0; z-index: 6; }
   .sheet-box:not(.sheet-free) > .sheet-actions { padding-top: .75rem; background: linear-gradient(to bottom, transparent, rgba(14, 9, 5, .92) 1.5rem); }
   .sheet-box:not(.sheet-free) > :is(button.arcade-btn, button.brass-btn):last-child { box-shadow: 0 -10px 18px rgba(14, 9, 5, .85), 0 5px 0 var(--btn-edge, rgba(0,0,0,.4)); }
