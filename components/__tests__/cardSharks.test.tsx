@@ -30,7 +30,7 @@ describe('Card Sharks reveal', () => {
         act(() => button('Stop and bank').click());
         expect(onResolve).not.toHaveBeenCalled();
         expect(el.querySelector('[aria-label="Next card: 4"]')).toBeTruthy();
-        expect(el.textContent).toContain('LOWER would have been right');
+        expect(el.textContent).toMatch(/LOWER would have been right/i);
         expect(button('Higher')).toBeUndefined(); // no more calls after banking
         act(() => button('Take the').click());
         expect(onResolve).toHaveBeenCalledWith(expect.objectContaining({ points: cardSharksPot(1), tone: 'win' }));
@@ -42,7 +42,7 @@ describe('Card Sharks reveal', () => {
         const { el, button } = render();
         act(() => button('Lower').click());
         act(() => button('Stop and bank').click());
-        expect(el.textContent).toContain('a tie, so a free pass either way');
+        expect(el.textContent).toMatch(/a tie,( so)? a free pass either way/i);
     });
 
     test('a wrong call still ends it at once', () => {

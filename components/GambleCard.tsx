@@ -66,6 +66,29 @@ const Frame: React.FC<{ icon: string; name: string; kicker?: string; children: R
   </EventFrame>
 );
 
+// --- v8.15.0: one template for every gamble card (the owner's go-ahead on the UI review) ----------------------
+// Top to bottom: chips for the numbers, one parchment line for what to do, then the picture the game plays on
+// (a Stage that fills the card's spare height), a pot plaque, and the buttons. Each Stage has its own scene in
+// index.css (`.gb-<scene>`): a studio with curtains, a turf field, felt, a vault, a chalkboard...
+type Chip = { icon: string; value: string; label: string; tone?: 'good' | 'bad' | 'info' };
+const Rules: React.FC<{ chips?: Chip[]; children?: React.ReactNode; testId?: string }> = ({ chips, children, testId }) => (
+  <>
+    {chips && <EventChips chips={chips} />}
+    {children && <p className="gb-rule parchment-panel" data-testid={testId}>{children}</p>}
+  </>
+);
+const Stage: React.FC<{ scene: string; testId?: string; className?: string; children: React.ReactNode } & React.HTMLAttributes<HTMLDivElement>> = ({ scene, testId, className = '', children, ...rest }) => (
+  <div {...rest} className={`arcade-board ev-grow gb-stage gb-${scene} ${className}`} data-testid={testId ?? `${scene}-stage`}>{children}</div>
+);
+/** The pot on a dark plaque, sitting on the stage's floor. */
+const Pot: React.FC<{ label?: string; value: React.ReactNode; tone?: 'good' | 'bad' }> = ({ label = 'POT', value, tone }) => (
+  <div className={`gb-pot ${tone ? `gb-pot-${tone}` : ''}`} aria-live="polite"><span>{label}</span><b>{value}</b></div>
+);
+/** One line under the stage: what's happening or what to do next. */
+const Status: React.FC<{ children: React.ReactNode; tone?: 'good' | 'bad' }> = ({ children, tone }) => (
+  <p className={`gb-status osd-text ${tone === 'good' ? 'text-[#8fe0a5]' : tone === 'bad' ? 'text-[#ff9a8a]' : 'text-[#e8c98a]'}`} aria-live="polite">{children}</p>
+);
+
 /**
  * Let's Make a Deal (v7.68.0, the owner's design): one row of doors, 4 prizes and 1 Zonk, dealt once
  * and saved. Open a door: a prize stays open and joins the pot, then bank or open another. The
@@ -97,12 +120,14 @@ const Doors: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve }
   };
   return (
     <>
-      <p className="text-slate-200 text-sm leading-snug">
-        {V.doorPrizes.length} doors hide prizes ({V.doorPrizes.map(p => `+${p}`).join(', ')}). 1 hides the <strong className="text-neon-red">Zonk</strong>, which wipes your pot.
-        Open doors one at a time and walk away whenever you like. Find all {V.doorPrizes.length} for +{V.doorSweepBonus} more.
-      </p>
-      <p className="font-display text-3xl text-neon-yellow" aria-live="polite">{zonked ? 'ZONK! POT: 0' : swept ? `POT: ${pot} +${V.doorSweepBonus}` : `POT: ${pot}`}</p>
-      <div className="grid grid-cols-5 gap-1.5 w-full" style={{ perspective: '600px' }}>
+      <Rules chips={[
+        { icon: '💰', value: `+${V.doorPrizes[0]}–${V.doorPrizes[V.doorPrizes.length - 1]}`, label: `${V.doorPrizes.length} prizes`, tone: 'good' },
+        { icon: '🐐', value: '0', label: 'the Zonk', tone: 'bad' },
+        { icon: '🎉', value: `+${V.doorSweepBonus}`, label: 'find all 4', tone: 'good' },
+      ]}>Open doors one at a time. Walk away whenever you like; the Zonk wipes your pot.</Rules>
+      <Stage scene="doors">
+      <div className="gb-curtain" aria-hidden="true" />
+      <div className="grid grid-cols-5 gap-1.5 w-full px-2 relative flex-1 max-h-[15rem] mb-2" style={{ perspective: '600px' }}>
         {doors.map((d, i) => {
           const isOpen = opened.includes(i);
           const turned = !isOpen && over; // turned over at the end: what you passed up
@@ -110,34 +135,35 @@ const Doors: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve }
           return (
             <button key={i} type="button" data-testid="deal-door" disabled={isOpen || over} onClick={() => open(i)}
               aria-label={isOpen || turned ? `Door ${i + 1}: ${zonk ? 'Zonk' : `+${d}`}${turned ? ' (not opened)' : ''}` : `Door ${i + 1}`}
-              className={`aspect-[3/4] rounded-lg flex flex-col items-center justify-center select-none transition-transform active:scale-95 ${
-                isOpen ? `${zonk ? 'bg-neon-red/25 ring-2 ring-neon-red' : 'bg-neon-green/20 ring-2 ring-neon-green'} ${i === lastOpened ? 'door-swing' : ''}`
-                : turned ? `bg-crt-950/60 border-2 border-dashed ${zonk ? 'border-neon-red/60' : 'border-white/40'} opacity-75`
-                : 'bg-gradient-to-b from-[#8b5a2b] to-[#5a3a1a] ring-2 ring-neon-yellow/70 hover:brightness-110'}`}>
+              className={`gb-door flex flex-col items-center justify-center select-none transition-transform active:scale-95 ${
+                isOpen ? `is-open ${zonk ? 'is-zonk' : 'is-prize'} ${i === lastOpened ? 'door-swing' : ''}`
+                : turned ? `is-turned ${zonk ? 'is-zonk' : ''}` : 'is-shut'}`}>
               {isOpen || turned ? (
                 <>
                   <span className="text-2xl leading-none" aria-hidden="true">{zonk ? '🐐' : '💰'}</span>
-                  <span className={`font-display text-sm leading-tight mt-1 ${zonk ? 'text-neon-red' : 'text-white'}`}>{zonk ? 'ZONK' : `+${d}`}</span>
-                  {turned && <span className="osd-text text-[0.65rem] leading-none text-slate-400 mt-0.5">{zonk ? 'DODGED' : 'MISSED'}</span>}
+                  <span className={`font-display text-sm leading-tight mt-1 ${zonk ? 'text-[#ff9a8a]' : 'text-white'}`}>{zonk ? 'ZONK' : `+${d}`}</span>
+                  {turned && <span className="osd-text text-[0.65rem] leading-none text-slate-300 mt-0.5">{zonk ? 'DODGED' : 'MISSED'}</span>}
                 </>
               ) : (
                 <>
-                  <span className="text-2xl leading-none" aria-hidden="true">🚪</span>
-                  <span className="font-display text-lg leading-none text-neon-yellow mt-1">{i + 1}</span>
+                  <span className="gb-door-knob" aria-hidden="true" />
+                  <span className="gb-door-num font-display leading-none">{i + 1}</span>
                 </>
               )}
             </button>
           );
         })}
       </div>
-      <p className="osd-text text-base leading-tight text-slate-300 min-h-[1.25rem]" aria-live="polite">
+      <Pot value={zonked ? '0' : swept ? `${pot} +${V.doorSweepBonus}` : pot} tone={zonked ? 'bad' : undefined} />
+      </Stage>
+      <Status tone={zonked ? 'bad' : swept ? 'good' : undefined}>
         {zonked ? `🐐 ZONK! THE GOAT ATE YOUR POT` : swept ? '🎉 YOU CLEANED OUT THE SHOWROOM!' : banked ? 'HERE\'S WHAT WAS BEHIND THE OTHER DOORS'
           : opened.length === 0 ? 'PICK A DOOR' : `${prizesLeft} ${prizesLeft === 1 ? 'PRIZE' : 'PRIZES'} AND 1 ZONK LEFT: ODDS ${prizesLeft} IN ${prizesLeft + 1}`}
-      </p>
+      </Status>
       {over ? (
-        <ArcadeButton color={zonked ? 'red' : 'green'} className="w-full" onClick={finish}>{zonked ? 'Continue' : `Take the ${total}`}</ArcadeButton>
+        <ArcadeButton kind={zonked ? 'quiet' : 'go'} className="w-full" onClick={finish}>{zonked ? 'Continue' : `Take the ${total}`}</ArcadeButton>
       ) : pot > 0 ? (
-        <ArcadeButton color="green" className="w-full" onClick={() => { soundService.playTileClick(); setBanked(true); }}>Take the {pot} and walk away</ArcadeButton>
+        <ArcadeButton kind="go" className="w-full" onClick={() => { soundService.playTileClick(); setBanked(true); }}>Take the {pot} and walk away</ArcadeButton>
       ) : null}
     </>
   );
@@ -168,29 +194,39 @@ const Deal: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve })
     const good = dealt >= game.mine;
     return (
       <>
-        <p className="osd-text text-lg text-[#e8c98a]">YOUR CASE HELD...</p>
-        <div className={`rounded-xl ring-4 px-6 py-3 font-display text-4xl level-stage-in ${good ? 'bg-crt-950 ring-neon-green text-neon-green' : 'bg-neon-red/20 ring-neon-red text-neon-red'}`} aria-label={`Your case: ${game.mine}`}>
-          💼 {game.mine}
-        </div>
-        <p className="text-slate-200" aria-live="polite">You took the Banker's {dealt}. {verdict(dealt)}</p>
-        <p className="font-display text-3xl text-neon-yellow">DEAL: {dealt}</p>
-        <ArcadeButton color="green" className="w-full" onClick={() => take(dealt)}>Take the {dealt}</ArcadeButton>
+        <Stage scene="deal">
+          <p className="osd-text text-lg text-[#e8c98a]">YOUR CASE HELD...</p>
+          <div className={`gb-case gb-case-big level-stage-in ${good ? 'is-good' : 'is-bad'}`} aria-label={`Your case: ${game.mine}`}>
+            <span className="gb-case-handle" aria-hidden="true" /><b>{game.mine}</b>
+          </div>
+          <Pot label="DEAL" value={dealt} tone="good" />
+        </Stage>
+        <Status tone={good ? 'good' : 'bad'}>You took the Banker's {dealt}. {verdict(dealt)}</Status>
+        <ArcadeButton kind="go" className="w-full" onClick={() => take(dealt)}>Take the {dealt}</ArcadeButton>
       </>
     );
   }
   return (
     <>
-      <p className="osd-text text-lg text-[#e8c98a]">ROUND {round + 1} OF {V.dealOpenPerRound.length}</p>
-      <div className="flex flex-wrap justify-center gap-1" aria-label="Cases">
-        {V.dealCases.map(v => {
-          const gone = opened.includes(v);
-          return <span key={v} className={`osd-text text-base leading-none px-2 py-1 rounded ${gone ? 'bg-crt-950 text-slate-600 line-through' : 'bg-neon-yellow/20 text-neon-yellow'}`}>{v}</span>;
-        })}
+      <Rules chips={[
+        { icon: '💼', value: `0–${V.dealCases[V.dealCases.length - 1]}`, label: 'your case', tone: 'info' },
+        { icon: '☎️', value: `${V.dealOpenPerRound.length}`, label: 'offers', tone: 'info' },
+      ]}>Take the Banker's offer, or say no deal and open more cases. Crossed-out amounts are gone.</Rules>
+      <Stage scene="deal">
+        <p className="osd-text text-lg text-[#e8c98a] leading-none">ROUND {round + 1} OF {V.dealOpenPerRound.length}</p>
+        <div className="gb-case-board" aria-label="Cases">
+          {V.dealCases.map(v => {
+            const gone = opened.includes(v);
+            return <span key={v} className={`gb-amount ${gone ? 'is-gone' : ''}`}>{v}</span>;
+          })}
+        </div>
+        <div className="gb-case" aria-label="Your case, still closed"><span className="gb-case-handle" aria-hidden="true" /><b>?</b></div>
+        <Pot label="☎️ OFFER" value={`+${offer}`} />
+      </Stage>
+      <div className="grid grid-cols-2 gap-2 w-full">
+        <ArcadeButton kind="go" onClick={deal}>Deal</ArcadeButton>
+        <ArcadeButton kind="risk" onClick={noDeal}>{lastRound ? 'Open my case' : 'No deal'}</ArcadeButton>
       </div>
-      <p className="text-slate-200 text-sm">Crossed-out amounts were in opened cases. Your case is still closed.</p>
-      <p className="font-display text-3xl text-neon-yellow">OFFER: +{offer}</p>
-      <ArcadeButton color="green" className="w-full" onClick={deal}>Deal</ArcadeButton>
-      <ArcadeButton color="red" className="w-full" onClick={noDeal}>{lastRound ? 'No deal: open my case' : 'No deal: open more cases'}</ArcadeButton>
     </>
   );
 };
@@ -273,43 +309,48 @@ const Whammies: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
   const landedWhammy = pending?.result === 'whammy' && settled.current;
   return (
     <>
+      <Rules chips={[
+        { icon: '💵', value: `${Math.min(...WHAMMY_BOARD.filter((v): v is number => v !== 'whammy'))}–${Math.max(...WHAMMY_BOARD.filter((v): v is number => v !== 'whammy'))}`, label: 'a square', tone: 'good' },
+        { icon: '👺', value: '0', label: 'a whammy', tone: 'bad' },
+        { icon: '🎰', value: `${V.whammySpins}`, label: 'spins', tone: 'info' },
+      ]} />
+      <Stage scene="whammy">
       <div className="relative grid grid-cols-4 gap-1.5 w-full max-w-[19rem]">
         {RING.map(([r, c], i) => {
           const v = WHAMMY_BOARD[i];
           const on = lit === i && (phase !== 'idle' || !!stopped);
           return (
             <div key={i} style={{ gridRow: r + 1, gridColumn: c + 1 }}
-              className={`aspect-square rounded-lg grid place-items-center font-display leading-none transition-all duration-75 ring-2 ${
-                on ? (v === 'whammy' ? 'bg-neon-red text-white ring-white scale-110 shadow-[0_0_18px_rgba(255,45,85,0.9)]' : 'bg-neon-yellow text-crt-900 ring-white scale-110 shadow-[0_0_18px_rgba(255,226,122,0.9)]')
-                  : v === 'whammy' ? 'bg-neon-red/15 text-neon-red ring-neon-red/40' : 'bg-crt-950 text-[#e8c98a] ring-[#d8b26a]/30'}`}
+              className={`gb-wsq aspect-square rounded-lg grid place-items-center font-display leading-none transition-all duration-75 ${v === 'whammy' ? 'is-whammy' : ''} ${on ? 'is-on scale-110' : ''}`}
               aria-label={v === 'whammy' ? 'Whammy square' : `${v} square`}>
               {v === 'whammy' ? <span className="text-2xl">👺</span> : <span className="text-lg">{v}</span>}
             </div>
           );
         })}
         {/* The middle of the board: the pot */}
-        <div className="col-start-2 col-span-2 row-start-2 row-span-2 rounded-xl bg-gradient-to-b from-crt-800 to-crt-950 ring-1 ring-white/15 grid place-items-center text-center px-1">
+        <div className="gb-wpot col-start-2 col-span-2 row-start-2 row-span-2 rounded-xl grid place-items-center text-center px-1">
           <div>
-            <p className="osd-text text-sm text-slate-400 leading-none">{landedWhammy ? 'WHAMMY!' : 'POT'}</p>
-            <p className={`font-display text-3xl leading-none ${landedWhammy ? 'text-neon-red' : 'text-neon-yellow'}`} aria-live="polite">{landedWhammy ? '👺' : stopped ? stopped.amount : pot}</p>
-            <p className="osd-text text-sm text-slate-400 leading-none mt-1">SPIN {Math.min(spins + 1, V.whammySpins)}/{V.whammySpins}</p>
+            <p className="osd-text text-sm text-slate-300 leading-none">{landedWhammy ? 'WHAMMY!' : 'POT'}</p>
+            <p className={`font-display text-3xl leading-none ${landedWhammy ? 'text-[#ff9a8a]' : 'text-[#ffe2a0]'}`} aria-live="polite">{landedWhammy ? '👺' : stopped ? stopped.amount : pot}</p>
+            <p className="osd-text text-sm text-slate-300 leading-none mt-1">SPIN {Math.min(spins + 1, V.whammySpins)}/{V.whammySpins}</p>
           </div>
         </div>
       </div>
+      </Stage>
       {stopped ? (
         <>
-          <p className="text-slate-200" aria-live="polite">{nextSpinText(stopped.next)}</p>
-          <ArcadeButton color="green" className="w-full" onClick={() => bank(stopped.amount, stopped.spun, stopped.next)}>Take the {stopped.amount}</ArcadeButton>
+          <Status>{nextSpinText(stopped.next)}</Status>
+          <ArcadeButton kind="go" className="w-full" onClick={() => bank(stopped.amount, stopped.spun, stopped.next)}>Take the {stopped.amount}</ArcadeButton>
         </>
       ) : phase === 'racing' ? (
-        <ArcadeButton color="red" size="lg" className="w-full" onClick={stop}>🛑 STOP!</ArcadeButton>
+        <ArcadeButton kind="risk" size="lg" className="w-full" onClick={stop}>🛑 STOP!</ArcadeButton>
       ) : phase === 'idle' ? (
         <>
-          <p className="text-slate-300 text-sm">Big bucks, no Whammies! {V.whammySpins - spins} {V.whammySpins - spins === 1 ? 'spin' : 'spins'} left. A Whammy wipes the pot.</p>
+          <Status>BIG BUCKS, NO WHAMMIES! {V.whammySpins - spins} {V.whammySpins - spins === 1 ? 'SPIN' : 'SPINS'} LEFT</Status>
           <ArcadeButton kind="main" className="w-full" onClick={start}>{spins === 0 ? '🎰 Spin the board!' : '🎰 Spin again'}</ArcadeButton>
-          {spins > 0 && <ArcadeButton color="green" variant="outline" className="w-full" onClick={bankNow}>Stop and bank {pot}</ArcadeButton>}
+          {spins > 0 && <ArcadeButton kind="go" className="w-full" onClick={bankNow}>Stop and bank {pot}</ArcadeButton>}
         </>
-      ) : <p className="text-slate-300">No whammies, no whammies…</p>}
+      ) : <Status>NO WHAMMIES, NO WHAMMIES…</Status>}
     </>
   );
 };
@@ -350,38 +391,36 @@ const Mines: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve }
   };
   return (
     <>
-      {banked ? (
-        <p className="text-slate-200" aria-live="polite">
-          {boardCleared(banked.picks)
-            ? <>Every safe square cleared! The mine was under <strong className="text-neon-red">square {mine + 1}</strong>.</>
-            : <>The mine was under <strong className="text-neon-red">square {mine + 1}</strong>. Your next pick had a <strong className="text-white">1 in {leftWhenBanked}</strong> chance of hitting it.</>}
-        </p>
-      ) : (
-        <p className="text-slate-200">One square hides a mine that wipes your pot. Next safe square: +{nextStep}.</p>
-      )}
-      <p className="font-display text-3xl text-neon-yellow" aria-live="polite">{banked ? `BANKED: ${banked.amount}` : `POT: ${pot}`}</p>
-      <div className="grid grid-cols-3 gap-2 w-48">
+      <Rules chips={[
+        { icon: '🌱', value: `+${V.minesweeperLadder[0]}`, label: '1st square', tone: 'good' },
+        { icon: '⬆', value: `+${nextStep || 0}`, label: 'next square', tone: 'good' },
+        { icon: '💣', value: '0', label: 'the mine', tone: 'bad' },
+      ]}>One square hides a mine. Dig as many as you dare, then bank.</Rules>
+      <Stage scene="mines">
+      <div className="grid grid-cols-3 gap-2 w-[min(15rem,80%)]">
         {Array.from({ length: V.minesweeperSquares }, (_, i) => {
           const safe = cleared.includes(i);
           const isMine = !!banked && i === mine;
           const unpicked = !!banked && !safe && !isMine; // safe squares the player never opened
-          const look = isMine
-            ? 'bg-neon-red/25 ring-neon-red text-2xl animate-pulse'
-            : safe ? 'bg-crt-950 ring-neon-green/60 text-neon-green'
-            : unpicked ? 'bg-crt-950/60 ring-white/15 text-slate-500'
-            : 'bg-slate-300 ring-white/60 shadow-[inset_-3px_-3px_0_rgba(0,0,0,0.25)] hover:bg-slate-200';
+          const look = isMine ? 'is-mine text-3xl animate-pulse' : safe ? 'is-safe' : unpicked ? 'is-unpicked' : 'is-covered';
           return (
             <button key={i} type="button" onClick={() => pick(i)} disabled={safe || !!banked}
-              className={`aspect-square rounded-md ring-2 ${look}`}
+              className={`gb-turf aspect-square ${look}`}
               aria-label={isMine ? `Square ${i + 1}, the mine` : safe ? `Square ${i + 1}, safe` : unpicked ? `Square ${i + 1}, was safe` : `Square ${i + 1}`}>
-              {isMine ? '💣' : safe ? '✓' : unpicked ? '·' : ''}
+              {isMine ? '💣' : safe ? '🌼' : unpicked ? '·' : ''}
             </button>
           );
         })}
       </div>
+      <Pot label={banked ? 'BANKED' : 'POT'} value={banked ? banked.amount : pot} />
+      </Stage>
+      {banked && <Status>{boardCleared(banked.picks)
+        ? <>EVERY SAFE SQUARE CLEARED! THE MINE WAS UNDER SQUARE {mine + 1}</>
+        : <>THE MINE WAS UNDER SQUARE {mine + 1}: YOUR NEXT PICK HAD A 1 IN {leftWhenBanked} CHANCE</>}</Status>}
       {banked
-        ? <ArcadeButton color="green" className="w-full" onClick={take}>Take the {banked.amount}</ArcadeButton>
-        : cleared.length > 0 && <ArcadeButton color="green" className="w-full" onClick={() => bank(pot, cleared.length)}>Stop and bank {pot}</ArcadeButton>}
+        ? <ArcadeButton kind="go" className="w-full" onClick={take}>Take the {banked.amount}</ArcadeButton>
+        : cleared.length > 0 ? <ArcadeButton kind="go" className="w-full" onClick={() => bank(pot, cleared.length)}>Stop and bank {pot}</ArcadeButton>
+        : <Status>TAP A SQUARE TO DIG</Status>}
     </>
   );
 };
@@ -389,19 +428,21 @@ const Mines: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve }
 /** The Price Is Right (v7.28): bid on the next word's score. The bid settles on that word. */
 const PriceIsRight: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve }) => (
   <>
-    <p className="text-slate-200">Bid on your next word: it will score at least...</p>
+    <Rules>Bid on your next word: it will score at least… Long words, multiplier tiles and charms all add up; a typical word scores 15 to 40.</Rules>
+    <Stage scene="price">
     <div className="grid grid-cols-2 gap-2 w-full">
       {V.priceIsRightBids.map(({ bid, prize, miss }) => (
         <button key={bid} type="button" aria-label={`Bid ${bid} or more: win ${prize}, miss and lose ${miss}`}
           onClick={() => onResolve({ headline: `BID: ${bid}+ POINTS`, detail: `If your next word scores ${bid} or more, you win +${prize}. If not, you lose ${miss}.`, tone: 'neutral', arm: { value: { bid, prize, miss }, description: `Bid ${bid}+: if your next word scores ${bid} or more, win +${prize}. Miss and lose ${miss}.` } })}
-          className="rounded-xl bg-crt-950 ring-2 ring-neon-yellow/70 py-3 hover:brightness-125">
-          <span className="block font-display text-3xl text-neon-yellow leading-none">{bid}+</span>
-          <span className="block osd-text text-lg text-neon-green leading-none mt-1">WIN +{prize}</span>
-          <span className="block osd-text text-base text-neon-red leading-none mt-1">MISS -{miss}</span>
+          className="gb-tag py-3">
+          <span className="block font-display text-3xl leading-none">{bid}+</span>
+          <span className="block osd-text text-lg text-[#1f6b3a] leading-none mt-1">WIN +{prize}</span>
+          <span className="block osd-text text-base text-[#9b2a20] leading-none mt-1">MISS −{miss}</span>
         </button>
       ))}
     </div>
-    <p className="text-slate-400 text-sm">Tip: long words, multiplier tiles and your charms all add up. A typical word scores 15 to 40.</p>
+    </Stage>
+    <Status>TAP A PRICE TAG TO BID</Status>
   </>
 );
 
@@ -411,21 +452,23 @@ const PriceIsRight: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onRe
  */
 const PsychicCall: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve }) => (
   <>
-    <p className="text-slate-200">"I'm seeing... a word. How many letters will it have?"</p>
-    <div className="grid grid-cols-2 gap-2 w-full">
+    <Rules>"I'm seeing… a word." Call how many letters your next word will have. A wrong call costs nothing; long words pay more.</Rules>
+    <Stage scene="psychic">
+    <div className="gb-crystal" aria-hidden="true" />
+    <div className="grid grid-cols-2 gap-2 w-full relative">
       {V.psychicCalls.map(({ letters, prize, orMore }) => {
         const label = `${letters}${orMore ? '+' : ''}`;
         return (
           <button key={letters} type="button" aria-label={`Call ${label} letters: win ${prize}`}
             onClick={() => onResolve({ headline: `YOU CALLED ${label} LETTERS`, detail: `If your next word has ${orMore ? `${letters} or more` : `exactly ${letters}`} letters, you win +${prize}. A wrong call costs nothing.`, tone: 'neutral', arm: { value: { letters, prize, orMore: !!orMore }, description: `Called ${label} letters: if your next word has ${orMore ? `${letters} or more` : `exactly ${letters}`}, win +${prize}.` } })}
-            className={`rounded-xl bg-crt-950 ring-2 ring-neon-purple/70 py-3 hover:brightness-125 ${orMore ? 'col-span-2' : ''}`}>
+            className={`gb-tarot py-3 ${orMore ? 'col-span-2' : ''}`}>
             <span className="block font-display text-3xl text-white leading-none">{label} <span className="text-lg">LETTERS</span></span>
-            <span className="block osd-text text-lg text-neon-green leading-none mt-1">WIN +{prize}</span>
+            <span className="block osd-text text-lg text-[#8fe0a5] leading-none mt-1">WIN +{prize}</span>
           </button>
         );
       })}
     </div>
-    <p className="text-slate-400 text-sm">Long words are harder to find in a hand, so they pay more.</p>
+    </Stage>
   </>
 );
 
@@ -438,21 +481,24 @@ const DraftDay: React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile | 
   const lowest = (hand ?? []).filter((t): t is Tile => t !== null).sort((a, b) => (a.tempPoints ?? a.points) - (b.tempPoints ?? b.points)).slice(0, V.draftDayTiles);
   return (
     <>
-      <p className="text-slate-200">Pick a pack. It replaces {lowest.length ? <strong className="text-white">{lowest.map(t => t.letter).join(', ')}</strong> : `your ${V.draftDayTiles} lowest tiles`}.</p>
-      <div className="flex flex-col gap-2 w-full">
+      <Rules>Pick a pack. Its {V.draftDayTiles} tiles replace {lowest.length ? <strong>{lowest.map(t => t.letter).join(', ')}</strong> : `your ${V.draftDayTiles} lowest tiles`}.</Rules>
+      <Stage scene="draft">
+      <div className="flex flex-col gap-2 w-full relative">
         {packs.map((pack, i) => (
           <button key={i} type="button" aria-label={`Pack ${i + 1}: ${pack.join(', ')}`}
             onClick={() => onResolve({ headline: `DRAFTED: ${pack.join(' ')}`, detail: `${pack.join(', ')} ${lowest.length ? `replace ${lowest.map(t => t.letter).join(', ')}` : 'join your hand'}.`, tone: 'neutral', draft: pack })}
-            className="flex items-center justify-center gap-2 rounded-xl bg-crt-950 ring-2 ring-[#d8b26a]/70 py-2 hover:brightness-125">
-            <span className="osd-text text-lg text-[#e8c98a] w-16">PACK {i + 1}</span>
+            className="gb-pack flex items-center justify-center gap-2 py-2">
+            <span className="gb-pack-label font-display text-sm w-16 leading-none">PACK {i + 1}</span>
             {pack.map((l, k) => (
-              <span key={k} className="relative w-10 h-10 rounded-md bg-amber-100 text-slate-900 font-tile font-extrabold text-2xl leading-10">
+              <span key={k} className="relative w-10 h-10 rounded-md bg-[#f6e7c1] text-crt-900 font-tile font-extrabold text-2xl leading-10 tile-3d">
                 {l}<span className="absolute bottom-0 right-0.5 font-osd text-xs leading-none">{createTile(l).points}</span>
               </span>
             ))}
           </button>
         ))}
       </div>
+      </Stage>
+      <Status>TAP A PACK TO DRAFT IT</Status>
     </>
   );
 };
@@ -487,35 +533,53 @@ const CardSharks: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onReso
     soundService.playTileClick();
     setLast(`${cardFace(next)}: right!`); setRight(now); setCard(next);
   };
-  const cardClass = 'w-20 h-28 rounded-xl bg-white text-slate-900 flex items-center justify-center font-display text-5xl shadow-lg';
+  const cardClass = 'gb-playcard';
+  const ladder = (
+    <ol className="gb-ladder" aria-label={`Ladder: ${right} of ${steps}`}>
+      {V.cardSharksLadder.map((_, i) => <li key={i} className={i + 1 === right ? 'is-on' : i < right ? 'is-past' : ''}>+{cardSharksPot(i + 1)}</li>).reverse()}
+    </ol>
+  );
+  const rules = <Rules chips={[
+    { icon: '✅', value: `+${cardSharksPot(1)}`, label: '1st right call', tone: 'good' },
+    { icon: '🏆', value: `+${cardSharksPot(steps)}`, label: `${steps} in a row`, tone: 'good' },
+    { icon: '❌', value: '0', label: 'wrong call', tone: 'bad' },
+  ]} />;
   if (banked) {
     const tie = banked.next === card;
     return (
       <>
-        <div className="flex items-center gap-3">
-          <div className={cardClass} aria-label={`Your card: ${cardFace(card)}`}>{cardFace(card)}</div>
-          <span className="osd-text text-xl text-slate-400" aria-hidden="true">→</span>
-          <div className={`${cardClass} ring-4 ${tie ? 'ring-neon-yellow' : 'ring-[#d8b26a]'} level-stage-in`} aria-label={`Next card: ${cardFace(banked.next)}`}>{cardFace(banked.next)}</div>
-        </div>
-        <p className="text-slate-200" aria-live="polite">
-          The next card was <strong className="text-white">{cardFace(banked.next)}</strong>: {tie ? <>a tie, so a free pass either way.</> : <><strong className={banked.next > card ? 'text-[#e8c98a]' : 'text-neon-pink'}>{banked.next > card ? 'HIGHER' : 'LOWER'}</strong> would have been right.</>}
-        </p>
-        <p className="font-display text-3xl text-neon-yellow">BANKED: {banked.amount}</p>
-        <ArcadeButton color="green" className="w-full" onClick={() => pay(banked.amount, banked.calls, banked.next)}>Take the {banked.amount}</ArcadeButton>
+        {rules}
+        <Stage scene="felt">
+          {ladder}
+          <div className="flex items-center gap-3">
+            <div className={cardClass} aria-label={`Your card: ${cardFace(card)}`}><i aria-hidden="true">♥</i>{cardFace(card)}</div>
+            <span className="osd-text text-xl text-[#e8c98a]" aria-hidden="true">→</span>
+            <div className={`${cardClass} is-next level-stage-in`} aria-label={`Next card: ${cardFace(banked.next)}`}><i aria-hidden="true">♠</i>{cardFace(banked.next)}</div>
+          </div>
+          <Pot label="BANKED" value={banked.amount} tone="good" />
+        </Stage>
+        <Status>THE NEXT CARD WAS {cardFace(banked.next)}: {tie ? 'A TIE, A FREE PASS EITHER WAY' : `${banked.next > card ? 'HIGHER' : 'LOWER'} WOULD HAVE BEEN RIGHT`}</Status>
+        <ArcadeButton kind="go" className="w-full" onClick={() => pay(banked.amount, banked.calls, banked.next)}>Take the {banked.amount}</ArcadeButton>
       </>
     );
   }
   return (
     <>
-      {last && <p className="text-neon-green text-sm">{last}</p>}
-      <div className={cardClass} aria-label={`Card: ${cardFace(card)}`}>{cardFace(card)}</div>
-      <p className="font-display text-3xl text-neon-yellow" aria-live="polite">POT: {pot}</p>
-      <p className="text-slate-200 text-sm">Next right call: {cardSharksPot(right + 1)}. A wrong call wipes the pot.</p>
+      {rules}
+      <Stage scene="felt">
+        {ladder}
+        <div className="flex items-center gap-3">
+          <div className={cardClass} aria-label={`Card: ${cardFace(card)}`}><i aria-hidden="true">♥</i>{cardFace(card)}</div>
+          <div className={`${cardClass} is-back`} aria-hidden="true" />
+        </div>
+        <Pot value={pot} />
+      </Stage>
+      <Status tone={last ? 'good' : undefined}>{last ? last.toUpperCase() : `HIGHER OR LOWER THAN ${cardFace(card)}? NEXT RIGHT CALL: ${cardSharksPot(right + 1)}`}</Status>
       <div className="grid grid-cols-2 gap-2 w-full">
         <ArcadeButton kind="choice" onClick={() => call(true)}>▲ Higher</ArcadeButton>
         <ArcadeButton kind="choice" onClick={() => call(false)}>▼ Lower</ArcadeButton>
       </div>
-      {right > 0 && <ArcadeButton color="green" className="w-full" onClick={bank}>Stop and bank {pot}</ArcadeButton>}
+      {right > 0 && <ArcadeButton kind="go" className="w-full" onClick={bank}>Stop and bank {pot}</ArcadeButton>}
     </>
   );
 };
@@ -583,7 +647,10 @@ const Plinko: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve 
   const aimAt = (clientX: number) => {
     const box = svgRef.current?.getBoundingClientRect();
     if (!box || drop) return;
-    const col = ((clientX - box.left) / box.width) * PLINKO_SLOTS.length - 0.5;
+    // v8.15.0: the board fills the stage, so the drawing is letterboxed: measure from where it really sits.
+    const k = Math.min(box.width / PLINKO_W, box.height / PLINKO_H) || 1;
+    const left = box.left + (box.width - PLINKO_W * k) / 2;
+    const col = ((clientX - left) / (PLINKO_W * k)) * PLINKO_SLOTS.length - 0.5;
     setPos(Math.min(last, Math.max(0, col)));
   };
   const nudge = (d: number) => { if (!drop) { soundService.playTileClick(); setPos(p => Math.min(last, Math.max(0, Math.round(p * 2 + d) / 2))); } };
@@ -610,16 +677,16 @@ const Plinko: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve 
   return (
     <>
       {/* Fixed height, so the card doesn't jump as the line changes. */}
-      <p className="text-slate-200 text-sm leading-snug min-h-[2.5rem] flex items-center justify-center" aria-live="polite">
-        {!drop ? 'Slide the chip along the top, then drop it. No downside.'
-          : !landed ? 'Here it goes…'
-          : drop.points === JACKPOT ? 'Dead center. The big one!'
-          : drop.points ? `It dropped into the ${drop.points} slot.` : 'Right into a zero. Ouch.'}
-      </p>
+      <Rules chips={[
+        { icon: '🎯', value: `${JACKPOT / 1000}K`, label: 'the middle', tone: 'good' },
+        { icon: '🪙', value: `${Math.min(...PLINKO_SLOTS.filter(x => x > 0))}+`, label: 'most slots', tone: 'good' },
+        { icon: '🚫', value: '0', label: 'empty slots', tone: 'bad' },
+      ]} />
+      <Stage scene="plinko">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${PLINKO_W} ${PLINKO_H}`}
-        className={`w-full max-w-[22rem] select-none touch-none rounded-xl bg-crt-950 ring-1 ring-white/10 ${drop ? '' : 'cursor-grab'}`}
+        className={`w-full h-full select-none touch-none ${drop ? '' : 'cursor-grab'}`}
         role="img"
         aria-label={result !== null ? `The chip landed on ${result || 'zero'}` : 'Plinko board'}
         onPointerDown={e => { if (drop) return; dragging.current = true; (e.target as Element).setPointerCapture?.(e.pointerId); aimAt(e.clientX); }}
@@ -628,22 +695,22 @@ const Plinko: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve 
         onPointerCancel={() => { dragging.current = false; }}
       >
         {/* Drop lane */}
-        {!drop && <line x1={8} x2={PLINKO_W - 8} y1={PLINKO_TOP} y2={PLINKO_TOP} stroke="rgba(255,255,255,0.12)" strokeWidth={2} strokeDasharray="4 6" />}
+        {!drop && <line x1={8} x2={PLINKO_W - 8} y1={PLINKO_TOP} y2={PLINKO_TOP} stroke="rgba(255,231,163,0.35)" strokeWidth={2} strokeDasharray="4 6" />}
         {/* Pegs, staggered */}
         {Array.from({ length: PLINKO_ROWS }, (_, r) => {
           const offset = r % 2 === 0 ? 0.5 : 0;
           const count = r % 2 === 0 ? PLINKO_SLOTS.length - 1 : PLINKO_SLOTS.length;
           return Array.from({ length: count }, (_, c) => (
-            <circle key={`${r}-${c}`} cx={(c + offset + 0.5) * PLINKO_COL} cy={plinkoRowY(r)} r={3.2} fill="#c9b8ff" opacity={0.75} />
+            <g key={`${r}-${c}`}><circle cx={(c + offset + 0.5) * PLINKO_COL} cy={plinkoRowY(r) + 1.2} r={3.6} fill="rgba(0,0,0,0.45)" /><circle cx={(c + offset + 0.5) * PLINKO_COL} cy={plinkoRowY(r)} r={3.4} fill="url(#plinko-brass)" /></g>
           ));
         })}
         {/* Slots */}
         {PLINKO_SLOTS.map((p, i) => {
           const hit = result !== null && drop!.slot === i;
-          const fill = p === JACKPOT ? '#ffe27a' : p === 0 ? '#64748b' : p >= 700 ? '#ff4dc4' : '#3dff8c';
+          const fill = p === JACKPOT ? '#ffe2a0' : p === 0 ? '#8a7558' : p >= 700 ? '#f0a67a' : '#9be3b0';
           return (
             <g key={i}>
-              {i > 0 && <line x1={i * PLINKO_COL} x2={i * PLINKO_COL} y1={PLINKO_SLOT_Y - 4} y2={PLINKO_H} stroke="rgba(255,255,255,0.25)" strokeWidth={2} />}
+              {i > 0 && <line x1={i * PLINKO_COL} x2={i * PLINKO_COL} y1={PLINKO_SLOT_Y - 4} y2={PLINKO_H} stroke="#d8b26a" strokeWidth={2.5} />}
               <rect x={i * PLINKO_COL + 2} y={PLINKO_SLOT_Y + 26} width={PLINKO_COL - 4} height={18} rx={4} fill={hit ? fill : 'transparent'} opacity={hit ? 0.35 : 1} className={hit ? 'animate-pulse' : ''} />
               <text x={plinkoX(i)} y={PLINKO_SLOT_Y + 40} textAnchor="middle" fontSize={p >= 1000 ? 10.5 : 12} fontWeight={700} fill={fill} fontFamily="monospace">
                 {p === 0 ? '0' : p >= 1000 ? `${p / 1000}K` : p}
@@ -652,21 +719,30 @@ const Plinko: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve 
           );
         })}
         {/* The chip */}
-        <circle cx={chipAt.x} cy={chipAt.y} r={10} fill="#ffe27a" stroke="#ff9f1c" strokeWidth={3} style={{ filter: 'drop-shadow(0 0 6px rgba(255,226,122,0.8))' }} />
+        <defs>
+          <radialGradient id="plinko-brass" cx="35%" cy="30%"><stop offset="0" stopColor="#fff3c9" /><stop offset="0.5" stopColor="#d8b26a" /><stop offset="1" stopColor="#7a5418" /></radialGradient>
+          <radialGradient id="plinko-chip" cx="35%" cy="30%"><stop offset="0" stopColor="#ffb9a8" /><stop offset="0.6" stopColor="#c0392b" /><stop offset="1" stopColor="#6e1a12" /></radialGradient>
+        </defs>
+        <circle cx={chipAt.x} cy={chipAt.y + 2} r={10} fill="rgba(0,0,0,0.45)" />
+        <circle cx={chipAt.x} cy={chipAt.y} r={10} fill="url(#plinko-chip)" stroke="#f3e2b8" strokeWidth={2.5} />
         <circle cx={chipAt.x - 3} cy={chipAt.y - 3} r={2.5} fill="#fff" opacity={0.8} />
       </svg>
+      </Stage>
+      <Status tone={result === null ? undefined : result ? 'good' : 'bad'}>
+        {!drop ? 'SLIDE THE CHIP ALONG THE TOP, THEN DROP IT. NO DOWNSIDE.'
+          : !landed ? 'HERE IT GOES…'
+          : drop.points === JACKPOT ? `DEAD CENTER! JACKPOT +${drop.points}`
+          : drop.points ? `IT DROPPED INTO THE ${drop.points} SLOT` : 'RIGHT INTO A ZERO. OUCH.'}
+      </Status>
       {result !== null ? (
         <>
-          <p className={`font-display text-3xl ${result === JACKPOT ? 'text-neon-yellow' : result ? 'text-neon-green' : 'text-slate-400'}`} aria-live="polite">
-            {result === JACKPOT ? `JACKPOT! +${result}` : result ? `+${result}` : 'ZERO!'}
-          </p>
-          <ArcadeButton color={result ? 'green' : 'slate'} className="w-full" onClick={take}>{result ? `Take the ${result}` : 'Continue'}</ArcadeButton>
+          <ArcadeButton kind={result ? 'go' : 'quiet'} className="w-full" onClick={take}>{result ? `Take the ${result}` : 'Continue'}</ArcadeButton>
         </>
       ) : !drop ? (
         <div className="w-full flex items-center gap-2">
-          <ArcadeButton color="slate" variant="outline" onClick={() => nudge(-1)} aria-label="Move the chip left">◀</ArcadeButton>
+          <ArcadeButton kind="choice" onClick={() => nudge(-1)} aria-label="Move the chip left">◀</ArcadeButton>
           <ArcadeButton kind="main" className="flex-1" onClick={release}>▼ Drop the Chip</ArcadeButton>
-          <ArcadeButton color="slate" variant="outline" onClick={() => nudge(1)} aria-label="Move the chip right">▶</ArcadeButton>
+          <ArcadeButton kind="choice" onClick={() => nudge(1)} aria-label="Move the chip right">▶</ArcadeButton>
         </div>
       ) : null}
     </>
@@ -740,29 +816,33 @@ const HotTub: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve 
 
   return (
     <>
-      <p className="text-slate-200 text-sm leading-snug min-h-[2.5rem] flex items-center justify-center" aria-live="polite">
-        {result !== null ? (result > 0 ? `Welcome to ${HOT_TUB_YEARS[roll!]}! The clock gains ${result} seconds.` : `Whoa, ${HOT_TUB_YEARS[roll!]}?! You lose ${-result} seconds.`)
-          : roll !== null ? 'Traveling through time…'
-          : cranking ? 'Cranking… let go to travel!' : 'Hold the lever to crank the dial, then let go.'}
-      </p>
+      <Rules>Hold the lever to crank the year dial, then let go. Where you land decides your time.</Rules>
       {/* The tub: a year dial over bubbling water */}
-      <div className="relative w-full rounded-2xl overflow-hidden ring-2 ring-[#d8b26a]/70 bg-gradient-to-b from-crt-950 to-[#0b3a5c] pt-4 pb-8">
-        <p className="osd-text text-sm tracking-[0.3em] text-[#e8c98a]/80">DESTINATION YEAR</p>
-        <p className={`font-osd text-6xl leading-none tabular-nums tracking-widest ${result === null ? 'text-[#e8c98a]' : result > 0 ? 'text-neon-green' : 'text-neon-red'}`} aria-hidden="true">{year}</p>
-        {(cranking || (roll !== null && !done)) && ['12%', '28%', '47%', '63%', '80%', '91%'].map((left, i) => (
-          <span key={i} className="tub-bubble absolute bottom-1 w-3 h-3 rounded-full bg-white/60" style={{ left, animationDelay: `${i * 0.21}s` }} aria-hidden="true" />
-        ))}
-      </div>
-      <div className="w-full grid grid-cols-3 gap-2">
-        {outcomes.map((o, i) => (
-          <div key={i} className={`rounded-xl ring-2 py-2 transition-all ${shown === i ? (o.seconds > 0 ? 'bg-neon-green/25 ring-neon-green scale-105' : 'bg-neon-red/25 ring-neon-red scale-105') : 'bg-crt-950 ring-white/10'}`}>
-            <p className={`font-display text-xl leading-none ${o.seconds > 0 ? 'text-neon-green' : 'text-neon-red'}`}>{o.seconds > 0 ? '+' : ''}{o.seconds}<Sec /></p>
-            <p className="osd-text text-sm leading-none text-slate-400 mt-1">{HOT_TUB_YEARS[i]} · {Math.round(o.chance * 100)}%</p>
-          </div>
-        ))}
-      </div>
+      <Stage scene="hottub">
+        <div className="gb-tub-dial">
+          <p className="osd-text text-sm tracking-[0.3em] text-[#e8c98a]/80">DESTINATION YEAR</p>
+          <p className={`font-osd text-6xl leading-none tabular-nums tracking-widest ${result === null ? 'text-[#ffe2a0]' : result > 0 ? 'text-[#8fe0a5]' : 'text-[#ff9a8a]'}`} aria-hidden="true">{year}</p>
+        </div>
+        <div className="gb-tub-water" aria-hidden="true">
+          {(cranking || (roll !== null && !done)) && ['12%', '28%', '47%', '63%', '80%', '91%'].map((left, i) => (
+            <span key={i} className="tub-bubble absolute bottom-1 w-3 h-3 rounded-full bg-white/60" style={{ left, animationDelay: `${i * 0.21}s` }} />
+          ))}
+        </div>
+        <div className="w-full grid grid-cols-3 gap-2 relative px-2">
+          {outcomes.map((o, i) => (
+            <div key={i} className={`gb-face py-2 transition-all ${shown === i ? `is-on scale-105 ${o.seconds > 0 ? 'is-good' : 'is-bad'}` : ''}`}>
+              <p className={`font-display text-xl leading-none ${o.seconds > 0 ? 'text-[#8fe0a5]' : 'text-[#ff9a8a]'}`}>{o.seconds > 0 ? '+' : ''}{o.seconds}<Sec /></p>
+              <p className="osd-text text-sm leading-none text-slate-300 mt-1">{HOT_TUB_YEARS[i]} · {Math.round(o.chance * 100)}%</p>
+            </div>
+          ))}
+        </div>
+      </Stage>
+      <Status tone={result === null ? undefined : result > 0 ? 'good' : 'bad'}>
+        {result !== null ? (result > 0 ? `WELCOME TO ${HOT_TUB_YEARS[roll!]}! +${result} SECONDS` : `WHOA, ${HOT_TUB_YEARS[roll!]}?! YOU LOSE ${-result} SECONDS`)
+          : roll !== null ? 'TRAVELING THROUGH TIME…' : cranking ? 'CRANKING… LET GO TO TRAVEL!' : 'HOLD THE LEVER'}
+      </Status>
       {result !== null ? (
-        <ArcadeButton color={result > 0 ? 'green' : 'slate'} className="w-full" onClick={take}>{result > 0 ? `Take +${result}s` : `Take the ${result}s`}</ArcadeButton>
+        <ArcadeButton kind={result > 0 ? 'go' : 'quiet'} className="w-full" onClick={take}>{result > 0 ? `Take +${result}s` : `Take the ${result}s`}</ArcadeButton>
       ) : roll === null ? (
         <ArcadeButton kind="main" className="w-full select-none touch-none"
           onPointerDown={e => { e.preventDefault(); startCrank(); }} onPointerUp={endCrank} onPointerLeave={endCrank} onPointerCancel={endCrank}
@@ -810,14 +890,11 @@ const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Reco
 
   return (
     <>
-      <p className="text-slate-200 text-sm leading-snug min-h-[2.5rem] flex items-center justify-center" aria-live="polite">
-        {phase === 'box' ? 'Shake the box and see what falls out. Any charm can drop, even the trade-offs.'
-          : phase === 'shaking' ? 'Shake, shake, shake…'
-          : !flipped ? 'Something fell out!' : `You got ${charm.name}!`}
-      </p>
+      <Rules>Shake the box and see what falls out. Any charm can drop, even the trade-offs.</Rules>
+      <Stage scene="breakfast">
       {phase !== 'out' ? (
         // The cereal box
-        <div className={`relative w-40 h-48 rounded-lg ring-4 ring-[#c99a5a] bg-gradient-to-b from-[#b5452f] via-[#c9772f] to-[#e0b04a] shadow-[0_8px_18px_rgba(0,0,0,0.55)] flex flex-col items-center justify-between py-3 ${phase === 'shaking' ? 'cereal-shake' : ''}`} aria-hidden="true">
+        <div className={`gb-cereal relative w-40 h-48 rounded-lg ring-4 ring-[#c99a5a] bg-gradient-to-b from-[#b5452f] via-[#c9772f] to-[#e0b04a] shadow-[0_8px_18px_rgba(0,0,0,0.55)] flex flex-col items-center justify-between py-3 ${phase === 'shaking' ? 'cereal-shake' : ''}`} aria-hidden="true">
           <p className="font-display text-lg leading-none text-white drop-shadow">LUCKY</p>
           <div className="grid grid-cols-4 gap-0.5 text-2xl leading-none">{MARSHMALLOWS.map(m => <span key={m}>{m}</span>)}</div>
           <p className="font-display text-lg leading-none text-white drop-shadow">CHARMS</p>
@@ -827,23 +904,25 @@ const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Reco
           {!flipped ? (
             <div className="charm-tumble w-24 h-24 rounded-2xl bg-gradient-to-br from-[#7a3e8a] to-[#c9774a] ring-4 ring-white/70 grid place-items-center text-5xl" aria-hidden="true">🍀</div>
           ) : (
-            <div className="charm-flip w-full rounded-xl ring-2 ring-neon-purple bg-crt-950/80 p-3 text-left flex items-start gap-3">
+            <div className="charm-flip w-full parchment-panel rounded-xl p-3 text-left flex items-start gap-3">
               <span className="text-4xl leading-none" aria-hidden="true">{charm.icon}</span>
               <div className="min-w-0">
-                <p className="font-display text-base text-white leading-tight">{charm.name}</p>
-                <p className="text-sm text-slate-200 leading-snug mt-0.5">{charm.description}</p>
+                <p className="font-display text-base leading-tight">{charm.name}</p>
+                <p className="font-book text-base leading-snug mt-0.5">{charm.description}</p>
               </div>
             </div>
           )}
           {flipped && replaced && (
-            <div className="w-full rounded-xl ring-1 ring-neon-red/60 bg-neon-red/10 p-2 flex items-center gap-2 text-left">
+            <div className="w-full rounded-xl ring-1 ring-[#c0392b]/70 bg-[#24160b]/90 p-2 flex items-center gap-2 text-left">
               <span className="slot-wobble text-3xl leading-none inline-block" aria-hidden="true">{replaced.icon}</span>
               <p className="text-sm text-slate-200 leading-snug">Your slots are full, so it bumps out <strong className="text-white">{replaced.name}</strong>.</p>
             </div>
           )}
         </div>
       )}
-      {phase === 'box' && <ArcadeButton color="green" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('shaking'); }}>🍀 Shake the Box</ArcadeButton>}
+      </Stage>
+      <Status tone={flipped ? 'good' : undefined}>{phase === 'box' ? 'SHAKE IT!' : phase === 'shaking' ? 'SHAKE, SHAKE, SHAKE…' : !flipped ? 'SOMETHING FELL OUT!' : `YOU GOT ${charm.name.toUpperCase()}!`}</Status>
+      {phase === 'box' && <ArcadeButton kind="main" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('shaking'); }}>🍀 Shake the Box</ArcadeButton>}
       {phase === 'out' && flipped && <ArcadeButton kind="main" className="w-full" onClick={take}><NamedLabel action="Equip" icon={charm.icon} name={charm.name} /></ArcadeButton>}
     </>
   );
@@ -858,10 +937,10 @@ const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Reco
  */
 export const WILDCARD_GIF = `${import.meta.env.BASE_URL ?? '/'}powerplays/wildcard.webp`;
 const WILDCARD_FACES = [
-  { icon: '⏱️', tone: 'text-neon-green', ring: 'ring-neon-green', bg: 'bg-neon-green/25' },
-  { icon: '💰', tone: 'text-neon-yellow', ring: 'ring-neon-yellow', bg: 'bg-neon-yellow/25' },
-  { icon: '🔤', tone: 'text-[#e8c98a]', ring: 'ring-[#d8b26a]', bg: 'bg-[#d8b26a]/25' },
-  { icon: '❌', tone: 'text-neon-red', ring: 'ring-neon-red', bg: 'bg-neon-red/25' },
+  { icon: '⏱️', tone: 'text-[#8fe0a5]', on: 'is-good' },
+  { icon: '💰', tone: 'text-[#ffe2a0]', on: 'is-gold' },
+  { icon: '🔤', tone: 'text-[#e8c98a]', on: 'is-gold' },
+  { icon: '❌', tone: 'text-[#ff9a8a]', on: 'is-bad' },
 ];
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const Wildcard: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Record<string, unknown> }> = ({ onResolve, extra }) => {
@@ -922,32 +1001,35 @@ const Wildcard: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Record<
 
   return (
     <>
+      <Rules>Spin the wheel: three prizes and one strike.</Rules>
+      <Stage scene="van">
       {gifOk ? (
         <img src={WILDCARD_GIF} alt="" aria-hidden="true" onError={() => setGifOk(false)}
-          className="w-full max-h-40 object-contain rounded-xl ring-2 ring-[#c9774a]/70 bg-crt-950" />
+          className="gb-clip w-full object-contain" />
       ) : (
         <div className={`text-6xl leading-none ${roll !== null && !done ? 'animate-spin' : ''}`} aria-hidden="true">🎡</div>
       )}
-      <p className="text-slate-200 text-sm leading-snug min-h-[2.5rem] flex items-center justify-center" aria-live="polite">
-        {result ? (result.kind === 'tile' ? (letter ? `Your free tile: ${letter}. It's yours for this hand.` : 'A free tile! Pick any letter for this hand.')
-            : result.kind === 'strike' ? (shielded ? 'A strike! Your shield blocks it.' : 'Ouch, a strike!')
-            : result.kind === 'time' ? `+${result.seconds} seconds on the clock!` : `+${result.points} points!`)
-          : roll !== null ? 'Round and round it goes…' : 'Spin the wheel. Three prizes and one strike.'}
-      </p>
-      <div className="w-full grid grid-cols-2 gap-2">
+      <div className="w-full grid grid-cols-2 gap-2 px-2">
         {outcomes.map((o, i) => (
-          <div key={i} className={`rounded-xl ring-2 py-2 transition-all ${shown === i ? `${WILDCARD_FACES[i].bg} ${WILDCARD_FACES[i].ring} scale-105` : 'bg-crt-950 ring-white/10'}`}>
+          <div key={i} className={`gb-face py-2 transition-all ${shown === i ? `is-on scale-105 ${WILDCARD_FACES[i].on}` : ''}`}>
             <p className="text-2xl leading-none" aria-hidden="true">{WILDCARD_FACES[i].icon}</p>
             <p className={`font-display text-lg leading-tight mt-1 ${WILDCARD_FACES[i].tone}`}>{label(i)}</p>
-            <p className="osd-text text-sm leading-none text-slate-400">{Math.round(o.chance * 100)}%</p>
+            <p className="osd-text text-sm leading-none text-slate-300">{Math.round(o.chance * 100)}%</p>
           </div>
         ))}
       </div>
+      </Stage>
+      <Status tone={result ? (result.kind === 'strike' && !shielded ? 'bad' : 'good') : undefined}>
+        {result ? (result.kind === 'tile' ? (letter ? `YOUR FREE TILE: ${letter}, FOR THIS HAND` : 'A FREE TILE! PICK ANY LETTER')
+            : result.kind === 'strike' ? (shielded ? 'A STRIKE! YOUR SHIELD BLOCKS IT' : 'OUCH, A STRIKE!')
+            : result.kind === 'time' ? `+${result.seconds} SECONDS ON THE CLOCK!` : `+${result.points} POINTS!`)
+          : roll !== null ? 'ROUND AND ROUND IT GOES…' : 'YEE-HAW!'}
+      </Status>
       {result?.kind === 'tile' && (
         <div className="w-full grid grid-cols-7 gap-1" role="group" aria-label="Pick your free letter">
           {ALPHABET.map(l => (
             <button key={l} type="button" aria-label={`Letter ${l}`} aria-pressed={letter === l} onClick={() => { soundService.playTileClick(); setLetter(l); }}
-              className={`aspect-square rounded-md grid place-items-center font-tile font-extrabold text-lg tile-3d select-none ${letter === l ? 'bg-neon-yellow text-crt-900 -translate-y-0.5' : 'bg-[#f6e7c1] text-crt-900'}`}>{l}</button>
+              className={`aspect-square rounded-md grid place-items-center font-tile font-extrabold text-lg tile-3d select-none ${letter === l ? 'bg-[#d8b26a] text-crt-900 -translate-y-0.5' : 'bg-[#f6e7c1] text-crt-900'}`}>{l}</button>
           ))}
         </div>
       )}
@@ -955,9 +1037,9 @@ const Wildcard: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Record<
         <ArcadeButton kind="main" className="w-full" onClick={spin}>🎡 Spin the Wheel</ArcadeButton>
       ) : result ? (
         result.kind === 'tile' ? (
-          <ArcadeButton color="green" className="w-full" disabled={!letter} onClick={take}>{letter ? `Take the ${letter}` : 'Pick a letter'}</ArcadeButton>
+          <ArcadeButton kind="go" className="w-full" disabled={!letter} onClick={take}>{letter ? `Take the ${letter}` : 'Pick a letter'}</ArcadeButton>
         ) : (
-          <ArcadeButton color={result.kind === 'strike' ? 'slate' : 'green'} className="w-full" onClick={take}>
+          <ArcadeButton kind={result.kind === 'strike' ? 'quiet' : 'go'} className="w-full" onClick={take}>
             {result.kind === 'strike' ? (shielded ? 'Continue' : 'Take the strike') : result.kind === 'time' ? `Take +${result.seconds}s` : `Take +${result.points}`}
           </ArcadeButton>
         )
@@ -984,7 +1066,7 @@ const useCountdown = (running: boolean, ms: number, onEnd: () => void) => {
   }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
   return left;
 };
-const SecsLeft: React.FC<{ ms: number }> = ({ ms }) => <span className={`osd-text text-2xl leading-none ${ms < 3000 ? 'text-neon-red' : 'text-white'}`}>{Math.ceil(ms / 1000)}<Sec /></span>;
+const SecsLeft: React.FC<{ ms: number }> = ({ ms }) => <span className={`osd-text text-2xl leading-none ${ms < 3000 ? 'text-[#ff9a8a]' : 'text-white'}`}>{Math.ceil(ms / 1000)}<Sec /></span>;
 
 /** Shake It Like a Polaroid: tap as fast as you can; the photo develops as you shake. */
 const Polaroid: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve }) => {
@@ -1002,18 +1084,23 @@ const Polaroid: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
   const developed = Math.min(1, pts / V.polaroidMax);
   return (
     <>
-      <p className="text-slate-200 text-sm">{phase === 'ready' ? `Tap the photo as fast as you can. You have ${V.polaroidSeconds} seconds once you start.` : phase === 'shaking' ? 'Shake it! Shake it!' : `Developed! ${shakes} shakes.`}</p>
+ <Rules chips={[
+        { icon: '📸', value: `+${V.polaroidPoints}`, label: `every ${V.polaroidShakesPerStep} shakes`, tone: 'good' },
+        { icon: '🏆', value: `+${V.polaroidMax}`, label: 'most', tone: 'good' },
+        { icon: '⏱', value: `${V.polaroidSeconds}s`, label: 'to shake', tone: 'info' },
+      ]} />
+      <Stage scene="cork">
       <button type="button" onPointerDown={e => { e.preventDefault(); shake(); }} disabled={phase === 'done'} aria-label="Shake the Polaroid"
-        className={`select-none touch-none bg-white rounded-sm p-2 pb-8 w-44 shadow-xl ${phase === 'shaking' ? 'animate-[wiggle_0.15s_ease-in-out_infinite]' : ''}`} style={{ transform: phase === 'shaking' ? `rotate(${(shakes % 2 ? 4 : -4)}deg)` : undefined }}>
-        <div className="w-40 h-40 bg-gradient-to-br from-slate-800 to-slate-900 grid place-items-center overflow-hidden">
-          <span className="text-7xl transition-opacity" style={{ opacity: developed }} aria-hidden="true">🤩</span>
+        className={`gb-polaroid select-none touch-none ${phase === 'shaking' ? 'animate-[wiggle_0.15s_ease-in-out_infinite]' : ''}`} style={{ transform: `rotate(${phase === 'shaking' ? (shakes % 2 ? 5 : -5) : -3}deg)` }}>
+        <div className="gb-photo grid place-items-center overflow-hidden">
+          <span className="gb-photo-scene" style={{ opacity: developed }} aria-hidden="true"><i /><b>🤩</b></span>
         </div>
+        <span className="gb-photo-caption">{phase === 'ready' ? 'tap to shake!' : `${shakes} shakes`}</span>
       </button>
-      <div className="w-full flex justify-between items-baseline">
-        <span className="osd-text text-xl text-neon-yellow">+{pts}</span>
-        {phase !== 'done' ? <SecsLeft ms={left} /> : <span className="osd-text text-lg text-slate-400">{shakes} SHAKES</span>}
-      </div>
-      {phase === 'done' && <ArcadeButton color="green" className="w-full" onClick={() => onResolve({ points: pts, headline: pts ? `+${pts} POINTS` : 'UNDERDEVELOPED', detail: `${shakes} shakes developed the photo. ${pts ? 'Picture perfect!' : 'Shake it harder next time.'}`, tone: pts ? 'win' : 'neutral' })}>{pts ? `Take +${pts}` : 'Continue'}</ArcadeButton>}
+      </Stage>
+      <div className="ev-score"><span className="l">📸 SHAKES</span><span className="n">{shakes}</span><span className="l">POINTS</span><span className="n">+{pts}</span>{phase !== 'done' && <SecsLeft ms={left} />}</div>
+      {phase === 'ready' && <Status>TAP THE PHOTO AS FAST AS YOU CAN</Status>}
+      {phase === 'done' && <ArcadeButton kind="go" className="w-full" onClick={() => onResolve({ points: pts, headline: pts ? `+${pts} POINTS` : 'UNDERDEVELOPED', detail: `${shakes} shakes developed the photo. ${pts ? 'Picture perfect!' : 'Shake it harder next time.'}`, tone: pts ? 'win' : 'neutral' })}>{pts ? `Take +${pts}` : 'Continue'}</ArcadeButton>}
     </>
   );
 };
@@ -1072,9 +1159,10 @@ const DuckHunt: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
         { icon: '🐕', value: `−${V.duckPenalty}`, label: 'the dog', tone: 'bad' },
         { icon: '⏱', value: `${V.duckSeconds}s`, label: 'to shoot', tone: 'info' },
       ]} />
-      {phase !== 'ready' && <p className="text-slate-100 text-base leading-snug">{phase === 'flying' ? 'Ducks only! Pull!' : ducksHit ? `${ducksHit} of ${totalDucks} ducks down${fouls ? `, ${fouls} oops` : ''}!` : 'The dog is laughing at you. 🐕'}</p>}
-      <div className="ev-board ev-grow relative w-full min-h-56 rounded-xl overflow-hidden bg-gradient-to-b from-sky-500 to-sky-300">
-        <div className="absolute bottom-0 inset-x-0 h-10 bg-gradient-to-b from-green-600 to-green-800 z-10" />
+      {phase !== 'ready' && <Status tone={phase === 'done' ? (ducksHit ? 'good' : 'bad') : undefined}>{phase === 'flying' ? 'DUCKS ONLY! PULL!' : ducksHit ? `${ducksHit} OF ${totalDucks} DUCKS DOWN${fouls ? `, ${fouls} OOPS` : ''}!` : 'THE DOG IS LAUGHING AT YOU 🐕'}</Status>}
+      <div className="arcade-board ev-grow gb-stage gb-duck relative w-full min-h-56" data-testid="duck-stage">
+        <div className="gb-duck-hills" aria-hidden="true" />
+        <div className="gb-duck-grass absolute bottom-0 inset-x-0 h-10 z-10" aria-hidden="true" />
         {phase === 'flying' && flock.birds.map((d, i) => {
           const t = (now - d.at) / V.duckFlightMs;
           if (t < 0 || t > 1) return null;
@@ -1101,9 +1189,9 @@ const DuckHunt: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
         })}
         {phase === 'ready' && <div className="absolute inset-0 grid place-items-center text-6xl z-20" aria-hidden="true">🔫</div>}
       </div>
-      <div className="ev-score"><span className="l">🦆 DUCKS</span><span className="n">{ducksHit}{fouls ? <span className="text-neon-red text-2xl"> ❌{fouls}</span> : null}</span><span className="l">POINTS</span><span className="n">+{pts}</span>{phase === 'flying' && <SecsLeft ms={left} />}</div>
-      {phase === 'ready' && <ArcadeButton color="yellow" size="lg" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('flying'); }}>🦆 Pull!</ArcadeButton>}
-      {phase === 'done' && <ArcadeButton color="green" className="w-full" onClick={() => onResolve({ points: pts, headline: pts ? `+${pts} POINTS` : 'NO DUCKS', detail: `You shot ${ducksHit} of ${totalDucks} ducks${fouls ? ` and hit ${fouls} ${fouls === 1 ? 'thing' : 'things'} you shouldn't have (−${fouls * V.duckPenalty})` : ''}.`, tone: pts ? 'win' : 'neutral' })}>{pts ? `Take +${pts}` : 'Continue'}</ArcadeButton>}
+      <div className="ev-score"><span className="l">🦆 DUCKS</span><span className="n">{ducksHit}{fouls ? <span className="text-[#ff9a8a] text-2xl"> ❌{fouls}</span> : null}</span><span className="l">POINTS</span><span className="n">+{pts}</span>{phase === 'flying' && <SecsLeft ms={left} />}</div>
+      {phase === 'ready' && <ArcadeButton kind="main" size="lg" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('flying'); }}>🦆 Pull!</ArcadeButton>}
+      {phase === 'done' && <ArcadeButton kind="go" className="w-full" onClick={() => onResolve({ points: pts, headline: pts ? `+${pts} POINTS` : 'NO DUCKS', detail: `You shot ${ducksHit} of ${totalDucks} ducks${fouls ? ` and hit ${fouls} ${fouls === 1 ? 'thing' : 'things'} you shouldn't have (−${fouls * V.duckPenalty})` : ''}.`, tone: pts ? 'win' : 'neutral' })}>{pts ? `Take +${pts}` : 'Continue'}</ArcadeButton>}
     </>
   );
 };
@@ -1162,14 +1250,11 @@ const MoneyBin: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
   const coinCount = caught.length - hits;
   return (
     <>
-      <p className="text-slate-200 text-sm">{phase === 'ready'
-        ? `Coins rain down for ${V.moneyBinSeconds} seconds. Each one is worth clock time: the faster it falls, the more it's worth (up to +${V.moneyBinMaxSeconds} seconds). Don't tap the bombs or bolts: each one costs ${V.moneyBinHazardSeconds} second.`
-        : phase === 'raining' ? 'Coins only! Dodge the 💣 and 🔩.' : `You caught ${coinCount} ${coinCount === 1 ? 'coin' : 'coins'}${hits ? ` and tapped ${hits} ${hits === 1 ? 'hazard' : 'hazards'}` : ''}.`}</p>
-      <div className="w-full flex justify-center flex-wrap gap-x-3 gap-y-1 osd-text text-base text-slate-300" aria-hidden="true">
-        {V.moneyBinCoins.map(c => <span key={c.seconds}>{c.seconds >= 3 ? '💎' : '🪙'} +{c.seconds}<Sec /></span>)}
-        <span className="text-neon-red">{V.moneyBinHazards.join(' ')} −{V.moneyBinHazardSeconds}<Sec /></span>
-      </div>
-      <div className="relative w-full h-56 rounded-xl overflow-hidden ring-2 ring-neon-yellow/60 bg-gradient-to-b from-emerald-900 to-crt-950" data-testid="money-bin">
+      <Rules chips={[
+        ...V.moneyBinCoins.map(c => ({ icon: c.seconds >= 3 ? '💎' : '🪙', value: `+${c.seconds}s`, label: c.seconds >= 3 ? 'fastest' : c.seconds === 2 ? 'fast' : 'slow', tone: 'good' as const })),
+        { icon: V.moneyBinHazards[0], value: `−${V.moneyBinHazardSeconds}s`, label: V.moneyBinHazards.join(' '), tone: 'bad' as const },
+      ]}>{phase === 'ready' ? `Coins rain for ${V.moneyBinSeconds} seconds. Catch them for clock time (up to +${V.moneyBinMaxSeconds} seconds); dodge the bombs and bolts.` : null}</Rules>
+      <div className="arcade-board ev-grow gb-stage gb-vault relative w-full min-h-56" data-testid="money-bin">
         {phase === 'raining' && coins.map((c, i) => {
           const t = (now - c.at) / c.fallMs;
           if (t < 0 || t > 1 || caught.includes(i)) return null;
@@ -1182,15 +1267,14 @@ const MoneyBin: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
             </button>
           );
         })}
-        {ouch && <span key={ouch.key} className="absolute osd-text text-2xl text-neon-red pointer-events-none time-gain" style={{ left: `${ouch.x + 4}%`, top: `${Math.max(0, ouch.y)}%` }} onAnimationEnd={() => setOuch(null)}>−{V.moneyBinHazardSeconds}<Sec /></span>}
+        {ouch && <span key={ouch.key} className="absolute osd-text text-2xl text-[#ff9a8a] pointer-events-none time-gain" style={{ left: `${ouch.x + 4}%`, top: `${Math.max(0, ouch.y)}%` }} onAnimationEnd={() => setOuch(null)}>−{V.moneyBinHazardSeconds}<Sec /></span>}
+        <div className="gb-vault-coins" aria-hidden="true" />
         {phase === 'ready' && <div className="absolute inset-0 grid place-items-center text-6xl" aria-hidden="true">🎩</div>}
       </div>
-      <div className="w-full flex justify-between items-baseline">
-        <span className={`osd-text text-xl ${seconds < 0 ? 'text-neon-red' : 'text-neon-green'}`} data-testid="money-bin-total">⏱️ {seconds < 0 ? '−' : '+'}{Math.abs(seconds)}<Sec />{gained > V.moneyBinMaxSeconds ? ' (MAX)' : ''}{lost ? <span className="text-neon-red text-base"> ({lost} lost)</span> : null}</span>
-        {phase === 'raining' && <SecsLeft ms={left} />}
-      </div>
-      {phase === 'ready' && <ArcadeButton color="yellow" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('raining'); }}>🎩 Dive in!</ArcadeButton>}
-      {phase === 'done' && <ArcadeButton color={seconds < 0 ? 'red' : 'green'} className="w-full" onClick={() => onResolve({ seconds,
+      <div className="ev-score"><span className="l">⏱️ TIME</span><span className={`n ${seconds < 0 ? 'text-[#ff9a8a]' : ''}`} data-testid="money-bin-total">{seconds < 0 ? '−' : '+'}{Math.abs(seconds)}<Sec />{gained > V.moneyBinMaxSeconds ? ' MAX' : ''}</span>{lost ? <span className="l text-[#ff9a8a]">{lost} LOST</span> : null}{phase === 'raining' && <SecsLeft ms={left} />}</div>
+      {phase !== 'ready' && <Status tone={phase === 'done' ? (seconds > 0 ? 'good' : 'bad') : undefined}>{phase === 'raining' ? 'COINS ONLY! DODGE THE 💣 AND 🔩' : `YOU CAUGHT ${coinCount} ${coinCount === 1 ? 'COIN' : 'COINS'}${hits ? ` AND TAPPED ${hits} ${hits === 1 ? 'HAZARD' : 'HAZARDS'}` : ''}`}</Status>}
+      {phase === 'ready' && <ArcadeButton kind="main" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('raining'); }}>🎩 Dive in!</ArcadeButton>}
+      {phase === 'done' && <ArcadeButton kind={seconds < 0 ? 'risk' : 'go'} className="w-full" onClick={() => onResolve({ seconds,
         headline: seconds > 0 ? `+${seconds} SECONDS` : seconds < 0 ? `${seconds} SECONDS` : 'THE BIN STAYS SHUT',
         detail: seconds > 0 ? `Swimming in time! ${coinCount} ${coinCount === 1 ? 'coin' : 'coins'} added to your clock${lost ? `, minus ${lost} for the ${lost === 1 ? 'hazard' : 'hazards'} you tapped` : ''}.` : seconds < 0 ? `Ouch: the ${hits === 1 ? 'hazard' : 'hazards'} you tapped cost more than the coins paid.` : 'Not a single second. Next time!',
         tone: seconds > 0 ? 'win' : seconds < 0 ? 'lose' : 'neutral' })}>{seconds > 0 ? `Take +${seconds}s` : seconds < 0 ? `Pay ${Math.abs(seconds)}s` : 'Continue'}</ArcadeButton>}
@@ -1203,22 +1287,24 @@ const WarioBags: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Record
   const clock = Number(extra?.clock ?? 999);
   return (
     <>
-      <p className="text-slate-200 text-sm">WAH! Pick a bag. The seconds come off your clock right now.</p>
-      <div className="grid grid-cols-3 gap-2 w-full">
+      <Rules>WAH! Pick a bag. Its seconds come off your clock right now.</Rules>
+      <Stage scene="treasure">
+      <div className="grid grid-cols-3 gap-2 w-full items-end px-1">
         {V.warioBags.map(({ points, seconds }, i) => {
           const tooMuch = seconds >= clock;
           return (
             <button key={points} type="button" disabled={tooMuch} aria-label={`Bag ${i + 1}: plus ${points} points for minus ${seconds} seconds${tooMuch ? ', not enough time' : ''}`}
               onClick={() => { soundService.playPowerUp(); onResolve({ points, seconds: -seconds, headline: `+${points} POINTS`, detail: `Wario takes ${seconds} seconds off your clock. Money, money, money!`, tone: 'win' }); }}
-              className={`rounded-xl py-3 ring-2 flex flex-col items-center gap-1 ${tooMuch ? 'opacity-40 ring-white/10' : 'ring-neon-yellow/70 bg-crt-950 hover:brightness-125'}`}>
-              <span className="leading-none" style={{ fontSize: `${2 + i * 0.6}rem` }} aria-hidden="true">💰</span>
-              <span className="osd-text text-lg text-neon-green leading-none">+{points}</span>
-              <span className="osd-text text-base text-neon-red leading-none">-{seconds}<Sec /></span>
+              className={`gb-bag py-3 flex flex-col items-center gap-1 ${tooMuch ? 'opacity-40' : ''}`}>
+              <span className="leading-none drop-shadow-[0_6px_6px_rgba(0,0,0,0.5)]" style={{ fontSize: `${2.4 + i * 0.7}rem` }} aria-hidden="true">💰</span>
+              <span className="osd-text text-xl text-[#8fe0a5] leading-none">+{points}</span>
+              <span className="osd-text text-lg text-[#ff9a8a] leading-none">−{seconds}<Sec /></span>
             </button>
           );
         })}
       </div>
-      {V.warioBags.some(b => b.seconds >= clock) && <p className="text-xs text-slate-400">Greyed bags would cost more time than you have.</p>}
+      </Stage>
+      <Status>{V.warioBags.some(b => b.seconds >= clock) ? 'GREYED BAGS COST MORE TIME THAN YOU HAVE' : 'TAP A BAG TO GRAB IT'}</Status>
     </>
   );
 };
@@ -1229,16 +1315,23 @@ const Mission: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve
   const m = missionById(id) ?? MISSIONS[0];
   return (
     <>
-      <div className="w-full rounded-lg bg-[#e9dfc4] text-crt-900 p-3 text-left font-mono text-sm shadow-inner">
+      <Rules chips={[
+        { icon: '🎯', value: `+${V.missionPrize}`, label: 'pull it off', tone: 'good' },
+        { icon: '📝', value: `${V.missionWords}`, label: 'words to try', tone: 'info' },
+        { icon: '🤷', value: '0', label: 'if you miss', tone: 'info' },
+      ]} />
+      <Stage scene="desk">
+      <div className="gb-dossier w-[92%] rounded-lg bg-[#e9dfc4] text-crt-900 p-3 text-left font-mono text-sm">
         <p className="font-bold tracking-widest">TOP SECRET · IMF</p>
         <p className="mt-1">Your mission, should you choose to accept it:</p>
         <p className="mt-1 font-bold text-base">{m.text}</p>
         <p className="mt-1">within your next {V.missionWords} words. Reward: +{V.missionPrize} points.</p>
         <p className="mt-1 italic">This card will self-destruct.</p>
       </div>
+      </Stage>
       <div className="grid grid-cols-2 gap-2 w-full">
-        <ArcadeButton color="slate" variant="outline" onClick={() => onResolve({ headline: 'MISSION DECLINED', detail: 'The tape self-destructs. Nothing lost.', tone: 'neutral' })}>Decline</ArcadeButton>
-        <ArcadeButton color="green" onClick={() => onResolve({ headline: 'MISSION ACCEPTED', detail: `${m.text} within your next ${V.missionWords} words for +${V.missionPrize}. Good luck.`, tone: 'neutral', arm: { value: { mission: m.id, words: V.missionWords }, description: `Mission: ${m.text.toLowerCase()} within ${V.missionWords} words for +${V.missionPrize}.` } })}>Accept</ArcadeButton>
+        <ArcadeButton kind="quiet" onClick={() => onResolve({ headline: 'MISSION DECLINED', detail: 'The tape self-destructs. Nothing lost.', tone: 'neutral' })}>Decline</ArcadeButton>
+        <ArcadeButton kind="main" onClick={() => onResolve({ headline: 'MISSION ACCEPTED', detail: `${m.text} within your next ${V.missionWords} words for +${V.missionPrize}. Good luck.`, tone: 'neutral', arm: { value: { mission: m.id, words: V.missionWords }, description: `Mission: ${m.text.toLowerCase()} within ${V.missionWords} words for +${V.missionPrize}.` } })}>Accept</ArcadeButton>
       </div>
     </>
   );
@@ -1273,45 +1366,50 @@ const FifthGrader: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onRes
     <>
       {phase === 'ready' && (
         <>
-          <p className="text-slate-200 text-sm leading-snug">Times tables for <strong className="text-white">{V.fifthGraderSeconds} seconds</strong>. Each right answer climbs a grade; a wrong one drops you back one. You win the rung you finish on, up to <strong className="text-neon-yellow">+{L[L.length - 1].toLocaleString()}</strong>.</p>
-          <ArcadeButton color="green" className="w-full" onClick={() => setPhase('quiz')}>🔔 Start class</ArcadeButton>
+          <Rules chips={[
+            { icon: '✅', value: '▲', label: 'right: up a grade', tone: 'good' },
+            { icon: '❌', value: '▼', label: 'wrong: down one', tone: 'bad' },
+            { icon: '🏆', value: `+${L[L.length - 1].toLocaleString()}`, label: 'top rung', tone: 'good' },
+            { icon: '⏱', value: `${V.fifthGraderSeconds}s`, label: 'of class', tone: 'info' },
+          ]}>Times tables! You win the rung you finish on.</Rules>
         </>
       )}
-      <div className="w-full flex items-stretch gap-2">
+      <Stage scene="chalk" className="!flex-row items-stretch gap-2 p-2">
         {/* The ladder, top rung first, like the show's board. */}
         <ol className="flex flex-col-reverse gap-0.5 w-28 shrink-0" aria-label={`Ladder: rung ${game.rung} of ${L.length}`}>
           {L.map((v, i) => (
-            <li key={i} className={`flex justify-between rounded px-1.5 py-0.5 osd-text text-sm leading-none ${i + 1 === game.rung ? 'bg-neon-yellow text-crt-900' : i < game.rung ? 'bg-neon-yellow/15 text-neon-yellow' : 'bg-crt-950/70 text-slate-500'}`}>
+            <li key={i} className={`flex justify-between rounded px-1.5 py-0.5 osd-text text-sm leading-none ${i + 1 === game.rung ? 'bg-[#f3e2b8] text-crt-900' : i < game.rung ? 'bg-white/10 text-[#f3e2b8]' : 'text-white/45'}`}>
               <span>{G[i].replace(' Grade', '')}</span><span>+{v}</span>
             </li>
           ))}
         </ol>
         <div className="flex-1 flex flex-col gap-2 min-w-0">
           <div className="flex justify-between items-baseline">
-            <span className="osd-text text-xl text-neon-yellow">+{prize}</span>
-            {phase === 'quiz' ? <SecsLeft ms={left} /> : <span className="osd-text text-lg text-slate-400">{game.right} RIGHT</span>}
+            <span className="osd-text text-2xl text-[#f3e2b8]">+{prize}</span>
+            {phase === 'quiz' ? <SecsLeft ms={left} /> : <span className="osd-text text-lg text-white/60">{game.right} RIGHT</span>}
           </div>
           {phase !== 'done' ? (
             <>
-              <div className="rounded-xl bg-crt-950/80 ring-1 ring-white/15 py-3 text-center" aria-live="polite" aria-label={`${p.a} times ${p.b}`}>
-                <span className={`font-tile font-extrabold text-4xl tabular-nums ${phase === 'quiz' ? 'text-white' : 'text-slate-600'}`}>{phase === 'quiz' ? `${p.a} × ${p.b}` : '? × ?'}</span>
+              <div className="py-2 text-center flex-1 grid place-items-center" aria-live="polite" aria-label={`${p.a} times ${p.b}`}>
+                <span className={`gb-chalk font-tile font-extrabold text-5xl tabular-nums ${phase === 'quiz' ? 'text-white' : 'text-white/35'}`}>{phase === 'quiz' ? `${p.a} × ${p.b}` : '? × ?'}</span>
               </div>
-              <p key={flash?.key} className={`osd-text text-base leading-tight min-h-[1.25rem] ${flash ? (flash.ok ? 'text-neon-green message-pop' : 'text-neon-red message-pop') : 'text-transparent'}`}>{flash ? `${flash.ok ? '✔' : '✘'} ${flash.text}` : '.'}</p>
+              <p key={flash?.key} className={`osd-text text-base leading-tight min-h-[1.25rem] ${flash ? (flash.ok ? 'text-[#8fe0a5] message-pop' : 'text-[#ff9a8a] message-pop') : 'text-transparent'}`}>{flash ? `${flash.ok ? '✔' : '✘'} ${flash.text}` : '.'}</p>
               <div className="grid grid-cols-2 gap-2">
                 {p.choices.map(c => (
                   <button key={`${p.a}x${p.b}-${c}`} type="button" data-testid="times-choice" disabled={phase !== 'quiz'} aria-label={`Answer ${c}`}
                     onPointerDown={e => { e.preventDefault(); answer(c); }} onClick={e => { if (e.detail === 0) answer(c); }}
-                    className="rounded-xl py-3 bg-[#d8b26a]/10 ring-2 ring-[#d8b26a] text-white font-tile font-extrabold text-2xl tabular-nums select-none touch-none active:scale-95 disabled:opacity-40">{c}</button>
+                    className="math-choice rounded-xl py-3 font-tile font-extrabold text-2xl tabular-nums select-none touch-none active:scale-95 disabled:opacity-40">{c}</button>
                 ))}
               </div>
             </>
           ) : (
-            <p className="text-slate-200 text-sm leading-snug">{top ? "Top of the class! You're smarter than a 5th grader." : prize ? `Class dismissed: you finished in ${G[game.rung - 1]} with ${game.right} right.` : "I'm not smarter than a 5th grader! No rungs this time."}</p>
+            <p className="gb-chalk text-white text-base leading-snug my-auto">{top ? "Top of the class! You're smarter than a 5th grader." : prize ? `Class dismissed: you finished in ${G[game.rung - 1]} with ${game.right} right.` : "I'm not smarter than a 5th grader! No rungs this time."}</p>
           )}
         </div>
-      </div>
+      </Stage>
+      {phase === 'ready' && <ArcadeButton kind="main" className="w-full" onClick={() => setPhase('quiz')}>🔔 Start class</ArcadeButton>}
       {phase === 'done' && (
-        <ArcadeButton color="green" className="w-full" onClick={() => onResolve({ points: prize, headline: top ? `SMARTER THAN A 5TH GRADER! +${prize}` : prize ? `${G[game.rung - 1].toUpperCase()}: +${prize}` : 'NOT SMARTER THAN A 5TH GRADER', detail: `${game.right} right${game.wrong ? `, ${game.wrong} wrong` : ''} in ${V.fifthGraderSeconds} seconds.`, tone: prize ? 'win' : 'lose' })}>{prize ? `Take +${prize}` : 'Continue'}</ArcadeButton>
+        <ArcadeButton kind={prize ? 'go' : 'quiet'} className="w-full" onClick={() => onResolve({ points: prize, headline: top ? `SMARTER THAN A 5TH GRADER! +${prize}` : prize ? `${G[game.rung - 1].toUpperCase()}: +${prize}` : 'NOT SMARTER THAN A 5TH GRADER', detail: `${game.right} right${game.wrong ? `, ${game.wrong} wrong` : ''} in ${V.fifthGraderSeconds} seconds.`, tone: prize ? 'win' : 'lose' })}>{prize ? `Take +${prize}` : 'Continue'}</ArcadeButton>
       )}
     </>
   );
@@ -1333,7 +1431,7 @@ const Blackjack: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResol
   const result = over ? blackjackResult(player, dealer) : null;
   const prize = result ? blackjackPrize(result) : 0;
   const card = (c: number | null, i: number, fresh: boolean) => (
-    <div key={i} className={`w-12 h-16 rounded-lg flex items-center justify-center font-display text-2xl shadow-md ${c === null ? 'bg-[repeating-linear-gradient(45deg,#ff2d95_0_6px,#7a1250_6px_12px)] ring-2 ring-white/60' : 'bg-white text-slate-900'} ${fresh ? 'level-stage-in' : ''}`}
+    <div key={i} className={`gb-playcard is-small ${c === null ? 'is-back' : ''} ${fresh ? 'level-stage-in' : ''}`}
       aria-label={c === null ? 'Face-down card' : `Card ${cardFace(c)}`}>{c === null ? '' : cardFace(c)}</div>
   );
   const hit = () => { if (over) return; soundService.playTileClick(); setHits(hits + 1); };
@@ -1348,20 +1446,26 @@ const Blackjack: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResol
   };
   return (
     <>
-      <p className="text-slate-200 text-sm leading-snug">Get closer to 21 than the dealer without going over. J, Q, K count 10; an A counts 11 or 1.</p>
-      <p className="osd-text text-base text-slate-300 leading-none">WIN +{V.blackjackWin} · BLACKJACK +{V.blackjackNatural} · TIE +{V.blackjackPush}</p>
-      <div className="w-full flex flex-col gap-2" aria-live="polite">
+      <Rules chips={[
+        { icon: '🍗', value: `+${V.blackjackWin}`, label: 'beat the dealer', tone: 'good' },
+        { icon: '🃏', value: `+${V.blackjackNatural}`, label: 'blackjack', tone: 'good' },
+        { icon: '🤝', value: `+${V.blackjackPush}`, label: 'a tie', tone: 'good' },
+      ]}>Get closer to 21 than the dealer without going over. J, Q, K count 10; an A counts 11 or 1.</Rules>
+      <Stage scene="felt" className="gap-4">
+      <div className="w-full flex flex-col gap-4 px-3" aria-live="polite">
         <div className="flex items-center gap-2">
-          <span className="osd-text text-base text-slate-400 w-16 text-left">DEALER</span>
+          <span className="osd-text text-base text-[#e8c98a] w-16 text-left">DEALER</span>
           <div className="flex gap-1.5 flex-wrap">{(over ? dealer : [dealer[0], null]).map((c, i) => card(c, i, over && i >= 1))}</div>
-          {over && <span className="font-display text-xl text-white ml-auto">{dTotal}</span>}
+          {over && <span className="gb-total font-display text-xl ml-auto">{dTotal}</span>}
         </div>
+        <div className="gb-felt-line" aria-hidden="true">DEALER STANDS ON {V.blackjackDealerStands ?? 17}</div>
         <div className="flex items-center gap-2">
-          <span className="osd-text text-base text-slate-400 w-16 text-left">YOU</span>
+          <span className="osd-text text-base text-[#e8c98a] w-16 text-left">YOU</span>
           <div className="flex gap-1.5 flex-wrap">{player.map((c, i) => card(c, i, i >= 2 && i === player.length - 1))}</div>
-          <span className={`font-display text-xl ml-auto ${myTotal > V.blackjackTarget ? 'text-neon-red' : 'text-neon-yellow'}`}>{myTotal}</span>
+          <span className={`gb-total font-display text-xl ml-auto ${myTotal > V.blackjackTarget ? 'is-bust' : ''}`}>{myTotal}</span>
         </div>
       </div>
+      </Stage>
       {!over ? (
         <div className="grid grid-cols-2 gap-2 w-full">
           <ArcadeButton kind="choice" onClick={hit}>Hit</ArcadeButton>
@@ -1369,8 +1473,8 @@ const Blackjack: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResol
         </div>
       ) : (
         <>
-          <p className={`font-display text-2xl ${prize ? 'text-neon-green' : 'text-neon-red'}`}>{lines[result!].headline}</p>
-          <ArcadeButton color="green" className="w-full" onClick={() => onResolve({ points: prize, headline: lines[result!].headline, detail: lines[result!].detail, tone: prize ? 'win' : 'lose' })}>{prize ? `Take +${prize}` : 'Continue'}</ArcadeButton>
+ <Status tone={prize ? 'good' : 'bad'}>{lines[result!].headline}</Status>
+          <ArcadeButton kind={prize ? 'go' : 'quiet'} className="w-full" onClick={() => onResolve({ points: prize, headline: lines[result!].headline, detail: lines[result!].detail, tone: prize ? 'win' : 'lose' })}>{prize ? `Take +${prize}` : 'Continue'}</ArcadeButton>
         </>
       )}
     </>
@@ -1490,7 +1594,12 @@ const FortuneBall: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onRes
     : `"${answer.toLowerCase().replace(/^./, c => c.toUpperCase())}." You gain ${points} points.`;
   return (
     <>
-      <p className="text-slate-200 text-sm leading-snug">Ask it anything, then shake it {V.fortuneShakes} times. Yes pays +{V.fortuneWin}, "without a doubt" +{V.fortuneJackpot}, and "outlook not so good" costs {V.fortuneLose}.</p>
+      <Rules chips={[
+        { icon: '👍', value: `+${V.fortuneWin}`, label: 'yes', tone: 'good' },
+        { icon: '🌟', value: `+${V.fortuneJackpot}`, label: 'without a doubt', tone: 'good' },
+        { icon: '👎', value: `−${V.fortuneLose}`, label: 'not so good', tone: 'bad' },
+      ]}>Ask it anything, then shake it {V.fortuneShakes} times.</Rules>
+      <Stage scene="velvet">
       <button type="button" data-testid="eight-ball" onClick={shake} disabled={done} aria-label={done ? `The 8-Ball says: ${answer}` : `Shake the 8-Ball (${shakes} of ${V.fortuneShakes})`}
         className={`relative w-44 h-44 rounded-full select-none bg-[radial-gradient(circle_at_32%_28%,#5b6170,#1b1d24_45%,#050507_75%)] shadow-[0_12px_28px_rgba(0,0,0,0.7),inset_0_-10px_24px_rgba(0,0,0,0.8)] ring-2 ring-white/10 ${shaking ? 'cereal-shake' : ''} ${done ? '' : 'active:scale-95'}`}>
         <span className="absolute top-5 left-9 w-10 h-5 rounded-full bg-white/25 blur-[3px] rotate-[-25deg]" aria-hidden="true" />
@@ -1505,19 +1614,20 @@ const FortuneBall: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onRes
           )}
         </span>
       </button>
+      <div className="flex items-center gap-2" aria-hidden="true">
+        {Array.from({ length: V.fortuneShakes }, (_, i) => <span key={i} className={`w-3 h-3 rounded-full ${i < shakes ? 'bg-[#e8c766]' : 'bg-white/15'}`} />)}
+      </div>
+      </Stage>
       {!done ? (
         <>
-          <div className="flex items-center gap-2" aria-hidden="true">
-            {Array.from({ length: V.fortuneShakes }, (_, i) => <span key={i} className={`w-3 h-3 rounded-full ${i < shakes ? 'bg-[#e8c766]' : 'bg-white/15'}`} />)}
-          </div>
           <ArcadeButton kind="main" className="w-full" onClick={shake}>🎱 Shake it! ({shakes}/{V.fortuneShakes})</ArcadeButton>
         </>
       ) : !risen ? (
-        <p className="osd-text text-lg text-slate-300 animate-pulse">THE ANSWER IS RISING…</p>
+        <Status>THE ANSWER IS RISING…</Status>
       ) : (
         <>
-          <p className={`font-display text-2xl ${points > 0 ? 'text-neon-green' : 'text-neon-red'}`}>{headline}</p>
-          <ArcadeButton color={points > 0 ? 'green' : 'pink'} className="w-full" onClick={() => onResolve({ points, headline, detail, tone: points > 0 ? 'win' : 'lose' })}>
+          <Status tone={points > 0 ? 'good' : 'bad'}>{answer} · {headline}</Status>
+          <ArcadeButton kind={points > 0 ? 'go' : 'quiet'} className="w-full" onClick={() => onResolve({ points, headline, detail, tone: points > 0 ? 'win' : 'lose' })}>
             {points > 0 ? `Take +${points}` : 'Continue'}
           </ArcadeButton>
         </>
@@ -1602,9 +1712,10 @@ const SurveySays: React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile 
   const cleared = s.found.every(Boolean);
   return (
     <>
-      <p className="text-slate-200 text-sm leading-snug">{deal.fresh ? 'Your tiles were a little thin, so here\'s a fresh board. ' : ''}The board hides {deal.lengths.length} words these tiles can spell, longest on top. Spell a word with that many letters to flip its slot. A fake word, or one that fits no open slot, is a strike. {V.surveyStrikes} strikes and you're out.</p>
+      <p className="gb-rule parchment-panel survey-rules-short">Spell a word to flip the slot of its length. {V.surveyStrikes} ❌ and you're out.</p>
+      <p className="gb-rule parchment-panel" data-testid="survey-rules">{deal.fresh ? 'Your tiles were a little thin, so here\'s a fresh board. ' : ''}The board hides {deal.lengths.length} words these tiles can spell, longest on top. Spell a word with that many letters to flip its slot. A fake word, or one that fits no open slot, is a strike. {V.surveyStrikes} strikes and you're out.</p>
       <div className="w-full flex justify-between items-baseline">
-        <span className="font-display text-xl text-neon-yellow">+{pay}</span>
+        <span className="font-display text-xl text-[#ffe2a0]">+{pay}</span>
         <span className="text-xl tracking-widest" aria-label={`${s.xs} of ${V.surveyStrikes} strikes`}>{Array.from({ length: V.surveyStrikes }, (_, i) => <span key={i} className={i < s.xs ? 'opacity-100' : 'opacity-20'}>❌</span>)}</span>
         {!s.over && <span className="osd-text text-xl text-white tabular-nums">{Math.ceil(s.left / 1000)}<Sec /></span>}
       </div>
@@ -1613,12 +1724,12 @@ const SurveySays: React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile 
           const w = s.found[i];
           const missed = s.over && !w;
           return (
-            <li key={i} className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 ring-2 ${w ? 'bg-[#3a2a10] ring-[#e8c766] level-stage-in' : missed ? 'bg-crt-950 ring-white/15' : 'bg-[#24160b] ring-[#8a6a3a]'}`}>
-              <span className="w-6 h-6 rounded-full bg-neon-yellow text-crt-900 font-display text-sm grid place-items-center shrink-0">{i + 1}</span>
+            <li key={i} className={`survey-slot flex items-center gap-2 rounded-lg px-2.5 py-1.5 ring-2 ${w ? 'bg-[#3a2a10] ring-[#e8c766] level-stage-in' : missed ? 'bg-crt-950 ring-white/15' : 'bg-[#24160b] ring-[#8a6a3a]'}`}>
+              <span className="w-6 h-6 rounded-full bg-[#e8c98a] text-crt-900 font-display text-sm grid place-items-center shrink-0">{i + 1}</span>
               <span className={`flex-1 font-tile font-extrabold tracking-widest ${w ? 'text-white text-xl' : missed ? 'text-slate-400 text-lg' : 'text-[#e8c98a] text-lg'}`}>
                 {w ?? (missed ? deal.examples[i] : `${len} LETTERS`)}
               </span>
-              <span className={`font-display text-lg ${w ? 'text-neon-yellow' : 'text-slate-500'}`}>{V.surveyPrizes[i]}</span>
+              <span className={`font-display text-lg ${w ? 'text-[#ffe2a0]' : 'text-slate-500'}`}>{V.surveyPrizes[i]}</span>
             </li>
           );
         })}
@@ -1627,9 +1738,9 @@ const SurveySays: React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile 
         <WordPad tiles={tiles} busy={busy} flash={flash} onSubmit={submit} />
       ) : (
         <>
-          <p className="font-display text-2xl text-neon-green">{cleared ? `CLEAN SWEEP! +${pay}` : pay ? `+${pay} POINTS` : 'THE BOARD STAYS DARK'}</p>
+          <Status tone={pay ? 'good' : 'bad'}>{cleared ? `CLEAN SWEEP! +${pay}` : pay ? `+${pay} POINTS` : 'THE BOARD STAYS DARK'}</Status>
           {!cleared && <p className="text-slate-300 text-sm leading-snug">The grey answers are examples of what fit: any real word of that length would have counted.</p>}
-          <ArcadeButton color={pay ? 'green' : 'pink'} className="w-full" onClick={() => onResolve({ points: pay,
+          <ArcadeButton kind={pay ? 'go' : 'quiet'} className="w-full" onClick={() => onResolve({ points: pay,
             headline: cleared ? `CLEAN SWEEP! +${pay}` : pay ? `+${pay} POINTS` : 'NO ANSWERS',
             detail: `${s.found.filter(Boolean).length} of ${deal.lengths.length} answers found${cleared ? `, plus +${V.surveyClear} for clearing the board` : ''}.${s.found.some(Boolean) ? ` ${s.found.filter(Boolean).join(', ')}.` : ''}`,
             tone: pay ? 'win' : 'lose' })}>{pay ? `Take +${pay}` : 'Continue'}</ArcadeButton>
@@ -1722,9 +1833,9 @@ const CenterSquareCard: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ 
       <p className="sq-rules-short osd-text text-sm text-slate-200 leading-tight">{V.centerSquareTurns} WORDS · {V.centerSquareSeconds} SEC · +{V.centerSquarePerSquare} A SQUARE · +{V.centerSquareLineBonus} A LINE</p>
       <p className="sq-rules text-slate-200 text-sm leading-snug [@media(max-height:700px)]:text-xs">{V.centerSquareTurns} words, {V.centerSquareSeconds} seconds, no shuffles (your clock waits). Each word fills one square it fits: +{V.centerSquarePerSquare} a square, +{V.centerSquareLineBonus} a line of three, +{V.centerSquareFullBonus} for the full board. A miss still uses a word.</p>
       <div className="w-full flex flex-wrap justify-between items-baseline gap-x-2 gap-y-0.5">
-        <span className="font-display text-xl text-neon-yellow" data-testid="squares-pay">+{pay}</span>
+        <span className="font-display text-xl text-[#ffe2a0]" data-testid="squares-pay">+{pay}</span>
         <span className="osd-text text-xl text-slate-200" data-testid="squares-turns">WORD {Math.min(s.turns + 1, V.centerSquareTurns)}/{V.centerSquareTurns}</span>
-        <span className="osd-text text-xl text-neon-green" data-testid="squares-lines">{doneLines.length} {doneLines.length === 1 ? 'LINE' : 'LINES'}</span>
+        <span className="osd-text text-xl text-[#8fe0a5]" data-testid="squares-lines">{doneLines.length} {doneLines.length === 1 ? 'LINE' : 'LINES'}</span>
         {!s.over && <span className="osd-text text-xl text-white tabular-nums">{Math.ceil(s.left / 1000)}<Sec /></span>}
       </div>
       <div className="w-full grid grid-cols-3 gap-1.5" data-testid="squares-board">
@@ -1735,7 +1846,7 @@ const CenterSquareCard: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ 
               className={`sq-square min-w-0 min-h-[3.75rem] [@media(max-height:700px)]:min-h-[3rem] rounded-lg px-1 py-1.5 flex flex-col items-center justify-center text-center ring-2 transition-transform ${done ? (inLine.has(i) ? 'bg-neon-green/20 ring-neon-green shadow-[0_0_12px_rgba(61,255,140,0.6)]' : 'bg-neon-yellow/20 ring-neon-yellow') : i === 4 ? 'bg-[#3a1d14] ring-[#c9774a]/80' : 'bg-[#24160b] ring-[#8a6a3a]/80'} ${lit === i ? 'scale-105 level-stage-in' : ''}`}>
               {done ? (
                 <>
-                  <span className="font-display text-2xl leading-none text-neon-yellow" aria-hidden="true">⭕</span>
+                  <span className="font-display text-2xl leading-none text-[#ffe2a0]" aria-hidden="true">⭕</span>
                   <span className="font-tile font-extrabold text-xs leading-tight text-white mt-0.5 break-all">{s.words[i]}</span>
                 </>
               ) : (
@@ -1749,9 +1860,9 @@ const CenterSquareCard: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ 
         <WordPad tiles={tiles} busy={busy} flash={flash} onSubmit={submit} />
       ) : (
         <>
-          <p className="font-display text-2xl text-neon-green">{full ? `FULL BOARD! +${pay}` : pay ? `${filled} SQUARES: +${pay}` : 'NOT ONE SQUARE'}</p>
+          <p className="font-display text-2xl text-[#8fe0a5]">{full ? `FULL BOARD! +${pay}` : pay ? `${filled} SQUARES: +${pay}` : 'NOT ONE SQUARE'}</p>
           {pay > 0 && <p className="osd-text text-lg leading-tight text-slate-300" data-testid="squares-breakdown">{filled} x {V.centerSquarePerSquare}{doneLines.length ? ` + ${doneLines.length} ${doneLines.length === 1 ? 'line' : 'lines'} x ${V.centerSquareLineBonus}` : ''}{full ? ` + full board ${V.centerSquareFullBonus}` : ''}</p>}
-          <ArcadeButton color={pay ? 'green' : 'pink'} className="w-full" onClick={() => onResolve({ points: pay,
+          <ArcadeButton kind={pay ? 'go' : 'quiet'} className="w-full" onClick={() => onResolve({ points: pay,
             headline: full ? `FULL BOARD! +${pay}` : pay ? `${filled} SQUARES: +${pay}` : 'NO SQUARES',
             detail: `${filled} of 9 squares filled, +${V.centerSquarePerSquare} each${doneLines.length ? `; ${doneLines.length} ${doneLines.length === 1 ? 'line' : 'lines'}, +${V.centerSquareLineBonus} each` : ''}${full ? `; full board +${V.centerSquareFullBonus}` : ''}.${s.words.some(Boolean) ? ` ${s.words.filter(Boolean).join(', ')}.` : ''}`,
             tone: pay ? 'win' : 'lose' })}>{pay ? `Take +${pay}` : 'Continue'}</ArcadeButton>
@@ -1850,7 +1961,7 @@ const FishPond: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
         { icon: '🐡', value: `−${V.fishTangleMs / 1000}s`, label: 'tangled', tone: 'bad' },
         { icon: '⏱', value: `${V.fishSeconds}s`, label: 'to fish', tone: 'info' },
       ]} />
-      {phase === 'ready' && <p className="text-slate-100 text-base leading-snug" data-testid="fish-rules">Drag up and down on the pond to move your hook. A fish that swims into it lands in your bucket. Common letters swim near the top; rare ones swim deep and fast. Spell words with your catch: each pays {V.fishPerPoint} for every letter point, times the length bonus. ⭐ Golden fish make a word x2. Bucket full? Pick a fish and tap Toss.</p>}
+      {phase === 'ready' && <p className="gb-rule parchment-panel" data-testid="fish-rules">Drag up and down on the pond to move your hook. A fish that swims into it lands in your bucket. Common letters swim near the top; rare ones swim deep and fast. Spell words with your catch: each pays {V.fishPerPoint} for every letter point, times the length bonus. ⭐ Golden fish make a word x2. Bucket full? Pick a fish and tap Toss.</p>}
       <div ref={pond} data-testid="fish-pond" className="ev-board ev-grow pond relative w-full min-h-48 rounded-xl overflow-hidden select-none touch-none"
         onPointerDown={e => { e.preventDefault(); aim(e.clientY); }} onPointerMove={e => { if (e.buttons || e.pointerType === 'touch') aim(e.clientY); }}>
         {LANE_Y.map((y, i) => <div key={i} className={`pond-lane ${i === h.lane && phase === 'fishing' ? 'pond-lane-on' : ''}`} style={{ top: `${y}%` }} aria-hidden="true" />)}
@@ -1867,14 +1978,14 @@ const FishPond: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
         <div className="pond-line" style={{ left: `${HOOK_X}%`, height: `${hookY}%` }} aria-hidden="true" />
         <span className={`pond-hook ${tangled ? 'pond-tangled' : ''}`} style={{ left: `${HOOK_X}%`, top: `${hookY}%` }} aria-hidden="true">{tangled ? '🐡' : '🪝'}</span>
         {phase === 'ready' && <div className="absolute inset-0 grid place-items-center text-6xl" aria-hidden="true">🎣</div>}
-        {phase === 'fishing' && full && <div className="absolute inset-x-0 top-1 text-center osd-text text-base text-neon-yellow">BUCKET FULL: SPELL OR THROW ONE BACK</div>}
+        {phase === 'fishing' && full && <div className="absolute inset-x-0 top-1 text-center osd-text text-base text-[#ffe2a0]">BUCKET FULL: SPELL OR THROW ONE BACK</div>}
       </div>
       <div className="ev-score"><span className="l">🐟 FISH</span><span className="n">{s.catches}</span><span className="l">POINTS</span><span className="n">+{s.pay}</span>{phase === 'fishing' && <SecsLeft ms={s.left} />}</div>
       {phase === 'ready' && <ArcadeButton color="yellow" size="lg" className="w-full" data-testid="fish-start" onClick={() => { soundService.playPowerUp(); setPhase('fishing'); }}>🎣 Cast off!</ArcadeButton>}
       {phase === 'fishing' && (
         <>
           <div className="wp-word w-full min-h-[2.6rem] rounded-lg bg-crt-950 ring-1 ring-white/15 flex items-center justify-center px-2 font-tile font-extrabold text-2xl tracking-widest text-white" data-testid="fish-word">{word || <span className="text-slate-500 text-sm font-sans font-normal">Tap fish in your bucket to spell</span>}</div>
-          <p className="osd-text text-base text-neon-yellow min-h-[1.25rem] leading-tight" aria-live="polite">{busy ? 'Checking…' : flash ?? ''}</p>
+          <p className="osd-text text-base text-[#ffe2a0] min-h-[1.25rem] leading-tight" aria-live="polite">{busy ? 'Checking…' : flash ?? ''}</p>
           <div className="grid grid-cols-8 gap-1 w-full" data-testid="fish-bucket">
             {Array.from({ length: V.fishBucket }, (_, i) => {
               const b = s.bucket[i];
@@ -1898,7 +2009,7 @@ const FishPond: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
       {phase === 'done' && (
         <>
           <p className="text-slate-100 text-base leading-snug" data-testid="fish-summary">{s.words.length ? `${s.words.map(w => `${w.word} +${w.pay}`).join(' · ')}` : 'No words this time.'} {s.catches ? `Plus ${s.catches} ${s.catches === 1 ? 'fish' : 'fish'} landed (+${s.catches * V.fishPerCatch}).` : ''}</p>
-          <ArcadeButton color={s.pay ? 'green' : 'pink'} className="w-full" data-testid="fish-take" onClick={() => onResolve({ points: s.pay,
+          <ArcadeButton kind={s.pay ? 'go' : 'quiet'} className="w-full" data-testid="fish-take" onClick={() => onResolve({ points: s.pay,
             headline: s.pay ? `+${s.pay} POINTS` : 'NOTHING BIT',
             detail: `${s.catches} fish landed (+${s.catches * V.fishPerCatch})${s.words.length ? `; ${s.words.map(w => `${w.word} +${w.pay}`).join(', ')}` : ''}.`,
             tone: s.pay ? 'win' : 'neutral' })}>{s.pay ? `Take +${s.pay}` : 'Continue'}</ArcadeButton>
@@ -1981,7 +2092,7 @@ const LetterRain: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onReso
         { icon: '🍝', value: 'row', label: 'meatball', tone: 'good' },
         { icon: '⏱', value: `${V.rainSeconds}s`, label: 'storm', tone: 'info' },
       ]} />
-      {phase === 'ready' && <p className="text-slate-100 text-base leading-snug" data-testid="rain-rules">Letters rain down for {V.rainSeconds} seconds, faster and faster. Tap letters anywhere to spell; they vanish when the word scores. Tap an empty spot to steer the falling letter. A full column ends the storm early (points kept).</p>}
+      {phase === 'ready' && <p className="gb-rule parchment-panel" data-testid="rain-rules">Letters rain down for {V.rainSeconds} seconds, faster and faster. Tap letters anywhere to spell; they vanish when the word scores. Tap an empty spot to steer the falling letter. A full column ends the storm early (points kept).</p>}
       <div className="ev-board relative w-full rounded-xl overflow-hidden rain-sky p-1" data-testid="rain-board">
         <div className="grid gap-1 relative" style={{ gridTemplateColumns: `repeat(${V.rainCols}, minmax(0, 1fr))` }}>
           {Array.from({ length: V.rainRows }, (_, row) => Array.from({ length: V.rainCols }, (_, col) => {
@@ -2013,7 +2124,7 @@ const LetterRain: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onReso
           <div className="w-full flex items-center gap-2">
             <div className="wp-word flex-1 min-h-[2.6rem] rounded-lg bg-crt-950 ring-1 ring-white/15 flex items-center justify-center px-2 font-tile font-extrabold text-2xl tracking-widest text-white" data-testid="rain-word">{word || <span className="text-slate-500 text-sm font-sans font-normal">Tap letters to spell</span>}</div>
           </div>
-          <p className="osd-text text-base text-neon-yellow min-h-[1.25rem] leading-tight" aria-live="polite">{busy ? 'Checking…' : flash ?? ''}</p>
+          <p className="osd-text text-base text-[#ffe2a0] min-h-[1.25rem] leading-tight" aria-live="polite">{busy ? 'Checking…' : flash ?? ''}</p>
           <div className="w-full grid grid-cols-2 gap-2">
             <ArcadeButton color="slate" variant="outline" onClick={() => setPicked([])} disabled={!picked.length}>Clear</ArcadeButton>
             <ArcadeButton color="green" data-testid="rain-submit" onClick={submit} disabled={busy || word.length < 3}>Submit</ArcadeButton>
@@ -2023,7 +2134,7 @@ const LetterRain: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onReso
       {phase === 'done' && (
         <>
           <p className="text-slate-100 text-base leading-snug" data-testid="rain-summary">{s.topped ? 'A column overflowed and the storm ended early. ' : 'The storm passed. '}{s.words.length ? s.words.map(w => `${w.word} +${w.pay}`).join(' · ') : 'No words this time.'}</p>
-          <ArcadeButton color={s.pay ? 'green' : 'pink'} className="w-full" data-testid="rain-take" onClick={() => onResolve({ points: s.pay,
+          <ArcadeButton kind={s.pay ? 'go' : 'quiet'} className="w-full" data-testid="rain-take" onClick={() => onResolve({ points: s.pay,
             headline: s.pay ? `+${s.pay} POINTS` : 'A DRY SPELL',
             detail: s.words.length ? `${s.words.length} ${s.words.length === 1 ? 'word' : 'words'}: ${s.words.map(w => `${w.word} +${w.pay}`).join(', ')}.${s.topped ? ' A column overflowed.' : ''}` : 'No words spelled in the storm.',
             tone: s.pay ? 'win' : 'neutral' })}>{s.pay ? `Take +${s.pay}` : 'Continue'}</ArcadeButton>
@@ -2059,7 +2170,7 @@ const CountdownCard: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Re
         { icon: '🅱️', value: `${V.countdownMinConsonants}+`, label: 'consonants', tone: 'info' },
         { icon: '💰', value: `+${per}`, label: 'a letter', tone: 'good' },
       ]} />
-      <p className="text-slate-100 text-base leading-snug" data-testid="countdown-rules">Call a vowel or a consonant, one tile at a time. These {V.countdownCalls} tiles become your next hand, and your next word pays +{per} for every letter.</p>
+      <p className="gb-rule parchment-panel" data-testid="countdown-rules">Call a vowel or a consonant, one tile at a time. These {V.countdownCalls} tiles become your next hand, and your next word pays +{per} for every letter.</p>
       <div className="grid grid-cols-8 gap-1 w-full" data-testid="countdown-board">
         {Array.from({ length: V.countdownCalls }, (_, i) => {
           const l = letters[i];
@@ -2110,7 +2221,7 @@ const PawnShop: React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile | 
         { icon: '💵', value: `+${prizeFor(V.pawnPerPoint, level)}`, label: 'a point', tone: 'good' },
         { icon: '🃏', value: 'gone', label: 'this hand', tone: 'bad' },
       ]} />
-      <p className="text-slate-100 text-base leading-snug" data-testid="pawn-rules">Pick up to {V.pawnMax} tiles to sell. Each pays +{prizeFor(V.pawnPerPoint, level)} for every point it's worth. Sold tiles are gone until your next hand, so keep what you need to spell.</p>
+      <p className="gb-rule parchment-panel" data-testid="pawn-rules">Pick up to {V.pawnMax} tiles to sell. Each pays +{prizeFor(V.pawnPerPoint, level)} for every point it's worth. Sold tiles are gone until your next hand, so keep what you need to spell.</p>
       <div className="grid grid-cols-4 gap-2 w-full" data-testid="pawn-hand">
         {tiles.map(t => {
           const on = picked.includes(t.id);

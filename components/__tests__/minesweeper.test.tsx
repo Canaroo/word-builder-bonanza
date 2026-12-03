@@ -28,8 +28,8 @@ describe('Minesweeper reveal', () => {
         act(() => button('Stop and bank').click());
         expect(onResolve).not.toHaveBeenCalled();
         expect(el.querySelector(`[aria-label="Square ${V.minesweeperSquares}, the mine"]`)?.textContent).toBe('💣');
-        expect(el.textContent).toContain(`square ${V.minesweeperSquares}`);
-        expect(el.textContent).toContain(`1 in ${V.minesweeperSquares - 2}`);
+        expect(el.textContent).toMatch(new RegExp(`square ${V.minesweeperSquares}`, 'i'));
+        expect(el.textContent).toMatch(new RegExp(`1 in ${V.minesweeperSquares - 2}`, 'i'));
         expect(el.querySelectorAll('[aria-label$=", was safe"]')).toHaveLength(V.minesweeperSquares - 3);
         act(() => square(3).click()); // the board is locked after banking
         expect(onResolve).not.toHaveBeenCalled();
