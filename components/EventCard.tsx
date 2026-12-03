@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import HeroArt from './HeroArt';
 
 // v7.108.0 (the owner's picks: lively, all pop-up cards): the motion kit. Entrances finish inside the 1 s tap guard, then
 // only slow idle loops run. The CSS lives under "v7.108.0: card motion" in index.css; reduced motion turns it all off.
@@ -90,7 +91,7 @@ const EventCard: React.FC<EventCardProps> = ({ theme, kicker, title, hero, stat,
         {(hero || stat) && (
           <div className={`ev-art ev-scene-${theme} ${compactArt ? 'ev-art-compact' : ''}`}>
             <EvSparks burst={theme === 'green' || theme === 'gold'} />
-            {typeof hero === 'string' ? <span className="ev-hero" aria-hidden="true">{hero}</span> : hero}
+            {typeof hero === 'string' ? <HeroArt emoji={hero} /> : hero}
             {stat && <div className="ev-stat"><b><CountUp value={stat.value} /></b>{stat.label && <span>{stat.label}</span>}</div>}
           </div>
         )}

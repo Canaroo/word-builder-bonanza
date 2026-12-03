@@ -1730,6 +1730,18 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   intro pictures now give up height first (`.mg-intro-art`, 5.5-11rem), the event's duplicate subtitle is gone, and under 700 px
   tall the Village header slims like Hollywood Squares. Measured: no scrolling at either size. Browser-checked at 390x844 and
   360x640: boss and tier takeovers, How to Play, the store welcome, the tour, Darts and Village intros.
+- **Drawn hero art (v8.18.0, the owner's catch: v8.12 brought in the free game-icons.net set, but only the HUD, How to
+  Play and the takeovers used it; every card picture was still an emoji. The owner's picks: big pictures first, keep the
+  emoji where no icon fits, keep emoji in text).** `components/HeroArt.tsx` draws a card's art-window picture as an
+  engraved brass icon on a dark, brass-rimmed medallion (`.ev-hero-drawn`), or the emoji when there's no match. The
+  matches live in `data/heroIcons.ts`: `MINI_GAME_ICONS` (all 29 arcade games, gates and the Village, by id),
+  `SECRET_ICONS` (41 of the 45 secrets shown without a tape, cartridge or disc; The Nice Number, 1337 H4X0R, Totally
+  Buggin' and Go Blue keep their emoji), `BOSS_ICONS` (25 of 26 bosses by name; Lord Business keeps 👔) and
+  `EMOJI_ICONS` (generic emoji in any `EventCard` string hero: ⏰ ☠️ 💥 🏆 🎸...). Used by `EventCard`, `MiniGameFrame`
+  (intro and result, and its title icon, `.ev-title-icon`), `BonusReveal` (arcade secrets) and `BossIntroCard`. Charm and
+  PowerPlay icons (227) are still emoji: that's the next batch. Every name must be in `tools/icons/build-icons.mjs` (it
+  dedupes now; 120 icons, ~76 KB gzipped). Don't use percentage padding on the medallion: it's measured from the card's
+  width and squeezed the svg to 0. Browser-checked at 390x844: Cut the Wire, The GOAT, Gargamel. Tests in `heroIcons.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

@@ -1,6 +1,8 @@
 import React from 'react';
 import EventCard from './EventCard';
 import ArcadeButton from './ArcadeButton';
+import HeroArt from './HeroArt';
+import { BOSS_ICONS } from '../data/heroIcons';
 
 // v7.108.5 (the owner: the boss's stipulations got lost in a block of text; keep the grudge stats, but the goal comes
 // first). The card leads with WHAT TO DO and WHAT IT TAKES: the rule as a big headline, then "N hits in your next 8
@@ -26,7 +28,7 @@ const BossIntroCard: React.FC<{ data: BossIntroData; onClose: () => void }> = ({
   return (
   <div className="boss-intro-wrap contents"><EventCard theme="red" testId="boss-intro" label={`${d.grudge ? 'Grudge match' : 'Boss fight'}: ${d.name}`}
     kicker={`${d.grudge ? '⚔️ Grudge match' : 'Boss fight'} · Level ${d.level}`}
-    title={d.name} hero={d.icon} compactArt
+    title={d.name} hero={<HeroArt emoji={d.icon} icon={BOSS_ICONS[d.name]} />} compactArt
     extra={
       <div className="flex flex-col gap-2 text-left">
         {d.stakes && (

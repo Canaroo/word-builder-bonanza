@@ -2791,3 +2791,17 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* v8.17.0: takeover titles stamp down instead of the RGB glitch. */
 @media (prefers-reduced-motion: no-preference) { .takeover-stamp { animation: takeover-stamp .55s .25s cubic-bezier(.3,1.5,.5,1) both; } }
 @keyframes takeover-stamp { 0% { opacity: 0; transform: scale(1.5); } 60% { opacity: 1; transform: scale(.94); } 100% { transform: none; } }
+
+/* v8.18.0: drawn hero art. A game-icons.net picture in engraved brass on a dark, brass-rimmed medallion, so it reads on
+   every art-window scene (sunbursts included, like the level medal). Emoji heroes keep the .ev-hero look above. */
+.ev-hero-drawn { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: clamp(6rem, 28vw, 8rem); height: clamp(6rem, 28vw, 8rem);
+  border-radius: 50%; padding: 0; color: #f3d98f; font-size: 0;
+  background: radial-gradient(circle at 38% 30%, #4a3118, #24160b 62%, #140c05);
+  box-shadow: 0 0 0 3px #d8b26a, 0 0 0 6px #5a3a14, inset 0 2px 6px rgba(255, 226, 160, .25), inset 0 -6px 12px rgba(0,0,0,.6), 0 10px 18px rgba(0,0,0,.55);
+  filter: none; }
+.ev-hero-drawn .game-icon { display: block; width: 64%; height: 64%; filter: drop-shadow(0 2px 0 #3a2408) drop-shadow(0 0 6px rgba(243, 217, 143, .35)); }
+.ev-art-compact .ev-hero-drawn { width: clamp(4.5rem, 20vw, 5.75rem); height: clamp(4.5rem, 20vw, 5.75rem); }
+@media (max-height: 700px) { .ev-hero-drawn { width: 5rem; height: 5rem; } }
+/* The title's carved gradient clips text, so a drawn icon in a title gets its own brass colour. */
+.ev-title .ev-title-icon { color: #e8c98a; -webkit-text-fill-color: currentColor; width: .95em; height: .95em; margin-right: .3em; vertical-align: -.1em;
+  filter: drop-shadow(0 2px 0 #3a2408); }
