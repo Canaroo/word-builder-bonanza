@@ -204,6 +204,16 @@ export const prizeScaleFor = (level: number): number =>
     Math.min(PRIZE_GROWTH.max, Math.round((1 + PRIZE_GROWTH.perLevel * (Math.max(1, level) - 1)) * 100) / 100);
 
 /** A PowerPlay point prize at this level, rounded to 5. Losses (0 or less) are never scaled. */
+/** v8.14.0: a result headline shows the boosted prize, not the listed one ("TAKE 60 POINTS!" → "TAKE 80 POINTS!").
+ *  Swaps the first whole-number match of the listed amount (with or without a comma); headlines without it are unchanged. */
+export const boostHeadline = (headline: string, listed: number, points: number): string => {
+  for (const [from, to] of [[listed.toLocaleString('en-US'), points.toLocaleString('en-US')], [String(listed), String(points)]]) {
+    const re = new RegExp(`(^|[^\\d,])${from}(?![\\d,])`);
+    if (re.test(headline)) return headline.replace(re, (_m, pre) => `${pre}${to}`);
+  }
+  return headline;
+};
+
 export const prizeFor = (points: number, level: number): number =>
     points > 0 ? Math.round(points * prizeScaleFor(level) / 5) * 5 : points;
 

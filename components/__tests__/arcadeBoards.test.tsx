@@ -17,6 +17,11 @@ beforeAll(() => {
 const BOARDS: [MiniGameId, string][] = [
   ['pong', 'pong-board'], ['mole', 'mole-board'], ['darts', 'darts-board'], ['goal', 'goal-board'],
   ['bowl', 'bowl-board'], ['golf', 'golf-board'], ['hoops', 'hoops-board'], ['monte', 'monte-board'],
+  // v8.14.0: arcade batch 2.
+  ['ringToss', 'ringtoss-board'], ['riff', 'riff-board'], ['striker', 'striker-board'], ['pitStop', 'pit-board'],
+  ['coaster', 'coaster-board'], ['seal', 'seal-board'], ['lure', 'lure-board'], ['dial', 'dial-board'],
+  ['wire', 'wire-board'], ['nest', 'nest-board'], ['leap', 'leap-board'], ['math', 'math-board'],
+  ['dice', 'dice-board'], ['claw', 'claw-board'],
 ];
 
 describe('arcade boards (v8.13.0)', () => {

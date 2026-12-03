@@ -43,7 +43,7 @@ import { dealScratch, type ScratchPrize } from '../scratch';
 import { dealShelf, storeOpensAt, restockCost, canAfford, tradeInValue, genreById, collectorInfo, earlierKeys, genrePay, countGenrePlays, playsPerStar, GENRES, COLLECTOR_RULE, canTakeBack, returnBlock, type Tape, type StoreLine } from '../../data/videoStore';
 import { introSeen, markIntro } from '../intros';
 import { VIDEO_STORE, GENRE_VALUES, COLLECTOR } from '../../config/gameplay';
-import { wordTaxAboveFor, gemMultiplierFor, boardGoldSquare, lastValidWord, rhymesWith, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, insertCoinStatus, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
+import { wordTaxAboveFor, boostHeadline, gemMultiplierFor, boardGoldSquare, lastValidWord, rhymesWith, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, insertCoinStatus, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
 import { findPowerWordHint, powerWordHintStands, canLightPowerWord } from '../powerWordHint';
 import { BOSSES, bossById, pickBoss } from '../../data/bosses';
 import { sendStat, statId } from '../stats';
@@ -1313,7 +1313,7 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                 modalContent: {
                     type: 'outcome', title: name,
                     content: (boosted ? `${detail}\n\n${boostNote}` : detail) + timeNote,
-                    data: { icon, headline: boosted ? headline.replace(`+${listed.toLocaleString()}`, `+${points.toLocaleString()}`).replace(`+${listed}`, `+${points}`) : headline, tone: points > 0 ? 'win' : 'lose' },
+                    data: { icon, headline: boosted ? boostHeadline(headline, listed, points) : headline, tone: points > 0 ? 'win' : 'lose' },
                 },
                 gameState: { ...gameState, score, log: [...gameState.log, entry, ...keyEntry] },
             };
@@ -1323,7 +1323,7 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
             // Point prizes grow with the level (PRIZE_GROWTH); the card shows the listed prize, so say what changed.
             const points = prizeFor(listed, runLevel(gameState));
             const boosted = points !== listed;
-            const headline = boosted ? action.payload.headline.replace(`+${listed}`, `+${points}`) : action.payload.headline;
+            const headline = boosted ? boostHeadline(action.payload.headline, listed, points) : action.payload.headline;
             const detail = boosted ? `${action.payload.detail}\n\n⬆ Level ${runLevel(gameState)} prize boost: ${listed} → ${points} points.` : action.payload.detail;
             const score = Math.max(0, gameState.score + points);
             const gained = seconds > 0 ? powerPlaySeconds(seconds) : seconds;
