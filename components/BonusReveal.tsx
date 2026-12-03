@@ -6,6 +6,8 @@ import { getBonusMedia, BonusMedia } from '../data/bonusMedia';
 import ArcadeButton from './ArcadeButton';
 import { powerWordInfo } from '../services/rules';
 import { EventFrame, EvSparks, CountUp } from './EventCard';
+import HeroArt from './HeroArt';
+import { SECRET_ICONS } from '../data/heroIcons';
 
 interface BonusRevealProps {
   /** triggerScore: the score that matched, for score-number bonuses. */
@@ -172,7 +174,7 @@ const BonusReveal: React.FC<BonusRevealProps> = ({ egg, onClose }) => {
           {media === 'vhs' && <VhsCover {...props} />}
           {media === 'cartridge' && <Cartridge {...props} />}
           {media === 'cd' && <Disc {...props} />}
-          {media === 'arcade' && <span className="ev-hero" aria-hidden="true">{icon}</span>}
+          {media === 'arcade' && <HeroArt emoji={icon} icon={SECRET_ICONS[egg.id]} />}
         </div>
         {stat && <div className="ev-stat" data-testid="bonus-stat"><b><CountUp value={stat.value} /></b><span>{stat.label}</span></div>}
       </div>

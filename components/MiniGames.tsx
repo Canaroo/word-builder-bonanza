@@ -15,6 +15,10 @@ import { TILE_DISTRIBUTION } from '../constants';
 import { soundService } from '../services/soundService';
 import { dartPoints, dicePrize, bowlFirstBall, bowlSecondBall, bowlPrize, hoopShot, hoopsPrize, goalPrize, golfStroke, golfPrize, GOLF_CUP, ringTossPoints, riffPrize, strikerSwing, strikerPrize, pitStopPrize, coasterRide, coasterPrize, sealPrize, montePrize,
   lureCatch, lurePrize, dialDistance, dialCombo, dialPrize, wireBomb, wirePrize, eggKind, eggPoints, leapPrize, leapHit, LEAP_FROG, mathProblem, mathPoints, ladderMissDetail, ladderAnswers, villageHits, villagePay, type MathProblem } from '../services/miniGameRules';
+import HeroArt from './HeroArt';
+import GameIcon from './GameIcon';
+import { MINI_GAME_ICONS } from '../data/heroIcons';
+import type { GameIconName } from '../data/gameIcons';
 import type { LureCatch, WireBomb, WireColor, EggKind } from '../services/miniGameRules';
 
 // Arcade mini-games (v7.38.0). Spelling an arcade word (GAME, MOLE, CLAW, DART, GOAL, DICE, BOWL,
@@ -2264,12 +2268,12 @@ const MiniGameCard: React.FC<{
   const Game = GAMES[id];
   return (
     <Save.Provider value={{ saved, save: onSave }}>
-      <MiniGameFrame info={info} title={title} word={word} firstFind={firstFind} extra={extra} gameState={gameState} Game={Game} onDone={onDone} />
+      <MiniGameFrame info={info} title={title} word={word} firstFind={firstFind} extra={extra} gameState={gameState} Game={Game} heroIcon={MINI_GAME_ICONS[id]} onDone={onDone} />
     </Save.Provider>
   );
 };
 
-const MiniGameFrame: React.FC<{ info: typeof MINI_GAMES[MiniGameId]; title: string; word?: string; firstFind?: boolean; extra?: Record<string, any>; gameState?: GameState; Game?: React.FC<GameProps>; onDone: (r: MiniGameResult | null) => void }> = ({ info, title, word, firstFind, extra, gameState, Game, onDone }) => {
+const MiniGameFrame: React.FC<{ info: typeof MINI_GAMES[MiniGameId]; title: string; word?: string; firstFind?: boolean; extra?: Record<string, any>; gameState?: GameState; Game?: React.FC<GameProps>; heroIcon?: GameIconName; onDone: (r: MiniGameResult | null) => void }> = ({ info, title, word, firstFind, extra, gameState, Game, heroIcon, onDone }) => {
   const gate = typeof extra?.gate === 'number' ? extra.gate as number : null;
   /** v8.11.0: a level event (the Magnificent Seven), not an arcade secret. */
   const event = !!extra?.event;
@@ -2281,14 +2285,14 @@ const MiniGameFrame: React.FC<{ info: typeof MINI_GAMES[MiniGameId]; title: stri
   return (
     <EventFrame theme={gate || event ? 'gold' : 'teal'} label={info.name}
       kicker={gate ? `🚪 The ${gate.toLocaleString()} gate` : event ? `🤠 Level ${MAGNIFICENT_SEVEN.level} event` : '🕹️ Arcade bonus'}
-      title={<><span aria-hidden="true">{info.icon} </span>{info.name}</>}>
+      title={<>{heroIcon ? <GameIcon name={heroIcon} className="ev-title-icon" /> : <span aria-hidden="true">{info.icon} </span>}{info.name}</>}>
         {phase === 'intro' && (
           <>
             {gate && <p className="text-slate-100 text-base">You crossed <strong className="text-neon-yellow">{gate.toLocaleString()}</strong> points!</p>}
             {word && event && <p className="text-slate-100 text-base" data-testid="village-call"><strong className="text-white tracking-widest">{word}</strong>: {word.length} letters on level {MAGNIFICENT_SEVEN.level}. The village sent for seven guns, and they rode in!</p>}
             {word && !event && <p className="text-slate-100 text-base">You spelled <strong className="text-white tracking-widest">{word}</strong>! {firstFind && <span className="osd-text text-sm bg-neon-pink text-white px-1.5 py-0.5 rounded">NEW SECRET</span>}</p>}
             {!gate && !event && title && <p className="osd-text text-base text-slate-300 leading-none">{title}</p>}
-            <div className={`ev-art mg-intro-art ev-scene-${gate || event ? 'gold' : 'teal'}${event ? ' mg-event-art' : ''}`}><span className="ev-hero" aria-hidden="true">{info.icon}</span></div>
+            <div className={`ev-art mg-intro-art ev-scene-${gate || event ? 'gold' : 'teal'}${event ? ' mg-event-art' : ''}`}><HeroArt emoji={info.icon} icon={heroIcon} /></div>
             <div className="ev-body parchment-panel">
               {info.flavor && <p className={`pc-flavor text-[1rem] mb-2${event ? ' mg-event-flavor' : ''}`}>{info.flavor}</p>}
               <p>{info.rules}</p>
@@ -2305,7 +2309,7 @@ const MiniGameFrame: React.FC<{ info: typeof MINI_GAMES[MiniGameId]; title: stri
         {phase === 'done' && result && (
           <>
             <div className={`ev-art ev-scene-${result.points ? 'green' : 'arcane'}`}>
-              <span className="ev-hero" aria-hidden="true">{info.icon}</span>
+              <HeroArt emoji={info.icon} icon={heroIcon} />
               <div className="ev-stat" aria-live="polite"><b>{result.headline}</b></div>
             </div>
             <div className="ev-body parchment-panel"><p>{result.detail}</p></div>
