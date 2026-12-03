@@ -1759,6 +1759,20 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   The v8.18 game-icons.net drawings are gone (`GameIcon`, `data/gameIcons.ts`, `data/heroIcons.ts`, `tools/icons`, the
   package): card pictures are the big emoji again (`HeroArt` just draws the emoji), the arcade HUD timer is ⏳, How to Play's
   sections lead with an emoji (no brass disc), the takeovers show 👹 and 👑. How to Play's credit line now names Noto.
+- **One card for a power word, and Lucky Charms asks before a swap (v8.19.1, the owner's screenshots).** A power word's
+  first find showed the secret reveal card, then a second "Healed! · one strike removed" card that only repeated it. Now a
+  plain result rides on the reveal card (`powerResult` on the `easter-egg` data, set in the Easter egg loop from
+  `firePowerWord`): it shows as a green ✔ line in the power word panel (`power-result`) only when it says something the rule
+  doesn't (`note(..., news = true)`: a fallback like "No strikes to heal, so +100 points instead", the exact seconds from
+  TWIN or REWIND, DECK's shuffle count, a shield already up). Cards that do something stay: the slot machine, ANVIL's
+  upgrade picker, and SWORD and CAKE's offers. A repeat on a later level still gets its own card (it has no reveal).
+  **Lucky Charms** no longer bumps a random charm out when the slots are full: once the charm flips over, the card lists
+  the held charms (`lucky-swap`, `lucky-drop`, with ⭐ UPGRADED and "its upgrade is lost" warnings) with "🔄 Swap out X"
+  (`lucky-swap-go`) and "✋ Keep my charms" (`lucky-keep`, the new charm goes back in the box, no extra card). Held charms
+  come live from `GameScreenView` (`heldCharmIds`, `charmUpgrades` in the card's extra); the pick is saved (`drop`); a run
+  saved before this still carries the old random `replaceId` and plays the old way. Browser-checked at 390x844 and
+  360x640: HEAL with a strike, 1 → 0 strikes and one card; with none, +100 on the reveal card; Lucky Charms swapped the
+  picked charm (Stonks) and Keep changed nothing. Tests in `luckyCharmsSwap.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

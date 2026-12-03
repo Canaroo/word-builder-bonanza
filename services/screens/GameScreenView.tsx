@@ -638,7 +638,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                 return <LevelUpCard info={data} onClose={handleCloseModal} />;
 
             case 'gamble':
-                return <GambleCard key={data.id} id={data.id} icon={data.icon} name={title} hand={hand} saved={data.saved} extra={{ ...data, level: levelFor(totalWords ?? 0) }} onSave={(key, value) => dispatch({ type: 'SET_GAMBLE_STATE', payload: { key, value } })} onResolve={r => handleResolveGamble?.(r)} />;
+                return <GambleCard key={data.id} id={data.id} icon={data.icon} name={title} hand={hand} saved={data.saved} extra={{ ...data, level: levelFor(totalWords ?? 0), ...(data.id === 'luckyCharms' ? { heldCharmIds: (gameState?.activeCharms ?? []).map(c => c.id), charmUpgrades: gameState?.charmUpgrades ?? [] } : {}) }} onSave={(key, value) => dispatch({ type: 'SET_GAMBLE_STATE', payload: { key, value } })} onResolve={r => handleResolveGamble?.(r)} />;
 
             case 'minigame':
                 return <MiniGameCard key={data.id} id={data.id} title={title} word={data.word} firstFind={data.firstFind} extra={data} gameState={gameState} saved={data.saved} onSave={(key, value) => dispatch({ type: 'SET_GAMBLE_STATE', payload: { key, value } })} onDone={r => handleResolveMiniGame?.(r)} />;

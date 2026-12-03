@@ -13,6 +13,7 @@ import { WordPad, gateTiles } from './MiniGames';
 import { timesProblem, type TimesProblem } from '../services/miniGameRules';
 import type { Tile } from '../types';
 import { CHARMS_LIST } from '../data/charms';
+import { CHARM_SLOTS } from '../config/gameplay';
 import { soundService } from '../services/soundService';
 import { juice } from '../services/juice';
 import { dealPond, fishX, fishBiting, HOOK_X, letterPoints, wordPay, dealRain, rainDropMs, clearFromBoard, type PondDeal, type PondFish, type RainDrop, type RainCell } from '../services/pondRain';
@@ -863,7 +864,14 @@ const HotTub: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve 
 const MARSHMALLOWS = ['⭐', '🌈', '💖', '🍀', '🎈', '🌙', '🐴', '⚡'];
 const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Record<string, unknown> }> = ({ onResolve, extra }) => {
   const charm = CHARMS_LIST.find(c => c.id === extra?.charmId);
-  const replaced = CHARMS_LIST.find(c => c.id === extra?.replaceId);
+  // v8.19.1 (the owner): with full slots the player picks which charm goes (or keeps theirs), like every
+  // other charm offer. A run saved before this still carries the old random pick in replaceId.
+  const oldReplaced = CHARMS_LIST.find(c => c.id === extra?.replaceId);
+  const held = ((extra?.heldCharmIds as string[] | undefined) ?? []).map(id => CHARMS_LIST.find(c => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c);
+  const upgraded = new Set((extra?.charmUpgrades as string[] | undefined) ?? []);
+  const full = !oldReplaced && held.length >= CHARM_SLOTS;
+  const [drop, setDrop] = useSaved<string | null>('drop', null);
+  const replaced = oldReplaced ?? (full ? held.find(c => c.id === drop) : undefined);
   const [phase, setPhase] = useSaved<'box' | 'shaking' | 'out'>('phase', 'box');
   const [flipped, setFlipped] = useState(phase === 'out');
 
@@ -881,6 +889,12 @@ const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Reco
   }, [phase, flipped]);
 
   if (!charm) return <ArcadeButton color="slate" className="w-full" onClick={() => onResolve({ headline: 'THE BOX WAS EMPTY', detail: 'No charms left to give.', tone: 'neutral' })}>Continue</ArcadeButton>;
+  const keep = () => onResolve({
+    headline: `${charm.icon} ${charm.name.toUpperCase()}`,
+    detail: `You kept your charms. ${charm.name} went back in the box.`,
+    tone: 'neutral',
+    shown: true,
+  });
   const take = () => onResolve({
     headline: `${charm.icon} ${charm.name.toUpperCase()}`,
     detail: `${charm.description}${replaced ? `\n\nIt replaced ${replaced.icon} ${replaced.name}.` : ''}`,
@@ -890,7 +904,7 @@ const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Reco
 
   return (
     <>
-      <Rules>Shake the box and see what falls out. Any charm can drop, even the trade-offs.</Rules>
+      {!(full && flipped) && <Rules>Shake the box and see what falls out. Any charm can drop, even the trade-offs.</Rules>}
       <Stage scene="breakfast">
       {phase !== 'out' ? (
         // The cereal box
@@ -904,7 +918,7 @@ const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Reco
           {!flipped ? (
             <div className="charm-tumble w-24 h-24 rounded-2xl bg-gradient-to-br from-[#7a3e8a] to-[#c9774a] ring-4 ring-white/70 grid place-items-center text-5xl" aria-hidden="true">🍀</div>
           ) : (
-            <div className="charm-flip w-full parchment-panel rounded-xl p-3 text-left flex items-start gap-3">
+            <div className="charm-flip w-full parchment-panel rounded-xl p-3 [@media(max-height:700px)]:p-2 text-left flex items-start gap-3">
               <span className="text-4xl leading-none" aria-hidden="true">{charm.icon}</span>
               <div className="min-w-0">
                 <p className="font-display text-base leading-tight">{charm.name}</p>
@@ -912,10 +926,28 @@ const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Reco
               </div>
             </div>
           )}
-          {flipped && replaced && (
+          {flipped && oldReplaced && (
             <div className="w-full rounded-xl ring-1 ring-[#c0392b]/70 bg-[#24160b]/90 p-2 flex items-center gap-2 text-left">
-              <span className="slot-wobble text-3xl leading-none inline-block" aria-hidden="true">{replaced.icon}</span>
-              <p className="text-sm text-slate-200 leading-snug">Your slots are full, so it bumps out <strong className="text-white">{replaced.name}</strong>.</p>
+              <span className="slot-wobble text-3xl leading-none inline-block" aria-hidden="true">{oldReplaced.icon}</span>
+              <p className="text-sm text-slate-200 leading-snug">Your slots are full, so it bumps out <strong className="text-white">{oldReplaced.name}</strong>.</p>
+            </div>
+          )}
+          {flipped && full && (
+            <div className="w-full text-left rounded-xl bg-[#1a1008]/95 ring-1 ring-[#d8b26a]/50 p-2" data-testid="lucky-swap">
+              <p className="text-sm text-[#f3e2b8] font-semibold leading-snug mb-1.5">Slots full: tap a charm to swap out, or keep yours.</p>
+              <div className="flex flex-col gap-1">
+                {held.map(c => (
+                  <button key={c.id} type="button" data-testid="lucky-drop" data-id={c.id} aria-pressed={drop === c.id}
+                    onClick={() => setDrop(drop === c.id ? null : c.id)}
+                    className={`w-full rounded-lg px-2 py-1.5 [@media(max-height:700px)]:py-0.5 flex items-center gap-2 text-left bg-[#2e1d0e] ring-1 ${drop === c.id ? 'ring-2 ring-[#c0392b]' : 'ring-[#d8b26a]/40'}`}>
+                    <span className={`text-2xl leading-none inline-block ${drop === c.id ? 'slot-wobble' : ''}`} aria-hidden="true">{c.icon}</span>
+                    <span className="min-w-0 flex-1 text-sm text-white leading-tight truncate">{c.name}</span>
+                    {upgraded.has(c.id) && <span className="text-[11px] font-bold text-[#e8c98a] whitespace-nowrap">⭐ UPGRADED</span>}
+                    {drop === c.id && <span className="text-[11px] font-bold text-[#ff9a8a] whitespace-nowrap">SWAP OUT</span>}
+                  </button>
+                ))}
+              </div>
+              {replaced && upgraded.has(replaced.id) && <p className="text-xs text-[#ff9a8a] mt-1">Its upgrade is lost if you swap it out.</p>}
             </div>
           )}
         </div>
@@ -923,7 +955,15 @@ const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Reco
       </Stage>
       <Status tone={flipped ? 'good' : undefined}>{phase === 'box' ? 'SHAKE IT!' : phase === 'shaking' ? 'SHAKE, SHAKE, SHAKE…' : !flipped ? 'SOMETHING FELL OUT!' : `YOU GOT ${charm.name.toUpperCase()}!`}</Status>
       {phase === 'box' && <ArcadeButton kind="main" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('shaking'); }}>🍀 Shake the Box</ArcadeButton>}
-      {phase === 'out' && flipped && <ArcadeButton kind="main" className="w-full" onClick={take}><NamedLabel action="Equip" icon={charm.icon} name={charm.name} /></ArcadeButton>}
+      {phase === 'out' && flipped && !full && <ArcadeButton kind="main" className="w-full" onClick={take}><NamedLabel action="Equip" icon={charm.icon} name={charm.name} /></ArcadeButton>}
+      {phase === 'out' && flipped && full && (
+        <div className="sheet-actions w-full flex flex-col gap-1.5">
+          {replaced
+            ? <ArcadeButton kind="main" className="w-full" onClick={take} data-testid="lucky-swap-go"><NamedLabel action="🔄 Swap out" icon={replaced.icon} name={replaced.name} /></ArcadeButton>
+            : <ArcadeButton kind="main" className="w-full" disabled>Pick a charm to swap</ArcadeButton>}
+          <ArcadeButton kind="quiet" className="w-full" onClick={keep} data-testid="lucky-keep">✋ Keep my charms</ArcadeButton>
+        </div>
+      )}
     </>
   );
 };
