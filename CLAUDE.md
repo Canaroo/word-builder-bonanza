@@ -1699,6 +1699,21 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   the rest none; 390x844 none. Played: doors +260, Minesweeper +130, Plinko aimed right +910 (prizes x1.3 at level 3),
   a Card Sharks miss and a dealer win pay nothing. Tests in `gambleTemplate.test.tsx`; older reveal tests match the
   status lines case-insensitively.
+- **UI overhaul, batch 5: the play board (v8.16.0, the owner's picks).** No sockets on the stage (the owner's call: tapping
+  tiles to form a word stays free-form; the socketed board is Board Game Night's, and making it the default would empty that
+  PowerPlay). **Buttons by kind:** SUBMIT is `kind="main"` (brass, `submit-word`), SHUFFLE and STUCK? are `choice` (oak with
+  brass lettering; ShuffleButton's +5 SEC is green), STUCK? turns `risk` (red) only when it would cost a strike. They were
+  blue, gold and green. **Word feedback** (`wordFx` in `services/juice.ts`, called in `handleSubmit` right after the word is
+  checked): the stage's tiles are copied into a `.juice-board` layer inside the app frame (`data-app-frame` in `App.tsx`,
+  z-30, so any pop-up the word opens covers it) and lift off one after another with gold sparks (22 instead of 10 for 6+
+  letters or a word that fills the PowerPlay meter); a fake word's tiles shake, go red (`.juice-ghost-bad`) and drop away. No
+  board shake (kept for bosses). Reduced motion skips it. **Empty stage:** under "TAP TILES TO SPELL A WORD" a brass-ruled line
+  says "YOUR TILES CAN MAKE 7 LETTERS" (`stage-longest`, the owner's pick: the length only, never the word), the longest
+  everyday word in the hand from `dictionaryService.playableWords`, recounted when the letters change; hidden under Bird Box,
+  in Golden Rounds and when it's under 3. **Meters and strikes:** a bar flashes (`.meter-bump`) when it gains a step (Golden,
+  PowerPlay, the newest Combo pip), and a new strike bubble cracks in (`.strike-crack`, `strike-on`). Browser-checked at
+  390x844 and 360x640: PLANT lifts off with sparks under its +11 pop, QZX shakes red and strike 1 cracks in, PLANETS under a
+  Gem Tile card (the copies stay under the card). Tests in `playBoard816.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

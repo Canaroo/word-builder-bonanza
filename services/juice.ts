@@ -131,5 +131,82 @@ export const hit = (at: JuiceAt, text: string, tone: JuiceTone = 'good') => {
   if (tone === 'bad') shake('small');
 };
 
-export const juice = { burst, popNumber, shake, haptic, hit };
+
+/**
+ * v8.16.0: what the word on the stage does when it's submitted. The stage clears in the same moment,
+ * so the word's tiles are copied into the juice layer at their spot and animated there:
+ *   'valid':   the tiles lift off and fade one after another, with sparks (a bigger burst for a long word
+ *              or one that fills a meter);
+ *   'invalid': the tiles shake, go red and drop away. No board shake (that stays for bosses and big losses).
+ * Returns how many tiles it copied. Reduced motion: nothing moves (the sounds and the score pop still say it).
+ */
+/** v8.16.0: wordFx draws inside the board (under any pop-up the word opens), not in the top juice layer. */
+const boardLayer = () => {
+  // The app frame holds the board and its pop-ups (z-50), so a layer at z-30 inside it sits under every pop-up.
+  const host = (document.querySelector('[data-app-frame]') as HTMLElement | null) ?? document.body;
+  let el = host.querySelector(':scope > .juice-board') as HTMLDivElement | null;
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'juice-board';
+    el.setAttribute('aria-hidden', 'true');
+    host.appendChild(el);
+  }
+  const r = host === document.body ? { left: 0, top: 0 } : host.getBoundingClientRect();
+  return { el, dx: -r.left + (host.scrollLeft ?? 0), dy: -r.top + (host.scrollTop ?? 0) };
+};
+
+export const wordFx = (kind: 'valid' | 'invalid', opts: { big?: boolean } = {}) => {
+  if (reduced() || typeof document === 'undefined') return 0;
+  const stage = document.querySelector('[data-testid="word-stage"]');
+  if (!stage) return 0;
+  const { el: root, dx, dy } = boardLayer();
+  const tiles = Array.from(stage.querySelectorAll('.stage-tile')) as HTMLElement[];
+  tiles.forEach((t, i) => {
+    const r = t.getBoundingClientRect();
+    const ghost = t.cloneNode(true) as HTMLElement;
+    ghost.classList.remove('tile-land');
+    ghost.classList.add('juice-ghost', kind === 'valid' ? 'juice-ghost-good' : 'juice-ghost-bad');
+    ghost.removeAttribute('data-testid');
+    ghost.querySelectorAll('[data-testid]').forEach(el => el.removeAttribute('data-testid'));
+    Object.assign(ghost.style, { left: `${r.left + dx}px`, top: `${r.top + dy}px`, width: `${r.width}px`, height: `${r.height}px` });
+    root.appendChild(ghost);
+    if (kind === 'valid') {
+      const delay = i * 45;
+      setTimeout(() => animate(ghost, [
+        { transform: 'translateY(0) scale(1)', opacity: 1 },
+        { transform: 'translateY(-10px) scale(1.08)', opacity: 1, offset: 0.3 },
+        { transform: 'translateY(-46px) scale(.8)', opacity: 0 },
+      ], 520), delay);
+      setTimeout(() => ghost.remove(), delay + 900);
+    } else {
+      animate(ghost, [
+        { transform: 'translateX(0)', opacity: 1 },
+        { transform: 'translateX(-7px)', opacity: 1, offset: 0.12 },
+        { transform: 'translateX(7px)', opacity: 1, offset: 0.26 },
+        { transform: 'translateX(-5px)', opacity: 1, offset: 0.4 },
+        { transform: 'translateX(4px)', opacity: 1, offset: 0.54 },
+        { transform: 'translateX(0) translateY(0)', opacity: 1, offset: 0.68 },
+        { transform: 'translateY(26px) rotate(4deg)', opacity: 0 },
+      ], 620);
+    }
+  });
+  if (kind === 'valid') {
+    const at = stage.getBoundingClientRect();
+    const x = at.left + at.width / 2 + dx, y = at.top + at.height / 2 + dy;
+    const colors = TONE_COLORS.gold;
+    sparkVectors(opts.big ? 22 : 10, opts.big ? 90 : 56).forEach(({ dx: sx, dy: sy }, i) => {
+      const s = document.createElement('span');
+      s.className = 'juice-spark';
+      Object.assign(s.style, { left: `${x}px`, top: `${y}px`, background: colors[i % colors.length] });
+      root.appendChild(s);
+      animate(s, [
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${sx}px), calc(-50% + ${sy}px)) scale(.3)`, opacity: 0 },
+      ], 520 + (i % 3) * 60);
+    });
+  }
+  return tiles.length;
+};
+
+export const juice = { burst, popNumber, shake, haptic, hit, wordFx };
 export default juice;

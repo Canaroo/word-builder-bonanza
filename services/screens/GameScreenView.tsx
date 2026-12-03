@@ -11,6 +11,7 @@ import { genrePay, earlierKeys } from '../../data/videoStore';
 import { ParchmentRow, kindFor, typeLineFor } from '../../components/ParchmentCard';
 import { CHARMS_LIST } from '../../data/charms';
 import React, { useEffect, useRef, useState } from 'react';
+import { dictionaryService } from '../dictionaryService';
 import ArcadeButton, { NamedLabel } from '../../components/ArcadeButton';
 import ShuffleButton from '../../components/ShuffleButton';
 import BonusReveal from '../../components/BonusReveal';
@@ -441,6 +442,20 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
     else if (pocketSince.current?.id !== pocketPP.id) pocketSince.current = { id: pocketPP.id, words: totalWords ?? 0 };
     const pocketNudge = !!pocketPP && (totalWords ?? 0) - (pocketSince.current?.words ?? 0) >= POCKET_NUDGE_WORDS;
     const blind = !!gameState?.activePowerPlays?.birdBox;
+    // v8.16.0 (the owner's pick): the empty stage says how long a word these tiles can make (the length only,
+    // never the word), from the everyday word list. Recounted whenever the letters change.
+    const lettersKey = [...(hand ?? []), ...(buildRow ?? []).map(b => b?.tile ?? null)]
+      .filter((t): t is NonNullable<typeof t> => !!t && t.letter !== '?').map(t => t.letter).sort().join(',');
+    const [longest, setLongest] = useState<{ key: string; len: number } | null>(null);
+    useEffect(() => {
+      if (!lettersKey) return;
+      let alive = true;
+      dictionaryService.playableWords(lettersKey.split(','))
+        .then(ws => { if (alive) setLongest({ key: lettersKey, len: ws.reduce((m, w) => Math.max(m, w.length), 0) }); })
+        .catch(() => {});
+      return () => { alive = false; };
+    }, [lettersKey]);
+    const longestLen = longest?.key === lettersKey ? longest.len : 0;
     const handIds = (hand ?? []).filter(Boolean).map(t => t!.id);
     const handKey = handIds.join(',');
     const [peeking, setPeeking] = useState(!blind);
@@ -1391,7 +1406,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             {/* v7.108.4: with more than 3 bubbles (Insert Coin), they shrink on narrow phones so the row never runs under the clock. */}
             <div className={`flex justify-end items-center mt-1 ${bubbleCount > 3 ? 'gap-0.5 min-[375px]:gap-1.5' : 'gap-1.5'}`}>
               {[...Array(maxStrikes ?? 3)].map((_, i) => (
-                <div key={i} className={`${bubbleSize} rounded-full transition-colors ${(i < (gameState?.strikes ?? 0)) ? 'bg-neon-red shadow-[0_1px_3px_rgba(0,0,0,0.6)]' : 'bg-crt-600'}`}></div>
+                <div key={i === (gameState?.strikes ?? 0) - 1 ? `s${i}-hit` : i} data-testid={i < (gameState?.strikes ?? 0) ? 'strike-on' : undefined}
+                  className={`${bubbleSize} rounded-full transition-colors ${i === (gameState?.strikes ?? 0) - 1 ? 'strike-crack' : ''} ${(i < (gameState?.strikes ?? 0)) ? 'bg-neon-red shadow-[0_1px_3px_rgba(0,0,0,0.6)]' : 'bg-crt-600'}`}></div>
               ))}
               {/* v7.108.4 (a player thought Insert Coin did nothing): the strikes it can still unlock show as dashed bubbles,
                   the next one filling up like a pie as flawless points come in. */}
@@ -1474,7 +1490,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                 </span>
                 <div className={`relative h-1.5 mt-1 rounded-full bg-crt-600 overflow-hidden ${close || stageLen ? 'shadow-[0_0_8px_rgba(255,210,63,0.6)]' : ''}`}>
                   {ghost(((have + 1) / need) * 100, 'bg-neon-yellow')}
-                  <div className="relative h-full rounded-full bg-neon-yellow transition-all duration-500" style={{ width: `${Math.min(100, (have / need) * 100)}%` }} />
+                  <div key={`g${have}`} className={`relative h-full rounded-full bg-neon-yellow transition-all duration-500 ${have ? 'meter-bump' : ''}`} style={{ width: `${Math.min(100, (have / need) * 100)}%` }} />
                 </div>
               </div>
             )}
@@ -1482,14 +1498,14 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
               <span className={`${label} flex justify-between ${ppFull ? 'text-neon-green animate-pulse' : stageLen ? 'text-[#d9b6ff]' : 'text-neon-purple'}`}><span>⚡ PWRPLAY</span><span className="text-slate-300 tabular-nums">{letters}/{needed}</span></span>
               <div className={`relative h-1.5 mt-1 rounded-full bg-crt-600 overflow-hidden ${stageLen ? 'shadow-[0_0_8px_rgba(201,162,74,0.55)]' : ''}`}>
                 {ghost(((letters + stageLen) / needed) * 100, 'bg-neon-purple')}
-                <div className={`relative h-full rounded-full transition-all duration-500 ${ppFull ? 'bg-neon-green animate-pulse' : 'bg-neon-purple'}`} style={{ width: `${ppPct}%` }} />
+                <div key={`p${letters}`} className={`relative h-full rounded-full transition-all duration-500 ${letters ? 'meter-bump' : ''} ${ppFull ? 'bg-neon-green animate-pulse' : 'bg-neon-purple'}`} style={{ width: `${ppPct}%` }} />
               </div>
             </div>
             <div className="min-w-0" role="meter" aria-valuenow={combo} aria-valuemin={0} aria-valuemax={5} aria-valuetext={`Word Combo ${combo} of 5${comboReady ? ', next word scores x2' : ''}`}>
               <span className={`${label} flex justify-between ${comboReady ? 'text-neon-yellow animate-pulse' : 'text-[#e8c98a]'}`}><span>{comboReady ? 'NEXT x2!' : '🔗 COMBO'}</span><span className="text-slate-300 tabular-nums">{chain > 0 ? '4️⃣'.repeat(chain) : `${combo}/5`}</span></span>
               <div className="flex gap-0.5 mt-1">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className={`flex-1 h-1.5 rounded-full transition-all duration-300 ${i < combo ? (comboReady ? 'bg-neon-yellow shadow-glow-yellow' : 'bg-[#d8b26a]') : 'bg-crt-600'}`} />
+                  <div key={i === combo - 1 ? `c${i}-on` : i} className={`flex-1 h-1.5 rounded-full transition-all duration-300 ${i === combo - 1 ? 'meter-bump' : ''} ${i < combo ? (comboReady ? 'bg-neon-yellow shadow-glow-yellow' : 'bg-[#d8b26a]') : 'bg-crt-600'}`} />
                 ))}
               </div>
             </div>
@@ -1620,7 +1636,16 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
               ) : (
               <>
               <div className="w-full flex justify-center items-end gap-1.5 min-h-[3.9rem]" data-testid="word-stage" aria-label={n ? `Your word: ${wordFromBuildRow}` : 'Your word: empty'}>
-                {n === 0 && !message && !landedShown && <p className="osd-text text-xl leading-none text-slate-500 tracking-wider self-center">TAP TILES TO SPELL A WORD</p>}
+                {n === 0 && !message && !landedShown && (
+                  <div className="self-center flex flex-col items-center gap-1.5 text-center" data-testid="stage-idle">
+                    <p className="osd-text text-xl leading-none text-slate-500 tracking-wider">TAP TILES TO SPELL A WORD</p>
+                    {longestLen >= minLen && !blind && normal && (
+                      <p className="stage-target osd-text text-base leading-none tracking-wider" data-testid="stage-longest" aria-label={`Your tiles can make a word of ${longestLen} letters`}>
+                        YOUR TILES CAN MAKE <span className="font-osd text-xl text-[#e8c98a]">{longestLen}</span> LETTERS
+                      </p>
+                    )}
+                  </div>
+                )}
                 {placed.map(item => (
                   <div key={item.tile.id} className="tile-land stage-tile shrink-0" style={{ width: tileW }}>
                     <div className="w-full aspect-[1/1.08]">
@@ -1745,8 +1770,9 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             onShuffle={() => handleShuffle(false)}
           />
           <ArcadeButton
-            color="yellow"
+            kind="main"
             size="lg"
+            data-testid="submit-word"
             className={`h-full w-full ${(wordFromBuildRow?.length ?? 0) >= (gameState?.gameConfig?.minWordLength ?? 3) && !isLoading && !isPaused ? 'submit-ready' : ''}`}
             onClick={handleSubmit}
             disabled={(wordFromBuildRow?.length ?? 0) < (gameState?.gameConfig?.minWordLength ?? 3) || isLoading || isPaused}
@@ -1757,7 +1783,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             const stuckDisabled = (isStrikeChallenge ? strikesRemaining <= 0 : (gameState?.challengeCount ?? 0) <= 0) || (buildRow ?? []).some(t => t !== null) || isPaused || isChallengeLock || isLoading || (gameState?.roundType === 'golden');
             return (
               <ArcadeButton
-                color={isStrikeChallenge ? 'red' : 'green'}
+                kind={isStrikeChallenge ? 'risk' : 'choice'}
                 onClick={handleChallenge}
                 disabled={stuckDisabled}
                 className="relative h-full w-full !flex-col !gap-0.5 !px-1 !py-1"
