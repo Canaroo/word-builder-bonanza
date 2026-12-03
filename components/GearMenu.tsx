@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { Charm, GameState, PowerPlay } from '../types';
 import { CHARM_BONUS, CHARM_SLOTS, GENRE_VALUES, COLLECTOR, CHARM_SET_BONUS, CHARM_UPGRADE } from '../config/gameplay';
 import { GENRES, starsOf, perStar, playsPerStar, collectorInfo, COLLECTOR_RULE, COLLECTOR_TILES, genreEarned } from '../data/videoStore';
@@ -93,8 +93,31 @@ export const paysDirectly = (c: Charm): boolean =>
 
 type Pick = { icon: string; name: string; tag?: string; text: string; flavor?: string };
 
+/**
+ * v8.11.6 (the owner's ask, after the iPhone scroll audit): the details open right under what was tapped, inside the
+ * one scrolling list. There used to be a description box pinned at the bottom with its own scroll, so on a small phone
+ * Gear had two scroll areas of about 210 px each. Tapping the same thing again closes it.
+ */
+const PickCtx = createContext<{ sel: string | null; pick: Pick | null }>({ sel: null, pick: null });
+
+const Detail: React.FC<{ k: string }> = ({ k }) => {
+  const { sel, pick } = useContext(PickCtx);
+  const ref = useRef<HTMLDivElement>(null);
+  const open = sel === k && !!pick;
+  useEffect(() => { if (open) ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [open]);
+  if (!open || !pick) return null;
+  return (
+    <div ref={ref} className="parchment-panel px-3 py-2 mt-1 mb-1.5 animate-fade-in" aria-live="polite" data-testid="gear-description">
+      <p className="font-display text-base text-white leading-tight">{pick.icon} {pick.name}</p>
+      {pick.tag && <p className="osd-text text-base leading-none text-[#e8c98a] mt-0.5">{pick.tag.toUpperCase()}</p>}
+      <p className="font-book text-[17px] text-slate-100 leading-snug mt-1 whitespace-pre-line">{pick.text}</p>
+      {pick.flavor && <p className="pc-flavor text-[14.5px] leading-snug mt-1">{pick.flavor}</p>}
+    </div>
+  );
+};
+
 /** v7.98.0 (the owner's ask): a title with `info` gets a ⓘ; tapping it explains how the whole section works. */
-const Box: React.FC<{ title: string; right?: React.ReactNode; children: React.ReactNode; info?: () => void; infoOn?: boolean }> = ({ title, right, children, info, infoOn }) => (
+const Box: React.FC<{ title: string; right?: React.ReactNode; children: React.ReactNode; info?: () => void; infoOn?: boolean; infoKey?: string }> = ({ title, right, children, info, infoOn, infoKey }) => (
   <section className="rounded-lg border-2 border-[#c99a5a] bg-[#24160b] shadow-[inset_0_0_0_2px_#24160b,inset_0_0_0_3px_rgba(255,255,255,0.25)] px-2.5 py-2">
     <div className="flex items-baseline justify-between mb-1">
       {info ? (
@@ -105,17 +128,21 @@ const Box: React.FC<{ title: string; right?: React.ReactNode; children: React.Re
       ) : <h3 className="osd-text text-lg leading-none text-neon-yellow tracking-widest">{title}</h3>}
       {right && <span className="osd-text text-base leading-none text-slate-300">{right}</span>}
     </div>
+    {infoKey && <Detail k={infoKey} />}
     {children}
   </section>
 );
 
-const Row: React.FC<{ selected: boolean; onClick: () => void; icon: string; label: React.ReactNode; right?: React.ReactNode; dim?: boolean }> = ({ selected, onClick, icon, label, right, dim }) => (
+const Row: React.FC<{ selected: boolean; onClick: () => void; icon: string; label: React.ReactNode; right?: React.ReactNode; dim?: boolean; k?: string }> = ({ selected, onClick, icon, label, right, dim, k }) => (
+  <>
   <button type="button" onClick={onClick} className={`w-full flex items-center gap-1.5 text-left py-1 rounded ${selected ? 'bg-white/10' : 'hover:bg-white/5'} ${dim ? 'opacity-60' : ''}`}>
     <span className={`osd-text text-lg leading-none w-3 ${selected ? 'text-white animate-pulse' : 'text-transparent'}`} aria-hidden="true">▶</span>
     <span className="text-lg leading-none" aria-hidden="true">{icon}</span>
     <span className="flex-1 min-w-0 text-sm text-white leading-tight truncate">{label}</span>
     {right && <span className={`osd-text text-base leading-none whitespace-nowrap ${typeof right === 'string' && /(^|· )-/.test(right) && !/\+/.test(right) ? 'text-neon-red' : 'text-neon-green'}`}>{right}</span>}
   </button>
+  {k && <Detail k={k} />}
+  </>
 );
 
 const GearMenu: React.FC<{
@@ -141,7 +168,7 @@ const GearMenu: React.FC<{
 }> = ({ gameState: gs, level, strikesLeft, maxStrikes, progressFor, onUse, onClose, backLabel, note, words, onSound, onLog, onSave, trophies, onTrophy }) => {
   const [sel, setSel] = useState<string | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
-  const choose = (key: string, p: Pick) => { setSel(key); setPick(p); };
+  const choose = (key: string, p: Pick) => { if (sel === key) { setSel(null); setPick(null); return; } setSel(key); setPick(p); };
   const charms = gs.activeCharms ?? [];
   const hammer = charms.some(c => c.id === 'hammerTime');
   const charmIds = charms.map(c => c.id);
@@ -160,6 +187,7 @@ const GearMenu: React.FC<{
   useEffect(() => { document.getElementById('main-container')?.scrollTo(0, 0); }, []);
 
   return (
+    <PickCtx.Provider value={{ sel, pick }}>
     <div className="absolute inset-0 z-50 bg-crt-950 flex flex-col p-2.5 gap-2 animate-fade-in" role="dialog" aria-modal="true" aria-label="Your gear">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-2xl carved-title tracking-wider">🎒 YOUR GEAR</h2>
@@ -177,11 +205,11 @@ const GearMenu: React.FC<{
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col gap-2 pr-0.5">
         <Box title="RUN STATUS" right={`LEVEL ${level}${words !== undefined ? ` · ${words} WORDS` : ''}`}>
-          <Row selected={sel === 'strikes'} icon="❌" label={<>Strikes left: <strong>{strikesLeft} of {maxStrikes}</strong>{shields.length ? ` · ${shields.length} protection${shields.length > 1 ? 's' : ''} up` : ''}</>}
+          <Row k={'strikes'} selected={sel === 'strikes'} icon="❌" label={<>Strikes left: <strong>{strikesLeft} of {maxStrikes}</strong>{shields.length ? ` · ${shields.length} protection${shields.length > 1 ? 's' : ''} up` : ''}</>}
             onClick={() => choose('strikes', { icon: '❌', name: 'Strikes', text: `An invalid word is a strike. ${maxStrikes} strikes and the run ends.${shields.length ? `\n\nProtecting you now:\n${shields.join('\n')}` : ' Nothing is protecting you right now.'}${fragile.length ? `\n\n💔 Your fragile charms (${fragile.map(c => c.name).join(', ')}) break on any invalid word or strike, even a blocked one.` : ''}` })} />
-          <Row selected={sel === 'clock'} icon="⏱️" label={<>Clock speed <strong>x{(hammer ? hammerClockFor(level) : clockSpeedFor(level)).toFixed(2)}</strong>{hammer ? ' 🛑' : ''} · word time <strong>{Math.round(wordTimeScaleFor(level) * 100)}%</strong></>}
+          <Row k={'clock'} selected={sel === 'clock'} icon="⏱️" label={<>Clock speed <strong>x{(hammer ? hammerClockFor(level) : clockSpeedFor(level)).toFixed(2)}</strong>{hammer ? ' 🛑' : ''} · word time <strong>{Math.round(wordTimeScaleFor(level) * 100)}%</strong></>}
             onClick={() => choose('clock', { icon: '⏱️', name: 'The clock', text: `At level ${level} the clock runs x${clockSpeedFor(level).toFixed(2)} speed, and each word earns ${Math.round(wordTimeScaleFor(level) * 100)}% of its normal time. Both get tougher as the levels climb.${hammer ? `\n\n🛑 Hammer Time takes ${CHARM_BONUS.hammerTimeSlowPercent}% off: your clock runs x${hammerClockFor(level).toFixed(2)} instead of x${clockSpeedFor(level).toFixed(2)}. It keeps working as the clock speeds up.` : ''}` })} />
-          <Row selected={sel === 'prizes'} icon="🏆" label={<>PowerPlay prizes <strong>x{prizeScaleFor(level).toFixed(1)}</strong></>}
+          <Row k={'prizes'} selected={sel === 'prizes'} icon="🏆" label={<>PowerPlay prizes <strong>x{prizeScaleFor(level).toFixed(1)}</strong></>}
             onClick={() => choose('prizes', { icon: '🏆', name: 'Prize boost', text: `PowerPlay point prizes grow with the level. At level ${level} they pay x${prizeScaleFor(level).toFixed(1)}.` })} />
         </Box>
 
@@ -196,7 +224,7 @@ const GearMenu: React.FC<{
             const tags = [up && '⭐ upgraded', c.breaks && '💔 fragile', set && `🧩 ${set.name}`].filter(Boolean).join(' · ');
             const prog = progressFor(c);
             return (
-              <Row key={c.id} selected={sel === c.id} icon={c.icon}
+              <Row key={c.id} k={c.id} selected={sel === c.id} icon={c.icon}
                 label={<>{c.name}{up ? ' ⭐' : ''}{c.breaks ? ' 💔' : ''}{prog ? <span className="osd-text text-base text-neon-yellow"> {prog}</span> : null}</>}
                 right={earned}
                 onClick={() => choose(c.id, { icon: c.icon, name: c.name, tag: tags || undefined,
@@ -207,13 +235,16 @@ const GearMenu: React.FC<{
 
         <Box title="POCKET">
           {pocket.length === 0 ? <p className="text-sm text-slate-400 py-1">Empty. Fill the PowerPlay meter to pick one.</p> : pocket.map(p => (
-            <div key={p.id} className="flex items-center gap-2">
+            <React.Fragment key={p.id}>
+            <div className="flex items-center gap-2">
               <div className="flex-1 min-w-0">
                 <Row selected={sel === `pp-${p.id}`} icon={p.icon} label={p.name}
                   onClick={() => choose(`pp-${p.id}`, { icon: p.icon, name: p.name, text: p.finePrint ? `${p.description}\n\n${p.finePrint}` : p.description, flavor: p.flavorText })} />
               </div>
               {onUse && <ArcadeButton color="green" size="sm" onClick={() => onUse(p)}>▶ USE</ArcadeButton>}
             </div>
+            <Detail k={`pp-${p.id}`} />
+            </React.Fragment>
           ))}
         </Box>
 
@@ -221,14 +252,14 @@ const GearMenu: React.FC<{
           {running.length === 0 ? <p className="text-sm text-slate-400 py-1">Nothing running.</p> : running.map(b => {
             const prog = progressFor(b);
             return (
-              <Row key={b.instanceId || b.id} selected={sel === `run-${b.id}`} icon={b.icon} label={b.name} right={prog}
+              <Row key={b.instanceId || b.id} k={`run-${b.id}`} selected={sel === `run-${b.id}`} icon={b.icon} label={b.name} right={prog}
                 onClick={() => choose(`run-${b.id}`, { icon: b.icon, name: b.name, tag: prog ? `Left: ${prog}` : undefined, text: b.description, flavor: b.flavorText })} />
             );
           })}
         </Box>
 
         {sets.length > 0 && (
-          <Box title="CHARM SETS" infoOn={sel === 'info-sets'} info={() => choose('info-sets', { icon: '🧩', name: 'How charm sets work',
+          <Box title="CHARM SETS" infoOn={sel === 'info-sets'} infoKey="info-sets" info={() => choose('info-sets', { icon: '🧩', name: 'How charm sets work',
             text: `Some charms belong to a themed set of 2 or 3. Hold the whole pair and every word earns +${CHARM_SET_BONUS.pair}. A trio pays +${CHARM_SET_BONUS.trioPartial} a word once you hold 2 of the 3, and +${CHARM_SET_BONUS.trio} with all 3.\n\nWhile you hold part of a set, charm offers sometimes deal you a missing piece. Swapping a piece out stops the set paying.` })}>
             {sets.map(({ set, held }) => {
               const n = set.members.length;
@@ -237,7 +268,7 @@ const GearMenu: React.FC<{
               const missing = set.members.filter(m => !charmIds.includes(m)).map(id => CHARMS_LIST.find(c => c.id === id)).filter(Boolean) as Charm[];
               const e = earnedThisRun(gs.log, `🧩 ${set.name} set`);
               return (
-                <Row key={set.id} selected={sel === `set-${set.id}`} icon={set.icon} label={<>{set.name} <span className="osd-text text-base text-neon-yellow">{held}/{n}</span></>}
+                <Row key={set.id} k={`set-${set.id}`} selected={sel === `set-${set.id}`} icon={set.icon} label={<>{set.name} <span className="osd-text text-base text-neon-yellow">{held}/{n}</span></>}
                   right={now ? `+${now}/WORD` : ''}
                   onClick={() => choose(`set-${set.id}`, { icon: set.icon, name: `${set.name} set`,
                     text: `${now ? `Pays +${now} on every word now.` : 'Not paying yet.'}${held < n ? ` ${missing.map(c => `${c.icon} ${c.name}`).join(' and ')} would ${held + 1 === n ? 'complete it' : 'add to it'}: +${next} a word.` : ' Complete!'}${e.points ? `\n\nThis run: +${e.points.toLocaleString()} points.` : ''}`,
@@ -273,14 +304,15 @@ const GearMenu: React.FC<{
           const headerRight = totalPts || totalSec ? `${totalPts ? `+${totalPts.toLocaleString()}` : ''}${totalPts && totalSec ? ' · ' : ''}${totalSec ? `+${totalSec} SEC` : ''} THIS RUN` : `${owned.length}/${COLLECTOR.max} OWNED`;
           return (
             <Box title="COLLECTOR'S TILES" right={headerRight}
-              infoOn={sel === 'info-collector'} info={() => choose('info-collector', { icon: '💿', name: "How Collector's Tiles work",
+              infoOn={sel === 'info-collector'} infoKey="info-collector" info={() => choose('info-collector', { icon: '💿', name: "How Collector's Tiles work",
                 text: `Collector's Tiles are special tiles you keep for the rest of the run. Each kind wears its own frame, so you can spot it in your hand:\n${COLLECTOR_TILES.map(c => `${c.icon} ${c.name}: ${c.look}. ${c.text}`).join('\n')}\n\n${COLLECTOR_RULE} Get them in the 📼 Video Store or from a scratch-off ticket, up to ${COLLECTOR.max} a run.` })}>
               <div className="flex flex-col gap-1" data-testid="gear-collectors">
                 {COLLECTOR_TILES.map(c => {
                   const have = owned.filter(o => o.kind === c.kind).length;
                   const key = `col-${c.kind}`;
                   return (
-                    <button key={c.kind} type="button" data-testid="gear-collector" data-kind={c.kind}
+                    <React.Fragment key={c.kind}>
+                    <button type="button" data-testid="gear-collector" data-kind={c.kind}
                       onClick={() => choose(key, { icon: c.icon, name: c.name, tag: have ? `YOU HAVE ${have}${earnedText(c.kind) ? ` · EARNED ${earnedText(c.kind)}` : ''}` : 'NOT IN YOUR RUN YET',
                         text: `${c.text}${have ? `\n\n${earnedLine(c.kind)}` : ''}\n\nHow to spot it: ${c.look}.\n\n${COLLECTOR_RULE}${have ? '' : ` Find one in the 📼 Video Store (${COLLECTOR.prices[c.kind]} sec) or on a scratch-off ticket.`}`, flavor: c.flavor })}
                       className={`w-full flex items-center gap-2.5 text-left rounded-lg px-1.5 py-1.5 ${sel === key ? 'bg-white/10 ring-1 ring-white/30' : 'hover:bg-white/5'}`}>
@@ -296,6 +328,8 @@ const GearMenu: React.FC<{
                         {have > 0 && <span className={`osd-text text-sm leading-none whitespace-nowrap ${earnedText(c.kind) ? 'text-neon-green' : 'text-slate-500'}`} data-testid="gear-collector-earned">EARNED {earnedText(c.kind) ?? '+0'}</span>}
                       </span>
                     </button>
+                    <Detail k={key} />
+                    </React.Fragment>
                   );
                 })}
               </div>
@@ -310,14 +344,15 @@ const GearMenu: React.FC<{
           const total = rows.reduce((t, r) => t + r.earned.points, 0);
           return (
             <Box title="GENRES" right={total ? `+${total.toLocaleString()} THIS RUN` : `★${rows.reduce((t, r) => t + r.st, 0)}`}
-              infoOn={sel === 'info-genres'} info={() => choose('info-genres', { icon: '🎬', name: 'How genres work',
+              infoOn={sel === 'info-genres'} infoKey="info-genres" info={() => choose('info-genres', { icon: '🎬', name: 'How genres work',
                 text: `Every word you play can fit a genre, like a movie on the shelf:\n${GENRES.map(g => `${g.icon} ${g.name}: words with ${g.rule}.`).join('\n')}\n\nOnce a genre has a ★, every word that fits it earns bonus points, and each ★ adds more (up to ★${GENRE_VALUES.maxStars}). Stars come two ways: buy the genre's poster in the 📼 Video Store, or keep playing words that fit it.\n\nWhile you spell, the stage shows which genres your word fits and what they'll pay.` })}>
               <div className="flex flex-col gap-1" data-testid="gear-genres">
                 {rows.map(({ g, st, plays, need, earned }) => {
                   const maxed = st >= GENRE_VALUES.maxStars;
                   const pay = st * perStar(g.id);
                   return (
-                    <button key={g.id} type="button" data-testid="gear-genre"
+                    <React.Fragment key={g.id}>
+                    <button type="button" data-testid="gear-genre"
                       onClick={() => choose(`genre-${g.id}`, { icon: g.icon, name: `${g.name} ★${st}`, tag: earned.points ? `+${earned.points.toLocaleString()} THIS RUN` : maxed ? 'MAXED' : undefined,
                         text: `Words with ${g.rule}. ${st ? `Each one earns +${pay} points (★${st} × ${perStar(g.id)}).` : 'No bonus yet: it starts paying at ★1.'}${earned.points ? ` This run it has paid +${earned.points.toLocaleString()} on ${earned.words} word${earned.words === 1 ? '' : 's'}.` : ''}\n\nStars come two ways: buy its poster in the 📼 Video Store, or play ${need} words that fit it${maxed ? '' : ` (${plays}/${need} toward ★${st + 1})`}. Every ★ adds +${perStar(g.id)}, up to ★${GENRE_VALUES.maxStars}.`,
                         flavor: g.flavor })}
@@ -336,6 +371,8 @@ const GearMenu: React.FC<{
                         <span className={`osd-text text-sm leading-none whitespace-nowrap ${earned.points ? 'text-neon-green' : 'text-slate-500'}`} data-testid="gear-genre-earned">EARNED +{earned.points.toLocaleString()}</span>
                       </div>
                     </button>
+                    <Detail k={`genre-${g.id}`} />
+                    </React.Fragment>
                   );
                 })}
                 <p className="text-[12px] text-slate-400 leading-snug pt-0.5">★ come from posters in the 📼 Video Store, or by playing words that fit.</p>
@@ -350,18 +387,18 @@ const GearMenu: React.FC<{
           const first = GREATEST_HITS.tiers[0];
           return (
             <Box title="GREATEST HITS" right={`${rows.filter(r => r.done).length}/${rows.length} RECORDS`}
-              infoOn={sel === 'info-hits'} info={() => choose('info-hits', { icon: '📀', name: 'How Greatest Hits work',
+              infoOn={sel === 'info-hits'} infoKey="info-hits" info={() => choose('info-hits', { icon: '📀', name: 'How Greatest Hits work',
                 text: `Replay the same word to make it a record. The word's length is how many times you play it:\n${GREATEST_HITS.tiers.slice(0, 3).map(t => `${t.icon} A ${t.letters}-letter word played ${t.letters} times goes ${t.title}: +${t.points.toLocaleString()}.`).join('\n')}\n\nEach record pays once a run, on top of the word. The closest one shows above your tiles.` })}>
               <div data-testid="gear-hits">
                 {live.length === 0 && (
-                  <Row selected={sel === 'hits-none'} icon={first.icon} label={<>Play the same {first.letters}-letter word {first.letters} times for {first.title}</>} right={`+${first.points.toLocaleString()}`}
+                  <Row k={'hits-none'} selected={sel === 'hits-none'} icon={first.icon} label={<>Play the same {first.letters}-letter word {first.letters} times for {first.title}</>} right={`+${first.points.toLocaleString()}`}
                     onClick={() => choose('hits-none', { icon: first.icon, name: 'Greatest Hits', text: `Replay a word to make it a record. A ${first.letters}-letter word played ${first.letters} times goes ${first.title} (+${first.points.toLocaleString()}). ${GREATEST_HITS.tiers.slice(1, 3).map(t => `A ${t.letters}-letter word ${t.letters} times goes ${t.title} (+${t.points.toLocaleString()})`).join('. ')}. Each record pays once a run.` })} />
                 )}
                 {live.map(r => {
                   const left = r.tier.letters - r.plays;
                   const key = `hit-${r.tier.letters}`;
                   return (
-                    <Row key={key} selected={sel === key} icon={r.tier.icon} dim={r.done}
+                    <Row key={key} k={key} selected={sel === key} icon={r.tier.icon} dim={r.done}
                       label={r.done ? <>{r.tier.title} ✓ <strong>{r.word ?? ''}</strong></> : <><strong>{r.word}</strong> {r.plays}/{r.tier.letters} · {left === 1 ? 'ONE MORE' : `${left} MORE`} FOR {r.tier.title}</>}
                       right={r.done ? 'PAID' : `+${r.tier.points.toLocaleString()}`}
                       onClick={() => choose(key, { icon: r.tier.icon, name: `${r.tier.title} record`, text: r.done
@@ -386,20 +423,8 @@ const GearMenu: React.FC<{
         )}
       </div>
 
-      {/* The description box, RPG style: always in the same place. */}
-      <div className="parchment-panel px-3 py-2 min-h-[6.5rem] max-h-[40%] overflow-y-auto" aria-live="polite" data-testid="gear-description">
-        {pick ? (
-          <>
-            <p className="font-display text-base text-white leading-tight">{pick.icon} {pick.name}</p>
-            {pick.tag && <p className="osd-text text-base leading-none text-[#e8c98a] mt-0.5">{pick.tag.toUpperCase()}</p>}
-            <p className="font-book text-[17px] text-slate-100 leading-snug mt-1 whitespace-pre-line">{pick.text}</p>
-            {pick.flavor && <p className="pc-flavor text-[14.5px] leading-snug mt-1">{pick.flavor}</p>}
-          </>
-        ) : (
-          <p className="text-sm text-slate-300 leading-snug">▶ Tap a charm, PowerPlay, set, genre or tile to read what it does. Tap ⓘ HOW IT WORKS on a box to learn how that part of the game works.</p>
-        )}
-      </div>
     </div>
+    </PickCtx.Provider>
   );
 };
 

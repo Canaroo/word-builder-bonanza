@@ -1599,8 +1599,8 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   (`gameover-stats`), and Post, Play Again, Log, Share and Menu are a sticky footer (`gameover-actions`, a soft fade above
   it). Measured: one 536 px scroll area on the SE (632 on the 13), the last stat ends above the buttons. Fine as they are
   (one scroll area, big window): the event log (416 px on the SE), the Video Store (382), event cards (`.ev-in`), Run
-  Over, Top 50 (272) and Champs. Borderline, left alone: Gear with a description open shows two side-by-side scroll
-  areas of about 210 px each on the SE.
+  Over, Top 50 (272) and Champs. Gear was borderline (two scroll areas of about 210 px each on the SE with a
+  description open); fixed in v8.11.6.
 - **No empty band under charm cards (v8.11.4, the owner's screenshot: the parchment stopped short of the bottom).** The
   dark strip was the card's notes footer (`pc-foot` in `ParchmentCard.tsx`): charm offers always pass a fragment of
   `CharmTimeNote` and `SetNote`, which is truthy even when both render nothing, so every plain charm card got an empty
@@ -1611,6 +1611,14 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   the band showed there; it returns `null` now. The other notes are never empty (PowerPlay swap lines, upgrade
   previews, the store's "what it is" line). A note component must return `null`, not an empty element, when it has
   nothing to say.
+- **Gear's details open in the list (v8.11.6, the owner's ask after the scroll audit).** Gear had a description box
+  pinned at the bottom with its own scroll (`max-h-[40%]`), so a tapped row split the screen into two scroll areas of
+  about 210 px each on an iPhone SE. Now the details open right under what was tapped, inside the one scrolling list
+  (`Detail` in `GearMenu.tsx`, read through `PickCtx`; still `data-testid="gear-description"`): rows (`Row`'s `k`), a
+  box's ⓘ HOW IT WORKS (`Box`'s `infoKey`), Collector's Tile and genre rows, and pocket PowerPlays (under the row and
+  its ▶ USE). Tapping the same thing again closes it, and an opened detail scrolls into view. Measured at 320x568: one
+  434 px scroll area (was 207 + 215), 530 px on the 13. The "tap anything for details" line under the title stays as
+  the hint. Test in `gearMenu.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
