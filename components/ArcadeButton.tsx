@@ -1,7 +1,7 @@
 import { withSecChildren } from './Seconds';
 import React from 'react';
 
-export type ArcadeButtonColor = 'yellow' | 'cyan' | 'pink' | 'green' | 'red' | 'purple' | 'slate';
+export type ArcadeButtonColor = 'yellow' | 'cyan' | 'pink' | 'green' | 'red' | 'purple' | 'slate' | 'oak';
 type Size = 'sm' | 'md' | 'lg';
 
 // Face colour and the darker "edge" shown beneath the button.
@@ -15,6 +15,28 @@ const COLORS: Record<ArcadeButtonColor, { face: string; edge: string }> = {
   red: { face: 'bg-gradient-to-b from-[#e0545e] via-[#b8323c] to-[#8f1f28] text-white', edge: '#4a0f12' },
   purple: { face: 'bg-gradient-to-b from-[#b48ae0] via-[#8a5cc4] to-[#6a3fa3] text-white', edge: '#2e1650' },
   slate: { face: 'bg-gradient-to-b from-[#5b3a1e] to-[#3e2611] text-[#f6e2b5]', edge: '#1a0f06' },
+  // v8.12.0: a choice between equals (Higher / Lower, Hit / Stand): dark oak with brass lettering and rim.
+  oak: { face: 'bg-gradient-to-b from-[#6b4524] via-[#4a2e15] to-[#331f0e] text-[#f3d892] ring-2 ring-inset ring-[#d8b26a]/70', edge: '#1a0f06' },
+};
+
+/**
+ * v8.12.0: what a button does picks its look, so colour always means the same thing:
+ *   main   the one thing to do next (brass),
+ *   go     take a win, play on (green),
+ *   risk   it can cost you (red),
+ *   choice one of two or more equal options (oak with brass),
+ *   quiet  a second action (outline),
+ *   link   Cancel, Not yet (text).
+ * Use `kind` for new buttons; `color` + `variant` still work for older ones.
+ */
+export type ButtonKind = 'main' | 'go' | 'risk' | 'choice' | 'quiet' | 'link';
+export const KIND_LOOK: Record<ButtonKind, { color: ArcadeButtonColor; variant: 'solid' | 'outline' | 'text' }> = {
+  main: { color: 'yellow', variant: 'solid' },
+  go: { color: 'green', variant: 'solid' },
+  risk: { color: 'red', variant: 'solid' },
+  choice: { color: 'oak', variant: 'solid' },
+  quiet: { color: 'cyan', variant: 'outline' },
+  link: { color: 'slate', variant: 'text' },
 };
 
 // The three button tiers used across the game (v7.31):
@@ -31,10 +53,11 @@ const OUTLINE: Record<ArcadeButtonColor, string> = {
   red: 'ring-neon-red/80 text-neon-red hover:bg-neon-red/10',
   purple: 'ring-[#d8b26a]/80 text-[#e8c98a] hover:bg-[#d8b26a]/10', // v8.4.3: brass, not neon purple
   slate: 'ring-white/25 text-slate-200 hover:bg-white/5',
+  oak: 'ring-[#d8b26a]/80 text-[#e8c98a] hover:bg-[#d8b26a]/10',
 };
 const TEXT: Record<ArcadeButtonColor, string> = {
   yellow: 'text-neon-yellow', cyan: 'text-[#e8c98a]', pink: 'text-[#e6a07a]', green: 'text-neon-green',
-  red: 'text-neon-red', purple: 'text-[#e8c98a]', slate: 'text-slate-400',
+  red: 'text-neon-red', purple: 'text-[#e8c98a]', slate: 'text-slate-400', oak: 'text-[#e8c98a]',
 };
 
 const SIZES: Record<Size, string> = {
@@ -47,10 +70,13 @@ interface ArcadeButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement
   color?: ArcadeButtonColor;
   size?: Size;
   variant?: ArcadeButtonVariant;
+  kind?: ButtonKind;
 }
 
 /** Chunky arcade push button that presses down when tapped. */
-const ArcadeButton = React.forwardRef<HTMLButtonElement, ArcadeButtonProps>(({ color = 'yellow', size = 'md', variant = 'solid', className = '', style, children, ...props }, ref) => {
+const ArcadeButton = React.forwardRef<HTMLButtonElement, ArcadeButtonProps>(({ color: colorProp = 'yellow', size = 'md', variant: variantProp = 'solid', kind, className = '', style, children, ...props }, ref) => {
+  const color = kind ? KIND_LOOK[kind].color : colorProp;
+  const variant = kind ? KIND_LOOK[kind].variant : variantProp;
   const { face, edge } = COLORS[color];
   if (variant !== 'solid') {
     const look = variant === 'outline'
@@ -60,6 +86,7 @@ const ArcadeButton = React.forwardRef<HTMLButtonElement, ArcadeButtonProps>(({ c
       <button
         ref={ref}
         type="button"
+        data-kind={kind}
         {...props}
         style={style}
         className={`font-display uppercase tracking-wide flex items-center justify-center gap-2 select-none whitespace-nowrap max-w-full overflow-hidden transition-colors active:translate-y-px disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${look} ${className}`}
@@ -72,6 +99,7 @@ const ArcadeButton = React.forwardRef<HTMLButtonElement, ArcadeButtonProps>(({ c
     <button
       ref={ref}
       type="button"
+      data-kind={kind}
       {...props}
       style={{ ['--btn-edge' as string]: edge, ...style }}
       className={`arcade-btn enamel-btn font-display uppercase tracking-wide rounded-xl flex items-center justify-center gap-2 select-none whitespace-nowrap max-w-full overflow-hidden disabled:cursor-not-allowed disabled:from-crt-700 disabled:to-crt-700 disabled:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-crt-900 ${face} ${SIZES[size]} ${className}`}

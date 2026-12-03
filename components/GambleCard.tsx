@@ -14,6 +14,7 @@ import { timesProblem, type TimesProblem } from '../services/miniGameRules';
 import type { Tile } from '../types';
 import { CHARMS_LIST } from '../data/charms';
 import { soundService } from '../services/soundService';
+import { juice } from '../services/juice';
 import { dealPond, fishX, fishBiting, HOOK_X, letterPoints, wordPay, dealRain, rainDropMs, clearFromBoard, type PondDeal, type PondFish, type RainDrop, type RainCell } from '../services/pondRain';
 
 // The PowerPlays where the player makes the call (v7.25): pick a door, take the Banker's deal,
@@ -305,7 +306,7 @@ const Whammies: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
       ) : phase === 'idle' ? (
         <>
           <p className="text-slate-300 text-sm">Big bucks, no Whammies! {V.whammySpins - spins} {V.whammySpins - spins === 1 ? 'spin' : 'spins'} left. A Whammy wipes the pot.</p>
-          <ArcadeButton color="pink" className="w-full" onClick={start}>{spins === 0 ? '🎰 Spin the board!' : '🎰 Spin again'}</ArcadeButton>
+          <ArcadeButton kind="main" className="w-full" onClick={start}>{spins === 0 ? '🎰 Spin the board!' : '🎰 Spin again'}</ArcadeButton>
           {spins > 0 && <ArcadeButton color="green" variant="outline" className="w-full" onClick={bankNow}>Stop and bank {pot}</ArcadeButton>}
         </>
       ) : <p className="text-slate-300">No whammies, no whammies…</p>}
@@ -511,8 +512,8 @@ const CardSharks: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onReso
       <p className="font-display text-3xl text-neon-yellow" aria-live="polite">POT: {pot}</p>
       <p className="text-slate-200 text-sm">Next right call: {cardSharksPot(right + 1)}. A wrong call wipes the pot.</p>
       <div className="grid grid-cols-2 gap-2 w-full">
-        <ArcadeButton color="cyan" onClick={() => call(true)}>Higher</ArcadeButton>
-        <ArcadeButton color="pink" onClick={() => call(false)}>Lower</ArcadeButton>
+        <ArcadeButton kind="choice" onClick={() => call(true)}>▲ Higher</ArcadeButton>
+        <ArcadeButton kind="choice" onClick={() => call(false)}>▼ Lower</ArcadeButton>
       </div>
       {right > 0 && <ArcadeButton color="green" className="w-full" onClick={bank}>Stop and bank {pot}</ArcadeButton>}
     </>
@@ -664,7 +665,7 @@ const Plinko: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve 
       ) : !drop ? (
         <div className="w-full flex items-center gap-2">
           <ArcadeButton color="slate" variant="outline" onClick={() => nudge(-1)} aria-label="Move the chip left">◀</ArcadeButton>
-          <ArcadeButton color="pink" className="flex-1" onClick={release}>▼ Drop the Chip</ArcadeButton>
+          <ArcadeButton kind="main" className="flex-1" onClick={release}>▼ Drop the Chip</ArcadeButton>
           <ArcadeButton color="slate" variant="outline" onClick={() => nudge(1)} aria-label="Move the chip right">▶</ArcadeButton>
         </div>
       ) : null}
@@ -763,7 +764,7 @@ const HotTub: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve 
       {result !== null ? (
         <ArcadeButton color={result > 0 ? 'green' : 'slate'} className="w-full" onClick={take}>{result > 0 ? `Take +${result}s` : `Take the ${result}s`}</ArcadeButton>
       ) : roll === null ? (
-        <ArcadeButton color="cyan" className="w-full select-none touch-none"
+        <ArcadeButton kind="main" className="w-full select-none touch-none"
           onPointerDown={e => { e.preventDefault(); startCrank(); }} onPointerUp={endCrank} onPointerLeave={endCrank} onPointerCancel={endCrank}
           onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); startCrank(); } }}
           onKeyUp={e => { if (e.key === 'Enter' || e.key === ' ') endCrank(); }}>
@@ -843,7 +844,7 @@ const LuckyCharms: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Reco
         </div>
       )}
       {phase === 'box' && <ArcadeButton color="green" className="w-full" onClick={() => { soundService.playPowerUp(); setPhase('shaking'); }}>🍀 Shake the Box</ArcadeButton>}
-      {phase === 'out' && flipped && <ArcadeButton color="purple" className="w-full" onClick={take}><NamedLabel action="Equip" icon={charm.icon} name={charm.name} /></ArcadeButton>}
+      {phase === 'out' && flipped && <ArcadeButton kind="main" className="w-full" onClick={take}><NamedLabel action="Equip" icon={charm.icon} name={charm.name} /></ArcadeButton>}
     </>
   );
 };
@@ -951,7 +952,7 @@ const Wildcard: React.FC<{ onResolve: (r: GambleResult) => void; extra?: Record<
         </div>
       )}
       {roll === null ? (
-        <ArcadeButton color="pink" className="w-full" onClick={spin}>🎡 Spin the Wheel</ArcadeButton>
+        <ArcadeButton kind="main" className="w-full" onClick={spin}>🎡 Spin the Wheel</ArcadeButton>
       ) : result ? (
         result.kind === 'tile' ? (
           <ArcadeButton color="green" className="w-full" disabled={!letter} onClick={take}>{letter ? `Take the ${letter}` : 'Pick a letter'}</ArcadeButton>
@@ -1050,14 +1051,17 @@ const DuckHunt: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
   const fouls = hits.length - ducksHit + dogHits.length;
   const pts = Math.max(0, ducksHit * V.duckPoints - fouls * V.duckPenalty);
   const totalDucks = flock.birds.filter(b => b.kind === 'duck').length;
-  const shoot = (i: number) => {
+  const shoot = (i: number, at?: Element) => {
     if (phase !== 'flying' || hits.includes(i)) return;
     setHits([...hits, i]);
-    if (flock.birds[i].kind === 'duck') { soundService.playValidWord(); buzz(20); } else { soundService.playInvalidWord(); buzz([40, 30, 40]); }
+    const duck = flock.birds[i].kind === 'duck';
+    if (duck) soundService.playValidWord(); else soundService.playInvalidWord();
+    if (at) juice.hit(at, duck ? `+${V.duckPoints}` : `−${V.duckPenalty}`, duck ? 'good' : 'bad'); else buzz(duck ? 20 : [40, 30, 40]);
   };
-  const shootDog = (j: number) => {
+  const shootDog = (j: number, at?: Element) => {
     if (phase !== 'flying' || dogHits.includes(j)) return;
-    setDogHits([...dogHits, j]); soundService.playInvalidWord(); buzz([60, 30, 60]);
+    setDogHits([...dogHits, j]); soundService.playInvalidWord();
+    if (at) juice.hit(at, `−${V.duckPenalty}`, 'bad'); else buzz([60, 30, 60]);
   };
   return (
     <>
@@ -1078,7 +1082,7 @@ const DuckHunt: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
           const shot = hits.includes(i);
           const y = shot ? d.y + t * 60 : d.y + Math.sin(t * 12 * d.wobble) * V.duckZigzag; // a real zigzag now
           return (
-            <button key={i} type="button" onPointerDown={e => { e.preventDefault(); shoot(i); }} aria-label={d.kind === 'duck' ? `Duck ${i + 1}` : `Dove ${i + 1}, don't shoot`}
+            <button key={i} type="button" onPointerDown={e => { e.preventDefault(); shoot(i, e.currentTarget); }} aria-label={d.kind === 'duck' ? `Duck ${i + 1}` : `Dove ${i + 1}, don't shoot`}
               className="absolute text-3xl leading-none select-none touch-none p-1" style={{ left: `${x}%`, top: `${y}%`, transform: `scaleX(${d.ltr ? -1 : 1})`, opacity: shot ? 0.5 : 1 }}>
               {shot ? (d.kind === 'duck' ? '💥' : '❌') : d.kind === 'duck' ? '🦆' : '🕊️'}
             </button>
@@ -1089,7 +1093,7 @@ const DuckHunt: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolv
           if (t < 0 || t > V.duckDogMs) return null;
           const rise = Math.min(1, t / 200, (V.duckDogMs - t) / 200);
           return (
-            <button key={`dog${j}`} type="button" onPointerDown={e => { e.preventDefault(); shootDog(j); }} aria-label="The dog, don't shoot"
+            <button key={`dog${j}`} type="button" onPointerDown={e => { e.preventDefault(); shootDog(j, e.currentTarget); }} aria-label="The dog, don't shoot"
               className="absolute text-4xl leading-none select-none touch-none z-0" style={{ left: `${g.x}%`, bottom: `${-6 + rise * 34}px` }}>
               {dogHits.includes(j) ? '😵' : '🐕'}
             </button>
@@ -1360,8 +1364,8 @@ const Blackjack: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResol
       </div>
       {!over ? (
         <div className="grid grid-cols-2 gap-2 w-full">
-          <ArcadeButton color="cyan" onClick={hit}>Hit</ArcadeButton>
-          <ArcadeButton color="pink" onClick={stand}>Stand</ArcadeButton>
+          <ArcadeButton kind="choice" onClick={hit}>Hit</ArcadeButton>
+          <ArcadeButton kind="choice" onClick={stand}>Stand</ArcadeButton>
         </div>
       ) : (
         <>
@@ -1506,7 +1510,7 @@ const FortuneBall: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onRes
           <div className="flex items-center gap-2" aria-hidden="true">
             {Array.from({ length: V.fortuneShakes }, (_, i) => <span key={i} className={`w-3 h-3 rounded-full ${i < shakes ? 'bg-[#e8c766]' : 'bg-white/15'}`} />)}
           </div>
-          <ArcadeButton color="cyan" className="w-full" onClick={shake}>🎱 Shake it! ({shakes}/{V.fortuneShakes})</ArcadeButton>
+          <ArcadeButton kind="main" className="w-full" onClick={shake}>🎱 Shake it! ({shakes}/{V.fortuneShakes})</ArcadeButton>
         </>
       ) : !risen ? (
         <p className="osd-text text-lg text-slate-300 animate-pulse">THE ANSWER IS RISING…</p>
