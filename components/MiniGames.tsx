@@ -1,4 +1,4 @@
-import { EventFrame } from './EventCard';
+import { EventFrame, EventChips } from './EventCard';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import GameHud from './GameHud';
 import { juice } from '../services/juice';
@@ -148,21 +148,61 @@ const Pong: React.FC<{ finish: Finish }> = ({ finish }) => {
   const aim = (clientX: number) => {
     const box = svgRef.current?.getBoundingClientRect();
     if (!box) return;
-    me.current = Math.max(PADDLE_W / 2, Math.min(PONG_W - PADDLE_W / 2, ((clientX - box.left) / box.width) * PONG_W));
+    // v8.13.0: the court fills the card, so the drawing is letterboxed inside the svg box.
+    const k = Math.min(box.width / PONG_W, box.height / PONG_H);
+    const left = box.left + (box.width - PONG_W * k) / 2;
+    me.current = Math.max(PADDLE_W / 2, Math.min(PONG_W - PADDLE_W / 2, (clientX - left) / k));
   };
   const b = ball.current;
   return (
     <>
-      <p className="font-display text-2xl leading-none"><span className="text-[#e8c98a]">YOU {score.me}</span> <span className="text-slate-500">·</span> <span className="text-neon-pink">CPU {score.cpu}</span></p>
-      <svg ref={svgRef} viewBox={`0 0 ${PONG_W} ${PONG_H}`} className="w-full max-w-[19rem] rounded-xl bg-crt-950 ring-1 ring-white/15 touch-none select-none"
-        onPointerDown={e => { (e.target as Element).setPointerCapture?.(e.pointerId); aim(e.clientX); }} onPointerMove={e => aim(e.clientX)} role="img" aria-label={`Pong: you ${score.me}, CPU ${score.cpu}`}>
-        <line x1={0} x2={PONG_W} y1={PONG_H / 2} y2={PONG_H / 2} stroke="rgba(255,255,255,0.15)" strokeDasharray="6 8" strokeWidth={2} />
-        <rect x={cpu.current - PADDLE_W / 2} y={CPU_Y - PADDLE_H / 2} width={PADDLE_W} height={PADDLE_H} rx={3} fill="#ff4dc4" />
-        <rect x={me.current - PADDLE_W / 2} y={PLAYER_Y - PADDLE_H / 2} width={PADDLE_W} height={PADDLE_H} rx={3} fill="#3df5ff" />
-        <rect x={b.x - BALL_R} y={b.y - BALL_R} width={BALL_R * 2} height={BALL_R * 2} fill="#fff" />
-      </svg>
-      <p className="text-slate-400 text-sm">Drag anywhere on the court to move your paddle.</p>
+      <GameHud right={<span>FIRST TO {M.pong.toWin}</span>}><span>YOU {score.me} · CPU {score.cpu}</span></GameHud>
+      {/* v8.13.0: a CRT in a wooden cabinet bezel; the court fills the card. */}
+      <div className="arcade-board ev-grow pong-bezel" data-testid="pong-board">
+        <svg ref={svgRef} viewBox={`0 0 ${PONG_W} ${PONG_H}`} className="pong-screen touch-none select-none"
+          onPointerDown={e => { (e.target as Element).setPointerCapture?.(e.pointerId); aim(e.clientX); }} onPointerMove={e => aim(e.clientX)} role="img" aria-label={`Pong: you ${score.me}, CPU ${score.cpu}`}>
+          <rect width={PONG_W} height={PONG_H} fill="#0c140e" />
+          <text x={PONG_W / 2} y={PONG_H / 2 - 22} textAnchor="middle" fontSize={130} fontFamily="VT323, monospace" fill="#4a3f2a">{score.cpu}</text>
+          <text x={PONG_W / 2} y={PONG_H / 2 + 96} textAnchor="middle" fontSize={130} fontFamily="VT323, monospace" fill="#4a3f2a">{score.me}</text>
+          <line x1={0} x2={PONG_W} y1={PONG_H / 2} y2={PONG_H / 2} stroke="#d8c79a" strokeOpacity={0.35} strokeDasharray="8 10" strokeWidth={3} />
+          <g className="pong-phosphor">
+            <rect x={cpu.current - PADDLE_W / 2} y={CPU_Y - PADDLE_H / 2} width={PADDLE_W} height={PADDLE_H} rx={2} fill="#e0806a" />
+            <rect x={me.current - PADDLE_W / 2} y={PLAYER_Y - PADDLE_H / 2} width={PADDLE_W} height={PADDLE_H} rx={2} fill="#ffe7a3" />
+            <rect x={b.x - BALL_R} y={b.y - BALL_R} width={BALL_R * 2} height={BALL_R * 2} fill="#fff6dc" />
+          </g>
+          <text x={8} y={PONG_H - 6} fontSize={11} fill="#ffe7a3" fillOpacity={0.6} fontFamily="VT323, monospace">YOU</text>
+          <text x={8} y={16} fontSize={11} fill="#e0806a" fillOpacity={0.6} fontFamily="VT323, monospace">CPU</text>
+        </svg>
+        <span className="pong-scan" aria-hidden="true" />
+      </div>
+      <p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">DRAG ANYWHERE ON THE SCREEN TO MOVE YOUR PADDLE</p>
     </>
+  );
+};
+
+/** v8.13.0: a drawn mole (the gold one wears a crown), so Whac-A-Mole isn't a hamster. */
+const MoleFace: React.FC<{ gold: boolean }> = ({ gold }) => (
+  <svg viewBox="0 0 60 56" className="mole-face">
+    <path d="M6 56V30C6 14 16 4 30 4s24 10 24 26v26Z" fill={gold ? '#e6b54c' : '#7a5233'} stroke={gold ? '#8a5a12' : '#3e2611'} strokeWidth="2" />
+    <ellipse cx="30" cy="44" rx="14" ry="12" fill={gold ? '#ffe7a3' : '#b88a60'} />
+    <circle cx="21" cy="24" r="3.2" fill="#140c06" /><circle cx="39" cy="24" r="3.2" fill="#140c06" />
+    <circle cx="22" cy="23" r="1" fill="#fff" /><circle cx="40" cy="23" r="1" fill="#fff" />
+    <ellipse cx="30" cy="33" rx="5.5" ry="4" fill="#e88f9a" stroke="#7a3340" strokeWidth="1" />
+    <path d="M22 35h-10M22 38l-9 3M38 35h10M38 38l9 3" stroke={gold ? '#8a5a12' : '#2a1a0d'} strokeWidth="1" strokeLinecap="round" />
+    {gold && <path d="M18 8l4 6 8-8 8 8 4-6v9H18Z" fill="#fff1a8" stroke="#8a5a12" strokeWidth="1.2" />}
+  </svg>
+);
+
+/** v8.13.0: Find the Lady's card faces: card 0 is the queen of hearts, 1 and 2 are plain cards. */
+const CARD_FACES = [{ rank: 'Q', suit: '♥', red: true }, { rank: '7', suit: '♣', red: false }, { rank: '4', suit: '♠', red: false }];
+const CardFace: React.FC<{ card: number }> = ({ card }) => {
+  const f = CARD_FACES[card];
+  return (
+    <span className={`monte-face ${f.red ? 'is-red' : ''}`} aria-hidden="true">
+      <i className="mf-tl">{f.rank}<br />{f.suit}</i>
+      <b>{card === 0 ? '👸' : f.suit}</b>
+      <i className="mf-br">{f.rank}<br />{f.suit}</i>
+    </span>
   );
 };
 
@@ -210,13 +250,18 @@ const Mole: React.FC<{ finish: Finish }> = ({ finish }) => {
   return (
     <>
       <GameHud ms={s.left} total={M.mole.seconds * 1000} warnBelow={3000}><span>+{s.score}</span></GameHud>
-      <div className="grid grid-cols-3 gap-2 w-full max-w-[19rem]">
-        {holes.map((m, i) => (
-          <button key={i} type="button" onPointerDown={e => { e.preventDefault(); bop(i, e.currentTarget); }} aria-label={m ? (m.gold ? 'Gold mole' : 'Mole') : 'Empty hole'}
-            className="aspect-square rounded-full bg-gradient-to-b from-[#3b2a1a] to-[#1c120a] ring-2 ring-[#5c4126] grid place-items-center text-4xl select-none touch-none">
-            {m ? <span className="animate-bounce-in-up">{m.gold ? '🌟' : '🐹'}</span> : <span className="w-2/3 h-2 rounded-full bg-black/60" />}
-          </button>
-        ))}
+      {/* v8.13.0: a lawn of dirt mounds; moles pop up out of the holes. */}
+      <div className="arcade-board ev-grow mole-lawn" data-testid="mole-board">
+        <div className="mole-grid">
+          {holes.map((m, i) => (
+            <button key={i} type="button" onPointerDown={e => { e.preventDefault(); bop(i, e.currentTarget); }} aria-label={m ? (m.gold ? 'Gold mole' : 'Mole') : 'Empty hole'}
+              className="mole-hole select-none touch-none">
+              <span className="mole-pit" aria-hidden="true" />
+              <span className="mole-slot" aria-hidden="true">{m && <MoleFace gold={m.gold} />}</span>
+              <span className="mole-lip" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
       </div>
     </>
   );
@@ -286,6 +331,7 @@ const Claw: React.FC<{ finish: Finish }> = ({ finish }) => {
 const BOARD_R = 120;
 const Darts: React.FC<{ finish: Finish }> = ({ finish }) => {
   const [throws, setThrows] = useSaved<{ x: number; y: number; pts: number }[]>('darts', []);
+  const svgRef = useRef<SVGSVGElement>(null);
   const t = useClock(throws.length < M.darts.darts);
   const cx = Math.sin(t * 1.7) * BOARD_R * 0.85, cy = Math.sin(t * 2.3 + 1) * BOARD_R * 0.75;
   const throwDart = () => {
@@ -294,28 +340,66 @@ const Darts: React.FC<{ finish: Finish }> = ({ finish }) => {
     const pts = dartPoints(Math.hypot(x, y), BOARD_R);
     const next = [...throws, { x, y, pts }];
     setThrows(next); tick(); buzz(pts >= M.darts.bull ? [20, 30, 20] : 12);
+    const box = svgRef.current?.getBoundingClientRect();
+    if (box) {
+      const k = Math.min(box.width, box.height) / 280;
+      const at = { x: box.left + box.width / 2 + x * k, y: box.top + box.height / 2 + y * k };
+      if (pts) { juice.popNumber(at, `+${pts}`, pts >= M.darts.bull ? 'gold' : 'good'); juice.burst(at, { tone: pts >= M.darts.bull ? 'gold' : 'good', count: pts >= M.darts.bull ? 14 : 6 }); }
+      else juice.popNumber(at, 'MISS', 'bad');
+    }
     if (next.length >= M.darts.darts) {
       const sum = next.reduce((s, d) => s + d.pts, 0);
       setTimeout(() => finish({ points: sum, headline: sum ? `${sum} POINTS!` : 'ALL MISSES', detail: `Your darts: ${next.map(d => d.pts || 'miss').join(', ')}.` }), 700);
     }
   };
+  const left = M.darts.darts - throws.length;
   return (
     <>
-      <p className="font-display text-xl text-neon-yellow">{throws.reduce((s, d) => s + d.pts, 0)} · {M.darts.darts - throws.length} {M.darts.darts - throws.length === 1 ? 'dart' : 'darts'} left</p>
-      <svg viewBox="-140 -140 280 280" className="w-full max-w-[17rem] select-none" role="img" aria-label="Dartboard">
-        <circle r={BOARD_R} fill="#1d1d2b" stroke="#ffe27a" strokeWidth={3} />
-        <circle r={BOARD_R * 0.45} fill="#2a2440" stroke="#ff4dc4" strokeWidth={3} />
-        <circle r={BOARD_R * 0.12} fill="#ff2d55" />
-        <text y={-BOARD_R * 0.7} textAnchor="middle" fontSize={11} fill="#ffe27a" fontFamily="monospace">{M.darts.outer}</text>
-        <text y={-BOARD_R * 0.27} textAnchor="middle" fontSize={11} fill="#ff4dc4" fontFamily="monospace">{M.darts.inner}</text>
-        {throws.map((d, i) => <text key={i} x={d.x} y={d.y + 6} textAnchor="middle" fontSize={20}>📍</text>)}
-        {throws.length < M.darts.darts && (
-          <g transform={`translate(${cx} ${cy})`} stroke="#3dff8c" strokeWidth={2}>
-            <circle r={9} fill="none" /><line x1={-14} x2={14} /><line y1={-14} y2={14} />
-          </g>
-        )}
-      </svg>
-      {throws.length < M.darts.darts && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP THROW WHEN THE CROSSHAIR IS ON THE MIDDLE</p><ArcadeButton color="green" className="w-full" onClick={throwDart}>🎯 Throw!</ArcadeButton></>}
+      <GameHud right={<span>{left} {left === 1 ? 'DART' : 'DARTS'} LEFT</span>}><span>+{throws.reduce((s, d) => s + d.pts, 0)}</span></GameHud>
+      <EventChips chips={[
+        { icon: '🔴', value: `+${M.darts.bull}`, label: 'bullseye', tone: 'good' },
+        { icon: '🟢', value: `+${M.darts.inner}`, label: 'inner ring', tone: 'good' },
+        { icon: '⚪', value: `+${M.darts.outer}`, label: 'outer ring', tone: 'info' },
+      ]} />
+      {/* v8.13.0: a real-looking board on a cork backboard; it fills the card. */}
+      <div className="arcade-board ev-grow darts-wall" data-testid="darts-board">
+        <svg ref={svgRef} viewBox="-140 -140 280 280" className="absolute inset-0 w-full h-full select-none" role="img" aria-label="Dartboard">
+          <circle r={138} fill="url(#dart-cork)" />
+          <defs>
+            <radialGradient id="dart-cork"><stop offset="0.8" stopColor="#8a6438" /><stop offset="1" stopColor="#4e3418" /></radialGradient>
+          </defs>
+          <circle r={BOARD_R + 10} fill="#141010" />
+          {Array.from({ length: 20 }, (_, i) => {
+            const wedge = (r0: number, r1: number, fill: string) => {
+              const a0 = ((i - 0.5) / 20) * Math.PI * 2 - Math.PI / 2, a1 = ((i + 0.5) / 20) * Math.PI * 2 - Math.PI / 2;
+              const p = (r: number, a: number) => `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
+              return <path key={`${r0}-${i}`} d={`M${p(r0, a0)} L${p(r1, a0)} A${r1} ${r1} 0 0 1 ${p(r1, a1)} L${p(r0, a1)} A${r0} ${r0} 0 0 0 ${p(r0, a0)}Z`} fill={fill} />;
+            };
+            return (
+              <g key={i}>
+                {wedge(BOARD_R * 0.45, BOARD_R, i % 2 ? '#e9dcb8' : '#1d1713')}
+                {wedge(BOARD_R * 0.12, BOARD_R * 0.45, i % 2 ? '#2f7a45' : '#b8323c')}
+              </g>
+            );
+          })}
+          <circle r={BOARD_R * 0.12} fill="#b8323c" stroke="#2f7a45" strokeWidth={4} />
+          {[0.12, 0.45, 1].map(r => <circle key={r} r={BOARD_R * r} fill="none" stroke="#cfc6ad" strokeWidth={1.4} />)}
+          {throws.map((d, i) => (
+            <g key={i} transform={`translate(${d.x} ${d.y})`} className="dart-stuck">
+              <circle r={3.2} fill="#fff6dc" stroke="#2a1804" strokeWidth={1} />
+              <path d="M0 0 L10 -16" stroke="#c9a24f" strokeWidth={3} strokeLinecap="round" />
+              <path d="M8 -13 L18 -22 L12 -12 L19 -11 Z" fill="#b8323c" stroke="#2a1804" strokeWidth={0.8} />
+            </g>
+          ))}
+          {throws.length < M.darts.darts && (
+            <g transform={`translate(${cx} ${cy})`} fill="none">
+              <g stroke="#120b06" strokeWidth={5}><circle r={10} /><line x1={-16} x2={16} /><line y1={-16} y2={16} /></g>
+              <g stroke="#fff6dc" strokeWidth={2}><circle r={10} /><line x1={-16} x2={16} /><line y1={-16} y2={16} /></g>
+            </g>
+          )}
+        </svg>
+      </div>
+      {throws.length < M.darts.darts && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP THROW WHEN THE CROSSHAIR IS ON THE MIDDLE</p><ArcadeButton kind="main" className="w-full" onClick={throwDart}>🎯 Throw!</ArcadeButton></>}
     </>
   );
 };
@@ -344,19 +428,30 @@ const Goal: React.FC<{ finish: Finish }> = ({ finish }) => {
       }
     }, 650);
   };
+  const shot = last && !anim ? (last.aim !== last.keeper ? 'goal' : 'saved') : null;
+  const keeperZone = last ? ZONES[last.keeper] : null;
+  const dive = keeperZone ? (keeperZone.x < 40 ? -1 : keeperZone.x > 60 ? 1 : 0) : 0;
   return (
     <>
-      <p className="font-display text-xl text-neon-yellow">{goals} {goals === 1 ? 'goal' : 'goals'} · kick {Math.min(kicks.length + 1, M.goal.kicks)} of {M.goal.kicks}</p>
-      <div className="relative w-full max-w-[19rem] aspect-[16/10] rounded-t-xl border-4 border-b-0 border-white bg-[repeating-linear-gradient(45deg,rgba(255,255,255,0.08)_0_6px,transparent_6px_12px)] bg-crt-950">
-        {ZONES.map((z, i) => (
-          <button key={z.id} type="button" onClick={() => kick(i)} disabled={anim || kicks.length >= M.goal.kicks} aria-label={`Kick to ${z.id}`}
-            className="absolute w-14 h-12 -translate-x-1/2 -translate-y-1/2 rounded-lg ring-2 ring-neon-green/50 hover:bg-neon-green/20 disabled:opacity-60" style={{ left: `${z.x}%`, top: `${z.y}%` }} />
-        ))}
-        {last && <span className="absolute text-4xl -translate-x-1/2 -translate-y-1/2 transition-all duration-500" style={{ left: `${ZONES[last.keeper].x}%`, top: `${ZONES[last.keeper].y}%` }} aria-hidden="true">🧤</span>}
-        {!last && <span className="absolute text-4xl -translate-x-1/2 -translate-y-1/2" style={{ left: '50%', top: '55%' }} aria-hidden="true">🧤</span>}
-        {last && <span className="absolute text-3xl -translate-x-1/2 -translate-y-1/2 transition-all duration-500" style={{ left: `${ZONES[last.aim].x}%`, top: `${anim ? 110 : ZONES[last.aim].y}%` }} aria-hidden="true">⚽</span>}
+      <GameHud right={<span>KICK {Math.min(kicks.length + 1, M.goal.kicks)} OF {M.goal.kicks}</span>}><span>{goals} {goals === 1 ? 'GOAL' : 'GOALS'}</span></GameHud>
+      {/* v8.13.0: a real goal: posts, a net, a striped pitch and a keeper who dives. */}
+      <div className="arcade-board ev-grow goal-pitch" data-testid="goal-board">
+        <div className="goal-frame">
+          <div className="goal-net" aria-hidden="true" />
+          {ZONES.map((z, i) => (
+            <button key={z.id} type="button" onClick={() => kick(i)} disabled={anim || kicks.length >= M.goal.kicks} aria-label={`Kick to ${z.id}`}
+              className="goal-target" style={{ left: `${z.x}%`, top: `${z.y}%` }}><span /></button>
+          ))}
+          <span className={`goal-keeper ${last ? 'goal-dived' : ''}`} aria-hidden="true"
+            style={{ left: `${keeperZone ? keeperZone.x : 50}%`, top: `${keeperZone ? keeperZone.y : 62}%`, rotate: `${dive * 55}deg` }}>
+            <i className="gk-glove gk-l" /><i className="gk-head" /><i className="gk-body" /><i className="gk-glove gk-r" />
+          </span>
+          {last && <span className="goal-ball" aria-hidden="true" style={{ left: `${ZONES[last.aim].x}%`, top: `${anim ? 125 : ZONES[last.aim].y}%`, scale: anim ? '1.4' : '1' }}>⚽</span>}
+        </div>
+        {!last && <span className="goal-spot" aria-hidden="true">⚽</span>}
+        {shot && <span className={`goal-call ${shot === 'goal' ? 'is-goal' : 'is-saved'}`} aria-live="polite">{shot === 'goal' ? 'GOAL!' : 'SAVED!'}</span>}
       </div>
-      <p className="text-slate-300 min-h-[1.5rem]">{!last ? 'Tap a spot in the net.' : anim ? 'Shoots…' : last.aim !== last.keeper ? 'GOAL!' : 'Saved!'}</p>
+      <p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">{!last ? 'TAP A TARGET IN THE NET TO SHOOT THERE' : anim ? 'SHOOTS…' : kicks.length < M.goal.kicks ? 'PICK YOUR NEXT SPOT' : ''}</p>
     </>
   );
 };
@@ -434,19 +529,26 @@ const Bowl: React.FC<{ finish: Finish }> = ({ finish }) => {
     }, 900);
   };
   const laneX = (a: number) => 50 + a * 38;
+  const standingNow = 10 - downSet.size;
   return (
     <>
-      <p className="font-display text-xl text-neon-yellow">{balls.length === 0 ? 'First ball' : over ? 'Frame over' : `Spare ball: ${10 - downSet.size} standing`}</p>
-      <div className="relative w-40 h-64 rounded-t-[2rem] bg-gradient-to-b from-[#c9955b] to-[#a8743d] ring-4 ring-[#5c3a1c] overflow-hidden">
-        {PIN_SPOTS.map(([x, y], i) => (
-          <span key={i} className={`absolute w-3 h-5 rounded-full bg-white shadow -translate-x-1/2 transition-all duration-300 ${downSet.has(i) ? 'opacity-0 rotate-90' : ''}`} style={{ left: `${50 + x * 11}%`, top: `${8 + y * 9}%` }} aria-hidden="true">
-            <span className="absolute left-0 right-0 top-1.5 h-0.5 bg-neon-red" />
-          </span>
-        ))}
-        <span className="absolute text-2xl leading-none -translate-x-1/2 transition-all ease-in" style={{ left: `${laneX(rolling ?? aim)}%`, top: rolling !== null ? '5%' : '86%', transitionDuration: rolling !== null ? '850ms' : '0ms' }} aria-hidden="true">⚫</span>
-        {rolling === null && !over && <div className="absolute bottom-10 h-16 w-0.5 bg-neon-yellow origin-bottom" style={{ left: '50%', transform: `rotate(${aim * 28}deg)` }} />}
+      <GameHud right={<span>{balls.length === 0 ? 'BALL 1' : over ? 'FRAME OVER' : 'BALL 2'}</span>}><span>{balls.length === 0 ? '10 PINS' : `${standingNow} STANDING`}</span></GameHud>
+      {/* v8.13.0: a maple lane with gutters, arrows and real pins; it fills the card. */}
+      <div className="arcade-board ev-grow bowl-alley" data-testid="bowl-board">
+        <div className="bowl-lane">
+          <span className="bowl-gutter bowl-gutter-l" aria-hidden="true" /><span className="bowl-gutter bowl-gutter-r" aria-hidden="true" />
+          <span className="bowl-arrows" aria-hidden="true">{[0, 1, 2, 3, 4].map(k => <i key={k} />)}</span>
+          <span className="bowl-foul" aria-hidden="true" />
+          {PIN_SPOTS.map(([x, y], i) => (
+            <span key={i} className={`bowl-pin ${downSet.has(i) ? 'is-down' : ''}`} style={{ left: `${50 + x * 11}%`, top: `${7 + y * 7.5}%`, rotate: downSet.has(i) ? `${x < 0 ? -80 : 80}deg` : undefined }} aria-hidden="true">
+              <svg viewBox="0 0 12 26"><path d="M6 0C9 0 9.5 3 9 5S7.6 8 7.6 9.5 11 14 11 19 9 26 6 26 1 23.5 1 19 4.4 11 4.4 9.5 3.4 7 3 5 3 0 6 0Z" fill="#fbf6ea" stroke="#5c3a1c" strokeWidth=".6" /><path d="M4.3 8.6h3.4v.9H4.3zM4.2 10.3h3.6v.9H4.2z" fill="#c0392b" /></svg>
+            </span>
+          ))}
+          <span className="bowl-ball" style={{ left: `${laneX(rolling ?? aim)}%`, top: rolling !== null ? '4%' : '84%', transitionDuration: rolling !== null ? '850ms' : '0ms', scale: rolling !== null ? '0.75' : '1' }} aria-hidden="true" />
+          {rolling === null && !over && <span className="bowl-aim" style={{ transform: `translateX(-50%) rotate(${aim * 28}deg)` }} aria-hidden="true" />}
+        </div>
       </div>
-      {!over && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP ROLL WHEN THE ARROW POINTS STRAIGHT UP</p><ArcadeButton color="green" className="w-full" onClick={roll} disabled={rolling !== null}>🎳 Roll!</ArcadeButton></>}
+      {!over && <><p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP ROLL WHEN THE ARROW POINTS STRAIGHT UP</p><ArcadeButton kind="main" className="w-full" onClick={roll} disabled={rolling !== null}>🎳 Roll!</ArcadeButton></>}
     </>
   );
 };
@@ -475,23 +577,26 @@ const Golf: React.FC<{ finish: Finish }> = ({ finish }) => {
   const x = (p: number) => 8 + Math.max(-5, Math.min(130, p)) * 0.72;
   return (
     <>
-      <p className="font-display text-xl text-neon-yellow">{over ? (sunk ? 'In the cup!' : 'Out of strokes') : `Stroke ${shots.length + 1} of ${M.golf.strokes}`}</p>
-      <div className="relative w-full max-w-[19rem] h-24 rounded-full bg-gradient-to-r from-[#1e7a3a] to-[#2fa04f] ring-4 ring-[#14532d] overflow-hidden">
-        <span className="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-black/80" style={{ left: `calc(${x(100)}% - 8px)` }} />
-        <span className="absolute text-2xl leading-none" style={{ left: `calc(${x(100)}% - 4px)`, top: '8%' }} aria-hidden="true">⛳</span>
-        <span className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white shadow transition-all duration-700 ease-out" style={{ left: `calc(${x(sunk ? 100 : pos)}% - 7px)` }} />
+      <GameHud right={<span>{over ? (sunk ? 'IN THE CUP!' : 'OUT OF STROKES') : `STROKE ${shots.length + 1} OF ${M.golf.strokes}`}</span>}><span>⛳ PAR 1</span></GameHud>
+      {/* v8.13.0: a putting green in a wooden frame, mowing stripes, a flag in the cup; it fills the card. */}
+      <div className="arcade-board ev-grow golf-course" data-testid="golf-board">
+        <div className="golf-green">
+          <span className="golf-tee" style={{ left: `${x(0)}%` }} aria-hidden="true" />
+          <span className="golf-cup" style={{ left: `${x(100)}%` }} aria-hidden="true" />
+          <span className="golf-flag" style={{ left: `${x(100)}%` }} aria-hidden="true"><i /></span>
+          {shots.map((s2, i) => <span key={i} className="golf-mark" style={{ left: `${x(s2.pos)}%` }} aria-hidden="true" />)}
+          <span className={`golf-ball ${sunk ? 'is-sunk' : ''}`} style={{ left: `${x(sunk ? 100 : pos)}%` }} aria-hidden="true" />
+        </div>
       </div>
       {!over && (
         <>
-          <div className="w-full max-w-[19rem]">
-            <div className="h-5 rounded-full bg-crt-950 ring-1 ring-white/20 overflow-hidden relative">
-              <div className="h-full bg-gradient-to-r from-[#e8c766]/80 to-neon-red/70" style={{ width: `${(power / maxPower) * 100}%` }} />
-              {/* The target band sits on top of the fill so it's always visible. */}
-              <div className="absolute inset-y-0 bg-neon-green/60 ring-2 ring-neon-green" style={{ left: `${((remaining - GOLF_CUP) / maxPower) * 100}%`, width: `${((GOLF_CUP * 2) / maxPower) * 100}%` }} />
-            </div>
-            <p className="text-xs text-slate-400 mt-1">Stop the bar in the green band to sink it.</p>
+          <div className="aim-meter" data-testid="golf-meter">
+            <div className="am-fill" style={{ width: `${(power / maxPower) * 100}%` }} />
+            {/* The target band sits on top of the fill so it's always visible. */}
+            <div className="am-band" style={{ left: `${((remaining - GOLF_CUP) / maxPower) * 100}%`, width: `${((GOLF_CUP * 2) / maxPower) * 100}%` }}><span>CUP</span></div>
           </div>
-          <ArcadeButton color="green" className="w-full" onClick={swing}>⛳ Putt!</ArcadeButton>
+          <p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP PUTT WHEN THE BAR IS IN THE GREEN CUP BAND</p>
+          <ArcadeButton kind="main" className="w-full" onClick={swing}>⛳ Putt!</ArcadeButton>
         </>
       )}
     </>
@@ -523,22 +628,25 @@ const Hoops: React.FC<{ finish: Finish }> = ({ finish }) => {
   const last = flying ?? shots[shots.length - 1];
   return (
     <>
-      <p className="font-display text-xl text-neon-yellow">{hoopsPrize(shots)} · shot {Math.min(shots.length + 1, M.hoops.shots)} of {M.hoops.shots}</p>
-      <div className="relative w-full max-w-[19rem] h-40 rounded-xl bg-gradient-to-b from-crt-800 to-crt-950 ring-1 ring-white/15 overflow-hidden">
-        <div className="absolute left-1/2 -translate-x-1/2 top-3 w-24 h-14 border-2 border-white/70 rounded-sm" />
-        <div className="absolute left-1/2 -translate-x-1/2 top-[3.6rem] w-14 h-1.5 bg-neon-orange rounded-full" />
-        <span className="absolute text-3xl leading-none -translate-x-1/2 transition-all ease-out" style={{ left: flying ? (flying === 'miss' ? '72%' : '50%') : '50%', top: flying ? (flying === 'miss' ? '45%' : '28%') : '78%', transitionDuration: flying ? '650ms' : '0ms' }} aria-hidden="true">🏀</span>
-        {!flying && last && <span className="absolute right-2 bottom-2 osd-text text-lg text-slate-300">{last === 'swish' ? 'SWISH!' : last === 'bank' ? 'OFF THE GLASS' : 'MISS'}</span>}
+      <GameHud right={<span>SHOT {Math.min(shots.length + 1, M.hoops.shots)} OF {M.hoops.shots}</span>}><span>+{hoopsPrize(shots)}</span></GameHud>
+      {/* v8.13.0: a backboard, an orange rim with a net and a wooden floor; it fills the card. */}
+      <div className="arcade-board ev-grow hoops-gym" data-testid="hoops-board">
+        <div className="hoops-board"><span className="hoops-square" /></div>
+        <span className="hoops-rim" aria-hidden="true" />
+        <span className={`hoops-net ${flying && flying !== 'miss' ? 'is-swish' : ''}`} aria-hidden="true" />
+        <span className="hoops-floor" aria-hidden="true"><i /></span>
+        <span className="hoops-ball" style={{ left: flying ? (flying === 'miss' ? '74%' : '50%') : '50%', top: flying ? (flying === 'miss' ? '34%' : flying === 'bank' ? '16%' : '24%') : '74%', transitionDuration: flying ? '650ms' : '0ms', scale: flying ? '0.72' : '1' }} aria-hidden="true">🏀</span>
+        {!flying && last && <span className={`hoops-call ${last === 'miss' ? 'is-miss' : ''}`}>{last === 'swish' ? 'SWISH!' : last === 'bank' ? 'OFF THE GLASS' : 'MISS'}</span>}
       </div>
       {!over && (
         <>
-          <div className="relative w-full max-w-[19rem] h-5 rounded-full bg-crt-950 ring-1 ring-white/20 overflow-hidden">
-            <div className="absolute inset-y-0 left-[32.5%] w-[35%] bg-neon-yellow/25" />
-            <div className="absolute inset-y-0 left-[42.5%] w-[15%] bg-neon-green/50" />
-            <div className="absolute inset-y-0 w-1 bg-white" style={{ left: `${50 + needle * 49}%` }} />
+          <div className="aim-meter" data-testid="hoops-meter">
+            <div className="am-zone" style={{ left: '32.5%', width: '35%' }} />
+            <div className="am-band" style={{ left: '42.5%', width: '15%' }}><span>SWISH</span></div>
+            <div className="am-needle" style={{ left: `${50 + needle * 49}%` }} />
           </div>
-<p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP SHOOT WHEN THE LINE IS IN THE GREEN</p>
-          <ArcadeButton color="green" className="w-full" onClick={shoot} disabled={!!flying}>🏀 Shoot!</ArcadeButton>
+          <p className="osd-text text-base leading-none text-[#e8c98a]" data-testid="arcade-hint">TAP SHOOT WHEN THE LINE IS IN THE GREEN</p>
+          <ArcadeButton kind="main" className="w-full" onClick={shoot} disabled={!!flying}>🏀 Shoot!</ArcadeButton>
         </>
       )}
     </>
@@ -896,19 +1004,22 @@ const Monte: React.FC<{ finish: Finish }> = ({ finish }) => {
   const faceUp = (card: number) => phase === 'show' || (phase === 'reveal' && (card === 0 || card === picked));
   return (
     <>
-      <p className="font-display text-xl text-neon-yellow">Round {Math.min(state.round + 1, D.rounds)} of {D.rounds} · {state.finds} found</p>
-      <p className="osd-text text-lg text-slate-300 min-h-[1.5rem]" aria-live="polite">{phase === 'show' ? 'WATCH THE QUEEN…' : phase === 'shuffle' ? 'SHUFFLING…' : phase === 'pick' ? 'WHERE IS SHE?' : picked === 0 ? 'FOUND HER!' : 'NOT THIS TIME'}</p>
-      <div className="relative w-full max-w-[18rem] h-36">
-        {[0, 1, 2].map(card => {
-          const at = slots.indexOf(card);
-          return (
-            <button key={card} type="button" disabled={phase !== 'pick'} onClick={() => pick(card)} aria-label={phase === 'pick' ? `Card ${at + 1}` : faceUp(card) ? (card === 0 ? 'The queen' : 'A plain card') : 'A face-down card'}
-              className={`absolute top-0 w-[30%] h-full rounded-xl ring-2 grid place-items-center text-4xl font-display transition-[left,transform] ease-in-out ${faceUp(card) ? 'bg-white text-crt-900 ring-white' : 'bg-gradient-to-br from-neon-purple to-neon-pink ring-white/40'} ${phase === 'pick' ? 'hover:-translate-y-1' : ''}`}
-              style={{ left: `${at * 35}%`, transitionDuration: `${swapMs * D.moveShare}ms`, transform: lift[card] ? `translateY(${lift[card] * 22}px) scale(${lift[card] < 0 ? 1.06 : 0.94})` : undefined, zIndex: lift[card] ? (lift[card] < 0 ? 2 : 1) : 0 }}>
-              {faceUp(card) ? (card === 0 ? '👸' : '🂠') : ''}
-            </button>
-          );
-        })}
+      <GameHud right={<span>♥ {state.finds} FOUND</span>}><span>ROUND {Math.min(state.round + 1, D.rounds)} OF {D.rounds}</span></GameHud>
+      {/* v8.13.0: a felt table and real playing cards (the queen of hearts and two plain cards). */}
+      <div className="arcade-board ev-grow monte-felt" data-testid="monte-board">
+        <p className={`monte-call ${phase === 'reveal' ? (picked === 0 ? 'is-win' : 'is-miss') : ''}`} aria-live="polite">{phase === 'show' ? 'WATCH THE QUEEN…' : phase === 'shuffle' ? 'SHUFFLING…' : phase === 'pick' ? 'WHERE IS SHE?' : picked === 0 ? 'FOUND HER!' : 'NOT THIS TIME'}</p>
+        <div className="monte-row">
+          {[0, 1, 2].map(card => {
+            const at = slots.indexOf(card);
+            return (
+              <button key={card} type="button" disabled={phase !== 'pick'} onClick={() => pick(card)} aria-label={phase === 'pick' ? `Card ${at + 1}` : faceUp(card) ? (card === 0 ? 'The queen' : 'A plain card') : 'A face-down card'}
+                className={`monte-card ${faceUp(card) ? 'is-up' : ''} ${phase === 'pick' ? 'can-pick' : ''} ${phase === 'reveal' && card === picked ? (card === 0 ? 'is-right' : 'is-wrong') : ''}`}
+                style={{ left: `${at * 35}%`, transitionDuration: `${swapMs * D.moveShare}ms`, transform: lift[card] ? `translateY(${lift[card] * 22}px) scale(${lift[card] < 0 ? 1.06 : 0.94})` : undefined, zIndex: lift[card] ? (lift[card] < 0 ? 2 : 1) : 0 }}>
+                {faceUp(card) ? <CardFace card={card} /> : <span className="monte-back" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </>
   );

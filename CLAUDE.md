@@ -1647,6 +1647,21 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   shake on the board), `haptic`, and `hit` (all of them, red with a shake for a loss), drawn in one fixed
   `juice-layer` that never takes taps and cleans itself up; reduced motion keeps only the fading number. First uses:
   Whac-A-Mole bops and Duck Hunt shots. Browser-checked at 390x844 and 360x640. Tests in `foundationKit.test.tsx`.
+- **UI overhaul, batch 2: arcade games part 1 (v8.13.0).** Darts, Bowling, Mini Golf, Free Throws, Penalty Shootout,
+  Pong, Find the Lady and Whac-A-Mole keep their rules, odds and payouts; only the boards changed. Each board is an
+  `.arcade-board` with `ev-grow`, so it fills the card's spare height (was a small shape floating in the middle), under a
+  status strip: `GameHud` without `ms` shows the turn ("KICK 2 OF 3", "BALL 2", "FIRST TO 3") on the right. Surfaces
+  (`.darts-*`, `.bowl-*`, `.golf-*`, `.hoops-*`, `.goal-*`, `.pong-*`, `.monte-*`, `.mole-*` in `index.css`): a
+  20-wedge dartboard on cork with dart shapes for throws and rule chips (+100 / +50 / +20), a pop and sparks on each
+  throw; a maple lane with gutters, arrows and SVG pins; a striped putting green in a wooden frame with a flag; a gym
+  with a glass backboard, rim and net that swishes; a goal with posts, a net, dashed targets and a keeper who dives;
+  Pong on a CRT with scanlines in a wooden bezel, the score in big digits on the court (`aim` accounts for the
+  letterboxed svg); Find the Lady on felt with real cards (`CardFace`: Q♥ with 👸, 7♣, 4♠; burgundy backs); drawn
+  moles (`MoleFace`, the gold one wears a crown) that pop out of dirt holes on a lawn. Aim meters (`.aim-meter`)
+  label the target band (CUP, SWISH). Fixed on the way: after a kick, the ball sat on its target and blocked the
+  next tap there (decorations are `pointer-events: none`), and title emoji no longer turn into gold blobs
+  (`.ev-title > span[aria-hidden]`). Browser-checked at 390x844 and 360x640; six games played to their payouts.
+  Tests in `arcadeBoards.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
