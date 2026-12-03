@@ -15,6 +15,7 @@ import '@fontsource/permanent-marker/latin-400.css';
 import '@fontsource/crimson-pro/latin-500.css';
 import '@fontsource/crimson-pro/latin-700.css';
 import '@fontsource/crimson-pro/latin-500-italic.css';
+import './fonts/wn-emoji.css'; // v8.19.0: every emoji in Noto, the same on every phone (tools/emoji/build-emoji-font.mjs)
 import './index.css';
 import App from './App';
 import { storage } from './services/storage';

@@ -6,8 +6,6 @@ import { act } from 'react';
 import { burst, popNumber, sparkVectors, pointOf, hit } from '../juice';
 import ArcadeButton, { KIND_LOOK } from '../../components/ArcadeButton';
 import GameHud from '../../components/GameHud';
-import GameIcon from '../../components/GameIcon';
-import { GAME_ICONS } from '../../data/gameIcons';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -102,19 +100,3 @@ describe('game HUD (v8.12.0)', () => {
   });
 });
 
-describe('game icons (v8.12.0)', () => {
-  it('every icon is real SVG drawn in the text colour', () => {
-    const names = Object.keys(GAME_ICONS);
-    expect(names.length).toBeGreaterThanOrEqual(40);
-    for (const n of names) expect(GAME_ICONS[n as keyof typeof GAME_ICONS]).toMatch(/fill="currentColor"/);
-  });
-
-  it('is decorative unless it has a label', () => {
-    const { host, unmount } = render(<><GameIcon name="duck" /><GameIcon name="trophy-cup" label="Trophy" /></>);
-    const [a, b] = host.querySelectorAll('svg');
-    expect(a.getAttribute('aria-hidden')).toBe('true');
-    expect(b.getAttribute('role')).toBe('img');
-    expect(b.getAttribute('aria-label')).toBe('Trophy');
-    unmount();
-  });
-});

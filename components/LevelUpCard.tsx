@@ -3,7 +3,6 @@ import { EventFrame, EvSparks } from './EventCard';
 import React from 'react';
 import ArcadeButton, { type ArcadeButtonColor } from './ArcadeButton';
 import type { LevelUpInfo } from '../services/rules';
-import GameIcon from './GameIcon';
 
 // Level-ups get a look no other pop-up uses, in the level tier's color: a stage card for a normal
 // level, and a full-screen takeover when the run enters a new tier (levels 4, 7, 11) or reaches a
@@ -51,7 +50,7 @@ const LevelUpCard: React.FC<{ info: LevelUpInfo; onClose: () => void }> = ({ inf
     return (
       <div className="absolute inset-0 z-50 flex flex-col items-center justify-center p-6 text-center takeover-gn takeover-boss level-takeover" role="dialog" aria-label={`Level ${info.level}: boss level`} data-testid="boss-warning">
         <p className="takeover-band" data-testid="takeover-band">⚠ WARNING ⚠</p>
-        <span className="takeover-medal takeover-medal-red mt-4" aria-hidden="true"><GameIcon name="daemon-skull" size="2.6rem" /></span>
+        <span className="takeover-emoji mt-4" aria-hidden="true">👹</span>
         <h2 className="font-display text-5xl leading-none mt-3 mb-1 carved-title takeover-stamp">Boss Level</h2>
         <p className="font-osd text-3xl leading-none text-[#e8c98a]">LEVEL {info.level} · {info.tier}</p>
         <div className="w-full max-w-sm"><Changes info={info} text={r.text} hideBossNow /></div>
@@ -64,7 +63,7 @@ const LevelUpCard: React.FC<{ info: LevelUpInfo; onClose: () => void }> = ({ inf
     return (
       <div className={`absolute inset-0 z-50 flex flex-col items-center justify-center p-6 text-center takeover-gn takeover-${info.tone} level-takeover`} role="dialog" aria-label={`Level ${info.level}: now entering ${info.tier}`} data-testid="tier-takeover">
         <p className="text-sm font-semibold tracking-[0.3em] text-[#d8b26a]">NOW ENTERING</p>
-        <span className="takeover-medal mt-3" aria-hidden="true"><GameIcon name="crown" size="2.4rem" /></span>
+        <span className="takeover-emoji mt-3" aria-hidden="true">👑</span>
         <h2 className={`font-display text-5xl leading-none my-2 takeover-stamp ${t.text}`}>{info.tier}</h2>
         <p className="font-osd text-3xl leading-none text-[#e8c98a]">LEVEL {info.level}</p>
         <div className="w-full max-w-sm"><Changes info={info} text={t.text} /></div>
