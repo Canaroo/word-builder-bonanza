@@ -1,7 +1,7 @@
 {
   "name": "word-nerd",
   "private": true,
-  "version": "8.18.0",
+  "version": "8.19.0",
   "type": "module",
   "scripts": {
     "words": "node scripts/build-wordlist.mjs",
@@ -27,7 +27,7 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@iconify-json/game-icons": "^1.2.4",
+    "@fontsource/noto-color-emoji": "^5.3.2",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

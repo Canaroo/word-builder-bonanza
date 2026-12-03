@@ -1,20 +1,11 @@
 import React from 'react';
-import GameIcon from './GameIcon';
-import type { GameIconName } from '../data/gameIcons';
-import { iconForEmoji } from '../data/heroIcons';
 
 /**
- * v8.18.0: the big picture in a card's art window. A drawn game-icons.net icon (engraved brass on a dark medallion)
- * when there is one, either passed in or looked up from the emoji; otherwise the emoji, as before.
+ * The big picture in a card's art window: the emoji, drawn in Noto (fonts/wn-emoji.css, v8.19.0) on every phone.
+ * v8.18.0 swapped in game-icons.net drawings on brass medallions; the owner preferred Noto's art.
  */
-const HeroArt: React.FC<{ emoji?: string; icon?: GameIconName; className?: string }> = ({ emoji, icon, className = '' }) => {
-  const name = icon ?? iconForEmoji(emoji);
-  if (!name) return <span className={`ev-hero ${className}`} aria-hidden="true">{emoji}</span>;
-  return (
-    <span className={`ev-hero ev-hero-drawn ${className}`} aria-hidden="true" data-icon={name}>
-      <GameIcon name={name} size="100%" />
-    </span>
-  );
-};
+const HeroArt: React.FC<{ emoji?: string; className?: string }> = ({ emoji, className = '' }) => (
+  <span className={`ev-hero ${className}`} aria-hidden="true">{emoji}</span>
+);
 
 export default HeroArt;

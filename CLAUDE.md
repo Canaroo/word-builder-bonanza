@@ -49,6 +49,7 @@ tap ▶ Continue (wait out the 3-2-1 countdown before tapping tiles).
 | Charm sets, Mystery Tape, Phoenix Down, power word hint (v7.41) | `data/charmSets.ts`, `CHARM_SET_BONUS` and `MYSTERY_TAPE` in `config/gameplay.ts`, `PHOENIX_DOWN` in `config/progression.ts`, `services/powerWordHint.ts` |
 | Borrowed mechanics (v7.42-7.44): Last Words, Head Start, Skill Shot, Gem Tiles, Hold Slot, Grudge Match, Bones; the scratch-off ticket (v7.66, where the Fork was) | `LAST_WORDS`, `HEAD_START`, `SKILL_SHOT`, `GEM_TILES`, `SCRATCH`, `HOLD_SLOT`, `GRUDGE`, `BONES` in `config/gameplay.ts`; `services/headStart.ts`, `services/grudges.ts`, `services/bones.ts`, `services/scratch.ts`; cards in `components/` (`LastWordsCard`, `ScratchCard`, `BonesCard`) |
 | Video Store, Genre Levels, Collector's Tiles (v7.96) | `data/videoStore.ts` (genres, tiles, shelf), `VIDEO_STORE`, `GENRE_VALUES`, `COLLECTOR` in `config/gameplay.ts`, `components/VideoStore.tsx`, `STORE_*` and `landCollectors` in `GameScreen.tsx`, `services/intros.ts` |
+| Emoji art (Noto, v8.19.0) | `fonts/wn-emoji.*`, rebuilt by `node tools/emoji/build-emoji-font.mjs` (scan in `tools/emoji/scan.mjs`) |
 | Secret bonuses (127 words, 10 scores) | `data/secretBonuses.ts`; preview all at `/?bonuses` |
 | Hidden desktop pages | `/?stats` and `/?bonuses` (tabs: `&tab=words`, `scores`, `counts`, `charms`, `powerPlays`) render full-width outside the phone frame (`showToolPage` in `App.tsx`) |
 | Bosses (26) and Boss Bling | `data/bosses.ts` (villains, rules), `BOSS` in `config/gameplay.ts` (timing, rewards); Boss Bling in the profile (`recordBossBadge`) and the locker |
@@ -1742,6 +1743,22 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   PowerPlay icons (227) are still emoji: that's the next batch. Every name must be in `tools/icons/build-icons.mjs` (it
   dedupes now; 120 icons, ~76 KB gzipped). Don't use percentage padding on the medallion: it's measured from the card's
   width and squeezed the svg to 0. Browser-checked at 390x844: Cut the Wire, The GOAT, Gargamel. Tests in `heroIcons.test.tsx`.
+- **Noto emoji everywhere (v8.19.0, the owner's pick after a free-kit comparison, the "Word Nerd: Free UI Kits" artifact;
+  their picks: every emoji, no medallion, swap the small icons too).** Every emoji used to be drawn by the player's phone
+  (iPhone and Android differed). Now `fonts/wn-emoji.woff2` (Google's Noto Color Emoji, SIL OFL 1.1, license in `fonts/`)
+  draws them on every device. `node tools/emoji/build-emoji-font.mjs` (needs `pip install fonttools brotli` and the
+  `@fontsource/noto-color-emoji` dev dependency) scans the source for emoji (`tools/emoji/scan.mjs`: components, services,
+  data, config...), cuts the font down to those (427 emoji, 1.18 MB, both colour formats: COLRv1 for Chrome/Android/Firefox,
+  SVG for Safari/iPhone) and writes `fonts/wn-emoji.css`, imported last in `index.tsx`. That CSS adds the emoji to each game
+  font face index.tsx loads (Poppins 400, 600..., Cinzel, Crimson Pro, VT323...) with a `unicode-range`, so no font stack
+  changes. **Each face copies the exact weight and style**: browsers only mix faces with matching descriptors, and a first
+  try with `font-weight: 100 900` was ignored for Poppins and drew Crimson Pro 600 text in a fallback font. Left as text on
+  purpose (`TEXT_SYMBOLS`): ▶ ◀ ⏸ ↩ ✔ ⬆, card suits, digits and keycaps. **Adding an emoji, or a font import, means
+  rebuilding the font**: `emojiFont.test.ts` fails until you do (it also checks the size stays under 1.5 MB). Browser-checked
+  with Chrome's font inspector: 23 of 23 emoji on the start screen come from the bundled font. Safari couldn't be run here.
+  The v8.18 game-icons.net drawings are gone (`GameIcon`, `data/gameIcons.ts`, `data/heroIcons.ts`, `tools/icons`, the
+  package): card pictures are the big emoji again (`HeroArt` just draws the emoji), the arcade HUD timer is ⏳, How to Play's
+  sections lead with an emoji (no brass disc), the takeovers show 👹 and 👑. How to Play's credit line now names Noto.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

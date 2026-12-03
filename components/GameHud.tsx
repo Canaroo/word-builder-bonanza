@@ -1,5 +1,4 @@
 import React from 'react';
-import GameIcon from './GameIcon';
 
 /**
  * v8.12.0: the one strip every timed arcade game shows: what you've got on the left (score, pot,
@@ -24,7 +23,7 @@ const GameHud: React.FC<{ ms?: number; total?: number; warnBelow?: number; right
     <div className={`game-hud ${warn ? 'gh-warn' : ''}`} data-testid={testId ?? 'game-hud'}>
       <div className="gh-main">{children}</div>
       <span className="gh-time" role="timer" aria-label={`${n} ${n === 1 ? 'second' : 'seconds'} left`}>
-        <GameIcon name="hourglass" className="gh-glass" />
+        <span className="gh-glass" aria-hidden="true">⏳</span>
         <b>{n}</b><i>sec</i>
       </span>
       <span className="gh-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
