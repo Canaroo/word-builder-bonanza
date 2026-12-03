@@ -7,6 +7,8 @@ import { PHOENIX_DOWN } from '../../config/progression';
 import { DAILY_RUN, DAILY_RESET_HOUR } from '../../config/progression';
 import ArcadeButton from '../../components/ArcadeButton';
 import ScreenShell from '../../components/ScreenShell';
+import GameIcon from '../../components/GameIcon';
+import type { GameIconName } from '../../data/gameIcons';
 
 interface HowToPlayScreenProps {
   onBack: () => void;
@@ -15,14 +17,19 @@ interface HowToPlayScreenProps {
 // Styled like the instruction booklet that came in the cartridge box. Each section folds (v7.31),
 // so the booklet scans in one screen; tap a title to open it.
 // v7.103.0: each section is a parchment page (dark ink reads best for long text).
-const Section: React.FC<{ title: string; icon: string; tone: string; open?: boolean; children: React.ReactNode }> = ({ title, icon, tone, open = false, children }) => (
-  <details open={open} className="group parchment-panel text-left">
-    <summary className={`list-none cursor-pointer select-none font-display text-lg px-4 py-3 flex items-center gap-2 ${tone}`} onClick={() => soundService.playUIClick()}>
-      <span aria-hidden="true">{icon}</span>
-      <span className="flex-1">{title}</span>
+// v8.17.0: each section leads with a brass medallion (a game-icons.net picture) and a one-line summary
+// that shows even when it's folded, so the booklet reads in one scroll; tap for the details.
+const Section: React.FC<{ title: string; art: GameIconName; summary: React.ReactNode; tone: string; open?: boolean; children: React.ReactNode }> = ({ title, art, summary, tone, open = false, children }) => (
+  <details open={open} className="group parchment-panel text-left" data-testid="howto-section">
+    <summary className="list-none cursor-pointer select-none px-3 py-3 flex items-center gap-3" onClick={() => soundService.playUIClick()}>
+      <span className="howto-medal" aria-hidden="true"><GameIcon name={art} size="1.7rem" /></span>
+      <span className="flex-1 min-w-0">
+        <span className={`block font-display text-lg leading-tight ${tone}`}>{title}</span>
+        <span className="block text-[15px] leading-snug text-slate-300 mt-0.5" data-testid="howto-summary">{summary}</span>
+      </span>
       <span className="text-slate-500 text-sm transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
     </summary>
-    <div className="space-y-2 text-slate-200 text-[16px] leading-snug px-4 pb-4">{children}</div>
+    <div className="space-y-2 text-slate-200 text-[16px] leading-snug px-4 pb-4 pt-1 border-t border-[#6b4a14]/25">{children}</div>
   </details>
 );
 
@@ -44,7 +51,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
   return (
     <ScreenShell title="HOW TO PLAY" onBack={onBack}>
       <div className="space-y-2 max-w-lg mx-auto">
-        <Section title="The Basics" icon="🎯" tone="text-[#e8c98a]" open>
+        <Section title="The Basics" art="target-arrows" summary={<>Spell words of 3+ letters from your {GAMEPLAY.handSize} tiles. A fake word is a strike; three and you're out.</>} tone="text-[#e8c98a]" open>
           <p>
             Tap tiles to spell words of <Key>3+ letters</Key>, then hit <Key>Submit</Key>. Your hand always refills to{' '}
             <Key>{GAMEPLAY.handSize} tiles</Key>. Rare letters (J, Q, X, Z) score big, and using every tile earns a{' '}
@@ -93,7 +100,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="The Clock Is a Bank" icon="⏱️" tone="text-neon-green">
+        <Section title="The Clock Is a Bank" art="hourglass" summary={<>Every word adds seconds and the clock never resets. Hit zero and the run is over.</>} tone="text-neon-green">
           <p>
             You start with <Key>{timeBank.start} seconds</Key> and the clock never resets. Every valid word{' '}
             <Key>adds time</Key>, so longer words keep you alive. An invalid word costs <Key>{timeBank.invalidPenalty}s</Key>.
@@ -131,7 +138,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </div>
         </Section>
 
-        <Section title="Scoring" icon="💯" tone="text-neon-yellow">
+        <Section title="Scoring" art="trophy-cup" summary={<>Long words multiply, rare letters pay big, charms stack on top.</>} tone="text-neon-yellow">
           <p>Longer words multiply your score:</p>
           <div className="grid grid-cols-5 gap-1 text-center osd-text text-lg">
             {lengthRows.map(([len, mult], i) => (
@@ -155,7 +162,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="Pop-Culture Bonuses" icon="📼" tone="text-neon-pink">
+        <Section title="Pop-Culture Bonuses" art="audio-cassette" summary={<>Secret words from '80s to 2010s movies, TV, games and music pay out once a run.</>} tone="text-neon-pink">
           <p>
             Some words are secret references to 90s and 2000s movies, TV, games and music. Spell <Key>LINK</Key> or{' '}
             <Key>AIR</Key> and see what happens. Each one pays out once per run. A few are <Key>⚡ power words</Key> that
@@ -163,7 +170,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="Power-Ups" icon="✨" tone="text-neon-purple">
+        <Section title="Power-Ups" art="lightning-trio" summary={<>Charms work every word; PowerPlays wait in your pocket for the right moment.</>} tone="text-neon-purple">
           <p>
             <Key>Charms</Key> are always on. They change the rules for the rest of the run ("every E is worth +
             {CHARM_BONUS.oneRing}"). Play enough words and you pick one of three. You have{' '}
@@ -203,7 +210,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="Golden Round" icon="🌟" tone="text-neon-yellow">
+        <Section title="Golden Round" art="sun" summary={<>Chain valid words to earn one golden word: x{GAMEPLAY.goldenRound.multiplier}, or x{GAMEPLAY.goldenRound.tileMultiplier} with the Golden Tile.</>} tone="text-neon-yellow">
           <p>
             Chain enough valid words to unlock a Golden Round: <Key>{GAMEPLAY.goldenRoundSeconds} seconds</Key> on its own
             clock while your bank waits, and no strikes. Your one word scores in full (length, charms and all), then{' '}
@@ -212,7 +219,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="The Video Store" icon="📼" tone="text-neon-pink">
+        <Section title="The Video Store" art="film-projector" summary={<>Every other level, spend seconds from your clock on charms, PowerPlays and more.</>} tone="text-neon-pink">
           <p>
             After the level-up on every other level ({VIDEO_STORE.firstLevel}, {VIDEO_STORE.firstLevel + VIDEO_STORE.every},{' '}
             {VIDEO_STORE.firstLevel + 2 * VIDEO_STORE.every}...) you walk into <Key>📼 the Video Store</Key>. Your clock is paused
@@ -236,7 +243,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="Your Toolkit" icon="🛠️" tone="text-[#e8c98a]">
+        <Section title="Your Toolkit" art="toolbox" summary={<>Shuffle for new tiles and +{timeBank.shuffleTimeBonus} sec; STUCK? when no word fits.</>} tone="text-[#e8c98a]">
           <p><Key>Shuffle:</Key> a fresh hand plus <Key>+{timeBank.shuffleTimeBonus}s</Key>, and your streaks keep going. Uses are limited: some charms, PowerPlays and secret bonuses give you more.</p>
           <p>
             <Key>🤔 STUCK?:</Key> tap it when you think your tiles can't make any word. The game checks: if there's no
@@ -247,7 +254,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           <p><Key>CLEAR:</Key> right above your tiles, it sends every letter in your word back down. To send back just one letter, tap it in your word.</p>
         </Section>
 
-        <Section title="Missions, Streaks & Shop" icon="🔥" tone="text-neon-orange">
+        <Section title="Missions, Streaks & Shop" art="flame" summary={<>Three missions a day, a streak to keep warm, and Credits to spend in the shop.</>} tone="text-neon-orange">
           <p>
             Every day brings <Key>3 new missions</Key>: a mix of word-building, PowerPlay, charm and secret-finding
             goals (easy, medium and hard). Each pays <Key>credits</Key>, with a bonus for finishing all three. They
@@ -263,7 +270,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="Boss Rounds" icon="👹" tone="text-neon-red">
+        <Section title="Boss Rounds" art="daemon-skull" summary={<>Every {BOSS.everyLevels}rd level a villain sets a rule. Follow it to win their Boss Bling.</>} tone="text-neon-red">
           <p>
             Every <Key>{BOSS.everyLevels}rd level</Key> a villain shows up with a rule (like <Key>no E</Key>) for your next{' '}
             <Key>{BOSS.words} words</Key>. Land <Key>{BOSS.hitsToWin} hits</Key> (words that follow the rule) to win their{' '}
@@ -271,7 +278,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="Your Locker" icon="🔒" tone="text-neon-yellow">
+        <Section title="Your Locker" art="lockers" summary={<>Flair stickers and boss pins you earn by playing, never by buying.</>} tone="text-neon-yellow">
           <p>
             Your locker shows off what you've done. <Key>Flair</Key> are {FLAIR.length} stickers you earn by playing, never by buying, on four sheets:{' '}
             {FLAIR_YEARS.map(y => y.name).join(', ')}. Each sheet has easy, mid and hard (holo foil) stickers, and each year is harder than the last.
@@ -287,7 +294,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="Greatest Hits" icon="📀" tone="text-neon-yellow">
+        <Section title="Greatest Hits" art="compact-disc" summary={<>Replay a word as many times as it has letters and it goes gold or platinum.</>} tone="text-neon-yellow">
           <p>
             Got a word you love? Play it again. When a word has been played as many times as it has letters, it goes platinum (once a run for each length):
           </p>
@@ -300,7 +307,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           <p>A {GREATEST_HITS.tiers[0].icon} chip above your tiles shows the word that's closest to its next record.</p>
         </Section>
 
-        <Section title="Score Gates" icon="🚪" tone="text-neon-pink">
+        <Section title="Score Gates" art="dungeon-gate" summary={<>Cross {[GATES.password, GATES.winners, GATES.bonusStage, GATES.ladder, GATES.bigOne].map(g => `${g.score / 1000}k`).join(', ')} for a one-time bonus game.</>} tone="text-neon-pink">
           <p>
             Your first word past each gate opens a one-time event (once a run), and each one pays points:
           </p>
@@ -328,7 +335,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="The Magnificent Seven" icon="🤠" tone="text-[#e8c98a]">
+        <Section title="The Magnificent Seven" art="revolver" summary={<>A 7+ letter word on level {S7.level} calls in the Seven to defend the village.</>} tone="text-[#e8c98a]">
           <p>
             Level {S7.level} has its own event, once a run. A WANTED poster asks for seven guns: play a word of{' '}
             <Key>{S7.wordLength}+ letters on level {S7.level}</Key> and the Seven ride in to <Key>Defend the Village</Key>.
@@ -340,7 +347,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="Daily Challenge" icon="📅" tone="text-[#e8c98a]">
+        <Section title="Daily Challenge" art="calendar" summary={<>Same tiles for everyone, one scored try a day, and a board to top.</>} tone="text-[#e8c98a]">
           <p>
             One shared deal a day: everyone gets the <Key>same tiles, offers and bosses</Key>. Your first Play of the day asks
             whether you want the Daily Challenge or a regular game; the 📅 chip on the main screen gets you back to it later.
@@ -349,7 +356,7 @@ const HowToPlayScreen: React.FC<HowToPlayScreenProps> = ({ onBack }) => {
           </p>
         </Section>
 
-        <Section title="Daily Power Word" icon="💥" tone="text-neon-orange">
+        <Section title="Daily Power Word" art="explosion-rays" summary={<>Spin once a day for a word worth +500 or more if you play it in a run.</>} tone="text-neon-orange">
           <p>
             Spin once a day on the main menu for a 4-letter <Key>Power Word</Key>. Play it during a run for{' '}
             <Key>+500</Key>, plus 50 for every day of your streak (up to +1,000), once per run. The spin resets daily at

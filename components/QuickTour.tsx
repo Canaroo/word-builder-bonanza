@@ -202,11 +202,11 @@ const QuickTour: React.FC<QuickTourProps> = ({ tileClass, hasSavedRun, onPlay, o
           Spell words, keep the clock alive, grab power-ups. Everything else you'll figure out on the fly. You're a natural.
         </p>
         <div className="w-full max-w-xs flex flex-col gap-2.5 mt-2">
-          <ArcadeButton color="yellow" size="lg" className="w-full" onClick={() => { soundService.playUIClick(); onPlay(); }}>
+          <ArcadeButton kind="main" size="lg" className="w-full" onClick={() => { soundService.playUIClick(); onPlay(); }}>
             {hasSavedRun ? '▶ Back to my run' : '▶ Play now'}
           </ArcadeButton>
-          <ArcadeButton color="cyan" variant="outline" className="w-full" onClick={() => { soundService.playUIClick(); onFullGuide(); }}>📖 Full How to Play</ArcadeButton>
-          <ArcadeButton color="cyan" variant="text" className="w-full" onClick={() => { soundService.playUIClick(); onMenu(); }}>🏠 Main menu</ArcadeButton>
+          <ArcadeButton kind="quiet" className="w-full" onClick={() => { soundService.playUIClick(); onFullGuide(); }}>📖 Full How to Play</ArcadeButton>
+          <ArcadeButton kind="link" className="w-full" onClick={() => { soundService.playUIClick(); onMenu(); }}>🏠 Main menu</ArcadeButton>
         </div>
       </div>
     );
@@ -232,7 +232,7 @@ const QuickTour: React.FC<QuickTourProps> = ({ tileClass, hasSavedRun, onPlay, o
         <div className="text-center">
           <h1 className="font-display text-2xl min-[375px]:text-3xl leading-none text-[#e8c98a]">{title}</h1>
           <p className="text-slate-200 text-[15px] leading-snug mt-2">
-            {step === 1 && <>Tap tiles to spell a word, then hit <b className="text-neon-green">SUBMIT</b>. Let's spell <b className="text-neon-yellow">CAT</b>.</>}
+            {step === 1 && <>Tap tiles to spell a word, then hit <b className="text-[#e8c98a]">SUBMIT</b>. Let's spell <b className="text-neon-yellow">CAT</b>.</>}
             {step === 2 && <>Longer words pay twice: more points <i>and</i> more time. Spell <b className="text-neon-yellow">CLOSET</b> and compare.</>}
             {step === 3 && <>The clock never stops. Words add time; a fake word adds a <b className="text-neon-red">strike</b>, and {MAX_STRIKES_INITIAL} strikes ends your run. Go on, try one.</>}
             {step === 4 && <>Play long enough and the game starts handing you toys. Tap each card to flip it.</>}
@@ -262,13 +262,17 @@ const QuickTour: React.FC<QuickTourProps> = ({ tileClass, hasSavedRun, onPlay, o
               </div>
             </div>
 
-            {/* Word row. */}
-            <div className={`grid grid-cols-8 gap-1.5 rounded-xl bg-crt-950/50 ring-1 ring-[#d8b26a]/30 p-2 ${shake ? 'screen-shake' : ''}`} aria-label={`Word row: ${spelled || 'empty'}`} data-testid="tour-row">
-              {Array.from({ length: 8 }, (_, i) => (
-                <div key={i} ref={el => { rowRefs.current[i] = el; }} className="aspect-square">
-                  {row[i] ? <TileComponent tile={row[i]} onClick={() => {}} packTileClass={tileClass} /> : <div className="w-full h-full rounded-lg bg-crt-950/60 ring-1 ring-white/5" />}
+            {/* Word row (v8.17.0): the real board's stage, a leather well where the word grows from the middle, no
+                sockets. The dashed spot is where the next tile lands (and where it flies to). */}
+            <div className={`stage-panel rounded-xl px-2 py-3 flex justify-center items-center gap-1.5 min-h-[4.25rem] ${shake ? 'screen-shake' : ''}`} aria-label={`Word row: ${spelled || 'empty'}`} data-testid="tour-row">
+              {row.map((t, i) => (
+                <div key={i} ref={el => { rowRefs.current[i] = el; }} className="tile-land aspect-square shrink-0 w-[calc((100%-2.6rem)/8)]">
+                  <TileComponent tile={t} onClick={() => {}} packTileClass={tileClass} />
                 </div>
               ))}
+              {row.length < 8 && (
+                <div ref={el => { rowRefs.current[row.length] = el; }} className={`stage-cursor shrink-0 aspect-square w-[calc((100%-2.6rem)/8)] ${row.length === 0 ? 'opacity-60' : ''}`} aria-hidden="true" />
+              )}
             </div>
 
             {/* Score result / strike result. */}
@@ -293,7 +297,7 @@ const QuickTour: React.FC<QuickTourProps> = ({ tileClass, hasSavedRun, onPlay, o
                   </div>
                 </div>
               ) : nudge ? (
-                <div className="osd-text text-xl leading-none text-neon-pink message-pop">{nudge}</div>
+                <div className="osd-text text-xl leading-none text-[#e8c98a] message-pop">{nudge}</div>
               ) : null}
             </div>
 
@@ -322,7 +326,7 @@ const QuickTour: React.FC<QuickTourProps> = ({ tileClass, hasSavedRun, onPlay, o
                   <ShuffleButton count={shuffled ? 2 : 3} seconds={GAMEPLAY.timeBank.shuffleTimeBonus} disabled={strikes === 0 || shuffled} lowTime={strikes > 0 && !shuffled} timerRef={clockRef} onShuffle={doShuffle} />
                 </div>
               )}
-              <ArcadeButton color="green" className={`flex-1 ${(ready || (step === 3 && strikes === 0)) ? 'lifeline-pulse' : ''}`} disabled={(step <= 2 && !!scored) || (step === 3 && (strikes > 0 || row.length === 0))} onClick={submit} data-testid="tour-submit">
+              <ArcadeButton kind="main" className={`flex-1 ${(ready || (step === 3 && strikes === 0)) ? 'lifeline-pulse' : ''}`} disabled={(step <= 2 && !!scored) || (step === 3 && (strikes > 0 || row.length === 0))} onClick={submit} data-testid="tour-submit">
                 Submit
               </ArcadeButton>
             </div>
@@ -353,8 +357,8 @@ const QuickTour: React.FC<QuickTourProps> = ({ tileClass, hasSavedRun, onPlay, o
 
       {/* Footer: back and next. */}
       <footer className="shrink-0 flex items-center gap-2 px-4 pt-2 pb-4">
-        {step > 1 && <ArcadeButton color="cyan" variant="text" onClick={() => goTo(step - 1)}>◀ Back</ArcadeButton>}
-        <ArcadeButton color="yellow" className="flex-1" disabled={!canNext} onClick={() => { if (step === STEPS) onFinished?.(); goTo(step + 1); }} data-testid="tour-next">
+        {step > 1 && <ArcadeButton kind="link" onClick={() => goTo(step - 1)}>◀ Back</ArcadeButton>}
+        <ArcadeButton kind="main" className="flex-1" disabled={!canNext} onClick={() => { if (step === STEPS) onFinished?.(); goTo(step + 1); }} data-testid="tour-next">
           {step === STEPS ? "I'm ready ▶" : 'Next ▶'}
         </ArcadeButton>
       </footer>

@@ -3,6 +3,7 @@ import { EventFrame, EvSparks } from './EventCard';
 import React from 'react';
 import ArcadeButton, { type ArcadeButtonColor } from './ArcadeButton';
 import type { LevelUpInfo } from '../services/rules';
+import GameIcon from './GameIcon';
 
 // Level-ups get a look no other pop-up uses, in the level tier's color: a stage card for a normal
 // level, and a full-screen takeover when the run enters a new tier (levels 4, 7, 11) or reaches a
@@ -43,29 +44,31 @@ const Changes: React.FC<{ info: LevelUpInfo; text: string; hideBossNow?: boolean
 const LevelUpCard: React.FC<{ info: LevelUpInfo; onClose: () => void }> = ({ info, onClose }) => {
   const t = TONE[info.tone];
 
+  // v8.17.0: the takeovers are Game Night: a boss level is iron and blood-red enamel, a new tier is the oak table
+  // lit in the tier's colour. They were neon with CRT scanlines.
   if (info.boss === 'now') {
     const r = TONE.red;
     return (
-      <div className={`absolute inset-0 z-50 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b ${r.wash} level-takeover`} role="dialog" aria-label={`Level ${info.level}: boss level`}>
-        <div className="level-scanlines" aria-hidden="true" />
-        <p className="osd-text text-xl tracking-[0.3em] text-neon-red animate-pulse">⚠ WARNING ⚠</p>
-        <h2 className={`font-display text-5xl leading-none my-2 level-glitch ${r.text}`}>BOSS LEVEL</h2>
-        <p className={`font-osd text-3xl leading-none ${t.text}`}>LEVEL {info.level} · {info.tier}</p>
+      <div className="absolute inset-0 z-50 flex flex-col items-center justify-center p-6 text-center takeover-gn takeover-boss level-takeover" role="dialog" aria-label={`Level ${info.level}: boss level`} data-testid="boss-warning">
+        <p className="takeover-band" data-testid="takeover-band">⚠ WARNING ⚠</p>
+        <span className="takeover-medal takeover-medal-red mt-4" aria-hidden="true"><GameIcon name="daemon-skull" size="2.6rem" /></span>
+        <h2 className="font-display text-5xl leading-none mt-3 mb-1 carved-title takeover-stamp">Boss Level</h2>
+        <p className="font-osd text-3xl leading-none text-[#e8c98a]">LEVEL {info.level} · {info.tier}</p>
         <div className="w-full max-w-sm"><Changes info={info} text={r.text} hideBossNow /></div>
-        <ArcadeButton color="red" size="lg" className="w-full max-w-sm" onClick={onClose}>Face the boss</ArcadeButton>
+        <ArcadeButton kind="risk" size="lg" className="w-full max-w-sm" onClick={onClose}>⚔️ Face the boss</ArcadeButton>
       </div>
     );
   }
 
   if (info.newTier) {
     return (
-      <div className={`absolute inset-0 z-50 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b ${t.wash} level-takeover`} role="dialog" aria-label={`Level ${info.level}: now entering ${info.tier}`}>
-        <div className="level-scanlines" aria-hidden="true" />
-        <p className="osd-text text-xl tracking-[0.3em] text-slate-300">NOW ENTERING</p>
-        <h2 className={`font-display text-5xl leading-none my-2 level-glitch ${t.text}`}>{info.tier}</h2>
-        <p className={`font-osd text-3xl leading-none ${t.text}`}>LEVEL {info.level}</p>
+      <div className={`absolute inset-0 z-50 flex flex-col items-center justify-center p-6 text-center takeover-gn takeover-${info.tone} level-takeover`} role="dialog" aria-label={`Level ${info.level}: now entering ${info.tier}`} data-testid="tier-takeover">
+        <p className="text-sm font-semibold tracking-[0.3em] text-[#d8b26a]">NOW ENTERING</p>
+        <span className="takeover-medal mt-3" aria-hidden="true"><GameIcon name="crown" size="2.4rem" /></span>
+        <h2 className={`font-display text-5xl leading-none my-2 takeover-stamp ${t.text}`}>{info.tier}</h2>
+        <p className="font-osd text-3xl leading-none text-[#e8c98a]">LEVEL {info.level}</p>
         <div className="w-full max-w-sm"><Changes info={info} text={t.text} /></div>
-        <ArcadeButton color={t.button} size="lg" className="w-full max-w-sm" onClick={onClose}>Continue</ArcadeButton>
+        <ArcadeButton kind="main" size="lg" className="w-full max-w-sm" onClick={onClose}>Continue</ArcadeButton>
       </div>
     );
   }

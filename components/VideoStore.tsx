@@ -58,18 +58,23 @@ export const tapeInfo = (tape: Tape, gs: Pick<GameState, 'genreStars' | 'genrePl
   return t ? { icon: t.icon, name: t.name, text: t.text, flavor: t.flavor, fine: COLLECTOR_RULE, what: `A Collector's Tile (up to ${COLLECTOR.max} a run).` } : null;
 };
 
+// v8.17.0: the welcome is a Game Night card (oak, brass rim, the rules on parchment); it was a neon pink box.
 const StoreIntro: React.FC<{ onOk: () => void }> = ({ onOk }) => (
   <div className="absolute inset-0 z-20 bg-crt-950/90 flex items-center justify-center p-4" data-testid="store-intro">
-    <div className="w-full max-w-sm rounded-2xl bg-crt-900 ring-2 ring-neon-pink p-4 text-left flex flex-col gap-2">
-      <h2 className="font-display text-2xl carved-title text-center leading-tight">📼 WELCOME TO THE VIDEO STORE</h2>
-      <p className="text-slate-100 text-[15px] leading-snug">It opens every other level. Your clock is paused while you shop.</p>
-      <ul className="text-[14px] text-slate-200 leading-snug space-y-1.5">
-        <li><b className="text-neon-yellow">⏱ Your seconds are your money.</b> Every price comes off your clock. You can't spend below {VIDEO_STORE.keepAtLeast} seconds.</li>
-        <li><b className="text-neon-green">📼 Tap a tape</b> to read the back of the box, then check it out. It's yours for the rest of the run: a charm, a PowerPlay, a genre poster or a Collector's Tile.</li>
-        <li><b className="text-[#e8c98a]">🔄 Restock</b> for a new shelf, or <b className="text-[#e8c98a]">💵 trade in</b> a charm for seconds back.</li>
-        <li><b className="text-neon-pink">🚪 Walk out</b> with nothing for +{VIDEO_STORE.walkOut} points.</li>
-      </ul>
-      <ArcadeButton color="pink" className="w-full mt-1" data-testid="store-intro-ok" onClick={onOk}>Got it, let me shop</ArcadeButton>
+    <div className="store-intro-card w-full max-w-sm rounded-2xl p-4 text-left flex flex-col gap-3">
+      <p className="text-center text-[12px] font-semibold tracking-[0.2em] text-[#d8b26a]">NOW OPEN · EVERY OTHER LEVEL</p>
+      <h2 className="font-display text-2xl carved-title text-center leading-tight -mt-1">📼 Welcome to the Video Store</h2>
+      <div className="parchment-panel px-3 py-2.5">
+        <p className="text-[15px] leading-snug mb-2">Your clock is paused while you shop.</p>
+        <ul className="text-[15px] leading-snug space-y-1.5">
+          <li><b>⏱ Your seconds are your money.</b> Every price comes off your clock. You can't spend below {VIDEO_STORE.keepAtLeast} seconds.</li>
+          <li><b>📼 Tap a tape</b> to read the back of the box, then check it out. It's yours for the rest of the run: a charm, a PowerPlay, a genre poster or a Collector's Tile.</li>
+          <li><b>🔄 Restock</b> for a new shelf, or <b>💵 trade in</b> a charm for seconds back.</li>
+          <li><b>🚪 Walk out</b> with nothing for +{VIDEO_STORE.walkOut} points.</li>
+        </ul>
+        <p className="pc-flavor text-[14px] mt-2">No membership card needed.</p>
+      </div>
+      <ArcadeButton kind="main" className="w-full" data-testid="store-intro-ok" onClick={onOk}>Got it, let me shop</ArcadeButton>
     </div>
   </div>
 );
