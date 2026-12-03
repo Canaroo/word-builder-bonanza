@@ -100,4 +100,29 @@ describe('Gear menu (v7.71.0)', () => {
         act(() => ([...host.querySelectorAll('button')].find(b => b.textContent?.includes('USE')) as HTMLButtonElement).click());
         expect(onUse).toHaveBeenCalledWith(expect.objectContaining({ id: 'plinko' }));
     });
+
+    test('v8.11.6: details open under the tapped row, inside the one scrolling list, and a second tap closes them', () => {
+        const gs = { ...screenInitialState.gameState, activeCharms: [charm('stonks')], activeBuffs: [charm('stonks')],
+            availablePowerPlays: [pp('plinko')], log: [] } as unknown as GameState;
+        host = document.createElement('div'); document.body.appendChild(host);
+        act(() => { root = createRoot(host); root.render(<GearMenu gameState={gs} level={3} strikesLeft={2} maxStrikes={3} progressFor={() => ''} onUse={() => {}} onClose={() => {}} />); });
+        // Nothing open at first, and no second scroll box at the bottom.
+        expect(host.querySelector('[data-testid="gear-description"]')).toBeNull();
+        expect(host.querySelectorAll('.overflow-y-auto').length).toBe(1);
+        const stonks = [...host.querySelectorAll('button')].find(b => b.textContent?.includes('Stonks'))!;
+        act(() => stonks.click());
+        const d = host.querySelector('[data-testid="gear-description"]')!;
+        expect(d.textContent).toContain('Stonks');
+        expect(stonks.nextElementSibling).toBe(d);
+        expect(d.closest('.overflow-y-auto')).not.toBeNull();
+        // The pocket's details sit under the row and its ▶ USE button, not squeezed beside them.
+        const plinko = [...host.querySelectorAll('button')].find(b => b.textContent?.includes('Plinko'))!;
+        act(() => plinko.click());
+        const pd = host.querySelectorAll('[data-testid="gear-description"]');
+        expect(pd.length).toBe(1);
+        expect(pd[0].textContent).toContain('Plinko');
+        expect(pd[0].previousElementSibling!.textContent).toContain('USE');
+        act(() => plinko.click());
+        expect(host.querySelector('[data-testid="gear-description"]')).toBeNull();
+    });
 });
