@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { gameReducer, screenInitialState, storeShelf, landCollectors, type GameScreenState } from '../screens/GameScreen';
-import { GENRES, genreEarned, genresFor, genrePay, countGenrePlays, earlierKeys, letterKey, storeOpensAt, restockCost, canAfford, tradeInValue, dealShelf } from '../../data/videoStore';
+import { GENRES, genreEarned, genresFor, genrePay, countGenrePlays, earlierKeys, letterKey, storeOpensAt, restockCost, canAfford, tradeInValue, dealShelf, COLLECTOR_TILES } from '../../data/videoStore';
 import { VIDEO_STORE, GENRE_VALUES, COLLECTOR, CHARM_SLOTS } from '../../config/gameplay';
 import { CHARMS_LIST } from '../../data/charms';
 import { POWER_PLAYS_LIST, INSTANT_POWER_PLAY_IDS, TIME_CARD_IDS } from '../../data/powerPlays';
@@ -227,6 +227,13 @@ describe("Collector's Tiles (v7.96.0)", () => {
     expect(lands('holo', between)).toBe(true);
     expect(lands('static', between)).toBe(false);
     expect(lands('static', COLLECTOR.returnChance.static / 2)).toBe(true);
+  });
+  it('a played Rewind tile comes back as rarely as Static (v8.11.1)', () => {
+    expect(COLLECTOR.returnChance.rewind).toBe(COLLECTOR.returnChance.static);
+    const lands = (roll: number) => landCollectors(hand(), row, { collectorTiles: [{ id: 'a', kind: 'rewind' }], goldenTileId: null, holdTile: null }, () => roll).hand.some(t => t?.collector === 'rewind');
+    expect(lands((COLLECTOR.returnChance.rewind + COLLECTOR.returnChance.holo) / 2)).toBe(false);
+    expect(lands(COLLECTOR.returnChance.rewind / 2)).toBe(true);
+    expect(COLLECTOR_TILES.find(t => t.kind === 'rewind')!.text).toContain('1 hand in 7');
   });
   it('the Static blank takes the picked letter', () => {
     const s = { ...screenInitialState, hand: [{ id: 'q', letter: '?', points: 0, collector: 'static' as const, collectorId: 'b' }, ...[...'CATSDOG'].map(tile)] };

@@ -928,6 +928,7 @@ export const COLLECTOR = {
   rewindSeconds: 3,         // ⏪ Rewind: +3 seconds when a word uses it
   // Chance a played tile lands again on each new hand. v7.100.5 (the owner's call): the 📺 Static blank is too strong to
   // see every other hand, so it comes back about 1 hand in 7 (0.15), the others about 1 in 2.
-  returnChance: { chrome: 0.5, holo: 0.5, static: 0.15, rewind: 0.5 } as Record<'chrome' | 'holo' | 'static' | 'rewind', number>,
+  // v8.11.1 (the owner's call): Rewind too. +3 sec every other hand was free time; now 1 hand in 7 like Static.
+  returnChance: { chrome: 0.5, holo: 0.5, static: 0.15, rewind: 0.15 } as Record<'chrome' | 'holo' | 'static' | 'rewind', number>,
   max: 4,
 } as const;
