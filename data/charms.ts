@@ -2,7 +2,7 @@ import { PHOENIX_DOWN } from '../config/progression';
 import { Charm, GameState, EventLogEntry } from '../types';
 import { labelize } from '../services/durationTags';
 import { clockSpeedFor, hammerClockFor } from '../services/rules';
-import { BOSS, CHARM_BONUS, CHARM_SLOTS, GAMEPLAY, POWER_GLOVE_BANK_MAX, POWER_GLOVE_FULL_TIME_UNTIL, TIME_BONUS, SHINE_BRIGHT_GEMS, GEM_TILES, GATES , FRAGILE } from '../config/gameplay';
+import { BOSS, CHARM_BONUS, CHARM_SLOTS, DEEP_BLUE, GAMEPLAY, POWER_GLOVE_BANK_MAX, POWER_GLOVE_FULL_TIME_UNTIL, TIME_BONUS, SHINE_BRIGHT_GEMS, GEM_TILES, GATES , FRAGILE } from '../config/gameplay';
 
 // The 'activate' function is for effects that happen immediately upon selection for passive buffs.
 // For selection buffs, it's called after the player makes their choice.
@@ -877,6 +877,19 @@ export const CHARMS_LIST: Charm[] = [
     effectType: 'triggered',
     durationTag: 'PERSISTENT',
     activate: createPassiveBuff('holdThatThought'),
+  },
+  {
+    // v8.21.0 (the owner's design): a button that plays your longest word; 3 uses, then it breaks.
+    id: 'deepBlue',
+    name: 'Deep Blue',
+    description: `Tap ♟️ PLAY IT and the longest word in your hand jumps onto the stage. You still tap SUBMIT. ${DEEP_BLUE.uses} uses, then it breaks.`,
+    finePrint: `It never picks a secret or power word and leaves your wild "?" tiles alone. In a boss fight it picks a word that follows the rule when it can. No word in your tiles? The use isn't spent.`,
+    flavorText: 'Checkmate, Garry. (Deep Blue, the computer that beat the world chess champion in 1997)',
+    icon: '♟️',
+    subtheme: 'utility',
+    effectType: 'triggered',
+    durationTag: 'PERSISTENT',
+    activate: createPassiveBuff('deepBlue'),
   },
   {
     id: 'imAlwaysHere',

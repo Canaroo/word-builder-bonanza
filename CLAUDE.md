@@ -45,7 +45,7 @@ tap ▶ Continue (wait out the 3-2-1 countdown before tapping tiles).
 | Scoring | `services/gameUtils.ts` `calculateScore` |
 | Game state, reducer, turn logic | `services/screens/GameScreen.tsx` (large) |
 | Game UI and pop-ups | `services/screens/GameScreenView.tsx` |
-| PowerPlays / charms (112 / 112) | `data/powerPlays.ts`, `data/charms.ts` |
+| PowerPlays / charms (112 / 113) | `data/powerPlays.ts`, `data/charms.ts` |
 | Charm sets, Mystery Tape, Phoenix Down, power word hint (v7.41) | `data/charmSets.ts`, `CHARM_SET_BONUS` and `MYSTERY_TAPE` in `config/gameplay.ts`, `PHOENIX_DOWN` in `config/progression.ts`, `services/powerWordHint.ts` |
 | Borrowed mechanics (v7.42-7.44): Last Words, Head Start, Skill Shot, Gem Tiles, Hold Slot, Grudge Match, Bones; the scratch-off ticket (v7.66, where the Fork was) | `LAST_WORDS`, `HEAD_START`, `SKILL_SHOT`, `GEM_TILES`, `SCRATCH`, `HOLD_SLOT`, `GRUDGE`, `BONES` in `config/gameplay.ts`; `services/headStart.ts`, `services/grudges.ts`, `services/bones.ts`, `services/scratch.ts`; cards in `components/` (`LastWordsCard`, `ScratchCard`, `BonesCard`) |
 | Video Store, Genre Levels, Collector's Tiles (v7.96) | `data/videoStore.ts` (genres, tiles, shelf), `VIDEO_STORE`, `GENRE_VALUES`, `COLLECTOR` in `config/gameplay.ts`, `components/VideoStore.tsx`, `STORE_*` and `landCollectors` in `GameScreen.tsx`, `services/intros.ts` |
@@ -1808,6 +1808,22 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   owner's call: a designed hint). `clueLeak.test.ts` fails if a hint, card text or prize contains its word or stem at
   the start of a word; hidden-inside puns need a read by eye (rules in the add-game-content skill). Winner's Circle
   definitions are left as they are (their own test checks the answer isn't in them).
+- **♟️ Deep Blue (v8.21.0, the owner's design and picks; proposal in `docs/proposals/autoword-charm-and-clue-review.md`).**
+  A charm with a ♟️ PLAY IT button (`deep-blue`, next to HOLD in the stage's rail; hidden in Golden Rounds): a tap sends
+  the stage's tiles back and puts the longest everyday word the hand can spell on the stage (the player still taps
+  SUBMIT). `pickAutoWord` (`services/autoWord.ts`) reads `dictionaryService.playableWords` (no-suggest words are already
+  out), skips secret and power words (it can't farm them) and wild/Static tiles (`autoWordUsable`), breaks a tie by
+  `calculateScore`, and in a boss fight picks the longest word that follows the rule (`boss.check`), else the longest
+  with a "No word fits the boss" message. **3 uses, then it breaks** (the owner's pick over once a level):
+  `DEEP_BLUE` in `config/gameplay.ts`, `gameState.deepBlueUses` (set on `CHOOSE_CHARM`), reducer `DEEP_BLUE_PLAY` spends
+  a use on placing (so tap, read, clear, tap can't cheat it); the 3rd use removes it, adds it to `shatteredCharms` and
+  opens a "♟️ DEEP BLUE SHUT DOWN" card (the word stays on the stage). No word in the tiles: "Try STUCK?", the use isn't
+  spent. After `nudgeAfterWords` (10) valid words unused, the button bounces (`pocket-nudge`, `deepBlueSince`). Not
+  upgradable, rules-only in Gear ("N USES LEFT"). Numbers (4,000 hands): the longest word averages 5.3 letters (6+ in
+  45% of hands, so about half the uses also earn a gem tile) against a casual 3-4. Charms are now 113 to 112 PowerPlays
+  (`rapCountdownPawn.test.ts` allows a gap of one; the next PowerPlay evens it). Browser-checked at 390x844 and 360x640:
+  STENALPX → PLANETS (3 → 2 LEFT), Cobra Commander's NO S → PLANET, the 3rd use broke it and PLANETS still submitted.
+  Tests in `deepBlue.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

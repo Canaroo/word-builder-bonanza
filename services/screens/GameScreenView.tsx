@@ -323,6 +323,12 @@ export interface GameScreenViewProps {
   holdOpen?: boolean;
   holdArmed?: boolean;
   handleHoldTap?: () => void;
+  /** ♟️ Deep Blue (v8.21.0): its PLAY IT button, taps left, and a reminder bounce after a while unused. */
+  deepBlueOpen?: boolean;
+  deepBlueUses?: number;
+  deepBlueNudge?: boolean;
+  deepBlueNudgeKey?: number;
+  handleDeepBlue?: () => void;
   /** Bones: the word spelled from a fallen player's hand (null: missed or skipped). */
   handleBonesDone?: (word: string | null) => void;
   /** Fork in the Road: the route picked. */
@@ -409,7 +415,7 @@ export interface GameScreenViewProps {
 }
 
 export const GameScreenView: React.FC<GameScreenViewProps> = ({
-    gameState, time, resumeCountdown = 0, handleResolveGamble, handleResolveMiniGame, handleContinueOffer, handleLastWords, handleStoreRent, handleStoreRestock, handleStoreTradeIn, handleStoreUndoTrade, handleStoreLeave, handleStaticLetter, skillShotTileId = '', holdOpen = false, holdArmed = false, handleHoldTap, handleScratchDone, handleCrocPick, handleBonesDone, lexCoins = 0, powerHint = null, handlePowerHintInfo, upcomingTiles, quizLeft, raceRival, timeGain, message, hand, buildRow, isPaused, isLoading, modalContent, tilesToSwap,
+    gameState, time, resumeCountdown = 0, handleResolveGamble, handleResolveMiniGame, handleContinueOffer, handleLastWords, handleStoreRent, handleStoreRestock, handleStoreTradeIn, handleStoreUndoTrade, handleStoreLeave, handleStaticLetter, skillShotTileId = '', holdOpen = false, holdArmed = false, handleHoldTap, deepBlueOpen = false, deepBlueUses = 0, deepBlueNudge = false, deepBlueNudgeKey = 0, handleDeepBlue, handleScratchDone, handleCrocPick, handleBonesDone, lexCoins = 0, powerHint = null, handlePowerHintInfo, upcomingTiles, quizLeft, raceRival, timeGain, message, hand, buildRow, isPaused, isLoading, modalContent, tilesToSwap,
     tileToTransform, tileForSelection, wordFromBuildRow, totalWords, potentialScore, maxStrikes, challengeButtonText,
     tileClass, isMuted, isChallengeLock, highlightedTileIds, isStrikeChallenge, strikesRemaining,
     handleMuteToggle, handleCloseModal, handlePhoneAFriend, handleShowMilestoneInfo, handleShowEventLog,
@@ -562,6 +568,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
     const bubbleSize = bubbleCount > 3 ? 'w-3 h-3 min-[375px]:w-4 min-[375px]:h-4 sm:w-5 sm:h-5' : 'w-4 h-4 sm:w-5 sm:h-5';
     const progressFor = (buff: Charm | PowerPlay): string => {
         if (buff.id === 'strikeBank') return insertCoinStatus(gameState).label;
+        if (buff.id === 'deepBlue') return `${deepBlueUses} USE${deepBlueUses === 1 ? '' : 'S'} LEFT`;
         if (buff.id === 'hadouken') { const h = (gameState?.activePowerPlays as any)?.hadouken?.hits; return h ? `×${h}` : ''; }
         if (buff.id === 'goldenSnitch') return `${gameState?.consecutiveSuccesses ?? 0}/${snitchTargetFor(gameState?.snitchCatches ?? 0) ?? '-'}`;
         if (buff.id === 'drMariosCure') return `${gameState?.drMarioCureStreak ?? 0}/3`;
@@ -1597,7 +1604,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
               return (
                 <div className="relative z-10 flex-shrink-0 flex flex-col gap-1.5 mt-1 [@media(max-height:700px)]:gap-1 [@media(max-height:700px)]:mt-0.5" data-testid="notice-rail">
                   {notices.length > 0 && <NoticeRail notices={notices} flash={noticeFlash} />}
-          {(holdOpen || speedChip) && (
+          {(holdOpen || speedChip || deepBlueOpen) && (
             <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
               {holdOpen && (
                 <button type="button" onPointerDown={e => { e.preventDefault(); handleHoldTap?.(); }} onClick={e => { if (e.detail === 0) handleHoldTap?.(); }}
@@ -1607,6 +1614,19 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     {gameState?.holdTile ? gameState.holdTile.letter : '🧲'}
                   </span>
                   <span className="osd-text text-base leading-none text-slate-200">{gameState?.holdTile ? 'HELD · TAP TO USE' : holdArmed ? 'TAP A TILE' : 'HOLD'}</span>
+                </button>
+              )}
+              {deepBlueOpen && (
+                <button key={deepBlueNudge ? `db-${deepBlueNudgeKey}` : 'db'} type="button" data-testid="deep-blue" data-nudge={deepBlueNudge ? '1' : undefined}
+                  onPointerDown={e => { e.preventDefault(); handleDeepBlue?.(); }} onClick={e => { if (e.detail === 0) handleDeepBlue?.(); }}
+                  disabled={isPaused || isLoading}
+                  aria-label={`Deep Blue: play the longest word in your hand. ${deepBlueUses} use${deepBlueUses === 1 ? '' : 's'} left, then it breaks.`}
+                  className={`flex items-center gap-1.5 rounded-xl pl-1 pr-2.5 py-1 ring-2 ring-[#d8b26a] bg-[#24160b] select-none touch-none disabled:opacity-50 ${deepBlueNudge ? 'pocket-nudge' : ''}`}>
+                  <span className="w-9 h-9 rounded-lg grid place-items-center bg-[#f6e7c1] text-crt-900 text-xl tile-3d" aria-hidden="true">♟️</span>
+                  <span className="flex flex-col items-start leading-none">
+                    <span className="osd-text text-base leading-none text-[#e8c98a]">PLAY IT</span>
+                    <span className="osd-text text-xs leading-none text-slate-300 mt-0.5">{deepBlueUses} LEFT</span>
+                  </span>
                 </button>
               )}
               {speedChip}

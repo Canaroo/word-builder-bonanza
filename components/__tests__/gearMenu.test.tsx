@@ -69,7 +69,7 @@ describe('Gear menu (v7.71.0)', () => {
         expect(next.gameState.log.at(-2)).toMatchObject({ name: 'The 10,000 Gate', scoreChange: 1000, cumulativeScore: 11000 });
     });
     test('every charm either has a running total in Gear or is listed as changing the rules', () => {
-        const RULES_ONLY = ['strikeBank', 'lTrainShuffle', 'diceRollProtocol', 'pivot', 'finalFrontier', 'phoenixDown', 'holdThatThought',
+        const RULES_ONLY = ['strikeBank', 'lTrainShuffle', 'diceRollProtocol', 'pivot', 'finalFrontier', 'phoenixDown', 'holdThatThought', 'deepBlue',
             'imAlwaysHere', 'happyLittleAccidents', 'turboButton', 'littleMac', 'wheresWaldo', 'shineBright'];
         expect(CHARMS_LIST.filter(c => !paysDirectly(c)).map(c => c.id).sort()).toEqual([...RULES_ONLY].sort());
     });

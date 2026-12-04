@@ -23,6 +23,8 @@ import { storage, STORAGE_KEYS } from '../storage';
 import { playerKey } from '../players';
 import { showToast } from '../toast';
 import { assignTilesToWord } from '../rackMatch';
+import { pickAutoWord } from '../autoWord';
+import { SECRET_BONUSES } from '../../data/secretBonuses';
 import { useDocumentVisible } from '../useDocumentVisible';
 import { explainScoreBonus } from '../scoreBonus';
 import { addWordMultiplier, lengthMultiplier, refillCount, clampTime, advancePowerPlayMeter, bankMax, handSizeFor, levelFor, bossCloseHits, charmUpgradePoints, charmLengthPoints, charmLengthBoostFor, charmMultiplierPoints, itemMultiplierIn, prizeFor, prizeScaleFor, charmCardPay, tickMsFor, clockSpeedFor, timeForWordAtLevel, taxWordTime, snitchTargetFor, catchVowels, slotPayout, powerWordReady, twinSeconds, bossNumberFor, bossRewardFor, advanceBoss, bossHitsToWin, levelUpInfo, powerWordInfo, continueCost, plinkoPayout, hotTubSeconds, dailyDoubleWager, bonusTime, charmTimeAt, wordTimeScaleFor, meterLettersFor, levelTierFor, tamagotchiFeed, tamagotchiPot, blackjackPayout, blackjackCard, rivalScore, rivalRateFor, redrumReverse , missionById } from '../rules';
@@ -39,7 +41,7 @@ import { grudgeFor, grudgeTaunt, recordBossResult } from '../grudges';
 import { pickBone, refreshBones, markLooted, type Bone } from '../bones';
 import { currentPlayer } from '../players';
 import { BONES, MAGNIFICENT_SEVEN } from '../../config/gameplay';
-import { SCRATCH, HOLD_SLOT, GRUDGE, SKILL_SHOT } from '../../config/gameplay';
+import { SCRATCH, HOLD_SLOT, DEEP_BLUE, GRUDGE, SKILL_SHOT } from '../../config/gameplay';
 import { dealScratch, type ScratchPrize } from '../scratch';
 import { dealShelf, storeOpensAt, restockCost, canAfford, tradeInValue, genreById, collectorInfo, earlierKeys, genrePay, countGenrePlays, playsPerStar, GENRES, COLLECTOR_RULE, canTakeBack, returnBlock, type Tape, type StoreLine } from '../../data/videoStore';
 import { introSeen, markIntro } from '../intros';
@@ -255,6 +257,7 @@ type GameAction =
     | { type: 'PERFORM_SHUFFLE', payload: { hand: (Tile | null)[], tileBag: string[], isFree: boolean, isFromChallengeWin?: boolean } }
     | { type: 'PERFORM_INSTANT_SHUFFLE', payload: { hand: (Tile | null)[], tileBag: string[] } }
     | { type: 'CHALLENGE_FAILED', payload: { tilesToMove: { tile: Tile, originalIndex: number }[] } }
+    | { type: 'DEEP_BLUE_PLAY', payload: { word: string; indexes: number[]; fitsBoss: boolean } }
     | { type: 'HANDLE_CLEAR' }
     | { type: 'SET_MODAL_CONTENT', payload: ModalContent }
     | { type: 'CLOSE_MODAL' }
@@ -1930,6 +1933,38 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
             };
         }
 
+        // ♟️ Deep Blue (v8.21.0): any word on the stage goes back, then the picked word's tiles go up in order.
+        // `indexes` point into the hand as it would be after that (the stage's tiles back in their spots).
+        // A use is spent here, on placing, so it can't be tapped, read, cleared and tapped again.
+        case 'DEEP_BLUE_PLAY': {
+            const { word, indexes, fitsBoss } = action.payload;
+            if (!gameState.activeCharms.some(c => c.id === DEEP_BLUE.charmId)) return state;
+            const merged = [...state.hand];
+            state.buildRow.filter(i => i).forEach(item => { merged[item!.originalIndex] = item!.tile; });
+            if (indexes.some(i => !merged[i])) return state;
+            const newHand = [...merged];
+            const newBuildRow: typeof state.buildRow = Array(BUILD_ROW_SIZE).fill(null);
+            indexes.forEach((i, n) => { if (n < BUILD_ROW_SIZE) newBuildRow[n] = { tile: merged[i]!, originalIndex: i }; newHand[i] = null; });
+            const left = Math.max(0, (gameState.deepBlueUses ?? DEEP_BLUE.uses) - 1);
+            const words = gameState.log.filter(e => e.type === 'word' && e.status === 'valid').length;
+            const used: EventLogEntry = { type: 'event', id: `deep-blue-${Date.now()}`, name: 'Deep Blue', icon: '♟️',
+                description: `Deep Blue found ${word} (${word.length} letters)${fitsBoss ? '' : ', the longest word, since none followed the boss rule'}. ${left > 0 ? `${left} use${left === 1 ? '' : 's'} left.` : 'That was its last move.'}`,
+                scoreChange: 0, cumulativeScore: gameState.score };
+            let gs: GameState = { ...gameState, deepBlueUses: left, deepBlueSince: words, log: [...gameState.log, used] };
+            let modalContent = state.modalContent;
+            if (left === 0) {
+                const id = DEEP_BLUE.charmId;
+                gs = { ...gs, activeCharms: gs.activeCharms.filter(c => c.id !== id), activeBuffs: gs.activeBuffs.filter(b => b.id !== id),
+                    shatteredCharms: [...new Set([...(gs.shatteredCharms ?? []), id])],
+                    log: [...gs.log, { type: 'event', id: `deep-blue-off-${Date.now()}`, name: 'Charm broke', icon: '♟️',
+                        description: `Deep Blue made its ${DEEP_BLUE.uses}th move and shut down for the rest of the run.`, scoreChange: 0, cumulativeScore: gs.score } as EventLogEntry] };
+                modalContent = outcome({ icon: '♟️', name: 'Deep Blue' }, '♟️ DEEP BLUE SHUT DOWN',
+                    `That was its last move: ${word} is on the stage, so tap SUBMIT to play it. Deep Blue is gone for the rest of the run, and its charm slot is free for the next charm offer.`, 'neutral');
+            }
+            return { ...state, hand: newHand, buildRow: newBuildRow, longWordBonusNotified: false, highlightedTileIds: { first: null, rest: [] },
+                gameState: gs, modalContent, isPaused: modalContent ? true : state.isPaused };
+        }
+
         case 'CHALLENGE_FAILED': {
             const { tilesToMove } = action.payload;
             const newHand = [...state.hand];
@@ -2344,6 +2379,8 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
             // v7.87.0: a fragile charm's 5 words start counting when it's equipped.
             if (charm.breaks) newGameState.fragileWords = { ...(newGameState.fragileWords ?? {}), [charm.id]: 0 };
             if (charm.id === 'hammPiggyBank') newGameState.piggyBank = 0;
+            // ♟️ Deep Blue (v8.21.0): a fresh one has all its taps.
+            if (charm.id === DEEP_BLUE.charmId) { newGameState.deepBlueUses = DEEP_BLUE.uses; newGameState.deepBlueSince = newGameState.log.filter(e => e.type === 'word' && e.status === 'valid').length; }
             let newTime = state.time;
 
             // Charm slots: a new charm beyond the limit must replace one.
@@ -4488,6 +4525,42 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         return;
     }
     setHoldArmed(a => !a);
+  };
+
+  // ♟️ Deep Blue (v8.21.0): tap PLAY IT and the longest everyday word in the hand goes onto the stage. Secret and
+  // power words are never picked (it can't farm them); in a boss fight it picks a word that follows the rule if it can.
+  const deepBlueOpen = (gameState?.activeCharms ?? []).some(c => c.id === DEEP_BLUE.charmId) && gameState?.roundType !== 'golden';
+  const [deepBlueBusy, setDeepBlueBusy] = useState(false);
+  const handleDeepBlue = async () => {
+    if (!deepBlueOpen || deepBlueBusy || isPaused || isLoading || isChallengeLock || !gameState) return;
+    // The hand as it would be with the stage's tiles back in their spots.
+    const merged = [...(hand ?? [])];
+    (buildRow ?? []).forEach(item => { if (item) merged[item.originalIndex] = item.tile; });
+    setDeepBlueBusy(true);
+    try {
+        const usable = merged.filter((t): t is Tile => !!t && !t.wild && t.collector !== 'static' && t.letter !== '?');
+        const words = await dictionaryService.playableWords(usable.map(t => t.letter), DEEP_BLUE.minLength);
+        const exclude = new Set(SECRET_BONUSES.filter(b => b.word).map(b => b.word!.toUpperCase()));
+        const boss = gameState.boss ? bossById(gameState.boss.id) : undefined;
+        const rack = merged.filter((t): t is Tile => !!t);
+        const last = [...gameState.log].reverse().find(e => e.type === 'word' && e.status === 'valid') as WordLogEntry | undefined;
+        const score = (word: string, tiles: Tile[]) => gameUtils.calculateScore(word, tiles, gameState).totalScore;
+        const pick = pickAutoWord(words, merged, {
+            exclude, minLength: DEEP_BLUE.minLength, score,
+            boss: boss ? (word, tiles) => boss.check(word, rack, { last: (last?.word ?? '').toUpperCase(), score: score(word, tiles), lastScore: last?.score ?? 0 }) : undefined,
+        });
+        if (!pick) {
+            soundService.playInvalidWord();
+            showMessage('♟️ No word in these tiles. Try STUCK? (the use is not spent)', 3000);
+            return;
+        }
+        // The tiles fly up one after another like taps would (the place sound climbs per letter).
+        pick.word.split('').forEach((_, n) => setTimeout(() => soundService.playTilePlace?.(n), n * 60));
+        dispatch({ type: 'DEEP_BLUE_PLAY', payload: { word: pick.word, indexes: pick.indexes, fitsBoss: pick.fitsBoss } });
+        if (boss && !pick.fitsBoss) showMessage('♟️ No word fits the boss: here is your longest instead.', 3000);
+    } finally {
+        setDeepBlueBusy(false);
+    }
   };
 
    const handleMoveToBuild = (tile: Tile, fromIndex: number) => {
@@ -7295,6 +7368,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         holdOpen,
         holdArmed,
         handleHoldTap,
+        deepBlueOpen,
+        deepBlueUses: gameState?.deepBlueUses ?? DEEP_BLUE.uses,
+        deepBlueNudge: deepBlueOpen && totalWords - (gameState?.deepBlueSince ?? totalWords) >= DEEP_BLUE.nudgeAfterWords,
+        deepBlueNudgeKey: totalWords,
+        handleDeepBlue,
         handleScratchDone,
         handleStoreRent, handleStoreRestock, handleStoreTradeIn, handleStoreUndoTrade, handleStoreLeave, handleStaticLetter,
         handleCrocPick,
