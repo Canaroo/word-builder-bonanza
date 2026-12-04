@@ -49,7 +49,7 @@ const PiggyBar: React.FC<{ bank: number; full: boolean; ms: number; onHold?: () 
 };
 
 import type { GameState } from '../types';
-import { POWER_PLAY_VALUES as V, FRAGILE } from '../config/gameplay';
+import { POWER_PLAY_VALUES as V, FRAGILE, CHARM_BONUS, CHARM_UPGRADE } from '../config/gameplay';
 import { tamagotchiPot, blackjackPayout, jengaPot, prizeFor, levelFor, CENTER_SQUARES, centerSquareLines, lastValidWord, rhymeEnding } from '../services/rules';
 import { hitInProgress } from '../services/greatestHits';
 
@@ -89,6 +89,25 @@ const CenterSquareBoard: React.FC<{ board: string[]; got: boolean[]; words: numb
   );
 };
 
+/**
+ * 🍪 Sesame Street (v8.20.1, the owner's ask: the letter of the day only showed in Gear): the letter while the charm
+ * is held, and what a word with it earns (before the long-word boost), upgrade included. Null when it isn't held.
+ */
+export const sesameStatus = (gs: GameState | null | undefined): { letter: string; points: number } | null => {
+  if (!gs?.activeCharms?.some(c => c.id === 'sesameStreet') || !gs.sesameLetter?.letter) return null;
+  const up = (gs.charmUpgrades ?? []).includes('sesameStreet');
+  return { letter: gs.sesameLetter.letter, points: Math.round(CHARM_BONUS.sesameStreet * (up ? 1 + CHARM_UPGRADE.percent / 100 : 1)) };
+};
+
+const SesameChip: React.FC<{ letter: string; points: number }> = ({ letter, points }) => (
+  <span key={letter} data-testid="sesame-chip" className="message-pop flex items-center gap-1.5 rounded-full bg-crt-950/85 ring-1 ring-[#d8b26a]/70 pl-1 pr-2.5 py-0.5 whitespace-nowrap"
+    aria-label={`Sesame Street: this level's letter of the day is ${letter}. Words that use it earn ${points} points.`}>
+    <span aria-hidden="true" className="text-base leading-none">🍪</span>
+    <span aria-hidden="true" className="w-6 h-6 rounded-md grid place-items-center bg-[#f6e7c1] text-crt-900 font-tile font-extrabold text-base leading-none tile-3d">{letter}</span>
+    <span className="osd-text text-sm leading-none text-[#e8c98a]">LETTER OF THE DAY · +{points}</span>
+  </span>
+);
+
 const PowerPlayTrackers: React.FC<{ gameState: GameState; upcomingTiles?: string[]; quizLeft?: number; raceRival?: number; onStand: () => void; onJengaCash?: () => void; onPiggySmash?: () => void }> = ({ gameState, upcomingTiles = [], quizLeft, raceRival, onStand, onJengaCash, onPiggySmash }) => {
   const a = (gameState?.activePowerPlays ?? {}) as Record<string, any>;
   const chips: React.ReactNode[] = [];
@@ -102,6 +121,8 @@ const PowerPlayTrackers: React.FC<{ gameState: GameState; upcomingTiles?: string
         <span aria-hidden="true">🚌</span>{left > 0 ? <>POP QUIZ {left}<span className="font-sans text-xs font-semibold lowercase">sec</span></> : <>TOO SLOW · -{V.popQuizPenaltySeconds}<span className="font-sans text-xs font-semibold lowercase">sec</span></>}
       </span>);
   }
+  const sesame = sesameStatus(gameState);
+  if (sesame) chips.push(<SesameChip key={`sesame-${sesame.letter}`} letter={sesame.letter} points={sesame.points} />);
   if (a.schruteBucks && typeof a.schruteBucks === 'object') chips.push(<Chip key="beets" icon="💵" label={`Schrute Bucks: ${a.schruteBucks.pot} banked, ${a.schruteBucks.words} words left`}>BUCKS {a.schruteBucks.pot} · {a.schruteBucks.words} left · B/E/T +{V.schruteBucksPerLetter}</Chip>);
   // v8.7.0: Yo! MTV Raps says which ending rhymes; Countdown says what the next word pays.
   if (a.yoMtvRaps) {

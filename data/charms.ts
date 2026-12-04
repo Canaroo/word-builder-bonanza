@@ -1203,7 +1203,7 @@ export const CHARMS_LIST: Charm[] = [
   {
     id: 'sesameStreet',
     name: 'Sesame Street',
-    description: `Each level has a letter of the day (shown on the charm). Words that use it earn +${CHARM_BONUS.sesameStreet} points.`,
+    description: `Each level has a letter of the day (shown above your word). Words that use it earn +${CHARM_BONUS.sesameStreet} points.`,
     flavorText: "Today's episode is brought to you by the letter...",
     icon: '🍪',
     subtheme: 'score',

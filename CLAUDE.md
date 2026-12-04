@@ -1788,6 +1788,13 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   once; jsdom has no canvas, so tests click (`NO_CANVAS`). Odds, deal, safe first scratch and payouts unchanged.
   Browser-checked with a real mouse drag at 390x844 and 360x640: 2 strokes left it half-covered, 6 revealed +390, a skull
   busted. **Game Over's Time Earned bar:** Shuffles is teal (`#4fb3c8`); it was yellow beside the brass Words.
+- **Sesame Street's letter on the board (v8.20.1, the owner's ask: the letter of the day only showed in Gear).** While the
+  charm is held, the tracker strip at the top of the stage shows a chip with the letter as a mini keycap: "🍪 [N] LETTER OF
+  THE DAY · +75" (`sesame-chip`, `SesameChip` and `sesameStatus` in `PowerPlayTrackers.tsx`; the amount includes an upgrade;
+  it pops in again when a new level picks a new letter). While spelling a word that uses the letter, a green line under the
+  BASE says "🍪 LETTER OF THE DAY N +75" (`stage-sesame`, like the genre line; Golden words too, since charms pay there).
+  The description says the letter is "shown above your word". Tiles aren't marked (their corners already carry x2, gem,
+  collector and point marks). Browser-checked at 390x844 and 360x640: TON with N in hand. Tests in `sesameChip.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
