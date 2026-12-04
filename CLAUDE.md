@@ -1773,6 +1773,11 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   saved before this still carries the old random `replaceId` and plays the old way. Browser-checked at 390x844 and
   360x640: HEAL with a strike, 1 → 0 strikes and one card; with none, +100 on the reveal card; Lucky Charms swapped the
   picked charm (Stonks) and Keep changed nothing. Tests in `luckyCharmsSwap.test.tsx`.
+- **The power word card shows once per word per run (v8.19.2, the owner's call).** The full "POWER WORD IN THIS HAND!"
+  heads-up card opened every level the hand could spell a power word. Now it shows only the first time each power word
+  turns up in a run (`pw_<id>` in `gameState.headsUp`, beside the level key `power`); after that the same word gets just
+  the yellow rail notice (still with LIGHT IT −5 SEC). A different power word still gets its own first card. Browser-checked:
+  HEAL in hand the first time → the card; with `pw_heroesNeverDie` already seen → no card, notice shown.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
