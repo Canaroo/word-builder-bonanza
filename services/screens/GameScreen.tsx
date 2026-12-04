@@ -4549,7 +4549,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
             exclude, minLength: DEEP_BLUE.minLength, score,
             boss: boss ? (word, tiles) => boss.check(word, rack, { last: (last?.word ?? '').toUpperCase(), score: score(word, tiles), lastScore: last?.score ?? 0 }) : undefined,
         });
+        const usesNow = gameState.deepBlueUses ?? DEEP_BLUE.uses;
+        const level = runLevel(gameState);
         if (!pick) {
+            sendStat({ type: 'charm_use', charm: DEEP_BLUE.charmId, level, length: 0, left: usesNow });
             soundService.playInvalidWord();
             showMessage('♟️ No word in these tiles. Try STUCK? (the use is not spent)', 3000);
             return;
@@ -4557,6 +4560,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         // The tiles fly up one after another like taps would (the place sound climbs per letter).
         pick.word.split('').forEach((_, n) => setTimeout(() => soundService.playTilePlace?.(n), n * 60));
         dispatch({ type: 'DEEP_BLUE_PLAY', payload: { word: pick.word, indexes: pick.indexes, fitsBoss: pick.fitsBoss } });
+        sendStat({ type: 'charm_use', charm: DEEP_BLUE.charmId, level, length: pick.word.length, left: Math.max(0, usesNow - 1),
+            ...(boss ? { boss: boss.id, fits: !!pick.fitsBoss } : {}) });
         if (boss && !pick.fitsBoss) showMessage('♟️ No word fits the boss: here is your longest instead.', 3000);
     } finally {
         setDeepBlueBusy(false);
