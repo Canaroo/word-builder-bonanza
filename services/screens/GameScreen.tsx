@@ -3972,16 +3972,21 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
   }, [gameState, isLoading, isPaused, tilesInPlay, hintLevel]);
   // Heads-up cards (v7.91.0, the owner's ask: players never noticed the power word hint up at
   // the top of the board). The first time each shows up in a level, a small card says so and waits for OK;
-  // closing it flashes the matching notice. Shown once a level each (gameState.headsUp), never mid-pop-up.
+  // closing it flashes the matching notice. Shown once a level each (gameState.headsUp), never mid-pop-up;
+  // the power word card only the first time each power word shows up in a run (v8.19.2).
   useEffect(() => {
       if (!gameState || isLoading || isPaused || state.modalContent || (state.resumeCountdown ?? 0) > 0 || gameState.roundType === 'golden') return;
       const seen = gameState.headsUp ?? {};
       const level = runLevel(gameState);
       if (powerHint && seen.power !== hintLevel) {
+          // v8.19.2 (the owner's call): the full card shows once per power word per run (`pw_<id>` in headsUp).
+          // After that the same word only gets the yellow notice in the rail.
+          const key = `pw_${powerHint.id}`;
+          if (seen[key] !== undefined) { dispatch({ type: 'UPDATE_GAME_STATE', payload: { headsUp: { ...seen, power: hintLevel } } }); return; }
           // v7.97.0 (the owner's design): the card gives the whole clue and the choice in one step: light the
           // tiles for POWER_WORD_EFFECTS.lightSeconds, or find it yourself. Either answer closes it and play goes on.
           const info = powerWordInfo(powerHint.effect);
-          dispatch({ type: 'UPDATE_GAME_STATE', payload: { headsUp: { ...seen, power: hintLevel } } });
+          dispatch({ type: 'UPDATE_GAME_STATE', payload: { headsUp: { ...seen, power: hintLevel, [key]: hintLevel } } });
           soundService.playModalOpen();
           dispatch({ type: 'SET_MODAL_CONTENT', payload: { type: 'heads-up', title: 'Power word', data: { notice: 'power', icon: `⚡${powerHint.icon}`,
               headline: 'POWER WORD IN THIS HAND!',
