@@ -70,6 +70,14 @@ reword anything.
   (the build rejects that). The clue appears in the Collection before the bonus is found, *and* on
   the reveal next to "YOU PLAYED B-O-O-K" once it is. Write it so it works both as a riddle and as
   the "aha" afterward. `message` is only a fallback, but it's required, so give it a one-liner too.
+  **Clue rules (v8.20.2, the owner's):** every clue names a pop-culture reference (a show, film, game,
+  character) plus a second, everyday meaning. Never the word, a form of it, or the word hidden inside
+  another word ("breakfast" for FAST, "pointy word" for SWORD); no "minus/drop/chop" letter math; no
+  fill-in of a title that contains the word (Empty Nest for NEST, GoldenEye for GOLDEN); no lyrics.
+  **Power words:** the "POWER WORD IN THIS HAND!" card shows `powerWordInfo().does` and `prize` while the
+  word is still unplayed, next to its length and first letter, so those lines must not say the word
+  either ("Sonic's golden loot", not "Sonic's rings"). `clueLeak.test.ts` checks all three; puns
+  hidden inside other words still need a read by eye.
 - **Descriptions** say exactly what happens with real numbers. They're player-facing, so read
   numbers from config in template strings rather than hard-coding them (see section 5).
   **Shape (v7.89.0, the owner's copy pass):** two sentences, about 25 words: what happens, then what
