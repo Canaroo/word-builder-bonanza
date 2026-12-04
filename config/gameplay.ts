@@ -718,6 +718,12 @@ export const SCRATCH = {
   powerPlays: ['timeBoost', 'neosChoice', 'multiverseOfSadness', 'plinko', 'biglyScore', 'gumpLuck', 'letterUpgrade'],
 } as const;
 export const HOLD_SLOT = { charmId: 'holdThatThought' } as const;
+/**
+ * ♟️ Deep Blue (v8.21.0, the owner's design): a charm with a PLAY IT button that puts the longest everyday word
+ * the hand can spell on the stage (the player still submits). `uses` taps, then it breaks for the run. After
+ * `nudgeAfterWords` valid words without a use, the button bounces once a word as a reminder.
+ */
+export const DEEP_BLUE = { charmId: 'deepBlue', uses: 3, minLength: 3, nudgeAfterWords: 10 } as const;
 export const GRUDGE = { multiplier: 2 } as const;
 
 /**

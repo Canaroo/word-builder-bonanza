@@ -389,6 +389,9 @@ export interface GameState {
   headsUp?: Record<string, number>;
   /** v7.87.0: valid words each fragile charm has lasted (by id); it breaks at FRAGILE.lifeWords. */
   fragileWords?: Record<string, number>;
+  /** ♟️ Deep Blue (v8.21.0): taps left (DEEP_BLUE.uses when equipped), and the valid-word count at the last tap or equip. */
+  deepBlueUses?: number;
+  deepBlueSince?: number;
   /** Major Award: valid words played since it was equipped. */
   majorAwardWords?: number;
   /** 🐷 Hamm's Piggy Bank (v7.73.0): what's saved in it. */
