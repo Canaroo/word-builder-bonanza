@@ -1778,6 +1778,16 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   turns up in a run (`pw_<id>` in `gameState.headsUp`, beside the level key `power`); after that the same word gets just
   the yellow rail notice (still with LIGHT IT −5 SEC). A different power word still gets its own first card. Browser-checked:
   HEAL in hand the first time → the card; with `pw_heroesNeverDie` already seen → no card, notice shown.
+- **Scratch-offs you actually scratch (v8.20.0, the owner's ask).** Each covered square on the 🎟️ ticket is a silver foil
+  on a canvas (`Foil` in `ScratchCard.tsx`, `scratch-foil`): grainy silver with SCRATCH · ★ RUB ME ★, and dragging a finger
+  rubs it off (`destination-out` strokes, `FOIL_BRUSH` 20% of the square wide) with a dry scrape and a tiny buzz
+  (`soundService.playScratch`, throttled to every 70 ms). The first touch commits the square and saves it (`opened`), so a
+  quit can't reroll it; the prize isn't held (no "YOU'RE HOLDING", no Bank, no skull sound) until `FOIL_CLEAR` (42%) of the
+  silver is gone, or 28% when the finger lifts; then the rest fades in 0.2 s and the prize lands. While one square is being
+  rubbed ("SCRATCHING… Keep rubbing!", "RUB OFF THE SILVER!") the others wait. A keyboard press (`detail === 0`) reveals at
+  once; jsdom has no canvas, so tests click (`NO_CANVAS`). Odds, deal, safe first scratch and payouts unchanged.
+  Browser-checked with a real mouse drag at 390x844 and 360x640: 2 strokes left it half-covered, 6 revealed +390, a skull
+  busted. **Game Over's Time Earned bar:** Shuffles is teal (`#4fb3c8`); it was yellow beside the brass Words.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
