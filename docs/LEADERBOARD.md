@@ -208,7 +208,7 @@ Adding a cosmetic needs no rules change as long as its id follows the existing p
         ".write": "!data.exists()",
         ".validate": "newData.hasChildren(['type','timestamp'])",
 
-        "type": { ".validate": "newData.isString() && newData.val().matches(/^(boss_start|boss_end|mission_shown|mission_done|run_end|power_word|charm_offer|pp_offer|pp_use|continue_offer|pw_hint|bones|fork|golden|gate|store)$/)" },
+        "type": { ".validate": "newData.isString() && newData.val().matches(/^(boss_start|boss_end|mission_shown|mission_done|run_end|power_word|charm_offer|pp_offer|pp_use|continue_offer|pw_hint|bones|fork|golden|gate|store|charm_use)$/)" },
         "timestamp": { ".validate": "newData.isNumber() && newData.val() > now - 5 * 60 * 1000 && newData.val() < now + 5 * 60 * 1000" },
 
         // Bosses
@@ -277,6 +277,11 @@ Adding a cosmetic needs no rules change as long as its id follows the existing p
         "back":      { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999" },
         "restocks":  { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99" },
         "walked":    { ".validate": "newData.isBoolean()" },
+        // v8.21.1: charm_use (charm, level, length, left, boss, fits): a Deep Blue tap
+        "charm":     { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{1,32}$/)" },
+        "length":    { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 15" },
+        "left":      { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9" },
+        "fits":      { ".validate": "newData.isBoolean()" },
 
         "$other": { ".validate": false }
       }

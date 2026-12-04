@@ -26,7 +26,10 @@ export type StatEvent =
     | { type: 'fork'; choice: 'easy' | 'danger' | 'bail'; level: number; clock: number; advice?: 'easy' | 'danger' | 'either' }
     | { type: 'golden'; level: number; score: number; tile: boolean; ok: boolean }
     | { type: 'gate'; gate: number; result: 'played' | 'skip'; points: number }
-    | { type: 'store'; level: number; rented: number; spent: number; back: number; restocks: number; walked: boolean };
+    | { type: 'store'; level: number; rented: number; spent: number; back: number; restocks: number; walked: boolean }
+    /** v8.21.1: a charm with a button was tapped (Deep Blue). length 0 = no word in the tiles (no use spent);
+     *  left = uses left after the tap; in a boss fight, the boss and whether the word followed its rule. */
+    | { type: 'charm_use'; charm: string; level: number; length: number; left: number; boss?: string; fits?: boolean };
 
 export type StoredStat = StatEvent & StatExtras & { timestamp: number };
 
@@ -156,6 +159,8 @@ export interface StatsSummary {
     /** v7.61.1: tape PowerPlays used; per-run extras from run_end. */
     tapeUses: number;
     runExtras: { reported: number; golden: number; bails: number; skill: number; gems: number; lastWords: number[] };
+    /** v8.21.1: charm button taps by charm id: words placed, taps with no word, breaks (last use), word lengths, boss fits. */
+    charmUses: Record<string, { placed: number; none: number; broke: number; lengths: number[]; boss: number; fits: number }>;
 }
 
 export const median = (xs: number[]) => {
@@ -170,7 +175,7 @@ const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 export const summarize = (events: StoredStat[]): StatsSummary => {
     const out: StatsSummary = { runs: { count: 0, avgScore: 0, medianScore: 0, avgWords: 0, reachedLevel: {} }, bosses: {}, bossNumbers: {}, missions: {}, powerWords: {}, days: {}, charms: {}, powerPlays: {}, passes: { charm: 0, powerPlay: 0 }, upgrades: 0,
         forks: { easy: 0, danger: 0, bail: 0, followed: 0, advised: 0 }, golden: { played: 0, missed: 0, tile: 0, points: [] }, gates: {}, tapeUses: 0,
-        runExtras: { reported: 0, golden: 0, bails: 0, skill: 0, gems: 0, lastWords: [] },
+        runExtras: { reported: 0, golden: 0, bails: 0, skill: 0, gems: 0, lastWords: [] }, charmUses: {},
         endings: { reported: 0, clock: 0, strikes: 0, medianMinutes: 0, timeWords: 0, timeItems: 0, timeShuffles: 0 } };
     const charm = (id: string) => (out.charms[id] ??= { offered: 0, picked: 0, upgraded: 0, endRuns: 0, avgEndScore: 0 });
     const runSecs: number[] = [];
@@ -200,6 +205,13 @@ export const summarize = (events: StoredStat[]): StatsSummary => {
             if (e.picked) get(e.picked).picked++;
             else if (e.type === 'charm_offer' && e.upgraded) { charm(e.upgraded).upgraded++; out.upgrades++; }
             else out.passes[e.type === 'charm_offer' ? 'charm' : 'powerPlay']++;
+        } else if (e.type === 'charm_use') {
+            const c = (out.charmUses[e.charm] ??= { placed: 0, none: 0, broke: 0, lengths: [], boss: 0, fits: 0 });
+            if (e.length > 0) {
+                c.placed++; c.lengths.push(e.length);
+                if (e.left === 0) c.broke++;
+                if (e.boss) { c.boss++; if (e.fits) c.fits++; }
+            } else c.none++;
         } else if (e.type === 'pp_use') {
             pp(e.pp).used++;
             if (e.tape) out.tapeUses++;

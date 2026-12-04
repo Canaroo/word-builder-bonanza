@@ -174,6 +174,10 @@ const StatsPage: React.FC = () => {
               ...Object.entries(s.gates).sort(([a], [b]) => Number(a) - Number(b)).map(([g, x]) =>
                 [`🚪 ${Number(g).toLocaleString()} gate`, `${x.played} played · ${x.skipped} skipped`, `median ${median(x.points)} pts`]),
               ['📼 Tape PowerPlays used', s.tapeUses, ''],
+              ...Object.entries(s.charmUses).map(([id, x]) => [
+                `♟️ ${CHARMS_LIST.find(c => c.id === id)?.name ?? id} (v8.21.1+)`,
+                `${x.placed} words placed · ${x.none} no word`,
+                `${x.broke} used up · median ${median(x.lengths)} letters${x.boss ? ` · boss fights ${x.boss}, fit the rule ${pct(x.fits, x.boss)}` : ''}`]),
               ['Runs reporting extras', s.runExtras.reported, s.runExtras.reported ? `per run: ${(s.runExtras.golden / s.runExtras.reported).toFixed(1)} Golden · ${(s.runExtras.skill / s.runExtras.reported).toFixed(1)} Skill Shots · ${(s.runExtras.gems / s.runExtras.reported).toFixed(1)} gems · ${(s.runExtras.bails / s.runExtras.reported).toFixed(2)} cool-offs · Last Words median ${median(s.runExtras.lastWords)}` : ''],
             ]} />
           </Section>

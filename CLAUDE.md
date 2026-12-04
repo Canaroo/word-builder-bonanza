@@ -1824,6 +1824,12 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   (`rapCountdownPawn.test.ts` allows a gap of one; the next PowerPlay evens it). Browser-checked at 390x844 and 360x640:
   STENALPX → PLANETS (3 → 2 LEFT), Cobra Commander's NO S → PLANET, the 3rd use broke it and PLANETS still submitted.
   Tests in `deepBlue.test.ts`.
+- **Deep Blue usage stat (v8.21.1, the owner's ask).** Every ♟️ PLAY IT tap sends a `charm_use` event (`services/stats.ts`,
+  from `handleDeepBlue`): `charm` (deepBlue), `level`, `length` (the word's letters; 0 = no word in the tiles, no use spent),
+  `left` (uses left after the tap; 0 = it broke) and, in a boss fight, `boss` and `fits`. `/?stats` shows it under Mid-run
+  features (words placed, empty taps, used up, median length, boss fits; `charmUses` in `summarize`). It needs the new
+  `/stats` rules (`charm_use` in the type regex, `charm`, `length`, `left`, `fits`) from `docs/LEADERBOARD.md` pasted into the
+  console; until then the events are dropped. Another charm with a button can send the same event. Tests in `charmUseStat.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
