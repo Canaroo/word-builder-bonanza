@@ -57,7 +57,7 @@ export interface DailyResult {
 const TIME_SOURCES = [
   { key: 'words', label: 'Words', icon: '📝', bar: 'bg-[#d8b26a]' },
   { key: 'powerUps', label: 'PowerPlays & charms', icon: '⚡', bar: 'bg-neon-pink' },
-  { key: 'shuffles', label: 'Shuffles', icon: '🔀', bar: 'bg-neon-yellow' },
+  { key: 'shuffles', label: 'Shuffles', icon: '🔀', bar: 'bg-[#4fb3c8]' }, // v8.20.0: teal, so it isn't read as the brass Words bar
 ] as const;
 
 /** Where this run's time came from: a stacked bar and the seconds from each source. */
