@@ -45,7 +45,7 @@ import BonesCard from '../../components/BonesCard';
 import { SKILL_SHOT, GATES, MYSTERY_TAPE, SHINE_BRIGHT_GEMS, CHARM_BONUS as CB } from '../../config/gameplay';
 import { skillShotPoints } from '../../services/rules';
 import GambleCard, { type GambleResult } from '../../components/GambleCard';
-import PowerPlayTrackers, { HitsChip } from '../../components/PowerPlayTrackers';
+import PowerPlayTrackers, { HitsChip, sesameStatus } from '../../components/PowerPlayTrackers';
 import MiniGameCard from '../../components/MiniGames';
 import CharmTimeNote from '../../components/CharmTimeNote';
 import { nextGateFor, previousGateFor, powerWordInfo, prizeFor, speedStreakPoints, insertCoinStatus, lastValidWord, rhymesWith } from '../rules';
@@ -1529,6 +1529,9 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
         const stageWord = placed.map(p => p.tile.letter).join('');
         const genreLine = n >= minLen && normal && gameState && !stageWord.includes('?')
             ? genrePay(gameState, stageWord, earlierKeys(gameState.log ?? [])) : [];
+        // 🍪 v8.20.1: the word uses Sesame Street's letter of the day (charms pay in Golden words too).
+        const sesame = sesameStatus(gameState);
+        const sesameHit = sesame && n >= minLen && stageWord.toUpperCase().includes(sesame.letter) ? sesame : null;
         // v7.85.0 (the owner's call): no routine pills under the word (the meters up top already preview the
         // fill). Only big news, one readable line each: the word fills the meter, starts a Golden Round, or
         // gets the Combo x2.
@@ -1691,6 +1694,9 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                     <span key={g.genre.id} className="osd-text text-lg leading-none text-neon-yellow">{g.genre.icon} {g.genre.name.toUpperCase()} ★{g.stars} +{g.points}</span>
                   ))}
                 </div>
+              )}
+              {sesameHit && (
+                <span className="osd-text text-lg leading-none text-neon-green" data-testid="stage-sesame">🍪 LETTER OF THE DAY {sesameHit.letter} +{sesameHit.points}</span>
               )}
               {effects.length > 0 && (
                 <div className="w-full flex flex-col items-center gap-0.5 px-1" data-testid="stage-effects">
