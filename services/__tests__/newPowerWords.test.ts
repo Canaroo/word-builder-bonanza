@@ -29,7 +29,7 @@ describe('the five new power words', () => {
         expect(powerWordInfo('anvil').does).toContain(`+${E.fallbackPoints} points`);
         expect(powerWordInfo('deck').does).toContain(`${E.deckShuffles} free shuffles (up to ${E.deckMaxShuffles})`);
         expect(powerWordInfo('shiny').does).toContain(`x${E.shinyGem} gem tile`);
-        expect(powerWordInfo('golden').does).toContain('Golden Round');
+        expect(powerWordInfo('golden').does).toContain('★ round that scores double');
         expect(powerWordInfo('joker').does).toContain('any letter');
     });
     test('the hint finds them in a hand that can spell them', () => {

@@ -1795,6 +1795,19 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   BASE says "🍪 LETTER OF THE DAY N +75" (`stage-sesame`, like the genre line; Golden words too, since charms pay there).
   The description says the letter is "shown above your word". Tiles aren't marked (their corners already carry x2, gem,
   collector and point marks). Browser-checked at 390x844 and 360x640: TON with N in hand. Tests in `sesameChip.test.tsx`.
+- **Clue audit, round two (v8.20.2, the owner's rule: a clue never shows its word and always keeps a pop-culture
+  reference; the review is `docs/proposals/autoword-charm-and-clue-review.md`).** The big leak: the "POWER WORD IN
+  THIS HAND!" card shows `powerWordInfo().does` and `prize` while the word is unplayed, beside its length and first
+  letter, and 8 of 15 said the word (REWIND "Rewind the tape", CAKE, ANVIL, GOLDEN and its "GOLDEN ROUND" prize,
+  SHINY, RINGS, SPICE, SLOT). Rewritten with the same nods ("Sonic's golden loot", "Girl power", "Danny Ocean's
+  one-armed bandit"; GOLDEN's prize reads "★ ROUND NEXT"). Hints: SWORD ("pointy word" was letter math), GOLDEN (the
+  GoldenEye title is the word + EYE; now Wonka's ticket), CAKE (adds birthdays), FAST ("breakfast"), NEST (an Empty
+  Nest fill-in), and 14 arcade clues that had lost their reference (DART Ted Lasso, GOAL Andrés Cantor, DICE Yahtzee,
+  BOWL the Dude, TEE Happy Gilmore, NET NBA Jam, LANE Kingpin, RING Frodo, NOTE Guitar Hero, NAIL Bob the Builder,
+  TIRE Guido, RIDE RollerCoaster Tycoon, DIAL heist movies, WIRE MacGyver). The power word icon stays on the card (the
+  owner's call: a designed hint). `clueLeak.test.ts` fails if a hint, card text or prize contains its word or stem at
+  the start of a word; hidden-inside puns need a read by eye (rules in the add-game-content skill). Winner's Circle
+  definitions are left as they are (their own test checks the answer isn't in them).
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
