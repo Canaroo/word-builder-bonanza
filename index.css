@@ -2796,3 +2796,27 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .howto-medal { background: none; box-shadow: none; font-size: 1.9rem; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .takeover-emoji { font-size: 4.2rem; line-height: 1; filter: drop-shadow(0 8px 12px rgba(0,0,0,.6)); }
 .game-hud .gh-time .gh-glass { width: auto; height: auto; font-size: 1.05rem; line-height: 1; }
+
+/* v8.23.0: first-time spotlight on a board element (components/Spotlight.tsx). The hole's huge shadow is the
+   dark veil; the element shows through it untouched. The ring closes in like a camera zooming onto the spot. */
+.spot-layer { position: fixed; inset: 0; z-index: 9000; touch-action: none; }
+.spot-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(10, 6, 3, 0.8); pointer-events: none;
+  animation: spot-veil .22s ease-out both; }
+.spot-ring { position: absolute; inset: -3px; border-radius: 16px; border: 3px solid #e8c98a;
+  box-shadow: 0 0 0 2px rgba(0,0,0,.6), 0 0 18px rgba(232, 201, 138, .55); }
+.spot-label { position: fixed; left: 50%; transform: translateX(-50%); width: min(22rem, calc(100vw - 32px));
+  background: #24160b; border: 2px solid #d8b26a; border-radius: 12px; padding: 8px 12px 10px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.6); text-align: center; animation: spot-label-in .3s ease-out both; }
+.spot-kicker { font-family: 'Cinzel', serif; font-weight: 800; font-size: 15px; letter-spacing: .04em; color: #e8c98a; line-height: 1.2; }
+.spot-text { margin-top: 3px; font-size: 15px; line-height: 1.35; color: #f3e2b8; }
+.spot-bar { margin-top: 7px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+.spot-bar > span { display: block; height: 100%; background: #d8b26a; transform-origin: left; animation: spot-bar linear both; }
+@keyframes spot-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes spot-veil { from { box-shadow: 0 0 0 200vmax rgba(10, 6, 3, 0); } to { box-shadow: 0 0 0 200vmax rgba(10, 6, 3, 0.8); } }
+@media (prefers-reduced-motion: no-preference) {
+  .spot-ring { animation: spot-close .45s cubic-bezier(.2,.8,.3,1) both, spot-pulse 1s .45s ease-in-out infinite; }
+  @keyframes spot-close { from { transform: scale(2.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes spot-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes spot-label-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+}
+@media (prefers-reduced-motion: reduce) { @keyframes spot-label-in { from { opacity: 1; } to { opacity: 1; } } }

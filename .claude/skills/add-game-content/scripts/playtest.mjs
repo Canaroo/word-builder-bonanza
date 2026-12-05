@@ -153,6 +153,9 @@ const runScenario = async (browser, base, sc, index) => {
   await page.waitForTimeout(800);
   await page.locator('text=RUN RESTORED').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(300);
+  // v8.23.0: a board element met for the first time gets a 1.6 s spotlight that swallows taps; wait it out.
+  await page.waitForTimeout(700);
+  await page.locator('[data-testid=spotlight]').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
 
   if (sc.usePowerPlay) {
     const pocket = page.locator('button:visible', { hasText: /▶\s*USE/i }).first();

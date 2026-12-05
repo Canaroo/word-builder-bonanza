@@ -3643,6 +3643,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
     const [landed, setLanded] = useState<{ word: string; total: number; base: number; key: number; tiles?: number; lines?: { name: string; d: string }[] } | null>(null);
     // v7.94.0 (the owner's call): the clock waits while the score counts up after a word.
     const [tallying, setTallying] = useState(false);
+    // v8.23.0: a first-time spotlight on a board element holds the clock for a moment.
+    const [spotlit, setSpotlit] = useState(false);
     // v7.67.5: only the newest open copy of the game may write this save slot. The owner found an
     // old run coming back on Continue: a second window (the app and a browser tab, or one left in
     // the background) still had the old run open, and its auto-save wrote it over the new run every
@@ -4366,7 +4368,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
   const tickCarry = useRef(0);
   useEffect(() => {
       // Apply guards for pause, load, a backgrounded app, or special rounds/power-ups that stop time.
-      if (!isVisible || isPaused || tallying || isLoading || (state.resumeCountdown ?? 0) > 0 || gameState?.activePowerPlays?.leafOnTheWind) return;
+      if (!isVisible || isPaused || tallying || spotlit || isLoading || (state.resumeCountdown ?? 0) > 0 || gameState?.activePowerPlays?.leafOnTheWind) return;
 
       // Phoenix Down: the continue card opens only for a player holding the charm (once a run).
       const continueOpen = !gameState?.continueOffered && !(gameState?.daily && !gameState.daily.practice)
@@ -4492,7 +4494,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           clearTimeout(timer);
           tickCarry.current = Math.min(tickMs, tickCarry.current + (performance.now() - last));
       };
-  }, [gameState, time, onGameOver, isPaused, tallying, isLoading, isVisible, showMessage, maxStrikes, endGoldenRound, totalWords]);
+  }, [gameState, time, onGameOver, isPaused, tallying, spotlit, isLoading, isVisible, showMessage, maxStrikes, endGoldenRound, totalWords]);
   
   // First time a player's clock runs low (ever), point them at the Shuffle lifeline.
   const lowOnTime = !!gameState && gameState.roundType !== 'golden' && !isPaused && !isLoading
@@ -7411,6 +7413,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         tileClass,
         landed,
         onTally: setTallying,
+        onSpotlight: setSpotlit,
         isMuted,
         isChallengeLock,
         highlightedTileIds: state.highlightedTileIds,

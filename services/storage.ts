@@ -35,6 +35,8 @@ export const STORAGE_KEYS = {
     gemTips: 'wordNerdGemTips',
     /** Per player (v7.81.0): the STUCK? button explained itself on its first tap. */
     stuckTip: 'wordNerdStuckTip',
+    /** Per player (v8.23.0): board elements that already had their first-time spotlight. */
+    spotlightSeen: 'wordNerdSpotlightSeen',
     /** Per player: the game day the Play button last offered the Daily Challenge (it asks once a day). */
     dailyChooserDay: 'wordNerdDailyChooserDay',
     /** Names (lowercase) that were offered the 1-minute tour or took it (v7.78.0). */

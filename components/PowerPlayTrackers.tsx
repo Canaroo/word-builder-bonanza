@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 /** A chip that acts only when held (v7.62.0, Jenga's cash-out), so a stray tap above the tiles can't. */
-const HoldChip: React.FC<{ ms: number; onHold?: () => void; label: string; testId?: string; children: React.ReactNode }> = ({ ms, onHold, label, testId, children }) => {
+const HoldChip: React.FC<{ ms: number; onHold?: () => void; label: string; testId?: string; spotlight?: string; children: React.ReactNode }> = ({ ms, onHold, label, testId, spotlight, children }) => {
   const [holding, setHolding] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stop = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; setHolding(false); };
   useEffect(() => stop, []);
   return (
-    <button type="button" data-testid={testId} aria-label={label} onContextMenu={e => e.preventDefault()}
+    <button type="button" data-testid={testId} data-spotlight={spotlight} aria-label={label} onContextMenu={e => e.preventDefault()}
       onPointerDown={e => { e.preventDefault(); setHolding(true); timer.current = setTimeout(() => { timer.current = null; setHolding(false); onHold?.(); }, ms); }}
       onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
       className="relative overflow-hidden flex items-center gap-1 rounded-full bg-neon-yellow/20 ring-1 ring-neon-yellow px-2 py-0.5 text-xs text-white whitespace-nowrap select-none touch-none">
@@ -31,7 +31,7 @@ const PiggyBar: React.FC<{ bank: number; full: boolean; ms: number; onHold?: () 
   };
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   return (
-    <button type="button" data-testid="piggy-chip" aria-label={label} onContextMenu={e => e.preventDefault()}
+    <button type="button" data-testid="piggy-chip" data-spotlight="piggy" aria-label={label} onContextMenu={e => e.preventDefault()}
       onPointerDown={e => { e.preventDefault(); setEarly(false); setHolding(true); timer.current = setTimeout(() => { timer.current = null; setHolding(false); onHold?.(); }, ms); }}
       onPointerUp={() => stop(true)} onPointerLeave={() => stop(false)} onPointerCancel={() => stop(false)}
       className="relative w-full overflow-hidden flex items-center gap-2 rounded-xl bg-neon-yellow/15 ring-2 ring-neon-yellow shadow-[0_4px_10px_rgba(0,0,0,0.45)] pl-2 pr-1.5 py-1 select-none touch-none piggy-bar">
@@ -165,7 +165,7 @@ const PowerPlayTrackers: React.FC<{ gameState: GameState; upcomingTiles?: string
     const pot = prizeFor(jengaPot(blocks), level);
     const next = prizeFor(V.jengaStep * (blocks + 1), level);
     chips.push(blocks > 0
-      ? <HoldChip key="jenga" ms={V.jengaHoldMs} onHold={onJengaCash} testId="jenga-chip"
+      ? <HoldChip key="jenga" ms={V.jengaHoldMs} onHold={onJengaCash} testId="jenga-chip" spotlight="jenga"
           label={`Jenga tower: ${blocks} of ${V.jengaBlocks} blocks, ${pot} in the pot. Press and hold to cash out. Next block adds ${next}. A word under ${V.jengaMinLetters} letters, an invalid word or a strike topples it.`}>
           <span aria-hidden="true">🧱</span>{blocks}/{V.jengaBlocks} · <strong className="text-neon-yellow">HOLD TO CASH +{pot}</strong> · NEXT +{next} · {V.jengaMinLetters}+ LETTERS
         </HoldChip>
