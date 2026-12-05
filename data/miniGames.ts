@@ -13,7 +13,7 @@ export const MINI_GAMES: Record<MiniGameId, MiniGameInfo> = {
   },
   mole: {
     name: 'Whac-A-Mole', icon: '🔨',
-    rules: `${M.mole.seconds} seconds. Tap the moles as they pop up. Gold moles are worth more.`,
+    rules: `${M.mole.seconds} seconds. Tap the moles as they pop up. Gold moles are worth more. Don't bop the bad mole (red eyes, black mask): one hit and the game's over.`,
     prize: `+${M.mole.perMole} a mole · gold +${M.mole.goldMole}`,
   },
   claw: {
