@@ -62,8 +62,8 @@ describe('v7.28 rules', () => {
         expect(rivalScore(10)).toBe(10 * V.rivalPointsPerSecond);
         expect(rivalScore(10, 40)).toBe(400);
         // The rival races at your pace this run (score per second of play), never below the floor.
-        expect(rivalRateFor(3100, 100_000)).toBe(31);
-        expect(rivalRateFor(500, 100_000)).toBe(V.rivalPointsPerSecond);
+        expect(rivalRateFor(3100, 100_000)).toBe(24.8); // 31 a second x 0.8
+        expect(rivalRateFor(100, 100_000)).toBe(V.rivalPointsPerSecond); // 0.8 a second: the floor
         expect(rivalRateFor(9000, 10_000)).toBe(V.rivalPointsPerSecond); // under 20 seconds: no pace yet
         expect(rivalScore(-3)).toBe(0);
         expect(redrumReverse('STAR')).toBe('rats');

@@ -282,8 +282,10 @@ export const POWER_PLAY_VALUES = {
   // v7.47.1 he races at your own pace: your points per second of play this run (score / seconds
   // the clock ran) x rivalPace, never below rivalPointsPerSecond. At a flat 3 a second he scored
   // about 37 in a race where players scored about 380 (Nov 12-15: median 31 points a second).
-  rivalPointsPerSecond: 15,
-  rivalPace: 1,
+  // v8.21.2: he paces on your word points only, at 80% of your pace, never below 1 a second (was
+  // your whole score incl. gates and gambles, x1, never below 15: early races couldn't be won).
+  rivalPointsPerSecond: 1,
+  rivalPace: 0.8,
   rivalWords: 3,
   rivalPrize: 250,
   birdBoxSeconds: 3,             // Bird Box: tiles flip face down after this many seconds...
