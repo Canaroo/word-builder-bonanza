@@ -814,15 +814,20 @@ export const cardFace = (card: number): string => ({ 11: 'J', 12: 'Q', 13: 'K', 
 export const rivalScore = (seconds: number, rate: number = POWER_PLAY_VALUES.rivalPointsPerSecond): number =>
     Math.round(Math.max(0, seconds) * rate);
 /**
- * Smell Ya Later!: the rival's points a second for a race starting now (v7.47.1): the player's own
- * pace this run (score per second the clock has run) x rivalPace, at least rivalPointsPerSecond.
- * Under 20 seconds of play there's no pace yet, so the floor applies.
+ * Smell Ya Later!: the rival's points a second for a race starting now. v8.21.2: the player's own
+ * WORD pace this run (points from valid words per second the clock has run; gates, gambles, secrets
+ * and other payouts don't count, since the race only counts your words) x rivalPace, at least
+ * rivalPointsPerSecond, to one decimal. Under 20 seconds of play there's no pace yet, so the floor applies.
+ * It used the whole score with a floor of 15 a second: early words score 5-20, so a level-1 race was
+ * lost before it started (a player's 18 against Gary's 264).
  */
-export const rivalRateFor = (score: number, playMs: number): number => {
+export const wordPointsIn = (log: { type: string; status?: string; score?: number }[]): number =>
+    log.reduce((sum, e) => sum + (e.type === 'word' && e.status === 'valid' ? Math.max(0, e.score ?? 0) : 0), 0);
+export const rivalRateFor = (wordPoints: number, playMs: number): number => {
     const V = POWER_PLAY_VALUES;
     const seconds = playMs / 1000;
-    const pace = seconds >= 20 ? (Math.max(0, score) / seconds) * V.rivalPace : 0;
-    return Math.max(V.rivalPointsPerSecond, Math.round(pace));
+    const pace = seconds >= 20 ? (Math.max(0, wordPoints) / seconds) * V.rivalPace : 0;
+    return Math.max(V.rivalPointsPerSecond, Math.round(pace * 10) / 10);
 };
 /** REDRUM: the word spelled backward (lowercase) when it's long enough to count, else null. */
 export const redrumReverse = (word: string): string | null =>

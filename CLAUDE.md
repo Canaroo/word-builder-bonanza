@@ -1830,6 +1830,16 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   features (words placed, empty taps, used up, median length, boss fits; `charmUses` in `summarize`). It needs the new
   `/stats` rules (`charm_use` in the type regex, `charm`, `length`, `left`, `fits`) from `docs/LEADERBOARD.md` pasted into the
   console; until then the events are dropped. Another charm with a button can send the same event. Tests in `charmUseStat.test.ts`.
+- **Gary can be beaten; the store never offers what you have (v8.21.2, the owner's reports).** **Smell Ya Later!:** a good
+  player lost 18 to Gary's 264. Gary scored at the player's whole-run pace (score incl. gates, gambles, secrets and every
+  payout, per second of play) with a floor of `rivalPointsPerSecond` 15, but the race only counts the player's word points,
+  and early words score 5-20 (about 1-3 points a second), so a level 1-3 race (6 of 14 picks) was lost before it began.
+  Now `rivalRateFor(wordPointsIn(log), playMs)` paces on valid words' points only, x `rivalPace` 0.8, floor 1, to one decimal:
+  the reported race would be about 21 to the player's 18, and playing at your usual pace wins (1.5/s → 26 vs 21). The start
+  message names Gary and his rate; the fine print says how he paces. **Video Store and scratch-offs:** a held charm and the
+  pocket PowerPlay were already left out; now a PowerPlay that's running (`activePowerPlays`) and a Collector's Tile kind
+  already owned (`collectorKinds` in `dealShelf`, `ownedTileKinds` in `dealScratch`) are too; with all four kinds owned the
+  tape is a PowerPlay. Tests in `rivalAndStore.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

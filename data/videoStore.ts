@@ -144,6 +144,8 @@ export const dealShelf = (opts: {
   powerPlays: PowerPlay[];
   genreStars: GameState['genreStars'];
   collectorOwned: number;
+  /** v8.21.2: kinds already owned are never on the shelf (the owner: offering what you hold makes no sense). */
+  collectorKinds?: string[];
 }): Tape[] => {
   const best = <T,>(list: T[], key: (t: T) => string, tag: string) =>
     [...list].sort((a, b) => opts.rank(`${tag}-${key(a)}`) - opts.rank(`${tag}-${key(b)}`))[0];
@@ -151,7 +153,7 @@ export const dealShelf = (opts: {
   const charm = best(opts.charms, c => c.id, 'charm');
   if (charm) shelf.push({ kind: 'charm', id: charm.id, price: charmPrice(charm) });
   const tile = opts.collectorOwned < COLLECTOR.max && opts.rank('tile-slot') < VIDEO_STORE.tileChance
-    ? best(COLLECTOR_TILES, c => c.kind, 'tile') : undefined;
+    ? best(COLLECTOR_TILES.filter(c => !(opts.collectorKinds ?? []).includes(c.kind)), c => c.kind, 'tile') : undefined;
   const pp = best(opts.powerPlays, p => p.id, 'pp');
   if (tile) shelf.push({ kind: 'tile', id: tile.kind, price: COLLECTOR.prices[tile.kind] });
   else if (pp) shelf.push({ kind: 'powerPlay', id: pp.id, price: VIDEO_STORE.prices.powerPlay });

@@ -27,7 +27,7 @@ import { pickAutoWord } from '../autoWord';
 import { SECRET_BONUSES } from '../../data/secretBonuses';
 import { useDocumentVisible } from '../useDocumentVisible';
 import { explainScoreBonus } from '../scoreBonus';
-import { addWordMultiplier, lengthMultiplier, refillCount, clampTime, advancePowerPlayMeter, bankMax, handSizeFor, levelFor, bossCloseHits, charmUpgradePoints, charmLengthPoints, charmLengthBoostFor, charmMultiplierPoints, itemMultiplierIn, prizeFor, prizeScaleFor, charmCardPay, tickMsFor, clockSpeedFor, timeForWordAtLevel, taxWordTime, snitchTargetFor, catchVowels, slotPayout, powerWordReady, twinSeconds, bossNumberFor, bossRewardFor, advanceBoss, bossHitsToWin, levelUpInfo, powerWordInfo, continueCost, plinkoPayout, hotTubSeconds, dailyDoubleWager, bonusTime, charmTimeAt, wordTimeScaleFor, meterLettersFor, levelTierFor, tamagotchiFeed, tamagotchiPot, blackjackPayout, blackjackCard, rivalScore, rivalRateFor, redrumReverse , missionById } from '../rules';
+import { addWordMultiplier, lengthMultiplier, refillCount, clampTime, advancePowerPlayMeter, bankMax, handSizeFor, levelFor, bossCloseHits, charmUpgradePoints, charmLengthPoints, charmLengthBoostFor, charmMultiplierPoints, itemMultiplierIn, prizeFor, prizeScaleFor, charmCardPay, tickMsFor, clockSpeedFor, timeForWordAtLevel, taxWordTime, snitchTargetFor, catchVowels, slotPayout, powerWordReady, twinSeconds, bossNumberFor, bossRewardFor, advanceBoss, bossHitsToWin, levelUpInfo, powerWordInfo, continueCost, plinkoPayout, hotTubSeconds, dailyDoubleWager, bonusTime, charmTimeAt, wordTimeScaleFor, meterLettersFor, levelTierFor, tamagotchiFeed, tamagotchiPot, blackjackPayout, blackjackCard, rivalScore, rivalRateFor, wordPointsIn, redrumReverse , missionById } from '../rules';
 import { GAMEPLAY, CHARM_BONUS, CHARM_SLOTS, CHARM_UPGRADE, POWER_GLOVE_BANK_MAX, TIME_BONUS, POWER_PLAY_VALUES, BOSS, POWER_WORD_EFFECTS, GATES, GEM_INTRO_SHOWS, QUACK_ATTACK, BLUE_STEEL , FRAGILE } from '../../config/gameplay';
 import { GameScreenView, GameScreenViewProps, ModalContent } from './GameScreenView';
 import { recordMissionEvent } from '../missions';
@@ -476,7 +476,7 @@ const scratchModal = (wordsBefore: number, gs: GameState): ModalContent | null =
         heldCharmIds: gs.activeCharms.map(c => c.id),
         slotOpen: gs.activeCharms.length < CHARM_SLOTS,
         pocketEmpty: gs.availablePowerPlays.length === 0,
-        tileOk: (gs.collectorTiles ?? []).length < COLLECTOR.max,
+        tileOk: (gs.collectorTiles ?? []).length < COLLECTOR.max, ownedTileKinds: (gs.collectorTiles ?? []).map(t => t.kind),
     });
     return { type: 'scratch', title: 'Scratch-Off', data: { level, squares } };
 };
@@ -495,12 +495,13 @@ export const storeCharmPool = (gs: GameState): Charm[] => CHARMS_LIST.filter(c =
     !(c.id === 'keymaster' && (gs.score < CHARM_BONUS.keymasterFromScore || (gs.gatesPassed ?? []).length >= GATE_LIST.length)));
 export const storePowerPlayPool = (gs: GameState): PowerPlay[] => POWER_PLAYS_LIST.filter(p =>
     !INSTANT_POWER_PLAY_IDS.has(p.id) && !TIME_CARD_IDS.has(p.id) && !CARD_ON_PICK.has(p.id) &&
-    p.id !== 'continueScreen' && gs.availablePowerPlays[0]?.id !== p.id &&
+    p.id !== 'continueScreen' && gs.availablePowerPlays[0]?.id !== p.id && !gs.activePowerPlays?.[p.id] &&
     !(p.oncePerRun && (gs.oncePerRunTaken ?? []).includes(p.id)));
 export const storeShelf = (gs: GameState, level: number, deal: number): Tape[] => dealShelf({
     rank: tag => gameUtils.dailyRank(gs.runSeed, level * 100 + deal, `store-${tag}`),
     charms: storeCharmPool(gs), powerPlays: storePowerPlayPool(gs),
     genreStars: gs.genreStars, collectorOwned: (gs.collectorTiles ?? []).length,
+    collectorKinds: (gs.collectorTiles ?? []).map(t => t.kind),
 });
 /** 💿 Puts owned Collector's Tiles that aren't in play onto plain tiles of the hand (see START_NEXT_ROUND). */
 /**
@@ -2627,11 +2628,11 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                 const rewindSecs = powerPlay.id === 'rewind' && gameState.strikes > 0 ? powerPlaySeconds(TIME_BONUS.rescue) : 0;
                 // Timed challenges start on the clock as it stands now (it runs once the offer closes).
                 if (powerPlay.id === 'popQuizHotshot') newGameState.activePowerPlays = { ...newGameState.activePowerPlays, popQuizHotshot: { startClock: state.time, startMs: state.quizMs ?? 0 } };
-                const raceRate = rivalRateFor(state.gameState.score, state.playMs ?? 0);
+                const raceRate = rivalRateFor(wordPointsIn(state.gameState.log), state.playMs ?? 0);
                 if (powerPlay.id === 'smellYaLater') newGameState.activePowerPlays = { ...newGameState.activePowerPlays, smellYaLater: { ...newGameState.activePowerPlays.smellYaLater, clock: state.time, startMs: state.quizMs ?? 0, rate: raceRate } };
                 const startsNow: Record<string, string> = {
                     popQuizHotshot: `🚌 Pop quiz! Play a word within ${POWER_PLAY_VALUES.popQuizSeconds} seconds.`,
-                    smellYaLater: `🏃 The race is on! Your rival scores ${raceRate} points a second: your own pace this run.`,
+                    smellYaLater: `🏃 The race is on! Gary scores ${raceRate} ${raceRate === 1 ? 'point' : 'points'} a second, a bit under your word pace this run. Beat him!`,
                     birdBox: `🙈 Bird Box: look now. Your tiles flip face down in ${POWER_PLAY_VALUES.birdBoxSeconds} seconds.`,
                     scroogeSwipe: `🎩 Money Bin! Score ${POWER_PLAY_VALUES.moneyBinScore}+ with your next word for ${POWER_PLAY_VALUES.moneyBinCredits} Credits.`,
                     dailyDouble: `❓ Daily Double! Wager ${newGameState.activePowerPlays.dailyDouble?.wager ?? 0}: your next word needs ${POWER_PLAY_VALUES.dailyDoubleLetters}+ letters.`,

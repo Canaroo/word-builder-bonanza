@@ -1410,7 +1410,7 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
     id: 'smellYaLater',
     name: 'Smell Ya Later!',
     description: `Starts right away: race Gary over your next ${POWER_PLAY_VALUES.rivalWords} words. Outscore him for +${POWER_PLAY_VALUES.rivalPrize}.`,
-    finePrint: `He scores every second at your pace, at least ${POWER_PLAY_VALUES.rivalPointsPerSecond} points a second.`,
+    finePrint: `He scores every second the clock runs, at ${Math.round(POWER_PLAY_VALUES.rivalPace * 100)}% of the points per second your words have earned this run (at least ${POWER_PLAY_VALUES.rivalPointsPerSecond} a second). Play a little faster than usual and he's yours.`,
     flavorText: 'Smell ya later!',
     icon: '🏃',
     subtheme: 'timer',
