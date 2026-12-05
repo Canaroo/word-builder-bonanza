@@ -628,10 +628,10 @@ const ppById = (id: string) => POWER_PLAYS_LIST.find(p => p.id === id)!;
  * run gets one this player hasn't had recently, and it's remembered (per player) so it won't repeat.
  */
 const pickGatePassword = (daily: GameState['daily']): string => {
-    if (daily && !daily.practice) return gatePassword({ dailyKey: daily.key });
     const key = playerKey(STORAGE_KEYS.gatePasswordsSeen);
     const recent = storage.getJSON<string[]>(key, []) ?? [];
-    const pick = gatePassword({ recent });
+    // v8.22.0: the scored Daily's shared password is remembered too, so a regular run can't hand it back right after.
+    const pick = daily && !daily.practice ? gatePassword({ dailyKey: daily.key }) : gatePassword({ recent });
     storage.setJSON(key, [...recent.filter(w => w !== pick), pick].slice(-RECENT_PASSWORDS));
     return pick;
 };

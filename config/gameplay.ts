@@ -766,7 +766,10 @@ export const MYSTERY_TAPE = {
  */
 export const MINI_GAME_VALUES = {
   pong: { toWin: 3, prize: 400 },                                   // GAME: first to 3 beats the CPU
-  mole: { seconds: 10, perMole: 20, goldMole: 100, goldChance: 0.08 }, // MOLE: bop moles for 10 s (a perfect tapper gets ~17)
+  // MOLE: bop moles for 10 s. v8.22.0 (the owner: too easy): moles stay up 0.55-0.8 s (was 0.8-1.1) and pop every
+  // 0.3-0.6 s (was 0.38-0.76), and 1 in 5 is a bad mole (badChance): bop it and the game ends on the spot (you keep
+  // what you had). Simulated: casual ~+262 (was ~+417), good ~+365 (~+438), expert ~+420 (~+443).
+  mole: { seconds: 10, perMole: 20, goldMole: 100, goldChance: 0.08, badChance: 0.2, upMs: 550, upExtraMs: 250, spawnMs: 300, spawnExtraMs: 300 },
   claw: { plush: 200, plushSlip: 0.25, trophy: 600, trophySlip: 0.7 }, // CLAW: aim and drop; it can slip
   darts: { darts: 3, bull: 100, inner: 50, outer: 20 },            // DART: 3 darts at a drifting crosshair
   goal: { kicks: 3, perGoal: 100, hatTrick: 400 },                 // GOAL: 3 penalties, the keeper dives at random

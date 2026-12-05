@@ -1840,6 +1840,17 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   pocket PowerPlay were already left out; now a PowerPlay that's running (`activePowerPlays`) and a Collector's Tile kind
   already owned (`collectorKinds` in `dealShelf`, `ownedTileKinds` in `dealScratch`) are too; with all four kinds owned the
   tape is a PowerPlay. Tests in `rivalAndStore.test.ts`.
+- **More passwords and a harder Whac-A-Mole (v8.22.0, the owner's asks).** **Password Gate:** players saw repeats. The
+  per-player cycle worked (a player sees every password before one comes back), but the list was 80 words, and the scored
+  Daily's shared password wasn't remembered, so a regular run could hand it straight back. Now `GATE_PASSWORDS` has 321
+  everyday 6-letter words (241 new: ANCHOR, BADGER, CACTUS, GOBLIN, KNIGHT, NOODLE, TUXEDO, WOMBAT...; checked against
+  `common.txt`, no secret words, no no-suggest words; BREEZE and CHEESE failed the scramble test and were left out), their
+  anagrams are in `GATE_ANAGRAMS`, and `pickGatePassword` records the Daily's password too. The scramble test got 30 s.
+  **Whac-A-Mole** (`MINI_GAME_VALUES.mole`): moles stay up 0.55-0.8 s (`upMs`, `upExtraMs`; was 0.8-1.1) and pop every
+  0.3-0.6 s (`spawnMs`, `spawnExtraMs`; was 0.38-0.76), and 1 in 5 is a **bad mole** (`badChance`: dark fur, a black bandit
+  mask, red eyes; `MoleFace bad`, aria-label "Bad mole"): bopping it ends the game on the spot and keeps the points so far
+  ("BAD MOLE! +240"). Simulated (20,000 games each, reaction-time players): casual +417 → +262 (38% hit the bad mole),
+  good +438 → +365 (26%), expert +443 → +420 (12%). Browser-checked at 390x844 and 360x640. Tests in `moleAndPasswords.test.ts`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

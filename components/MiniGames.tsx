@@ -159,12 +159,19 @@ const Pong: React.FC<{ finish: Finish }> = ({ finish }) => {
 };
 
 /** v8.13.0: a drawn mole (the gold one wears a crown), so Whac-A-Mole isn't a hamster. */
-const MoleFace: React.FC<{ gold: boolean }> = ({ gold }) => (
-  <svg viewBox="0 0 60 56" className="mole-face">
-    <path d="M6 56V30C6 14 16 4 30 4s24 10 24 26v26Z" fill={gold ? '#e6b54c' : '#7a5233'} stroke={gold ? '#8a5a12' : '#3e2611'} strokeWidth="2" />
-    <ellipse cx="30" cy="44" rx="14" ry="12" fill={gold ? '#ffe7a3' : '#b88a60'} />
-    <circle cx="21" cy="24" r="3.2" fill="#140c06" /><circle cx="39" cy="24" r="3.2" fill="#140c06" />
-    <circle cx="22" cy="23" r="1" fill="#fff" /><circle cx="40" cy="23" r="1" fill="#fff" />
+const MoleFace: React.FC<{ gold: boolean; bad?: boolean }> = ({ gold, bad }) => (
+  <svg viewBox="0 0 60 56" className={`mole-face${bad ? ' mole-bad' : ''}`}>
+    <path d="M6 56V30C6 14 16 4 30 4s24 10 24 26v26Z" fill={bad ? '#3a3040' : gold ? '#e6b54c' : '#7a5233'} stroke={bad ? '#120c16' : gold ? '#8a5a12' : '#3e2611'} strokeWidth="2" />
+    <ellipse cx="30" cy="44" rx="14" ry="12" fill={bad ? '#6a5a70' : gold ? '#ffe7a3' : '#b88a60'} />
+    {bad ? (<>
+      {/* v8.22.0: the bad mole: a black bandit mask, red eyes and angry brows. */}
+      <path d="M9 21c6-5 36-5 42 0v8c-6 4-36 4-42 0Z" fill="#0b0809" />
+      <circle cx="21" cy="25" r="3.4" fill="#ff3b2f" /><circle cx="39" cy="25" r="3.4" fill="#ff3b2f" />
+      <path d="M14 15l12 5M46 15l-12 5" stroke="#0b0809" strokeWidth="3" strokeLinecap="round" />
+    </>) : (<>
+      <circle cx="21" cy="24" r="3.2" fill="#140c06" /><circle cx="39" cy="24" r="3.2" fill="#140c06" />
+      <circle cx="22" cy="23" r="1" fill="#fff" /><circle cx="40" cy="23" r="1" fill="#fff" />
+    </>)}
     <ellipse cx="30" cy="33" rx="5.5" ry="4" fill="#e88f9a" stroke="#7a3340" strokeWidth="1" />
     <path d="M22 35h-10M22 38l-9 3M38 35h10M38 38l9 3" stroke={gold ? '#8a5a12' : '#2a1a0d'} strokeWidth="1" strokeLinecap="round" />
     {gold && <path d="M18 8l4 6 8-8 8 8 4-6v9H18Z" fill="#fff1a8" stroke="#8a5a12" strokeWidth="1.2" />}
@@ -187,7 +194,7 @@ const CardFace: React.FC<{ card: number }> = ({ card }) => {
 // --- MOLE: Whac-A-Mole ---------------------------------------------------------------------------
 const Mole: React.FC<{ finish: Finish }> = ({ finish }) => {
   const [progress, setProgress] = useSaved('mole', { left: M.mole.seconds * 1000, score: 0, bops: 0 });
-  const [holes, setHoles] = useState<(null | { gold: boolean; until: number })[]>(Array(9).fill(null));
+  const [holes, setHoles] = useState<(null | { gold: boolean; bad?: boolean; until: number })[]>(Array(9).fill(null));
   const state = useRef(progress);
   const ended = useRef(false);
   useEffect(() => {
@@ -201,8 +208,11 @@ const Mole: React.FC<{ finish: Finish }> = ({ finish }) => {
         const next = h.map(m => (m && m.until < now ? null : m));
         if (nextSpawn <= 0 && s.left > 0) {
           const empty = next.map((m, i) => (m ? -1 : i)).filter(i => i >= 0);
-          if (empty.length) next[empty[Math.floor(Math.random() * empty.length)]] = { gold: Math.random() < M.mole.goldChance, until: now + 800 + Math.random() * 300 };
-          nextSpawn = 380 + Math.random() * 380;
+          if (empty.length) {
+            const bad = Math.random() < M.mole.badChance;
+            next[empty[Math.floor(Math.random() * empty.length)]] = { bad, gold: !bad && Math.random() < M.mole.goldChance, until: now + M.mole.upMs + Math.random() * M.mole.upExtraMs };
+          }
+          nextSpawn = M.mole.spawnMs + Math.random() * M.mole.spawnExtraMs;
         }
         return next;
       });
@@ -216,7 +226,16 @@ const Mole: React.FC<{ finish: Finish }> = ({ finish }) => {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const bop = (i: number, at?: Element) => {
     const m = holes[i];
-    if (!m || state.current.left <= 0) return;
+    if (!m || state.current.left <= 0 || ended.current) return;
+    if (m.bad) {
+      // v8.22.0: the bad mole ends the game on the spot; the points already bopped are kept.
+      const s = state.current;
+      if (at) juice.hit(at, 'OUCH!', 'bad');
+      s.left = 0; ended.current = true; setProgress({ ...s });
+      setHoles(h => h.map((x, j) => (j === i ? x : null)));
+      finish({ points: s.score, headline: s.score ? `BAD MOLE! +${s.score}` : 'BAD MOLE!', detail: `You bopped the bad mole, so the game's over. ${s.bops ? `You keep your ${s.bops} ${s.bops === 1 ? 'bop' : 'bops'}.` : 'No bops to keep.'}` });
+      return;
+    }
     const got = m.gold ? M.mole.goldMole : M.mole.perMole;
     if (at) juice.hit(at, `+${got}`, m.gold ? 'gold' : 'good');
     state.current.score += got;
@@ -232,10 +251,10 @@ const Mole: React.FC<{ finish: Finish }> = ({ finish }) => {
       <div className="arcade-board ev-grow mole-lawn" data-testid="mole-board">
         <div className="mole-grid">
           {holes.map((m, i) => (
-            <button key={i} type="button" onPointerDown={e => { e.preventDefault(); bop(i, e.currentTarget); }} aria-label={m ? (m.gold ? 'Gold mole' : 'Mole') : 'Empty hole'}
+            <button key={i} type="button" onPointerDown={e => { e.preventDefault(); bop(i, e.currentTarget); }} aria-label={m ? (m.bad ? 'Bad mole' : m.gold ? 'Gold mole' : 'Mole') : 'Empty hole'}
               className="mole-hole select-none touch-none">
               <span className="mole-pit" aria-hidden="true" />
-              <span className="mole-slot" aria-hidden="true">{m && <MoleFace gold={m.gold} />}</span>
+              <span className="mole-slot" aria-hidden="true">{m && <MoleFace gold={m.gold} bad={m.bad} />}</span>
               <span className="mole-lip" aria-hidden="true" />
             </button>
           ))}

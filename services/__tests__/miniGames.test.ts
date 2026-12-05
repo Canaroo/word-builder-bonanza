@@ -208,7 +208,7 @@ describe('score gates (v7.39.0)', () => {
         for (const a of answers) expect(giveaway(s, a), `${w} dealt as ${s}, close to ${a}`).toBeLessThanOrEqual(7);
       }
     }
-  });
+   }, 30_000); // v8.22.0: 321 passwords x 300 deals
   test('giveaway counts letters in place and runs kept', () => {
     expect(giveaway('PLANET', 'PLANET')).toBe(6 * 2 + 4 * 3);
     expect(giveaway('TENALP', 'PLANET')).toBe(0);
