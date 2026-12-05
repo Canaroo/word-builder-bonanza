@@ -1851,6 +1851,18 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   mask, red eyes; `MoleFace bad`, aria-label "Bad mole"): bopping it ends the game on the spot and keeps the points so far
   ("BAD MOLE! +240"). Simulated (20,000 games each, reaction-time players): casual +417 → +262 (38% hit the bad mole),
   good +438 → +365 (26%), expert +443 → +420 (12%). Browser-checked at 390x844 and 360x640. Tests in `moleAndPasswords.test.ts`.
+- **First-time spotlights (v8.23.0, the owner's ask: players didn't see where Deep Blue's PLAY IT button was; their
+  picks).** The first time a player meets a board element that needs a tap, the board holds for `SPOTLIGHT_MS` (1.6 s):
+  the rest of the screen darkens (`.spot-hole`'s huge shadow), a brass ring closes in on the element like a camera zooming
+  in, then pulses (`.spot-ring`), and a label says what it is and what to do, with a filling bar ("✨ NEW · ♟️ DEEP BLUE ·
+  The chess computer plays for you: tap PLAY IT..."). Then play goes on. `components/Spotlight.tsx`: elements join with
+  `data-spotlight="<key>"` and an entry in `SPOTLIGHTS` (now: `pocket` dock, `deepBlue`, `hold`, `piggy`, `jenga`,
+  `notice-power`, `notice-skill`; every rail notice carries `notice-<id>`, only listed ones fire). Once per player
+  (`STORAGE_KEYS.spotlightSeen` via `playerKey`); it waits while a pop-up, pause, the 3-2-1, the score pop or the sound
+  panel is up, and for the element to sit still 350 ms. The clock waits (`spotlit` in `GameScreen`, via `onSpotlight`)
+  and taps are swallowed. Reduced motion keeps the veil and label without the zoom. A new tap element should get a
+  `data-spotlight` key. Browser scripts wait it out (`playtest.mjs` does). Browser-checked at 390x844 and 360x640: Deep
+  Blue spotlit, clock 50 → 50 during it, 47 after 2.5 s, not shown again. Tests in `spotlight.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

@@ -6,6 +6,7 @@ import { BoardRow, BoardPreview } from '../../components/BoardGameNight';
 import { eventLook } from '../eventLook';
 import GearMenu from '../../components/GearMenu';
 import { FRAGILE, MAGNIFICENT_SEVEN } from '../../config/gameplay';
+import { Spotlight } from '../../components/Spotlight';
 import VideoStore from '../../components/VideoStore';
 import { genrePay, earlierKeys } from '../../data/videoStore';
 import { ParchmentRow, kindFor, typeLineFor } from '../../components/ParchmentCard';
@@ -116,7 +117,7 @@ const PocketDock: React.FC<{ pp: PowerPlay; nudge: boolean; copyTarget?: PowerPl
   const line = multiplicity ? (copyTarget ? `Copies ${copyTarget.icon} ${copyTarget.name}` : 'Use another PowerPlay first, then it can copy it.')
     : String(pp.description ?? '').split(/(?<=[.!?])\s/)[0];
   return (
-    <button type="button" onClick={onUse} data-testid="pocket-dock" data-nudge={nudge ? '1' : undefined}
+    <button type="button" onClick={onUse} data-testid="pocket-dock" data-spotlight="pocket" data-nudge={nudge ? '1' : undefined}
       aria-label={multiplicity ? (copyTarget ? `Multiplicity: copy ${copyTarget.name}` : 'Multiplicity: nothing to copy yet') : `Use PowerPlay: ${pp.name}. ${line}`}
       className={`pocket-dock min-w-0 flex-1 flex items-center gap-2 rounded-xl pl-2 pr-1.5 py-1.5 text-left ring-2 transition ${dead ? 'bg-crt-900 ring-white/20' : `bg-[#0d2a1e] ring-neon-green ${nudge ? 'pocket-nudge' : 'pocket-breathe'}`}`}>
       <span className="text-2xl leading-none shrink-0" aria-hidden="true">{multiplicity ? '👯' : pp.icon}</span>
@@ -195,8 +196,8 @@ const NoticeRail: React.FC<{ notices: Notice[]; flash?: { id: string; key: numbe
   return (
     <div>
       {n.onTap
-        ? <button type="button" key={n.id} onClick={n.onTap} className={`${cls} hover:brightness-110`} aria-label={n.label} data-testid={n.testId ?? `notice-${n.id}`}>{body}</button>
-        : <div key={n.id} className={cls} role="note" aria-label={n.label} data-testid={n.testId ?? `notice-${n.id}`}>{body}</div>}
+        ? <button type="button" key={n.id} onClick={n.onTap} className={`${cls} hover:brightness-110`} aria-label={n.label} data-testid={n.testId ?? `notice-${n.id}`} data-spotlight={`notice-${n.id}`}>{body}</button>
+        : <div key={n.id} className={cls} role="note" aria-label={n.label} data-testid={n.testId ?? `notice-${n.id}`} data-spotlight={`notice-${n.id}`}>{body}</div>}
       {notices.length > 1 && (
         <div className="flex justify-center gap-1.5 mt-1 [@media(max-height:700px)]:mt-0.5" role="tablist" aria-label="Notices">
           {notices.map(x => (
@@ -370,6 +371,8 @@ export interface GameScreenViewProps {
   landed?: { word: string; total: number; base: number; key: number; tiles?: number; lines?: { name: string; d: string }[] } | null;
   /** v7.94.0: tells the game the score count-up is playing, so the clock waits. */
   onTally?: (on: boolean) => void;
+  /** v8.23.0: true while a first-time spotlight holds the board (the clock waits). */
+  onSpotlight?: (on: boolean) => void;
   maxStrikes: number;
   challengeButtonText: string;
   tileClass: string;
@@ -422,7 +425,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
     handleMoveToBuild, handleReturnToHand, handleShuffle, handleSubmit, handleClear,
     handleChallenge, handleSaveClick, handleConfirmSave, handleEndRun, endRun, onLostSave, showBuffInfo,
     handleActivatePowerPlay, handleActivateCharm, handleChoosePowerPlay, handleChooseCharm, handlePassCharm, handleUpgradeCharm, handleAnvilUpgrade, handleKeepPowerPlay,
-    handleAddTileToSwap, handleRemoveTileFromSwap, handleExecuteSwap, dispatch, landed = null, onTally
+    handleAddTileToSwap, handleRemoveTileFromSwap, handleExecuteSwap, dispatch, landed = null, onTally, onSpotlight
 }) => {
     const [landedShown, setLandedShown] = useState(false);
     // v7.94.0: the score pop runs while landedShown, and the clock waits.
@@ -1326,6 +1329,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
       )}
       {/* v8.2.0: boss fight comic bursts (POW!, MISS!, K.O.!), over everything, never blocking taps. */}
       <BossBurst fx={gameState?.bossFx} />
+      {/* v8.23.0: a board element a player meets for the first time gets a short spotlight (the clock waits). */}
+      <Spotlight blocked={!!modalContent || isPaused || isLoading || resumeCountdown > 0 || landedShown || showSound} onActive={onSpotlight} />
       {/* v7.59.0: cards that open on their own swallow taps for a moment (keyed per card, not per save of its state). */}
       {modalContent && !GUARDLESS_MODALS.has(modalContent.type) && (
         <ModalTapGuard key={`${modalContent.type}|${modalContent.title ?? ''}|${(modalContent.data as any)?.id ?? ''}|${(modalContent.data as any)?.level ?? ''}`} />
@@ -1607,7 +1612,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
           {(holdOpen || speedChip || deepBlueOpen) && (
             <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
               {holdOpen && (
-                <button type="button" onPointerDown={e => { e.preventDefault(); handleHoldTap?.(); }} onClick={e => { if (e.detail === 0) handleHoldTap?.(); }}
+                <button type="button" data-spotlight="hold" onPointerDown={e => { e.preventDefault(); handleHoldTap?.(); }} onClick={e => { if (e.detail === 0) handleHoldTap?.(); }}
                   aria-label={gameState?.holdTile ? `Hold slot: ${gameState.holdTile.letter}. Tap to take it back.` : holdArmed ? 'Hold slot: tap a tile to park it' : 'Hold slot, empty. Tap, then tap a tile to park it.'}
                   className={`flex items-center gap-1.5 rounded-xl pl-1 pr-2.5 py-1 ring-2 select-none touch-none ${gameState?.holdTile ? 'ring-neon-purple bg-neon-purple/15' : holdArmed ? 'ring-neon-yellow bg-neon-yellow/15 animate-pulse' : 'ring-white/20 bg-crt-950/70'}`}>
                   <span className={`w-9 h-9 rounded-lg grid place-items-center font-tile font-extrabold text-xl ${gameState?.holdTile ? 'bg-[#f6e7c1] text-crt-900 tile-3d' : 'bg-crt-950 text-slate-600 border border-dashed border-white/20'}`}>
@@ -1617,7 +1622,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                 </button>
               )}
               {deepBlueOpen && (
-                <button key={deepBlueNudge ? `db-${deepBlueNudgeKey}` : 'db'} type="button" data-testid="deep-blue" data-nudge={deepBlueNudge ? '1' : undefined}
+                <button key={deepBlueNudge ? `db-${deepBlueNudgeKey}` : 'db'} type="button" data-testid="deep-blue" data-spotlight="deepBlue" data-nudge={deepBlueNudge ? '1' : undefined}
                   onPointerDown={e => { e.preventDefault(); handleDeepBlue?.(); }} onClick={e => { if (e.detail === 0) handleDeepBlue?.(); }}
                   disabled={isPaused || isLoading}
                   aria-label={`Deep Blue: play the longest word in your hand. ${deepBlueUses} use${deepBlueUses === 1 ? '' : 's'} left, then it breaks.`}
