@@ -67,16 +67,20 @@ interface RowProps {
   compact?: boolean;
   testId?: string;
   ariaLabel?: string;
+  /** v8.24.0: a banner across the top ("🧩 COMPLETES A SET · +150 A WORD") and a breathing frame for set pieces. */
+  ribbon?: React.ReactNode;
+  glow?: 'build' | 'complete';
   children?: React.ReactNode;
 }
 
-export const ParchmentRow: React.FC<RowProps> = ({ kind, icon, art, name, type, badges, text, fine, flavor, note, tag, onClick, selected, dim, shine, compact, testId, ariaLabel, children }) => {
-  const cls = `pcard k-${kind} w-full block ${shine ? 'shine' : ''} ${selected ? 'is-selected' : ''} ${dim ? 'is-dim' : ''}`;
+export const ParchmentRow: React.FC<RowProps> = ({ kind, icon, art, name, type, badges, text, fine, flavor, note, tag, onClick, selected, dim, shine, compact, testId, ariaLabel, ribbon, glow, children }) => {
+  const cls = `pcard k-${kind} w-full block ${shine ? 'shine' : ''} ${selected ? 'is-selected' : ''} ${dim ? 'is-dim' : ''} ${glow ? `set-glow set-glow-${glow}` : ''}`;
   // v7.103.0 (the owner's readability pass): the art and name share the top row, the rules run the full width of the
   // card underneath in a bigger book face, and the action sits under them as a wax seal instead of squeezing the text.
   const body = (
     <div className="pc-face">
       <Corners />
+      {ribbon && <span className="set-ribbon" data-testid="set-ribbon">{ribbon}</span>}
       <div className={`relative ${compact ? 'p-2.5' : 'p-3'}`}>
         <div className="flex items-center gap-2.5">
           <span className={`pc-art shrink-0 ${compact ? 'w-11 h-11 text-2xl' : 'w-14 h-14 text-3xl'}`}>

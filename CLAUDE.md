@@ -1863,6 +1863,26 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   and taps are swallowed. Reduced motion keeps the veil and label without the zoom. A new tap element should get a
   `data-spotlight` key. Browser scripts wait it out (`playtest.mjs` does). Browser-checked at 390x844 and 360x640: Deep
   Blue spotlit, clock 50 → 50 during it, 47 after 2.5 s, not shown again. Tests in `spotlight.test.tsx`.
+- **Tick-Tock Croc pays in full, the swamp shell game, and set pieces glow (v8.24.0, the owner's screenshots and
+  picks).** **Full time:** the card showed charm time after the level cut (10 → 9 at level 3), then `CROC_RESULT` paid
+  through `bonusTime`, which also halves above 60, so a player saw +9 and got +4. Now a win always pays the full
+  `TIME_BONUS.tickTockCroc` (10), capped only by the clock (`clampTime`), and it left `CHARM_TIME_SECONDS` (no charm-time
+  cut note). Browser-checked: level 8, 69 on the clock → 79. **The card** (`components/CrocCard.tsx`, `.croc-*` in
+  `index.css`): a swamp at dusk, three ⏰ bobbing on lily pads, the croc's shadow circling and bubbles rising; rule chips
+  (+10 sec, −300, 60%). A tap trembles the pad ("Tick… tock…", two ticks), then it rises: a ringing clock (+10 SEC tag,
+  sparks) or the jaws out of a splash (−300, a small shake); then the other two pads turn over (CLOCK TOO / DODGED after
+  a win, MISSED +10 / CROC TOO after a loss) and a line sums it up ("Two crocs were lurking, and you found the only
+  clock!"). Take pays it and closes the card: the second "You got" outcome card is gone (`handleCrocPick(picked)` →
+  `CROC_RESULT` with `payload.picked`, which marks `data.paid` so it pays once, then `handleCloseModal`). **A real
+  deal:** `crocDeal` (`services/rules.ts`) deals the pads when the croc surfaces, usually 2 clocks and 1 croc,
+  `crocTwoChance` (20%) 2 crocs, so a pick wins exactly 0.8 × 2/3 + 0.2 × 1/3 = 60%, as before. Saved in the pop-up's
+  data with the pick, so a quit can't redeal; a save from before (only `win`) gets a board built around the pick
+  (`crocBoardFor`). The charm has fine print: "Always the full 10 seconds, at any level. Usually 1 croc hides among the
+  clocks, sometimes 2." **Set pieces glow** (`setBoostFor` in `data/charmSets.ts`; `ribbon`/`glow` on `ParchmentRow`):
+  a charm offer card that adds to a set the player already holds part of breathes green with a "🧩 BUILDS YOUR SET · +50
+  A WORD" ribbon across its top, or gold with "🧩 COMPLETES A SET · +150 A WORD"; its set note pulses too
+  (`set-note-pulse`). Cards for sets not started stay quiet. Browser-checked at 390x844 and 360x640. Tests in
+  `tickTockCroc.test.ts` and `setGlow.test.tsx`.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
