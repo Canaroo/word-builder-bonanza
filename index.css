@@ -2820,3 +2820,102 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   @keyframes spot-label-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 }
 @media (prefers-reduced-motion: reduce) { @keyframes spot-label-in { from { opacity: 1; } to { opacity: 1; } } }
+
+/* v8.24.0: 🐊 Tick-Tock Croc, the swamp shell game. A swamp at dusk, three clocks bobbing on lily pads, the croc's
+   shadow circling under them. The picked pad rises (a ringing clock, or the jaws out of a splash), then the other two
+   turn over (MISSED / DODGED). All motion sits under no-preference. */
+.croc-swamp { min-height: 15rem; display: flex; flex-direction: column; justify-content: flex-end;
+  background: linear-gradient(#2b1a3a 0%, #6a3550 22%, #d8794a 38%, #e9a55a 44%, #20402f 45%, #0f2a20 70%, #08180f 100%); }
+.croc-sky { position: absolute; inset: 0 0 55% 0; pointer-events: none; }
+.croc-moon { position: absolute; left: 50%; bottom: 0; width: 5.5rem; height: 2.75rem; transform: translateX(-50%);
+  border-radius: 5.5rem 5.5rem 0 0; background: radial-gradient(circle at 50% 100%, #ffe2a0, #f4a35a 70%); box-shadow: 0 0 40px #f6a85a88; }
+.croc-reeds { position: absolute; bottom: 40%; font-size: 2.4rem; opacity: .8; filter: brightness(.45) saturate(.7); pointer-events: none; z-index: 1; }
+.croc-reeds-l { left: -6px; transform: scaleX(-1); } .croc-reeds-r { right: -6px; }
+.croc-water { position: absolute; inset: 45% 0 0 0; overflow: hidden; pointer-events: none;
+  background: repeating-linear-gradient(180deg, transparent 0 13px, rgba(160, 220, 170, .07) 13px 15px); }
+.croc-mist { position: absolute; left: -20%; right: -20%; top: -10px; height: 34px; background: radial-gradient(60% 100% at 50% 50%, rgba(220, 230, 210, .28), transparent 70%); }
+.croc-lurk { position: absolute; top: 46%; left: 10%; font-size: 3.4rem; opacity: .32; filter: brightness(0) blur(2px); transform: scaleX(-1); }
+.croc-bubble { position: absolute; bottom: -8px; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid rgba(210, 240, 220, .55); opacity: 0; }
+.croc-pads { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 8px 14%; }
+.croc-pad { position: relative; height: 7.4rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  border-radius: 14px; outline: none; -webkit-tap-highlight-color: transparent; }
+.croc-pad:focus-visible { box-shadow: 0 0 0 3px #e8c98a; }
+.croc-lily { position: absolute; bottom: 0.4rem; left: 50%; width: 92%; max-width: 6.4rem; height: 2.4rem; transform: translateX(-50%);
+  border-radius: 50%; background: radial-gradient(ellipse at 45% 35%, #8fd07a, #4f9a45 55%, #2c6327);
+  clip-path: polygon(50% 50%, 58% 0, 100% 0, 100% 100%, 0 100%, 0 0, 42% 0);
+  box-shadow: inset 0 -4px 6px rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.4); }
+.croc-item { position: relative; z-index: 1; font-size: 3.1rem; line-height: 1; margin-bottom: 1.5rem; filter: drop-shadow(0 6px 4px rgba(0,0,0,.45)); }
+.croc-tag { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap;
+  font-family: 'Poppins', sans-serif; font-weight: 800; font-size: .74rem; letter-spacing: .05em; padding: 2px 8px; border-radius: 999px;
+  color: #3a2a10; background: linear-gradient(#f6e3b0, #d9b86c); border: 1px solid #7a5418; }
+.croc-tag.good { font-size: .95rem; color: #08240f; background: linear-gradient(#b8f5c0, #4fc770); border-color: #1f6b33; box-shadow: 0 0 14px #4fc77088; }
+.croc-tag.bad { font-size: .95rem; color: #fff; background: linear-gradient(#ff8a7a, #c22e2e); border-color: #6b1010; box-shadow: 0 0 14px #ff5a5a88; }
+.croc-tag.ghost { color: #e9dcbc; background: rgba(20, 14, 8, .78); border: 1px dashed #b89a62; }
+.croc-pad.is-open:not(.is-mine) .croc-item { opacity: .6; filter: grayscale(.35) drop-shadow(0 6px 4px rgba(0,0,0,.45)); }
+.croc-pad.is-mine.is-clock { background: radial-gradient(60% 55% at 50% 45%, rgba(120, 240, 150, .32), transparent 75%); }
+.croc-pad.is-mine.is-croc { background: radial-gradient(60% 55% at 50% 50%, rgba(255, 80, 70, .32), transparent 75%); }
+.croc-pad.is-open.is-croc .croc-item { font-size: 3.6rem; margin-bottom: .9rem; }
+.croc-splash { position: absolute; bottom: 1.1rem; left: 50%; width: 5rem; height: 1.4rem; transform: translateX(-50%); border-radius: 50%;
+  border: 2px solid rgba(220, 245, 255, .75); z-index: 0; opacity: .5; }
+.croc-pad.is-waiting { opacity: .75; }
+.croc-status { color: #f3e2b8; font-family: 'Poppins', sans-serif; }
+.croc-status b { color: #9ff0b0; }
+.croc-suspense { font-family: 'Cinzel', Georgia, serif; font-weight: 800; letter-spacing: .1em; font-size: 1.1rem; color: #e8c98a; }
+@media (max-height: 699px) {
+  .croc-swamp { min-height: 11rem; }
+  .croc-pad { height: 6rem; } .croc-item { font-size: 2.5rem; margin-bottom: 1.2rem; }
+  .croc-pad.is-open.is-croc .croc-item { font-size: 2.9rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .croc-pick .croc-item { animation: croc-bob 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.8s); }
+  .croc-pick .croc-lily { animation: croc-drift 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -1.1s); }
+  .croc-pick .croc-tag { animation: croc-tag-pulse 1.6s ease-in-out infinite; }
+  .croc-lurk { animation: croc-lurk 7s ease-in-out infinite; }
+  .croc-bubble { animation: croc-bubble 3.6s ease-in infinite; animation-delay: calc(var(--i) * 0.75s); }
+  .croc-mist { animation: croc-mist 9s ease-in-out infinite alternate; }
+  .croc-pad.is-mine:not(.is-open) .croc-item { animation: croc-tremble .14s linear infinite; }
+  .croc-suspense .croc-suspense, .croc-suspense { animation: croc-tick .35s steps(2) infinite; }
+  .croc-pad.is-mine.is-clock .croc-item { animation: croc-ring-up .6s cubic-bezier(.2,1.6,.4,1) both, croc-ring .18s linear .6s 6; }
+  .croc-pad.is-mine.is-croc .croc-item { animation: croc-jaws .5s cubic-bezier(.2,1.5,.4,1) both; }
+  .croc-pad.is-open .croc-splash { animation: croc-splash .7s ease-out both; }
+  .croc-pad.is-open:not(.is-mine) .croc-item { animation: croc-flip .45s ease-out both; }
+  .croc-pad.is-open .croc-tag { animation: croc-stamp .35s cubic-bezier(.2,1.6,.4,1) both; }
+  .croc-lost .croc-sky { animation: croc-red-flash .6s ease-out; }
+}
+@keyframes croc-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
+@keyframes croc-drift { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(2px); } }
+@keyframes croc-tag-pulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes croc-lurk { 0% { left: 4%; transform: scaleX(-1); } 45% { left: 62%; transform: scaleX(-1); } 50% { left: 64%; transform: scaleX(1); } 95% { left: 6%; transform: scaleX(1); } 100% { left: 4%; transform: scaleX(-1); } }
+@keyframes croc-bubble { 0% { opacity: 0; transform: translateY(0) scale(.6); } 15% { opacity: .9; } 80% { opacity: .7; } 100% { opacity: 0; transform: translateY(-5.5rem) scale(1.2); } }
+@keyframes croc-mist { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
+@keyframes croc-tremble { 0% { transform: translate(-1px, 1px) rotate(-3deg); } 50% { transform: translate(1px, -1px) rotate(3deg); } 100% { transform: translate(-1px, 0) rotate(-2deg); } }
+@keyframes croc-tick { 0% { opacity: 1; } 100% { opacity: .55; } }
+@keyframes croc-ring-up { from { transform: translateY(1.6rem) scale(.6); } to { transform: translateY(-.4rem) scale(1.15); } }
+@keyframes croc-ring { 0%, 100% { transform: translateY(-.4rem) scale(1.15) rotate(-9deg); } 50% { transform: translateY(-.4rem) scale(1.15) rotate(9deg); } }
+@keyframes croc-jaws { from { transform: translateY(2.4rem) scale(.5) rotate(10deg); opacity: 0; } to { transform: translateY(0) scale(1.1) rotate(-6deg); opacity: 1; } }
+@keyframes croc-splash { from { transform: translateX(-50%) scale(.3); opacity: .9; } to { transform: translateX(-50%) scale(1.6); opacity: 0; } }
+@keyframes croc-flip { from { transform: rotateY(90deg) translateY(.6rem); } to { transform: rotateY(0) translateY(0); } }
+@keyframes croc-stamp { from { transform: translateX(-50%) scale(1.8); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+@keyframes croc-red-flash { 0% { filter: none; } 20% { filter: hue-rotate(-30deg) saturate(2) brightness(1.2); } 100% { filter: none; } }
+
+/* v8.24.0: a charm offer that adds to a set you've started breathes (green to build it, gold to complete it) and wears
+   a ribbon across the top. Sets you haven't started stay quiet, so the glow means something. */
+.set-ribbon { position: relative; z-index: 3; display: block; text-align: center; padding: 4px 8px; margin: 0;
+  font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 12.5px; letter-spacing: .06em; line-height: 1.25;
+  color: #07230f; background: linear-gradient(#a9f0b4, #4fc770); border-bottom: 1px solid #1f6b33; }
+.set-ribbon b { font-weight: 900; }
+.set-glow-complete .set-ribbon { color: #2a1a08; background: linear-gradient(#ffe9a8, #e2b04a); border-bottom-color: #7a5418; }
+.pcard.set-glow { --set-c: #4fc770; box-shadow: 0 6px 14px rgba(0,0,0,.55), 0 0 0 2px var(--set-c), 0 0 18px color-mix(in srgb, var(--set-c) 55%, transparent); }
+.pcard.set-glow-complete { --set-c: #f2c14e; }
+.set-note-pulse { box-shadow: 0 0 10px rgba(79, 199, 112, .35); }
+.set-note-gold { box-shadow: 0 0 10px rgba(242, 193, 78, .4); }
+@media (prefers-reduced-motion: no-preference) {
+  .pcard.set-glow { animation: set-breathe 1.8s ease-in-out infinite; }
+  .set-note-pulse { animation: set-note-breathe 1.8s ease-in-out infinite; }
+  .set-ribbon { background-size: 100% 100%; }
+}
+@keyframes set-breathe {
+  0%, 100% { box-shadow: 0 6px 14px rgba(0,0,0,.55), 0 0 0 2px var(--set-c), 0 0 10px color-mix(in srgb, var(--set-c) 35%, transparent); }
+  50% { box-shadow: 0 6px 14px rgba(0,0,0,.55), 0 0 0 3px var(--set-c), 0 0 28px color-mix(in srgb, var(--set-c) 80%, transparent); }
+}
+@keyframes set-note-breathe { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }

@@ -1118,7 +1118,8 @@ export const CHARMS_LIST: Charm[] = [
     id: 'tickTockCroc',
     name: 'Tick-Tock Croc',
     description: `Every ${TIME_BONUS.crocEvery} words, the croc surfaces and you pick 1 of 3 clocks: ${Math.round(TIME_BONUS.crocWinChance * 100)}% +${TIME_BONUS.tickTockCroc} seconds, ${Math.round((1 - TIME_BONUS.crocWinChance) * 100)}% -${TIME_BONUS.crocLoss} points.`,
-    flavorText: 'Tick-tock, tick-tock.',
+    finePrint: `Always the full ${TIME_BONUS.tickTockCroc} seconds, at any level. Usually 1 croc hides among the clocks, sometimes 2.`,
+    flavorText: 'Tick-tock, tick-tock. (Peter Pan\'s croc swallowed a clock, and now it can\'t sneak up on anyone.)',
     icon: '🐊',
     subtheme: 'game',
     effectType: 'triggered',
@@ -1337,7 +1338,6 @@ export const CHARM_TIME_SECONDS: Readonly<Record<string, number>> = {
     goSpeedRacer: TIME_BONUS.goSpeedRacer,
     cliffhanger: TIME_BONUS.cliffhanger,
     wileECoyote: TIME_BONUS.wileECoyote,
-    tickTockCroc: TIME_BONUS.tickTockCroc,
     ctuSafeHouse: TIME_BONUS.ctuSafeHouse,
     crystalBall: FRAGILE.crystalBallSeconds,
 };

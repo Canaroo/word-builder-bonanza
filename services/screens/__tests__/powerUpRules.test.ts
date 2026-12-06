@@ -880,15 +880,18 @@ describe('Tick-Tock Croc (v7.51.0)', () => {
     test('the roll comes in at about 60%', () => {
         const gs = { ...screenInitialState.gameState!, activeCharms: [croc], crocWords: 0 } as GameState;
         let wins = 0, n = 0;
-        for (let i = 0; i < 25 * 2000; i++) { const m = crocModal(gs); if (m) { n++; if (m.data?.win) wins++; } }
+        // v8.24.0: a dealt swamp of three pads; a random pick wins about 60%.
+        for (let i = 0; i < 25 * 2000; i++) { const m = crocModal(gs); if (m) { n++; if (m.data?.board[i % 3] === 'clock') wins++; } }
         expect(wins / n).toBeGreaterThan(0.55); expect(wins / n).toBeLessThan(0.65);
     });
-    test('a win adds charm time (at most 10, less at higher levels); a loss bites 300, never below 0', () => {
+    test('a win adds the full 10 sec (v8.24.0: at any level, above 60 too); a loss bites 300, never below 0', () => {
         const s = { ...start({ score: 1000 }, 30), modalContent: { type: 'croc', title: 'Tick-Tock Croc', data: { win: true } } } as GameScreenState;
-        const won = gameReducer(s, { type: 'CROC_RESULT' });
+        const won = gameReducer(s, { type: 'CROC_RESULT', payload: { picked: 0 } });
         expect(won.time - s.time).toBe(10);
         expect(won.gameState!.score).toBe(1000);
-        expect(won.modalContent?.type).toBe('outcome');
+        expect(won.modalContent?.type).toBe('croc');
+        expect(won.modalContent?.data?.paid).toBe(true);
+        expect(gameReducer(won, { type: 'CROC_RESULT', payload: { picked: 0 } })).toBe(won);
         const lost = gameReducer({ ...s, modalContent: { type: 'croc', title: 'x', data: { win: false } } } as GameScreenState, { type: 'CROC_RESULT' });
         expect(lost.time).toBe(s.time);
         expect(lost.gameState!.score).toBe(700);

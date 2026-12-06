@@ -1,5 +1,5 @@
 // Pure gameplay rules. No React, no DOM: easy to test and to tune via config/gameplay.ts.
-import { BOSS, CHARM_BONUS, CHARM_LENGTH_BOOST, CHARM_UPGRADE, GAMEPLAY, PRIZE_GROWTH, POWER_GLOVE_BANK_MAX, POWER_GLOVE_FULL_TIME_UNTIL, POWER_PLAY_VALUES, POWER_WORD_EFFECTS, GEM_TILES, SKILL_SHOT, GATES, SHINE_BRIGHT_GEMS, FINAL_JEOPARDY } from '../config/gameplay';
+import { TIME_BONUS, BOSS, CHARM_BONUS, CHARM_LENGTH_BOOST, CHARM_UPGRADE, GAMEPLAY, PRIZE_GROWTH, POWER_GLOVE_BANK_MAX, POWER_GLOVE_FULL_TIME_UNTIL, POWER_PLAY_VALUES, POWER_WORD_EFFECTS, GEM_TILES, SKILL_SHOT, GATES, SHINE_BRIGHT_GEMS, FINAL_JEOPARDY } from '../config/gameplay';
 import { BossRound, PowerWordEffect, ScoreCalculationResult } from '../types';
 
 const lookupByLength = (table: Record<number, number>, length: number, below: number): number => {
@@ -239,6 +239,26 @@ export const bonusTime = (seconds: number, bank: number, level: number): number 
  * what `seconds` pays after the level shrink (`paid`), the scale, and whether that is less.
  * The halving above the overflow line depends on the clock, so it's noted separately.
  */
+/**
+ * 🐊 Tick-Tock Croc (v8.24.0): what hides under the three lily pads. Usually 2 clocks and 1 croc,
+ * TIME_BONUS.crocTwoChance of the time 2 crocs (a pick wins 60% either way). Dealt once when the croc
+ * surfaces and saved, so the other pads can turn over honestly after the pick.
+ */
+export type CrocPad = 'clock' | 'croc';
+export const crocDeal = (rand: () => number = Math.random): CrocPad[] => {
+    const crocs = rand() < TIME_BONUS.crocTwoChance ? 2 : 1;
+    const board: CrocPad[] = ['clock', 'clock', 'clock'];
+    const spots = [0, 1, 2];
+    for (let i = 0; i < crocs; i++) board[spots.splice(Math.floor(rand() * spots.length), 1)[0]] = 'croc';
+    return board;
+};
+/** The board for a croc card: the dealt one, or (a save from before v8.24) one built around the old roll at the pick. */
+export const crocBoardFor = (board: unknown, win: boolean, picked: number): CrocPad[] => {
+    if (Array.isArray(board) && board.length === 3 && board.every(p => p === 'clock' || p === 'croc')) return board as CrocPad[];
+    const others: CrocPad[] = win ? ['croc', 'clock'] : ['clock', 'croc'];
+    return [0, 1, 2].map(i => (i === picked ? (win ? 'clock' : 'croc') : others.shift()!));
+};
+
 export const charmTimeAt = (seconds: number, level: number): { paid: number; percent: number; cut: boolean } => {
     const paid = seconds <= 0 ? seconds : Math.max(1, Math.round(seconds * bonusTimeScale(level)));
     return { paid, percent: Math.round(bonusTimeScale(level) * 100), cut: paid < seconds };

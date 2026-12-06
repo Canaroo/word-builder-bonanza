@@ -57,6 +57,24 @@ export const leadingSet = (charmIds: readonly string[]) => {
 /** The sets a charm belongs to (usually one). */
 export const setsWith = (charmId: string): CharmSet[] => CHARM_SETS.filter(s => s.members.includes(charmId));
 
+/**
+ * v8.24.0 (the owner's ask: a charm that adds to a set you've started should stand out): what taking this charm does
+ * for a set the player already holds part of. 'complete' finishes a set, 'build' moves one along; null when it
+ * starts nothing new (no piece held yet, or the charm is held already). The strongest set wins.
+ */
+export const setBoostFor = (charmId: string, heldIds: readonly string[]): { kind: 'build' | 'complete'; set: CharmSet; pays: number } | null => {
+  if (heldIds.includes(charmId)) return null;
+  let best: { kind: 'build' | 'complete'; set: CharmSet; pays: number } | null = null;
+  for (const set of setsWith(charmId)) {
+    const held = set.members.filter(m => heldIds.includes(m)).length;
+    if (held === 0) continue;
+    const after = held + 1;
+    const pick = { kind: (after >= set.members.length ? 'complete' : 'build') as 'build' | 'complete', set, pays: setPayFor(set, after) };
+    if (!best || (pick.kind === 'complete' && best.kind === 'build') || (pick.kind === best.kind && pick.pays > best.pays)) best = pick;
+  }
+  return best;
+};
+
 /** Sets fully held with these charms. */
 export const completedSets = (charmIds: readonly string[]): CharmSet[] =>
   CHARM_SETS.filter(s => s.members.every(m => charmIds.includes(m)));

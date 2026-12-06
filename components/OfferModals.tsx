@@ -11,7 +11,7 @@ import { soundService } from '../services/soundService';
 import ArcadeButton, { NamedLabel } from './ArcadeButton';
 import CharmTimeNote from './CharmTimeNote';
 import { CHARMS_LIST } from '../data/charms';
-import { setsWith, setProgress, setBonusFor, setPayFor, payingSets } from '../data/charmSets';
+import { setsWith, setProgress, setBonusFor, setPayFor, payingSets, setBoostFor } from '../data/charmSets';
 import { WILDCARD_GIF } from './GambleCard';
 import { ParchmentRow, kindFor, typeLineFor } from './ParchmentCard';
 
@@ -48,12 +48,17 @@ const ItemCard: React.FC<{
   compact?: boolean;
   /** A gold frame with a shimmer for an upgraded charm. */
   upgraded?: boolean;
-}> = ({ item, powerPlay = false, tag, onClick, selected, dim, note, compact, upgraded }) => {
+  /** v8.24.0: the charms held, so a card that adds to a started set glows and wears a ribbon. */
+  heldIds?: readonly string[];
+}> = ({ item, powerPlay = false, tag, onClick, selected, dim, note, compact, upgraded, heldIds }) => {
   const kind = kindFor(item, powerPlay);
+  const boost = heldIds && !powerPlay ? setBoostFor(item.id, heldIds) : null;
   return (
     <ParchmentRow kind={kind} icon={item.icon} art={ITEM_ART[item.id]} name={item.name} type={typeLineFor(item, kind)}
       text={item.description} fine={item.finePrint} flavor={item.flavorText} note={note} tag={tag} onClick={onClick}
-      selected={selected} dim={dim} shine={upgraded} compact={compact} />
+      selected={selected} dim={dim} shine={upgraded} compact={compact}
+      glow={boost?.kind}
+      ribbon={boost ? <><span aria-hidden="true">🧩</span> {boost.kind === 'complete' ? 'COMPLETES A SET' : 'BUILDS YOUR SET'} · <b>+{boost.pays} A WORD</b></> : undefined} />
   );
 };
 
@@ -243,8 +248,8 @@ export const SetNote: React.FC<{ charmId: string; after: readonly string[]; drop
             : <>Dropping this breaks up {title}: you lose +{now} on every word.</>);
         }
         const pays = setPayFor(set, p.held.length);
-        if (p.complete) return box(set.id, 'ring-neon-green/60 bg-neon-green/10 text-green-100', <>This completes {title}! Every word earns <strong className="text-neon-green">+{pays}</strong>.</>);
-        if (pays > 0) return box(set.id, 'ring-neon-green/60 bg-neon-green/10 text-green-100',
+        if (p.complete) return box(set.id, 'set-note-pulse set-note-gold ring-[#e8c98a]/70 bg-[#e8c98a]/10 text-[#fff1cf]', <>This completes {title}! Every word earns <strong className="text-neon-green">+{pays}</strong>.</>);
+        if (pays > 0) return box(set.id, 'set-note-pulse ring-neon-green/60 bg-neon-green/10 text-green-100',
           <>{title} ({p.held.length} of {n}): every word earns <strong className="text-neon-green">+{pays}</strong> right away. Add {names(p.missing, ' or ')} later for <strong className="text-neon-green">+{setBonusFor(set)}</strong>.</>);
         const next = setPayFor(set, p.held.length + 1);
         return box(set.id, 'ring-[#d8b26a]/40 bg-crt-950/60 text-slate-200', n - p.held.length > 1
@@ -405,6 +410,7 @@ export const CharmOffer: React.FC<{
           <ItemCard
             key={charm.id}
             item={charm}
+            heldIds={equippedIds}
             tag={<Tag tone={full ? 'cyan' : 'green'}>{full ? 'SWAP IN' : 'EQUIP'}</Tag>}
             note={<><CharmTimeNote charmId={charm.id} level={level} /><SetNote charmId={charm.id} after={[...equippedIds, charm.id]} /></>}
             onClick={() => (full ? setPicked(charm) : onChoose(charm))}

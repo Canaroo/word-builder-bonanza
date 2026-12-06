@@ -434,13 +434,16 @@ export const TIME_BONUS = {
   cliffhangerBelow: 10,
   wileECoyote: 5,          // per strike
   // Tick-Tock Croc (v7.51.0): every crocEvery valid words while it's equipped, pick 1 of 3 clocks:
-  // crocWinChance for +tickTockCroc seconds (charm time: it shrinks with the level, so never more
-  // than 10), else lose crocLoss points. The owner's numbers.
+  // crocWinChance for +tickTockCroc seconds, else lose crocLoss points. The owner's numbers.
+  // v8.24.0 (the owner's call): the seconds are always the full tickTockCroc, at any level and above 60
+  // (only the clock's cap applies), and the swamp is dealt for real: usually 2 clocks and 1 croc, but
+  // crocTwoChance of the time 2 crocs, so a pick wins (1 - two) x 2/3 + two x 1/3 = 60%.
   ctuSafeHouse: 15,       // v7.67: once a level, the clock dropping under ctuSafeHouseBelow seconds pays this (charm time)
   ctuSafeHouseBelow: 10,
   tickTockCroc: 10,
   crocEvery: 25,
   crocWinChance: 0.6,
+  crocTwoChance: 0.2,
   crocLoss: 300,
 };
 

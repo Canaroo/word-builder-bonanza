@@ -27,7 +27,7 @@ import { pickAutoWord } from '../autoWord';
 import { SECRET_BONUSES } from '../../data/secretBonuses';
 import { useDocumentVisible } from '../useDocumentVisible';
 import { explainScoreBonus } from '../scoreBonus';
-import { addWordMultiplier, lengthMultiplier, refillCount, clampTime, advancePowerPlayMeter, bankMax, handSizeFor, levelFor, bossCloseHits, charmUpgradePoints, charmLengthPoints, charmLengthBoostFor, charmMultiplierPoints, itemMultiplierIn, prizeFor, prizeScaleFor, charmCardPay, tickMsFor, clockSpeedFor, timeForWordAtLevel, taxWordTime, snitchTargetFor, catchVowels, slotPayout, powerWordReady, twinSeconds, bossNumberFor, bossRewardFor, advanceBoss, bossHitsToWin, levelUpInfo, powerWordInfo, continueCost, plinkoPayout, hotTubSeconds, dailyDoubleWager, bonusTime, charmTimeAt, wordTimeScaleFor, meterLettersFor, levelTierFor, tamagotchiFeed, tamagotchiPot, blackjackPayout, blackjackCard, rivalScore, rivalRateFor, wordPointsIn, redrumReverse , missionById } from '../rules';
+import { addWordMultiplier, lengthMultiplier, refillCount, clampTime, advancePowerPlayMeter, bankMax, handSizeFor, levelFor, bossCloseHits, charmUpgradePoints, charmLengthPoints, charmLengthBoostFor, charmMultiplierPoints, itemMultiplierIn, prizeFor, prizeScaleFor, charmCardPay, tickMsFor, clockSpeedFor, timeForWordAtLevel, taxWordTime, snitchTargetFor, catchVowels, slotPayout, powerWordReady, twinSeconds, bossNumberFor, bossRewardFor, advanceBoss, bossHitsToWin, levelUpInfo, powerWordInfo, continueCost, plinkoPayout, hotTubSeconds, dailyDoubleWager, bonusTime, charmTimeAt, wordTimeScaleFor, meterLettersFor, levelTierFor, tamagotchiFeed, tamagotchiPot, blackjackPayout, blackjackCard, rivalScore, rivalRateFor, wordPointsIn, redrumReverse , missionById, crocDeal, crocBoardFor } from '../rules';
 import { GAMEPLAY, CHARM_BONUS, CHARM_SLOTS, CHARM_UPGRADE, POWER_GLOVE_BANK_MAX, TIME_BONUS, POWER_PLAY_VALUES, BOSS, POWER_WORD_EFFECTS, GATES, GEM_INTRO_SHOWS, QUACK_ATTACK, BLUE_STEEL , FRAGILE } from '../../config/gameplay';
 import { GameScreenView, GameScreenViewProps, ModalContent } from './GameScreenView';
 import { recordMissionEvent } from '../missions';
@@ -313,7 +313,7 @@ type GameAction =
     | { type: 'STORE_UNDO_TRADE', payload: { line: number } }
     | { type: 'LIGHT_POWER_WORD' }
     | { type: 'SET_STATIC_LETTER', payload: { tileId: string; letter: string } }
-    | { type: 'CROC_RESULT' };
+    | { type: 'CROC_RESULT'; payload?: { picked: number } };
 
 
 /**
@@ -555,7 +555,7 @@ export const crocModal = (gs: GameState): ModalContent | null => {
     const count = (gs.crocWords ?? 0) + 1;
     if (count < TIME_BONUS.crocEvery) { gs.crocWords = count; return null; }
     gs.crocWords = 0;
-    return { type: 'croc', title: 'Tick-Tock Croc', data: { win: Math.random() < TIME_BONUS.crocWinChance, level: runLevel(gs) } };
+    return { type: 'croc', title: 'Tick-Tock Croc', data: { board: crocDeal(), level: runLevel(gs) } };
 };
 
 /**
@@ -1501,29 +1501,27 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
             };
         }
         case 'CROC_RESULT': {
-            if (state.modalContent?.type !== 'croc') return state;
-            const win = !!state.modalContent.data?.win;
+            // v8.24.0: the card shows the result itself, so this only pays (once) and the card then closes.
+            // The seconds are always the full TIME_BONUS.tickTockCroc (the owner's call), capped only by the clock.
+            if (state.modalContent?.type !== 'croc' || state.modalContent.data?.paid) return state;
+            const data = state.modalContent.data ?? {};
+            const picked = Number(action.payload?.picked ?? data.saved?.picked ?? 0);
+            const board = crocBoardFor(data.board, !!data.win, picked);
+            const win = board[picked] === 'clock';
             const charm = { icon: '🐊', name: 'Tick-Tock Croc' };
-            const level = runLevel(gameState);
+            const modalContent = { ...state.modalContent, data: { ...data, paid: true } };
             if (win) {
-                const gained = bonusTime(TIME_BONUS.tickTockCroc, state.time, level);
-                const time = clampTime(state.time + gained, bankMax(gameState));
-                const cut = gained < TIME_BONUS.tickTockCroc;
+                const time = clampTime(state.time + TIME_BONUS.tickTockCroc, bankMax(gameState));
                 const entry: EventLogEntry = { type: 'event', id: `croc-${Date.now()}`, name: charm.name, icon: charm.icon, description: `The croc coughed up +${time - state.time}s.`, scoreChange: 0, cumulativeScore: gameState.score };
                 return {
-                    ...state, time, isPaused: true,
+                    ...state, time, modalContent,
                     timeGain: { seconds: time - state.time, key: Date.now() },
-                    modalContent: outcome(charm, `+${time - state.time} SECONDS`, `Tick-tock! The croc coughed up a clock.${cut ? `\n\nCharm time at level ${level}: ${TIME_BONUS.tickTockCroc} → ${gained} seconds.` : ''}`, 'win'),
                     gameState: { ...gameState, log: [...gameState.log, entry] },
                 };
             }
             const score = Math.max(0, gameState.score - TIME_BONUS.crocLoss);
             const entry: EventLogEntry = { type: 'event', id: `croc-${Date.now()}`, name: charm.name, icon: charm.icon, description: `The croc bit ${gameState.score - score} points.`, scoreChange: score - gameState.score, cumulativeScore: score };
-            return {
-                ...state, isPaused: true,
-                modalContent: outcome(charm, `-${gameState.score - score} POINTS`, 'Chomp! That clock was the croc. It bit off some points.', 'lose'),
-                gameState: { ...gameState, score, log: [...gameState.log, entry] },
-            };
+            return { ...state, modalContent, gameState: { ...gameState, score, log: [...gameState.log, entry] } };
         }
         // 🔡 Countdown (v8.7.0): the called letters become the whole hand; the old tiles go back in the bag.
         case 'REPLACE_HAND': {
@@ -4138,7 +4136,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
   useEffect(() => { if (state.modalContent?.type === 'fork' || state.modalContent?.type === 'triforce') handleCloseModal(); }, [state.modalContent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Tick-Tock Croc: a clock was picked; pay what the croc rolled. */
-  const handleCrocPick = () => { if (state.modalContent?.type === 'croc') dispatch({ type: 'CROC_RESULT' }); };
 
   /**
    * Scratch-off ticket (v7.66.0): the player banked a prize (or hit a skull). A charm goes on through
@@ -4294,6 +4291,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         }
     }
   }, [state.modalContent, state.modalQueue, state.gameState, state.awaitingNextRound, handleStartNextRound, onGameOver, state.hand, state.tileBag, maxStrikes, resetRound]);
+  // 🐊 Tick-Tock Croc (v8.24.0): pay the picked pad, then close the card (no second "You got" card).
+  const handleCrocPick = (picked: number) => { if (state.modalContent?.type !== 'croc') return; dispatch({ type: 'CROC_RESULT', payload: { picked } }); handleCloseModal(); };
 
 
   // v7.66.2 (the owner's call): no pop-up closes on its own any more. Every card with a Continue

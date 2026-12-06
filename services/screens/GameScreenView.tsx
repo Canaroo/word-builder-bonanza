@@ -342,7 +342,7 @@ export interface GameScreenViewProps {
   handleStoreLeave?: () => void;
   /** 📺 Static Tile: the letter the player picked for the blank. */
   handleStaticLetter?: (letter: string) => void;
-  handleCrocPick?: () => void;
+  handleCrocPick?: (picked: number) => void;
   /** A power word can be spelled from the tiles in play (the hint chip); tapping it explains. */
   powerHint?: { icon: string; length: number; word?: string; effect?: string; first?: string } | null;
   handlePowerHintInfo?: () => void;
@@ -743,7 +743,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                 return <GreatestHitCard word={String(data?.word ?? '')} plays={Number(data?.plays) || 0} letters={Number(data?.letters) || 3} next={data?.next ?? null} onDone={handleCloseModal} />;
 
             case 'croc':
-                return <CrocCard win={!!data?.win} level={Number(data?.level) || 1} saved={data?.saved} onSave={(key, value) => dispatch({ type: 'SET_GAMBLE_STATE', payload: { key, value } })} onDone={() => handleCrocPick?.()} />;
+                return <CrocCard board={data?.board} win={!!data?.win} saved={data?.saved} onSave={(key, value) => dispatch({ type: 'SET_GAMBLE_STATE', payload: { key, value } })} onDone={picked => handleCrocPick?.(picked)} />;
 
             case 'fork':
             case 'triforce': // v7.95.0: the Triforce is gone; an old save's card closes itself
