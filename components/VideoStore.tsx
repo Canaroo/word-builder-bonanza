@@ -8,6 +8,8 @@ import { ParchmentRow, kindFor, type CardKind } from './ParchmentCard';
 import { genreById, collectorInfo, restockCost, canAfford, tradeInValue, perStar, playsPerStar, starsOf, takeBackBlock, returnBlock, COLLECTOR_RULE, type Tape, type GenreId, type StoreLine } from '../data/videoStore';
 import { introSeen, markIntro } from '../services/intros';
 import { prizeFor } from '../services/rules';
+import { setBoostFor } from '../data/charmSets';
+import { SetNote } from './OfferModals';
 import type { Charm, GameState } from '../types';
 
 // 📼 The Video Store (v7.96.0, the owner's design; the approved mockup is the "Word Nerd Video Store"
@@ -98,6 +100,7 @@ const VideoStore: React.FC<{
   const lines = data.lines ?? [];
   const restock = restockCost(Number(data.deal ?? 0));
   const charms = gs.activeCharms ?? [];
+  const charmIds = charms.map(c => c.id);
   const full = charms.length >= CHARM_SLOTS;
   const spent = -lines.filter(l => l.d < 0).reduce((a, l) => a + l.d, 0);
   const back = lines.filter(l => l.d > 0).reduce((a, l) => a + l.d, 0);
@@ -111,6 +114,7 @@ const VideoStore: React.FC<{
     ? { ...gs, genreStars: { ...(gs.genreStars ?? {}), [t.id]: Math.max(0, (gs.genreStars?.[t.id as GenreId] ?? 1) - 1) } }
     : gs);
   const info = tape ? tapeInfo(tape, asBought(tape, isSold)) : null;
+  const detailBoost = tape?.kind === 'charm' && !isSold ? setBoostFor(tape.id, charmIds) : null;
   const blockedBy = !tape || isSold ? null
     : tape.kind === 'charm' && full ? `Your ${CHARM_SLOTS} charm slots are full. Trade one in first.`
     : tape.kind === 'charm' && charms.some(c => c.id === tape.id) ? 'You already have this charm.'
@@ -158,9 +162,13 @@ const VideoStore: React.FC<{
               const k = KIND[t.kind];
               const gone = sold.includes(i);
               const ti = tapeInfo(t, asBought(t, gone));
+              // v8.24.1: a charm tape that adds to a set you've started breathes like the charm offers do.
+              const boost = t.kind === 'charm' && !gone ? setBoostFor(t.id, charmIds) : null;
               return (
                 <button key={`${data.deal}-${i}`} type="button" data-testid="store-tape" onClick={() => { setPick(p => (p === i ? null : i)); setTrading(false); }} aria-pressed={pick === i}
-                  className={`relative rounded-xl ring-2 ${pick === i ? 'ring-[#ffd57a] shadow-[0_0_16px_rgba(255,213,122,0.45)] -translate-y-0.5' : k.ring} ${k.bg} px-1.5 pt-2 pb-1.5 flex flex-col items-center text-center min-h-[8.5rem] transition-transform active:scale-95`}>
+                  data-set={boost?.kind}
+                  className={`relative rounded-xl ring-2 ${pick === i ? 'ring-[#ffd57a] shadow-[0_0_16px_rgba(255,213,122,0.45)] -translate-y-0.5' : k.ring} ${k.bg} ${boost ? `set-tape set-tape-${boost.kind}` : ''} px-1.5 pt-2 pb-1.5 flex flex-col items-center text-center min-h-[8.5rem] transition-transform active:scale-95`}>
+                  {boost && <span className="set-tape-badge" data-testid="store-set-badge" aria-label={boost.kind === 'complete' ? 'Completes a set' : 'Builds your set'}>🧩</span>}
                   <span className={`osd-text text-[11px] leading-none tracking-wider ${k.text}`}>{k.label}</span>
                   <span className="text-3xl leading-none mt-1.5" aria-hidden="true">{ti?.icon}</span>
                   <span className="text-[13px] leading-tight text-white mt-1 line-clamp-2">{ti?.name}</span>
@@ -176,7 +184,9 @@ const VideoStore: React.FC<{
             ) : (
               <div className="flex flex-col gap-1.5">
                 <ParchmentRow kind={tapeKind(tape)} icon={info.icon} name={info.name} type={TAPE_TYPE[tape.kind](tape)} text={info.text} fine={info.fine} flavor={info.flavor}
-                  note={<span className={KIND[tape.kind].text}>{info.what}</span>} testId="store-card" />
+                  glow={detailBoost?.kind}
+                  ribbon={detailBoost ? <><span aria-hidden="true">🧩</span> {detailBoost.kind === 'complete' ? 'COMPLETES A SET' : 'BUILDS YOUR SET'} · <b>+{detailBoost.pays} A WORD</b></> : undefined}
+                  note={<><span className={KIND[tape.kind].text}>{info.what}</span>{tape.kind === 'charm' && !isSold && <SetNote charmId={tape.id} after={[...charmIds, tape.id]} />}</>} testId="store-card" />
                 {tape.kind === 'powerPlay' && pocket && !isSold && <p className="text-neon-yellow text-[14px] leading-snug">This swaps out {pocket.icon} {pocket.name} from your pocket.</p>}
                 {isSold && <p className="osd-text text-lg text-neon-green">✓ CHECKED OUT · IT'S YOURS <span className="text-slate-300 font-normal text-sm">(↩ Return it from the receipt until you tap Done)</span></p>}
               </div>

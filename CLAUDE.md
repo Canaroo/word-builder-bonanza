@@ -1883,6 +1883,9 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   A WORD" ribbon across its top, or gold with "🧩 COMPLETES A SET · +150 A WORD"; its set note pulses too
   (`set-note-pulse`). Cards for sets not started stay quiet. Browser-checked at 390x844 and 360x640. Tests in
   `tickTockCroc.test.ts` and `setGlow.test.tsx`.
+  **v8.24.1 (the owner's ask): the Video Store too.** A charm tape on the shelf that adds to a started set breathes
+  (green, or gold to complete it) with a 🧩 badge on its corner (`set-tape`, `store-set-badge`, `data-set`), and its
+  detail card gets the same ribbon, glow and set note as the offer cards. Browser-checked at 390x844 and 360x640.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss

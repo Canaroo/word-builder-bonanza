@@ -2919,3 +2919,16 @@ button.pcard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   50% { box-shadow: 0 6px 14px rgba(0,0,0,.55), 0 0 0 3px var(--set-c), 0 0 28px color-mix(in srgb, var(--set-c) 80%, transparent); }
 }
 @keyframes set-note-breathe { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
+
+/* v8.24.1: Video Store charm tapes that add to a started set breathe like the offer cards, with a 🧩 badge. */
+.set-tape { --set-c: #4fc770; box-shadow: 0 0 0 2px var(--set-c), 0 0 14px color-mix(in srgb, var(--set-c) 60%, transparent); }
+.set-tape-complete { --set-c: #f2c14e; }
+.set-tape-badge { position: absolute; top: -9px; right: -7px; z-index: 2; width: 24px; height: 24px; display: grid; place-items: center;
+  font-size: 14px; border-radius: 50%; background: var(--set-c); border: 2px solid #120b06; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+@media (prefers-reduced-motion: no-preference) {
+  .set-tape { animation: set-tape-breathe 1.8s ease-in-out infinite; }
+}
+@keyframes set-tape-breathe {
+  0%, 100% { box-shadow: 0 0 0 2px var(--set-c), 0 0 8px color-mix(in srgb, var(--set-c) 35%, transparent); }
+  50% { box-shadow: 0 0 0 3px var(--set-c), 0 0 22px color-mix(in srgb, var(--set-c) 80%, transparent); }
+}
