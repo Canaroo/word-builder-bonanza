@@ -75,9 +75,25 @@ export const strikerPrize = (swings: ('bell' | 'close' | 'low')[]): number =>
 export const pitStopPrize = (seconds: number): number =>
     M.pitStop.tiers.find(t => seconds < t.under)?.points ?? M.pitStop.slow;
 
-/** Coaster: a ride's result from the speed at release (0 to 1). The green zone clears the loop. */
-export const coasterRide = (speed: number): 'clean' | 'wobbly' | 'stall' | 'flyoff' =>
-    speed > 0.92 ? 'flyoff' : speed >= 0.68 && speed <= 0.82 ? 'clean' : speed >= 0.58 ? 'wobbly' : 'stall';
+/** Coaster: where a ride's green zone sits on the speed bar (shares of the bar, 0 to 1). */
+export interface CoasterZone { start: number; width: number }
+/** Coaster: the green zone for the nth ride (0-based): narrower each ride, at a random spot. */
+export const coasterZone = (ride: number, rand: () => number = Math.random): CoasterZone => {
+    const { greenWidths, greenFrom, greenTo } = M.coaster;
+    const width = greenWidths[Math.min(Math.max(0, ride), greenWidths.length - 1)];
+    return { start: Math.round((greenFrom + rand() * (greenTo - greenFrom)) * 100) / 100, width };
+};
+/** Coaster: the bar's marks for a zone: yellow from `wobbleFrom`, green from `start` to `end`, yellow to `flyFrom`, then red. */
+export const coasterMarks = (zone: CoasterZone) => {
+    const end = zone.start + zone.width;
+    return { wobbleFrom: Math.max(0, zone.start - M.coaster.wobble), start: zone.start, end, flyFrom: Math.min(1, end + M.coaster.wobble) };
+};
+/** Coaster: a ride's result from the speed at release (0 to 1). The green zone clears the loop; just outside it is
+ * wobbly, slower stalls and faster flies off. */
+export const coasterRide = (speed: number, zone: CoasterZone): 'clean' | 'wobbly' | 'stall' | 'flyoff' => {
+    const m = coasterMarks(zone);
+    return speed > m.flyFrom ? 'flyoff' : speed >= m.start && speed <= m.end ? 'clean' : speed >= m.wobbleFrom ? 'wobbly' : 'stall';
+};
 export const coasterPrize = (rides: ('clean' | 'wobbly' | 'stall' | 'flyoff')[]): number =>
     rides.reduce((sum, r) => sum + (r === 'clean' ? M.coaster.clean : r === 'wobbly' ? M.coaster.wobbly : 0), 0)
     + (rides.length === M.coaster.rides && rides.every(r => r === 'clean') ? M.coaster.allClean : 0);

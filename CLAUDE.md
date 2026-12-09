@@ -1064,7 +1064,7 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   on the plaque, `plaqueHeadline`, and a win's button says "Take +N"), the scratch-off (gold), Tick-Tock Croc (green),
   Greatest Hits (gold), Bones (arcane), Phoenix Down's continue card (red), End Run (red, `z-[70]`) and the level-up card
   (gold; "LV N" in a sunburst art window that fills the card, the tier on its plaque; the takeovers on new tiers and boss
-  levels are unchanged). **Duck Hunt:** its rules are four chips (+50 a duck, −50 a dove, −50 the dog, 10s), the sky is
+  levels are unchanged; v8.24.2 replaced that card with the takeover, see Level-ups). **Duck Hunt:** its rules are four chips (+50 a duck, −50 a dove, −50 the dog, 10s), the sky is
   framed and fills the card (`.ev-board`), and the score is a plaque (`.ev-score`). Browser-checked at 390x844: Duck Hunt
   ready and done, its +600 result, the level-up card, the Mini Golf intro. **Still to move:** batch 3, the Video Store.
 - **Event cards, batch 3: a calmer Video Store (v7.107.0, the owner's design in the "Word Nerd Event Cards" mockup).**
@@ -1886,6 +1886,11 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   **v8.24.1 (the owner's ask): the Video Store too.** A charm tape on the shelf that adds to a started set breathes
   (green, or gold to complete it) with a 🧩 badge on its corner (`set-tape`, `store-set-badge`, `data-set`), and its
   detail card gets the same ribbon, glow and set note as the offer cards. Browser-checked at 390x844 and 360x640.
+- **Level-ups are all takeovers (v8.24.2, the owner's ask: Level 2 looked like an older style next to Level 4).** Every
+  level-up is the full-screen oak-table takeover lit in the tier's colour (`takeover-gn takeover-<tone>`): an ordinary
+  level says LEVEL UP with a ⭐ and "Level N" (`level-takeover`), a new tier NOW ENTERING with 👑 and the tier name
+  (`tier-takeover`), a boss level the red WARNING (`boss-warning`). Same rows and brass Continue on all three; keep
+  them matching. The gold sunburst event card is gone.
 - **Level-ups** have their own look (`components/LevelUpCard.tsx`, data from `levelUpInfo()` in
   `services/rules.ts`): a tier-colored stage card with old → new rows, a full-screen takeover on a
   new tier (4, 7, 11) and a red "WARNING · BOSS LEVEL" takeover on boss levels (3, 6, 9...), a boss
@@ -2014,7 +2019,8 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   v7.46.0 added eight more, chosen as common 4-letter words a hand can spell 1.4-3.7% of the time:
   LANE Bowling (reused), RING Ring Toss (darts re-skin), NOTE Repeat the Riff (memory), NAIL High
   Striker, TIRE Pit Stop (16 taps against the clock), RIDE Loop the Loop (hold, release in the
-  green), SEAL Balance Act (10 s), DEAL Find the Lady (3 rounds). Top prizes 300-460; values in
+  green; v8.24.2: the green moves to a random spot each ride and narrows 13% → 11% → 9% of the bar, rolled once and
+  saved in `coasterZones`; `coasterZone`/`coasterMarks` in `miniGameRules.ts`, `MINI_GAME_VALUES.coaster`), SEAL Balance Act (10 s), DEAL Find the Lady (3 rounds). Top prizes 300-460; values in
   `MINI_GAME_VALUES`, scoring in `services/miniGameRules.ts`. DEAL isn't high-or-low on purpose:
   the Card Sharks PowerPlay already is.
 - **Five more arcade words (v7.56.0)**, each a new kind of play rather than another timing meter

@@ -6,7 +6,7 @@ import { MINI_GAME_VALUES as M, GATES } from '../../config/gameplay';
 import { GATE_PASSWORDS, GATE_ANAGRAMS, gatePassword, scramble, giveaway, BIG_ONE_WORDS, LADDER_FALLBACK } from '../../data/gates';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { dartPoints, dicePrize, bowlFirstBall, bowlSecondBall, bowlPrize, hoopShot, hoopsPrize, goalPrize, golfStroke, golfPrize, ringTossPoints, riffPrize, strikerSwing, strikerPrize, pitStopPrize, coasterRide, coasterPrize, sealPrize, montePrize,
+import { dartPoints, dicePrize, bowlFirstBall, bowlSecondBall, bowlPrize, hoopShot, hoopsPrize, goalPrize, golfStroke, golfPrize, ringTossPoints, riffPrize, strikerSwing, strikerPrize, pitStopPrize, coasterZone, coasterMarks, coasterRide, coasterPrize, sealPrize, montePrize,
   lureCatch, lurePrize, dialDistance, dialCombo, dialPrize, wireBomb, wirePrize, eggKind, eggPoints, leapPrize, leapHit, LEAP_FROG } from '../miniGameRules';
 
 describe('arcade words', () => {
@@ -33,7 +33,19 @@ describe('arcade words', () => {
     expect(strikerPrize(['bell', 'bell', 'bell'])).toBe(3 * V.striker.bell + V.striker.allBells);
     expect(strikerPrize(['bell', 'close', 'low'])).toBe(V.striker.bell + V.striker.close + V.striker.low);
     expect([pitStopPrize(3), pitStopPrize(4), pitStopPrize(6), pitStopPrize(9)]).toEqual([300, 200, 100, V.pitStop.slow]);
-    expect([coasterRide(0.75), coasterRide(0.6), coasterRide(0.86), coasterRide(0.3), coasterRide(0.97)]).toEqual(['clean', 'wobbly', 'wobbly', 'stall', 'flyoff']);
+    // v8.25.0: the green zone moves and shrinks; the result is judged against that ride's zone.
+    const zone = { start: 0.5, width: 0.1 };
+    const w = V.coaster.wobble;
+    expect([coasterRide(0.55, zone), coasterRide(0.5 - w / 2, zone), coasterRide(0.6 + w / 2, zone), coasterRide(0.5 - w - 0.05, zone), coasterRide(0.6 + w + 0.05, zone)]).toEqual(['clean', 'wobbly', 'wobbly', 'stall', 'flyoff']);
+    const zones = [0, 0.5, 0.999].flatMap(r => [0, 1, 2].map(i => coasterZone(i, () => r)));
+    for (const z of zones) {
+      const m = coasterMarks(z);
+      expect(z.start).toBeGreaterThanOrEqual(V.coaster.greenFrom);
+      expect(m.flyFrom).toBeLessThan(1);          // there is always some red to fly off into
+      expect(m.wobbleFrom).toBeGreaterThan(0.15); // and room to stall
+    }
+    expect([0, 1, 2, 9].map(i => coasterZone(i, () => 0).width)).toEqual([...V.coaster.greenWidths, V.coaster.greenWidths.at(-1)]);
+    expect(coasterZone(0, () => 0).start).not.toBe(coasterZone(0, () => 0.9).start);
     expect(coasterPrize(['clean', 'clean', 'clean'])).toBe(3 * V.coaster.clean + V.coaster.allClean);
     expect(coasterPrize(['clean', 'stall', 'flyoff'])).toBe(V.coaster.clean);
     expect([sealPrize(0), sealPrize(4), sealPrize(V.seal.seconds)]).toEqual([0, 4 * V.seal.perSecond, V.seal.seconds * V.seal.perSecond + V.seal.fullBonus]);

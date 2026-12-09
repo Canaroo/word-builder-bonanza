@@ -90,7 +90,7 @@ export const MINI_GAMES: Record<MiniGameId, MiniGameInfo> = {
   },
   coaster: {
     name: 'Loop the Loop', icon: '🎢',
-    rules: `Hold the button to build speed: a marker slides along the speed bar. Let go while it's in the green for a clean loop (yellow is wobbly). Let go too early and you stall; hold into the red and you fly off. ${M.coaster.rides} rides.`,
+    rules: `Hold the button to build speed: a marker slides along the speed bar. Let go while it's in the green for a clean loop (yellow is wobbly). Let go too early and you stall; hold into the red and you fly off. ${M.coaster.rides} rides, and the green moves and shrinks each time.`,
     prize: `Clean +${M.coaster.clean} · wobbly +${M.coaster.wobbly} · all clean +${M.coaster.allClean} more`,
   },
   seal: {

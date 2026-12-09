@@ -1,12 +1,11 @@
 import { withSec } from './Seconds';
-import { EventFrame, EvSparks } from './EventCard';
 import React from 'react';
 import ArcadeButton, { type ArcadeButtonColor } from './ArcadeButton';
 import type { LevelUpInfo } from '../services/rules';
 
-// Level-ups get a look no other pop-up uses, in the level tier's color: a stage card for a normal
-// level, and a full-screen takeover when the run enters a new tier (levels 4, 7, 11) or reaches a
-// boss level (3, 6, 9...), which is always red: an arcade "WARNING" before the boss shows up.
+// Level-ups get a look no other pop-up uses: a full-screen takeover lit in the level tier's color.
+// An ordinary level says LEVEL UP, a new tier (levels 4, 7, 11) says NOW ENTERING with a crown, and
+// a boss level (3, 6, 9...) is always red: a "WARNING" before the boss shows up.
 // Full class strings (not built from parts) so Tailwind keeps them.
 const TONE: Record<LevelUpInfo['tone'], { text: string; border: string; glow: string; chip: string; button: ArcadeButtonColor; wash: string }> = {
   cyan: { text: 'text-neon-cyan', border: 'border-neon-cyan', glow: 'shadow-[0_0_28px_rgba(34,228,255,0.55)]', chip: 'bg-neon-cyan text-crt-900', button: 'cyan', wash: 'from-[#06323d] via-crt-950 to-crt-950' },
@@ -72,13 +71,18 @@ const LevelUpCard: React.FC<{ info: LevelUpInfo; onClose: () => void }> = ({ inf
     );
   }
 
+  // v8.25.0: an ordinary level uses the same oak-table takeover as a new tier (it was a gold event card with a
+  // sunburst, which read as a different, older style next to the takeovers). The kicker, star and "Level N" title
+  // tell it apart from a new tier's crown and tier name.
   return (
-    <EventFrame motion theme="gold" kicker="New level" title="Level up!" label={`Level ${info.level}`}>
-        {/* v7.106.0: the level in a gold art window that fills the card, its tier on the plaque. */}
-        <div className="ev-art ev-scene-gold ev-grow"><EvSparks burst /><span className="ev-medal" data-testid="level-medal"><span className="ev-level">LV {info.level}</span></span><div className="ev-stat"><b className="!text-[1.1rem] tracking-widest">{info.tier}</b></div></div>
-        <Changes info={info} text={t.text} />
-        <ArcadeButton color={t.button} className="w-full" onClick={onClose}>Continue</ArcadeButton>
-    </EventFrame>
+    <div className={`absolute inset-0 z-50 flex flex-col items-center justify-center p-6 text-center takeover-gn takeover-${info.tone} level-takeover`} role="dialog" aria-label={`Level ${info.level}`} data-testid="level-takeover">
+      <p className="text-sm font-semibold tracking-[0.3em] text-[#d8b26a]">LEVEL UP</p>
+      <span className="takeover-emoji mt-3" aria-hidden="true">⭐</span>
+      <h2 className={`font-display text-5xl leading-none my-2 takeover-stamp ${t.text}`} data-testid="level-medal">Level {info.level}</h2>
+      <p className="font-osd text-3xl leading-none text-[#e8c98a]">{info.tier}</p>
+      <div className="w-full max-w-sm"><Changes info={info} text={t.text} /></div>
+      <ArcadeButton kind="main" size="lg" className="w-full max-w-sm" onClick={onClose}>Continue</ArcadeButton>
+    </div>
   );
 };
 

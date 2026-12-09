@@ -14,7 +14,7 @@ import { calculateScore } from '../services/gameUtils';
 import { TILE_DISTRIBUTION } from '../constants';
 import { soundService } from '../services/soundService';
 import { dartPoints, dicePrize, bowlFirstBall, bowlSecondBall, bowlPrize, hoopShot, hoopsPrize, goalPrize, golfStroke, golfPrize, GOLF_CUP, ringTossPoints, riffPrize, strikerSwing, strikerPrize, pitStopPrize, coasterRide, coasterPrize, sealPrize, montePrize,
-  lureCatch, lurePrize, dialDistance, dialCombo, dialPrize, wireBomb, wirePrize, eggKind, eggPoints, leapPrize, leapHit, LEAP_FROG, mathProblem, mathPoints, ladderMissDetail, ladderAnswers, villageHits, villagePay, type MathProblem } from '../services/miniGameRules';
+  lureCatch, lurePrize, dialDistance, dialCombo, dialPrize, wireBomb, wirePrize, eggKind, eggPoints, leapPrize, leapHit, LEAP_FROG, mathProblem, mathPoints, ladderMissDetail, ladderAnswers, villageHits, villagePay, type MathProblem, coasterZone, coasterMarks, type CoasterZone } from '../services/miniGameRules';
 import HeroArt from './HeroArt';
 import type { LureCatch, WireBomb, WireColor, EggKind } from '../services/miniGameRules';
 
@@ -916,20 +916,24 @@ const CoasterTrack: React.FC<{ ride: Ride | null; speed: number }> = ({ ride, sp
 const Coaster: React.FC<{ finish: Finish }> = ({ finish }) => {
   const C = M.coaster;
   const [rides, setRides] = useSaved<('clean' | 'wobbly' | 'stall' | 'flyoff')[]>('coaster', []);
+  // v8.25.0: each ride's green is somewhere new and a little narrower. Rolled once and saved, so a quit can't reroll it.
+  const [zones] = useSaved<CoasterZone[]>('coasterZones', () => Array.from({ length: C.rides }, (_, i) => coasterZone(i)));
+  const marks = coasterMarks(zones[Math.min(rides.length, C.rides - 1)] ?? coasterZone(rides.length));
+  const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
   const [holding, setHolding] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const over = rides.length >= C.rides;
   useClock(holding); // redraws while held
   const holdStart = useRef(0);
   // Each ride starts from zero (the shared clock would carry on from the last ride).
-  const speed = holding ? Math.min(1, (performance.now() - holdStart.current) / 1700) : 0;
+  const speed = holding ? Math.min(1, (performance.now() - holdStart.current) / C.fillMs) : 0;
   const lastSpeed = useRef(0);
   if (holding) lastSpeed.current = speed;
   const start = () => { if (over || result) return; holdStart.current = performance.now(); setHolding(true); soundService.playPowerUp(); };
   const release = () => {
     if (!holding) return;
     setHolding(false);
-    const r = coasterRide(lastSpeed.current);
+    const r = coasterRide(lastSpeed.current, { start: marks.start, width: marks.end - marks.start });
     setResult(r === 'clean' ? 'CLEAN LOOP!' : r === 'wobbly' ? 'MADE IT (WOBBLY)' : r === 'stall' ? 'STALLED' : 'FLEW OFF!');
     buzz(r === 'clean' ? [20, 40, 20] : r === 'wobbly' ? 20 : 70);
     if (r === 'clean') soundService.playMilestone(); else tick();
@@ -955,17 +959,17 @@ const Coaster: React.FC<{ finish: Finish }> = ({ finish }) => {
       {!over && (
         <>
           <div className="aim-meter" aria-label="Speed">
-            <div className="am-zone" style={{ left: '58%', width: '10%' }} />
-            <div className="am-band" style={{ left: '68%', width: '14%' }}><span>CLEAN</span></div>
-            <div className="am-zone" style={{ left: '82%', width: '10%' }} />
-            <div className="am-danger" style={{ left: '92%', right: 0 }} />
+            <div className="am-zone" style={{ left: pct(marks.wobbleFrom), width: pct(marks.start - marks.wobbleFrom) }} />
+            <div className="am-band" data-testid="coaster-green" style={{ left: pct(marks.start), width: pct(marks.end - marks.start) }} />
+            <div className="am-zone" style={{ left: pct(marks.end), width: pct(marks.flyFrom - marks.end) }} />
+            <div className="am-danger" style={{ left: pct(marks.flyFrom), right: 0 }} />
             <div className="am-fill am-fill-soft" style={{ width: `${shown * 100}%` }} />
             <div className="am-needle" style={{ left: `${shown * 100}%` }} />
           </div>
           {/* v7.67.9: name the zones, so "let go in the green" makes sense. */}
           <div className="relative w-full h-3 osd-text text-[0.7rem] leading-none text-slate-400" aria-hidden="true">
             <span className="absolute left-0">STALL</span>
-            <span className="absolute left-[75%] -translate-x-1/2 text-neon-green">CLEAN</span>
+            <span className="absolute -translate-x-1/2 text-neon-green" style={{ left: pct((marks.start + marks.end) / 2) }}>CLEAN</span>
             <span className="absolute right-0 text-neon-red">FLY OFF</span>
           </div>
           <ArcadeButton kind="main" aria-label="Hold to build speed, let go to launch" className="w-full touch-none"
