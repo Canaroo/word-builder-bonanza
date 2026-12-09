@@ -785,7 +785,10 @@ export const MINI_GAME_VALUES = {
   riff: { lengths: [3, 4, 5, 6], perRiff: 60, allBonus: 100, stepMs: 520 }, // NOTE: repeat the riff; a miss ends it
   striker: { swings: 3, bell: 120, close: 60, low: 20, allBells: 100 }, // NAIL: ring the bell on the high striker
   pitStop: { tires: 4, taps: 4, tiers: [{ under: 3.5, points: 300 }, { under: 5, points: 200 }, { under: 7, points: 100 }], slow: 50 }, // TIRE: 16 taps, beat the clock
-  coaster: { rides: 3, clean: 120, wobbly: 60, allClean: 100 },    // RIDE: release in the green to clear the loop
+  // RIDE: release in the green to clear the loop. v8.25.0: the green moves and shrinks each ride (it was a fixed
+  // 14% of the bar at 68-82%, a 0.24 s window in the same spot every time). greenWidths is the share of the bar by
+  // ride, greenFrom/greenTo where the green may start, wobble the yellow on each side, fillMs a full bar's hold.
+  coaster: { rides: 3, clean: 120, wobbly: 60, allClean: 100, greenWidths: [0.13, 0.11, 0.09], greenFrom: 0.3, greenTo: 0.78, wobble: 0.06, fillMs: 1700 },
   seal: { seconds: 10, perSecond: 25, fullBonus: 100 },            // SEAL: keep the ball on the nose
   monte: { rounds: 3, perFind: 100, allBonus: 100, swaps: [3, 4, 6], swapMs: [800, 650, 520], moveShare: 0.6 }, // v7.96.8: was 5/7/9 swaps at 420/300/210 ms               // DEAL: find the queen, 3 rounds
   // v7.56.0: five more words, each a new kind of play (reaction, feel, logic, catching, dodging).
