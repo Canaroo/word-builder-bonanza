@@ -89,7 +89,7 @@ const EVENT_PAY_IDS = new Set(['doubleDare', 'wileECoyote', 'keymaster', 'nation
 export const paysDirectly = (c: Charm): boolean =>
   UPGRADABLE_CHARM_IDS.has(c.id) || c.id in CHARM_TIME_SECONDS || !!c.breaks || EVENT_PAY_IDS.has(c.id)
   || ['sTierScorer', 'chuckNorrisWhy', 'freakyFriday', 'battleOfWits', 'weWereOnABreak', 'finishHim', 'imReady',
-    'doctorStrangesLoop', 'beanCounter', 'backpack', 'goldenGirls', 'hammerTime'].includes(c.id);
+    'doctorStrangesLoop', 'beanCounter', 'backpack', 'goldenGirls', 'hammerTime', 'dreamTeam'].includes(c.id);
 
 type Pick = { icon: string; name: string; tag?: string; text: string; flavor?: string };
 

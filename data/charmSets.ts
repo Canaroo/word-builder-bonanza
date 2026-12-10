@@ -98,3 +98,17 @@ export const setPullCandidates = (charmIds: readonly string[]): string[] => {
   }
   return out;
 };
+
+/**
+ * 🧑‍🤝‍🧑 The Breakfast Club (v8.25.0): up to 3 set pieces to offer. Pieces that grow a set the player has started
+ * come first (a piece that finishes a set before one that builds it), then first pieces of other sets.
+ * `available` is the charms that could be offered right now (not held, not broken...); `rand` shuffles ties.
+ */
+export const breakfastClubOffer = <C extends { id: string }>(heldIds: readonly string[], available: readonly C[], rand: () => number = Math.random, count = 3): C[] => {
+  const pick = new Map(available.map(c => [c.id, c]));
+  const shuffled = <T,>(list: T[]) => list.map(x => ({ x, k: rand() })).sort((a, b) => a.k - b.k).map(p => p.x);
+  const rank = (id: string) => { const b = setBoostFor(id, heldIds); return b ? (b.kind === 'complete' ? 0 : 1) : 2; };
+  const members = shuffled(CHARM_SETS.flatMap(s => s.members).filter(id => pick.has(id) && !heldIds.includes(id)));
+  const order = [...new Set(members)].sort((a, b) => rank(a) - rank(b));
+  return order.slice(0, count).map(id => pick.get(id)!);
+};

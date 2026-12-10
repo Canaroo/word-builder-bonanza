@@ -45,7 +45,7 @@ tap ▶ Continue (wait out the 3-2-1 countdown before tapping tiles).
 | Scoring | `services/gameUtils.ts` `calculateScore` |
 | Game state, reducer, turn logic | `services/screens/GameScreen.tsx` (large) |
 | Game UI and pop-ups | `services/screens/GameScreenView.tsx` |
-| PowerPlays / charms (112 / 113) | `data/powerPlays.ts`, `data/charms.ts` |
+| PowerPlays / charms (122 / 123) | `data/powerPlays.ts`, `data/charms.ts` |
 | Charm sets, Mystery Tape, Phoenix Down, power word hint (v7.41) | `data/charmSets.ts`, `CHARM_SET_BONUS` and `MYSTERY_TAPE` in `config/gameplay.ts`, `PHOENIX_DOWN` in `config/progression.ts`, `services/powerWordHint.ts` |
 | Borrowed mechanics (v7.42-7.44): Last Words, Head Start, Skill Shot, Gem Tiles, Hold Slot, Grudge Match, Bones; the scratch-off ticket (v7.66, where the Fork was) | `LAST_WORDS`, `HEAD_START`, `SKILL_SHOT`, `GEM_TILES`, `SCRATCH`, `HOLD_SLOT`, `GRUDGE`, `BONES` in `config/gameplay.ts`; `services/headStart.ts`, `services/grudges.ts`, `services/bones.ts`, `services/scratch.ts`; cards in `components/` (`LastWordsCard`, `ScratchCard`, `BonesCard`) |
 | Video Store, Genre Levels, Collector's Tiles (v7.96) | `data/videoStore.ts` (genres, tiles, shelf), `VIDEO_STORE`, `GENRE_VALUES`, `COLLECTOR` in `config/gameplay.ts`, `components/VideoStore.tsx`, `STORE_*` and `landCollectors` in `GameScreen.tsx`, `services/intros.ts` |
@@ -1886,6 +1886,36 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   **v8.24.1 (the owner's ask): the Video Store too.** A charm tape on the shelf that adds to a started set breathes
   (green, or gold to complete it) with a 🧩 badge on its corner (`set-tape`, `store-set-badge`, `data-set`), and its
   detail card gets the same ribbon, glow and set note as the offer cards. Browser-checked at 390x844 and 360x640.
+- **The v8.25.0 drop: 10 PowerPlays and 10 charms (the owner's picks from the Dec 10 stats review; 154 runs since
+  Nov 20).** What the stats showed: 135 of 154 runs ended on the clock; time cards were taken 72% of the times they
+  were shown (25% for the rest); from level 6, 163 of 263 charm offers ended with no new charm (120 were upgrades);
+  letter-rule charms (4-5%), tile-swapping PowerPlays (20%) and coin flips (5-8%) flop; fire-on-pick PowerPlays (44%),
+  fragile charms (48%), trade-offs (Mr. Glass 68%) and random payouts (Golden Ticket 72%) win; 61% of Video Store
+  visits walked out. Tests in `services/screens/__tests__/drop825.test.ts`; values in `POWER_PLAY_VALUES`,
+  `CHARM_BONUS` and `FRAGILE` (marked v8.25.0).
+  **PowerPlays:** 🛠️ Tool Time (a free charm upgrade through the ANVIL picker, `anvil` modal; nothing to upgrade
+  pays `toolTimeFallback` 300), 🎚️ These Go to Eleven (next word x the level, x2 to x11, `elevenMultiplier`),
+  🌩️ SHAZAM! (the next word also fires a random power word: `firePowerWord(egg, true, viaShazam)`, no find, no
+  level turn, no stat; its text never names a power word), 🧑‍🤝‍🧑 The Breakfast Club (a charm offer of set pieces,
+  `breakfastClubOffer` in `data/charmSets.ts`: completing pieces first, then building ones), 🛝 Chutes and Ladders
+  (3 words, each longer than the last, x2/x3/x4, `chutesMultiplier`, settled in `completeSubmission`), 🕔 9 to 5
+  (+25 a word played this level, up to +450, a prize; needs a word this level), 🧭 Jack Sparrow's Compass (lights the
+  tiles of an unfound non-power secret word the tiles can spell, `gameState.compass`, cleared by the next valid word;
+  none → +200), 🥶 Demolition Man (time card: `DEMOLITION_FREEZE` moves up to 20 sec into `activePowerPlays`, never
+  under 5 left; the THAW chip or a clock at 0 (`DEMOLITION_THAW`, before Everybody Chill) gives them back +50%),
+  ⏲️ Minute to Win It (time card, a gamble card: 15 sec to spell different words from your tiles, +2 sec each up to
+  +15) and 🔲 Boggle Blitz (a 4x4 grid for 30 sec, touching letters, +40/70/120/200/300 by length, a prize;
+  `services/boggle.ts`; grids need 15+ everyday words; simulated ~+215 casual, ~+500 good, ~+920 expert).
+  Multipliers 🎚️ and 🛝 are in `ITEM_MULTIPLIER_LINES`, so they cover charm points.
+  **Charms:** 🦕 Digivolve! (+20, then +50 from level 4, +100 from level 7; `digivolveAt`), 🏅 The Dream Team (+25 per
+  upgraded charm held, up to +100; not upgradable), 🚘 Ricky Bobby and 🏺 Lara's Idol (fragile with their own break
+  rule: +150 a word played above 20 sec / +200 a 5+ letter word; a word that misses breaks it, `snapFragile`),
+  🏪 RST Video (store prices halved, rounded up, in `storeShelf`; restocks free, `storeRestockCost`), 🏐 Cast Away (no
+  shuffles while held, +80 a word; a correct STUCK? still deals), 🐲 Natural 20 (a d20 every word: 20 → +400 with a
+  card, 15-19 → +40; ~+30 a word), 📜 Choose Your Own Adventure (PowerPlay offers show 4 cards), ⏯️ Click (once per
+  level a PAUSE button stops the clock for 8 sec, the SNOW freeze; `CLICK_PAUSE`, `clickLevel`) and 🚔 TARDIS (the
+  pocket holds 2: `pocketSize`; with room nothing is swapped, when full the oldest goes; a second dock shows under the
+  first; store returns restore the whole pocket, `prevPockets`).
 - **Level-ups are all takeovers (v8.24.2, the owner's ask: Level 2 looked like an older style next to Level 4).** Every
   level-up is the full-screen oak-table takeover lit in the tier's colour (`takeover-gn takeover-<tone>`): an ordinary
   level says LEVEL UP with a ⭐ and "Level N" (`level-takeover`), a new tier NOW ENTERING with 👑 and the tier name

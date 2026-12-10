@@ -98,7 +98,8 @@ const VideoStore: React.FC<{
   const shelf = data.shelf ?? [];
   const sold = data.sold ?? [];
   const lines = data.lines ?? [];
-  const restock = restockCost(Number(data.deal ?? 0));
+  // 🏪 RST Video (v8.25.0): restocks are free for members (shelf prices are already halved when dealt).
+  const restock = (gs.activeCharms ?? []).some(c => c.id === 'rstVideo') ? 0 : restockCost(Number(data.deal ?? 0));
   const charms = gs.activeCharms ?? [];
   const charmIds = charms.map(c => c.id);
   const full = charms.length >= CHARM_SLOTS;

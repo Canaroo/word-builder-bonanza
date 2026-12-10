@@ -11,6 +11,7 @@ import { countdownCanCall, pawnPrice } from '../services/rules';
 import { dictionaryService } from '../services/dictionaryService';
 import { WordPad, gateTiles } from './MiniGames';
 import { timesProblem, type TimesProblem } from '../services/miniGameRules';
+import { dealBoggle, traceWord, canExtend, bogglePoints } from '../services/boggle';
 import type { Tile } from '../types';
 import { CHARMS_LIST } from '../data/charms';
 import { CHARM_SLOTS } from '../config/gameplay';
@@ -57,7 +58,7 @@ function useSaved<T>(key: string, init: T | (() => T)): [T, (value: T) => void] 
 }
 
 // The small line above a card's icon. Gambles say TAKE A CHANCE; skill cards can have their own (v7.79.1).
-const FRAME_KICKER: Record<string, string> = { centerSquare: 'HOLLYWOOD SQUARES' };
+const FRAME_KICKER: Record<string, string> = { centerSquare: 'HOLLYWOOD SQUARES', minuteToWinIt: 'BEAT THE CLOCK · POWERPLAY', boggleBlitz: 'WORD GAME · POWERPLAY' };
 const Frame: React.FC<{ icon: string; name: string; kicker?: string; children: React.ReactNode }> = ({ icon, name, kicker = 'TAKE A CHANCE', children }) => (
   // v7.106.0 (the owner's design): every gamble card sits in the event-card frame; the game is the centrepiece.
   // Pink frame = a gamble; Hollywood Squares (a skill card) is gold.
@@ -2285,11 +2286,206 @@ const PawnShop: React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile | 
   );
 };
 
+// ⏲️ Minute to Win It (v8.25.0): spell as many different words from your tiles as you can in minuteSeconds. Each one
+// adds minutePerWord seconds to the run's clock, up to minuteMax. The run's clock waits (a modal); progress is saved.
+interface MinuteProgress { left: number; words: string[]; over: boolean }
+const MinuteToWinIt: React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile | null)[] }> = ({ onResolve, hand }) => {
+  const [deal, setDeal] = useSaved<string[] | null>('minuteDeal', null);
+  const [progress, setProgress] = useSaved<MinuteProgress | null>('minute', null);
+  const live = useRef<MinuteProgress | null>(progress);
+  const [busy, setBusy] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [, setFrame] = useState(0);
+  useEffect(() => {
+    if (deal) return;
+    const own = (hand ?? []).filter((t): t is Tile => !!t && !t.wild && t.letter !== '?').map(t => t.letter);
+    setDeal(own.length >= 3 ? own : dealNewHand(createTileBag()).hand.map(t => t.letter));
+    const p: MinuteProgress = { left: V.minuteSeconds * 1000, words: [], over: false };
+    live.current = p; setProgress(p);
+  }, [deal]); // eslint-disable-line react-hooks/exhaustive-deps
+  const earned = (words: string[]) => Math.min(V.minuteMax, words.length * V.minutePerWord);
+  const end = () => { const s = live.current; if (!s || s.over) return; s.over = true; setProgress({ ...s }); soundService.playMilestone(); };
+  useEffect(() => {
+    if (!progress || progress.over) return;
+    let last = performance.now(), saveIn = 1000;
+    const t = setInterval(() => {
+      const s = live.current; if (!s || s.over) return;
+      const now = performance.now(); s.left = Math.max(0, s.left - (now - last)); saveIn -= now - last; last = now;
+      if (saveIn <= 0) { saveIn = 1000; setProgress({ ...s }); }
+      if (s.left <= 0) end(); else setFrame(f => f + 1);
+    }, 100);
+    return () => clearInterval(t);
+  }, [!!progress, progress?.over]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tiles = React.useMemo(() => (deal ? gateTiles(deal) : []), [deal]);
+  const submit = async (word: string) => {
+    const s = live.current; if (!s || s.over) return;
+    if (word.length < 3) { setFlash('3+ letters, please'); return; }
+    if (s.words.includes(word)) { setFlash(`${word} already counted`); return; }
+    setBusy(true);
+    const ok = await dictionaryService.isValidWord(word.toLowerCase());
+    setBusy(false);
+    if (s.over) return;
+    if (!ok) { soundService.playInvalidWord(); buzz(60); setFlash(`${word}? Not a word`); return; }
+    s.words = [...s.words, word];
+    soundService.playTileClick(); buzz([15, 30, 15]);
+    setFlash(`${word}! +${V.minutePerWord} SEC`);
+    setProgress({ ...s });
+    if (earned(s.words) >= V.minuteMax) end();
+  };
+  if (!deal || !progress) return <p className="osd-text text-lg text-slate-300 animate-pulse">SETTING THE CLOCK…</p>;
+  const s = live.current ?? progress;
+  const secs = earned(s.words);
+  return (
+    <>
+      <Rules chips={[
+        { icon: '⏲️', value: `${V.minuteSeconds}`, label: 'seconds' },
+        { icon: '➕', value: `+${V.minutePerWord}`, label: 'sec a word', tone: 'good' },
+        { icon: '🏁', value: `+${V.minuteMax}`, label: 'most', tone: 'info' },
+      ]} />
+      <div className="w-full flex justify-between items-baseline" data-testid="minute-status">
+        <span className="font-display text-xl text-[#ffe2a0]">+{secs}<Sec /></span>
+        <span className="osd-text text-base text-slate-300">{s.words.length} {s.words.length === 1 ? 'WORD' : 'WORDS'}</span>
+        {!s.over && <span className="osd-text text-xl text-white tabular-nums">{Math.ceil(s.left / 1000)}<Sec /></span>}
+      </div>
+      {s.words.length > 0 && <p className="w-full text-center font-tile font-extrabold tracking-wider text-[#e8c98a] text-sm leading-snug" data-testid="minute-words">{s.words.join(' · ')}</p>}
+      {!s.over ? (
+        <WordPad tiles={tiles} busy={busy} flash={flash} onSubmit={submit} />
+      ) : (
+        <>
+          <Status tone={secs ? 'good' : 'bad'}>{secs >= V.minuteMax ? `MAXED OUT! +${secs} SEC` : secs ? `+${secs} SECONDS` : "TIME'S UP"}</Status>
+          <ArcadeButton kind={secs ? 'go' : 'quiet'} className="w-full" data-testid="minute-take" onClick={() => onResolve({ seconds: secs, shown: true,
+            headline: secs ? `+${secs} SECONDS` : 'NO WORDS', detail: `${s.words.length} ${s.words.length === 1 ? 'word' : 'words'}${s.words.length ? `: ${s.words.join(', ')}` : ''}.`,
+            tone: secs ? 'win' : 'lose' })}>{secs ? <>Take +{secs}<Sec /></> : 'Continue'}</ArcadeButton>
+        </>
+      )}
+    </>
+  );
+};
+
+// 🔲 Boggle Blitz (v8.25.0): a 4x4 grid for boggleSeconds; tap touching letters to spell a word, then SUBMIT. Each new
+// real word of 3+ letters pays by length (a prize). The grid is dealt once (with enough words in it) and saved.
+interface BoggleDeal { grid: string[]; best: string }
+interface BoggleProgress { left: number; found: string[]; over: boolean }
+const BoggleBlitz: React.FC<{ onResolve: (r: GambleResult) => void }> = ({ onResolve }) => {
+  const [deal, setDeal] = useSaved<BoggleDeal | null>('boggleDeal', null);
+  const [progress, setProgress] = useSaved<BoggleProgress | null>('boggle', null);
+  const live = useRef<BoggleProgress | null>(progress);
+  const [picked, setPicked] = useState<number[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [, setFrame] = useState(0);
+  useEffect(() => {
+    if (deal) return;
+    let alive = true;
+    (async () => {
+      let grid = dealBoggle(), words: string[] = [];
+      for (let k = 0; k < 20; k++) {
+        words = (await dictionaryService.playableWords(grid, 3)).filter(w => traceWord(grid, w));
+        if (words.length >= V.boggleMinWords) break;
+        grid = dealBoggle();
+      }
+      if (!alive) return;
+      const best = [...words].sort((a, b) => b.length - a.length)[0] ?? '';
+      setDeal({ grid, best: best.toUpperCase() });
+      const p: BoggleProgress = { left: V.boggleSeconds * 1000, found: [], over: false };
+      live.current = p; setProgress(p);
+    })();
+    return () => { alive = false; };
+  }, [deal]); // eslint-disable-line react-hooks/exhaustive-deps
+  const end = () => { const s = live.current; if (!s || s.over) return; s.over = true; setPicked([]); setProgress({ ...s }); soundService.playMilestone(); };
+  useEffect(() => {
+    if (!progress || progress.over) return;
+    let last = performance.now(), saveIn = 1000;
+    const t = setInterval(() => {
+      const s = live.current; if (!s || s.over) return;
+      const now = performance.now(); s.left = Math.max(0, s.left - (now - last)); saveIn -= now - last; last = now;
+      if (saveIn <= 0) { saveIn = 1000; setProgress({ ...s }); }
+      if (s.left <= 0) end(); else setFrame(f => f + 1);
+    }, 100);
+    return () => clearInterval(t);
+  }, [!!progress, progress?.over]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tap = (i: number) => {
+    const s = live.current; if (!s || s.over || busy) return;
+    if (picked[picked.length - 1] === i) { setPicked(picked.slice(0, -1)); return; }
+    if (canExtend(picked, i)) { soundService.playTilePlace?.(picked.length); setPicked([...picked, i]); return; }
+    soundService.playTilePlace?.(0); setPicked([i]);
+  };
+  const submit = async () => {
+    const s = live.current; if (!s || s.over || !deal) return;
+    const word = picked.map(i => deal.grid[i]).join('');
+    if (word.length < 3) { setFlash('3+ letters, please'); return; }
+    if (s.found.includes(word)) { setFlash(`${word} already found`); setPicked([]); return; }
+    setBusy(true);
+    const ok = await dictionaryService.isValidWord(word.toLowerCase());
+    setBusy(false);
+    if (s.over) return;
+    setPicked([]);
+    if (!ok) { soundService.playInvalidWord(); buzz(60); setFlash(`${word}? Not a word`); return; }
+    s.found = [...s.found, word];
+    soundService.playTileClick(); buzz([15, 30, 15]);
+    setFlash(`${word}! +${bogglePoints(word.length)}`);
+    setProgress({ ...s });
+  };
+  if (!deal || !progress) return <p className="osd-text text-lg text-slate-300 animate-pulse">SHAKING THE CUBES…</p>;
+  const s = live.current ?? progress;
+  const pay = s.found.reduce((a, w) => a + bogglePoints(w.length), 0);
+  const word = picked.map(i => deal.grid[i]).join('');
+  return (
+    <>
+      <Rules chips={[
+        { icon: '⏳', value: `${V.boggleSeconds}`, label: 'seconds' },
+        { icon: '3️⃣', value: `+${V.bogglePoints[3]}`, label: '3 letters', tone: 'good' },
+        { icon: '5️⃣', value: `+${V.bogglePoints[5]}`, label: '5 letters', tone: 'good' },
+        { icon: '7️⃣', value: `+${V.bogglePoints[7]}`, label: '7+ letters', tone: 'good' },
+      ]} />
+      <div className="w-full flex justify-between items-baseline">
+        <span className="font-display text-xl text-[#ffe2a0]">+{pay}</span>
+        <span className="osd-text text-base text-slate-300">{s.found.length} {s.found.length === 1 ? 'WORD' : 'WORDS'}</span>
+        {!s.over && <span className="osd-text text-xl text-white tabular-nums">{Math.ceil(s.left / 1000)}<Sec /></span>}
+      </div>
+      <div className="grid grid-cols-4 gap-1.5 w-full max-w-[17rem] mx-auto boggle-tray" data-testid="boggle-grid">
+        {deal.grid.map((l, i) => {
+          const at = picked.indexOf(i);
+          return (
+            <button key={i} type="button" data-testid="boggle-cube" aria-label={`Letter ${l}${at >= 0 ? `, letter ${at + 1} of your word` : ''}`} aria-pressed={at >= 0}
+              disabled={s.over} onPointerDown={e => { e.preventDefault(); tap(i); }} onClick={e => { if (e.detail === 0) tap(i); }}
+              className={`boggle-cube relative aspect-square rounded-xl grid place-items-center font-tile font-extrabold text-3xl select-none touch-none ${at >= 0 ? 'is-picked' : ''}`}>
+              {l}
+              {at >= 0 && <span className="absolute top-0.5 right-1 text-[11px] font-sans font-bold">{at + 1}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {!s.over ? (
+        <>
+          <div className="wp-word w-full min-h-[2.75rem] rounded-lg bg-crt-950 ring-1 ring-white/15 flex items-center justify-center px-2 font-tile font-extrabold text-2xl tracking-widest text-white" data-testid="boggle-word">{word || <span className="text-slate-500 text-base font-sans font-normal tracking-normal">Tap touching letters</span>}</div>
+          {flash && <p className="text-center text-sm text-[#e8c98a] leading-tight" aria-live="polite">{flash}</p>}
+          <div className="w-full grid grid-cols-2 gap-2">
+            <ArcadeButton kind="quiet" onClick={() => setPicked([])} disabled={!picked.length}>Clear</ArcadeButton>
+            <ArcadeButton kind="main" data-testid="boggle-submit" onClick={submit} disabled={picked.length < 3 || busy}>Submit</ArcadeButton>
+          </div>
+        </>
+      ) : (
+        <>
+          <Status tone={pay ? 'good' : 'bad'}>{pay ? `+${pay} POINTS` : "TIME'S UP"}</Status>
+          {s.found.length > 0 && <p className="w-full text-center font-tile font-extrabold tracking-wider text-[#e8c98a] text-sm leading-snug" data-testid="boggle-found">{s.found.join(' · ')}</p>}
+          {deal.best && !s.found.includes(deal.best) && <p className="text-slate-300 text-sm leading-snug" data-testid="boggle-best">The longest word hiding in there: <b className="font-tile tracking-wider">{deal.best}</b>.</p>}
+          <ArcadeButton kind={pay ? 'go' : 'quiet'} className="w-full" onClick={() => onResolve({ points: pay,
+            headline: pay ? `+${pay} POINTS` : 'NO WORDS',
+            detail: `${s.found.length} ${s.found.length === 1 ? 'word' : 'words'}${s.found.length ? `: ${s.found.join(', ')}` : ''}.`,
+            tone: pay ? 'win' : 'lose' })}>{pay ? `Take +${pay}` : 'Continue'}</ArcadeButton>
+        </>
+      )}
+    </>
+  );
+};
+
 const GAMES: Record<string, React.FC<{ onResolve: (r: GambleResult) => void; hand?: (Tile | null)[]; extra?: Record<string, unknown> }>> = {
   letsMakeADeal: Doors, dealOrNoDeal: Deal, noWhammies: Whammies, minesweeper: Mines,
   priceIsRight: PriceIsRight, psychicFriends: PsychicCall, draftDay: DraftDay, cardSharks: CardSharks, plinko: Plinko,
   hotTubTimeMachine: HotTub, luckyCharms: LuckyCharms, wildcard: Wildcard,
   shakeItLikeAPolaroid: Polaroid, duckHunt: DuckHunt, scroogeSwipe: MoneyBin, warioWarp: WarioBags, missionImpossible: Mission,
+  minuteToWinIt: MinuteToWinIt, boggleBlitz: BoggleBlitz, // v8.25.0
   fifthGrader: FifthGrader, chickenDinner: Blackjack, gumpLuck: GumpBox, fortunesFavor: FortuneBall, surveySays: SurveySays, centerSquare: CenterSquareCard,
   fishAreFriends: FishPond, cloudyLetters: LetterRain, // v8.6.0
   countdownLetters: CountdownCard, pawnStars: PawnShop, // v8.7.0

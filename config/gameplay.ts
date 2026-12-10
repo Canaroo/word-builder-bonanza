@@ -126,6 +126,21 @@ export const POWER_PLAY_VALUES = {
   // 💰 Pawn Stars: sell up to pawnMax tiles from your hand for pawnPerPoint a letter point (a prize); they're gone until
   // the next hand. Simulated: the 3 tiles left out of a hand's best word average 6.8 points (about +170); a Q or Z +250.
   pawnMax: 3, pawnPerPoint: 25,
+  // v8.25.0 drop (the owner's picks from the Dec 10 stats review). Points marked "prize" grow with the level.
+  toolTimeFallback: 300,         // 🛠️ Tool Time: a free charm upgrade; with nothing to upgrade, this prize instead
+  elevenMin: 2,                  // 🎚️ These Go to Eleven: the next word scores x the level, at least this...
+  elevenMax: 11,                 // ...and at most this
+  chutesMultipliers: [2, 3, 4],  // 🛝 Chutes and Ladders: 3 words, each longer than the last, score these
+  nineToFivePerWord: 25,         // 🕔 9 to 5: this many points for every word played this level (a prize)
+  compassFallback: 200,          // 🧭 Jack Sparrow's Compass: no secret word in your tiles pays this prize
+  // 🥶 Demolition Man: freeze up to demolitionMax seconds of the clock (never leaving under demolitionKeep);
+  // thawing gives them back plus demolitionBonus (50%), and they thaw by themselves when the clock hits 0.
+  demolitionMax: 20, demolitionKeep: 5, demolitionBonus: 0.5,
+  // ⏲️ Minute to Win It: spell different words from your tiles for minuteSeconds; each adds minutePerWord, up to minuteMax.
+  minuteSeconds: 15, minutePerWord: 2, minuteMax: 15,
+  // 🔲 Boggle Blitz: a 4x4 grid for boggleSeconds; words of touching letters pay by length (a prize). Simulated over
+  // 1,500 grids (47 everyday words each, median): 4 short words ~+215, 7 words ~+500, 10 with the 3 longest ~+920.
+  boggleSeconds: 30, bogglePoints: { 3: 40, 4: 70, 5: 120, 6: 200, 7: 300 } as Record<number, number>, boggleMinWords: 15,
   // 🐠 Fish Are Friends, Not Food (v8.6.0, the owner's pick): 30 seconds at the pond. Drag the hook to a depth; a
   // fish that swims into it is reeled into your bucket (fishReelMs). You start with fishStart fish (fishStartVowels
   // of them vowels); the bucket holds fishBucket. Spell words with the catch: each pays fishPerPoint x the letters'
@@ -413,6 +428,11 @@ export const FRAGILE = {
   piggyMax: 15000,
   piggyHoldMs: 700,           // hold the 🐷 chip this long to smash it
   crystalBallSeconds: 5,      // 🔮 Crystal Ball: every valid word adds this much charm time
+  // v8.25.0: two fragile charms with their own break rule on top of the usual ones.
+  rickyBobby: 150,            // 🚘 Ricky Bobby: a word played with more than rickyBobbyAbove seconds on the clock...
+  rickyBobbyAbove: 20,        // ...pays this; a word played at or under it breaks the charm
+  larasIdol: 200,             // 🏺 Lara's Idol: a word of larasIdolLetters+ pays this; a shorter one breaks the charm
+  larasIdolLetters: 5,
 } as const;
 
 export const TIME_BONUS = {
@@ -568,6 +588,17 @@ export const CHARM_BONUS = {
   // v7.62.0 content drop (docs: CLAUDE.md "Content drop v7.62.0").
   stonksPerLevel: 8,           // Stonks: 4+ letter words earn this x the run level (+40 at 5, +120 at 15)
   stonksLetters: 4,
+  // v8.25.0 drop. 🦕 Digivolve!: points a word by run level (it evolves at levels 4 and 7).
+  digivolve: [{ fromLevel: 1, points: 20, form: 'Agumon' }, { fromLevel: 4, points: 50, form: 'Greymon' }, { fromLevel: 7, points: 100, form: 'MetalGreymon' }],
+  dreamTeamPerUpgrade: 25,     // 🏅 The Dream Team: per upgraded charm held...
+  dreamTeamMax: 100,           // ...up to this a word
+  castAway: 80,                // 🏐 Cast Away: every word, and you can't shuffle
+  natural20Jackpot: 400,       // 🐲 Natural 20: a d20 every word; a 20 pays this...
+  natural20High: 40,           // ...and a roll from natural20HighFrom to 19 pays this (about +30 a word on average)
+  natural20HighFrom: 15,
+  clickSeconds: 8,             // ⏯️ Click: once per level, the clock pauses this many real seconds
+  rstPriceShare: 0.5,          // 🏪 RST Video: Video Store checkouts cost this share (rounded up), restocks are free
+  adventureCards: 4,           // 📜 Choose Your Own Adventure: PowerPlay offers show this many cards
   // I Feel the Need… for Speed (v7.66.0 rework, the Danger Zone is gone): 4+ letter words played
   // within speedSeconds of play time of the last one build a streak. The first only starts it; from
   // the 2nd: +speedStep, +2x, +3x... up to speedMax a word. A slow or short word starts over.

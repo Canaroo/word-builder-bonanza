@@ -14,6 +14,8 @@ interface ShuffleButtonProps {
   onShuffle: () => void;
   /** v7.81.0: the side-slot look beside SUBMIT: icon, one word, "+5 SEC" and the count as a corner badge. */
   compact?: boolean;
+  /** v8.25.0: a short reason the button can't be used (🏐 Cast Away), shown in place of the seconds. */
+  lockNote?: string;
 }
 
 /**
@@ -26,7 +28,7 @@ interface ShuffleButtonProps {
  * stray brush on the way to a tile can't spend one. Letting go early cancels (and says "Hold it").
  * The clock keeps running throughout. Keyboard Enter/Space still shuffles right away.
  */
-const ShuffleButton: React.FC<ShuffleButtonProps> = ({ count, seconds, disabled, lowTime, timerRef, onShuffle, compact = false }) => {
+const ShuffleButton: React.FC<ShuffleButtonProps> = ({ count, seconds, disabled, lowTime, timerRef, onShuffle, compact = false, lockNote }) => {
   const [fly, setFly] = useState<{ key: number; x: number; y: number; dx: number; dy: number } | null>(null);
 
   const holdMs = GAMEPLAY.timeBank.shuffleHoldMs;
@@ -104,7 +106,7 @@ const ShuffleButton: React.FC<ShuffleButtonProps> = ({ count, seconds, disabled,
           <>
             <span className="relative text-xl leading-none" aria-hidden="true">{nudge ? '✋' : '🔀'}</span>
             <span className="relative text-xs leading-none">{nudge ? 'HOLD IT' : 'SHUFFLE'}</span>
-            <span className={`relative font-osd normal-case text-sm leading-none ${disabled ? 'text-slate-400' : 'text-[#8fe0a5]'}`}>+{seconds} SEC</span>
+            <span className={`relative font-osd normal-case text-sm leading-none ${disabled ? 'text-slate-400' : 'text-[#8fe0a5]'}`}>{lockNote ?? `+${seconds} SEC`}</span>
             <span className={`absolute top-1 right-1 min-w-[1.25rem] h-5 px-1 rounded-full font-osd text-base leading-5 text-center ${disabled ? 'bg-crt-600 text-slate-400' : 'bg-crt-900 text-white'}`} data-testid="shuffle-count">{count}</span>
           </>
         ) : (<>

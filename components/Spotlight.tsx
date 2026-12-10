@@ -18,6 +18,7 @@ export interface SpotlightInfo { icon: string; title: string; text: string }
 export const SPOTLIGHTS: Record<string, SpotlightInfo> = {
   pocket: { icon: '⚡', title: 'YOUR POWERPLAY', text: 'It waits here until you need it. Tap ▶ USE to fire it.' },
   deepBlue: { icon: '♟️', title: 'DEEP BLUE', text: `The chess computer plays for you: tap PLAY IT and it spells your longest word. ${DEEP_BLUE.uses} uses, then it breaks.` },
+  click: { icon: '⏯️', title: 'CLICK', text: 'Tap PAUSE to stop your clock for a few seconds. Once per level.' },
   hold: { icon: '🧲', title: 'HOLD THAT THOUGHT', text: 'Tap HOLD, then a tile, to save that tile for a later hand.' },
   piggy: { icon: '🐷', title: "HAMM'S PIGGY BANK", text: 'Press and hold here to smash him and cash out. Do it before the clock runs out.' },
   jenga: { icon: '🧱', title: 'JENGA!', text: 'Press and hold here to cash out before the tower topples.' },

@@ -27,10 +27,10 @@ const scoreWith = (active: Record<string, unknown>) =>
     calculateScore('cat', tiles('CAT'), { ...screenInitialState.gameState, activePowerPlays: active }).totalScore;
 
 describe('v7.28 PowerPlays', () => {
-    test('all 14 exist, with unique ids, and the total is 112', () => {
+    test('all 14 exist, with unique ids, and the total is 122', () => {
         for (const id of NEW_IDS) expect(pp(id), id).toBeTruthy();
-        expect(POWER_PLAYS_LIST).toHaveLength(112); // v8.7.0: Yo! MTV Raps, Countdown, Pawn Stars
-        expect(new Set(POWER_PLAYS_LIST.map(p => p.id)).size).toBe(112);
+        expect(POWER_PLAYS_LIST).toHaveLength(122); // v8.25.0: ten more
+        expect(new Set(POWER_PLAYS_LIST.map(p => p.id)).size).toBe(122);
     });
 
     test('descriptions read their numbers from config', () => {
