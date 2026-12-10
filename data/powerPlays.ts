@@ -63,6 +63,7 @@ const letterBoost = (id: 'letterUpgrade' | 'polish', words: number) => (gameStat
  * at most one (limitTimeCards in GameScreen.tsx). Timed challenges (Pop Quiz, Smell Ya Later!)
  * aren't here: they test speed rather than hand out time. */
 export const TIME_CARD_IDS = new Set([
+  'demolitionMan', 'minuteToWinIt', // v8.25.0
   'timeBoost', 'timeTurner', 'saveByTheBell', 'happyPlace', 'deepFreeze', 'groundhogsDay', 'continueScreen',
   'hotTubTimeMachine', 'scroogeSwipe', 'leafOnTheWind', 'lifeFindsAWay', 'rewind', 'neosChoice',
   'multiverseOfSadness', 'jackass', 'fluncleIsProud',
@@ -1575,11 +1576,135 @@ export const POWER_PLAYS_LIST: PowerPlay[] = [
     durationTag: 'ONE_TIME',
     activate: () => ({}), // Handled in GameScreen (a gamble card: PawnShop in GambleCard.tsx)
   },
+  // --- v8.25.0 drop: seven PowerPlays (the owner's picks from the Dec 10 stats review) ---
+  {
+    id: 'toolTime',
+    name: 'Tool Time',
+    description: 'More power: pick one of your charms and upgrade it for free.',
+    finePrint: `With nothing to upgrade, you get +${POWER_PLAY_VALUES.toolTimeFallback} points instead.`,
+    flavorText: "Tim 'The Tool Man' Taylor always wants more power. (Home Improvement)",
+    icon: '🛠️',
+    subtheme: 'utility',
+    effectType: 'immediate',
+    durationTag: 'ONE_TIME',
+    activate: () => ({}), // Handled in GameScreen (opens the free upgrade picker)
+  },
+  {
+    id: 'goToEleven',
+    name: 'These Go to Eleven',
+    description: `Your next word scores x your level, up to x${POWER_PLAY_VALUES.elevenMax} (at least x${POWER_PLAY_VALUES.elevenMin}).`,
+    finePrint: 'Level 6 makes it x6. The multiplier covers charm points too.',
+    flavorText: "It's one louder, isn't it? (This Is Spinal Tap)",
+    icon: '🎚️',
+    subtheme: 'score',
+    effectType: 'next_word',
+    durationTag: 'ONE_TIME',
+    activate: arm('goToEleven'),
+  },
+  {
+    id: 'shazam',
+    name: 'SHAZAM!',
+    description: 'Say the magic word: your next word also sets off a random power word, like healing a strike or freezing the clock.',
+    finePrint: "It doesn't count as finding that power word, and the word itself can still fire later this level.",
+    flavorText: 'One magic word and Billy Batson becomes a hero. (Shazam!)',
+    icon: '🌩️',
+    subtheme: 'utility',
+    effectType: 'next_word',
+    durationTag: 'ONE_TIME',
+    activate: arm('shazam'),
+  },
+  {
+    id: 'breakfastClub',
+    name: 'The Breakfast Club',
+    description: "Pick a charm from 3 set pieces. Pieces that grow a set you've started come first.",
+    finePrint: 'Full slots? Swap one out, like any charm offer.',
+    flavorText: 'A brain, an athlete, a basket case, a princess and a criminal. (The Breakfast Club)',
+    icon: '🧑‍🤝‍🧑',
+    subtheme: 'utility',
+    effectType: 'immediate',
+    durationTag: 'ONE_TIME',
+    activate: () => ({}), // Handled in GameScreen (opens a charm offer of set pieces)
+  },
+  {
+    id: 'chutesAndLadders',
+    name: 'Chutes and Ladders',
+    description: `For your next ${POWER_PLAY_VALUES.chutesMultipliers.length} words, each one longer than the last climbs: ${POWER_PLAY_VALUES.chutesMultipliers.map(m => `x${m}`).join(', ').replace(/, (x\d+)$/, ', then $1')}. A word that isn't longer slides down and ends it.`,
+    finePrint: 'The first word always climbs. The multipliers cover charm points too.',
+    flavorText: 'Up the ladder, down the chute. (Chutes and Ladders)',
+    icon: '🛝',
+    subtheme: 'score',
+    effectType: 'next_word',
+    durationTag: 'LIMITED',
+    activate: arm('chutesAndLadders', { step: 0, last: 0 }),
+  },
+  {
+    id: 'nineToFive',
+    name: '9 to 5',
+    description: `Clock out: +${POWER_PLAY_VALUES.nineToFivePerWord} points for every word you've played this level, up to +${POWER_PLAY_VALUES.nineToFivePerWord * 18}.`,
+    finePrint: 'Save it for the end of a level. It grows with the level like other prizes.',
+    flavorText: "Dolly, Jane and Lily finally get paid what they're worth. (9 to 5)",
+    icon: '🕔',
+    subtheme: 'score',
+    effectType: 'immediate',
+    durationTag: 'ONE_TIME',
+    activate: () => ({}), // Handled in GameScreen
+  },
+  {
+    id: 'jackSparrowsCompass',
+    name: "Jack Sparrow's Compass",
+    description: 'It points to what you want most: the tiles of a secret word in your hand light up.',
+    finePrint: `Only secrets you haven't found this run. No secret in your tiles? +${POWER_PLAY_VALUES.compassFallback} points instead.`,
+    flavorText: "It doesn't point north. (Pirates of the Caribbean)",
+    icon: '🧭',
+    subtheme: 'utility',
+    effectType: 'immediate',
+    durationTag: 'ONE_TIME',
+    activate: () => ({}), // Handled in GameScreen
+  },
+  // --- v8.25.0 drop, part two: three PowerPlays with their own screens ---
+  {
+    id: 'demolitionMan',
+    name: 'Demolition Man',
+    description: `Freeze up to ${POWER_PLAY_VALUES.demolitionMax} seconds of your clock. Tap THAW to get them back with ${Math.round(POWER_PLAY_VALUES.demolitionBonus * 100)}% more.`,
+    finePrint: `They thaw by themselves if your clock hits 0. It always leaves you at least ${POWER_PLAY_VALUES.demolitionKeep} seconds.`,
+    flavorText: 'Simon Phoenix spent decades in the cryo-prison. Your seconds only need a minute. (Demolition Man)',
+    icon: '🥶',
+    subtheme: 'timer',
+    effectType: 'immediate',
+    durationTag: 'LIMITED',
+    activate: () => ({}), // Handled in GameScreen (DEMOLITION_FREEZE, then DEMOLITION_THAW)
+  },
+  {
+    id: 'minuteToWinIt',
+    name: 'Minute to Win It',
+    description: `Spell as many different words from your tiles as you can in ${POWER_PLAY_VALUES.minuteSeconds} seconds. Each one adds +${POWER_PLAY_VALUES.minutePerWord} seconds, up to +${POWER_PLAY_VALUES.minuteMax}.`,
+    finePrint: 'Your clock waits while you play. Words need 3+ letters, and the same word only counts once.',
+    flavorText: 'Sixty seconds, everyday stuff, big stakes. (Minute to Win It)',
+    icon: '⏲️',
+    subtheme: 'timer',
+    effectType: 'immediate',
+    durationTag: 'ONE_TIME',
+    activate: () => ({}), // Handled in GameScreen (a gamble card: MinuteToWinIt in GambleCard.tsx)
+  },
+  {
+    id: 'boggleBlitz',
+    name: 'Boggle Blitz',
+    description: `Shake a 4x4 grid, then spell words from touching letters for ${POWER_PLAY_VALUES.boggleSeconds} seconds. Longer words pay more.`,
+    finePrint: `3 letters +${POWER_PLAY_VALUES.bogglePoints[3]}, 4 +${POWER_PLAY_VALUES.bogglePoints[4]}, 5 +${POWER_PLAY_VALUES.bogglePoints[5]}, 6 +${POWER_PLAY_VALUES.bogglePoints[6]}, 7+ +${POWER_PLAY_VALUES.bogglePoints[7]}. Letters touch sideways or corner to corner. Your clock waits.`,
+    flavorText: 'Shake the cubes, flip the timer, find the words. (Boggle)',
+    icon: '🔲',
+    subtheme: 'score',
+    effectType: 'immediate',
+    durationTag: 'ONE_TIME',
+    activate: () => ({}), // Handled in GameScreen (a gamble card: BoggleBlitz in GambleCard.tsx)
+  },
 ];
 
 /** PowerPlays that pay a flat point prize, which grows with the run level (PRIZE_GROWTH, prizeFor).
  * A new PowerPlay with a point prize goes here and pays through prizeFor(). */
 export const PRIZE_POWER_PLAY_IDS: ReadonlySet<string> = new Set([
+  'boggleBlitz',
+  'nineToFive', 'toolTime', 'jackSparrowsCompass', // v8.25.0 (their fallbacks and pay are prizes)
   'schruteBucks',
   'dailyDouble', // v7.58.0: the win is a flat prize now
   'letsMakeADeal', 'dealOrNoDeal', 'noWhammies', 'minesweeper', 'cardSharks', 'plinko', 'chickenDinner',

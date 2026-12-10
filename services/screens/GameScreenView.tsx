@@ -29,7 +29,7 @@ import DurationBadge from '../../ui/DurationBadge';
 import { RACK_SIZE, HAND_SIZE } from '../../constants';
 import { GAMEPLAY, CHARM_SLOTS, CHARM_UPGRADE, TIME_BONUS, BOSS, CHARM_BONUS, GEM_TILES, QUACK_ATTACK, BLUE_STEEL } from '../../config/gameplay';
 import { bossById } from '../../data/bosses';
-import { levelFor, snitchTargetFor, meterLettersFor, levelTierFor, bossHitsToWin, prizeScaleFor, timeForWordAtLevel, lengthMultiplier } from '../rules';
+import { pocketSize, levelFor, snitchTargetFor, meterLettersFor, levelTierFor, bossHitsToWin, prizeScaleFor, timeForWordAtLevel, lengthMultiplier } from '../rules';
 import { soundService } from '../soundService';
 import { hitIfPlayed } from '../greatestHits';
 import LevelBadge from '../../components/LevelBadge';
@@ -329,6 +329,11 @@ export interface GameScreenViewProps {
   deepBlueUses?: number;
   deepBlueNudge?: boolean;
   deepBlueNudgeKey?: number;
+  /** ⏯️ Click (v8.25.0): the PAUSE button, whether it can be used now, and whether the clock is paused. */
+  clickOpen?: boolean;
+  clickReady?: boolean;
+  clickFrozen?: boolean;
+  handleClick?: () => void;
   handleDeepBlue?: () => void;
   /** Bones: the word spelled from a fallen player's hand (null: missed or skipped). */
   handleBonesDone?: (word: string | null) => void;
@@ -418,7 +423,7 @@ export interface GameScreenViewProps {
 }
 
 export const GameScreenView: React.FC<GameScreenViewProps> = ({
-    gameState, time, resumeCountdown = 0, handleResolveGamble, handleResolveMiniGame, handleContinueOffer, handleLastWords, handleStoreRent, handleStoreRestock, handleStoreTradeIn, handleStoreUndoTrade, handleStoreLeave, handleStaticLetter, skillShotTileId = '', holdOpen = false, holdArmed = false, handleHoldTap, deepBlueOpen = false, deepBlueUses = 0, deepBlueNudge = false, deepBlueNudgeKey = 0, handleDeepBlue, handleScratchDone, handleCrocPick, handleBonesDone, lexCoins = 0, powerHint = null, handlePowerHintInfo, upcomingTiles, quizLeft, raceRival, timeGain, message, hand, buildRow, isPaused, isLoading, modalContent, tilesToSwap,
+    gameState, time, resumeCountdown = 0, handleResolveGamble, handleResolveMiniGame, handleContinueOffer, handleLastWords, handleStoreRent, handleStoreRestock, handleStoreTradeIn, handleStoreUndoTrade, handleStoreLeave, handleStaticLetter, skillShotTileId = '', holdOpen = false, holdArmed = false, handleHoldTap, deepBlueOpen = false, deepBlueUses = 0, deepBlueNudge = false, deepBlueNudgeKey = 0, handleDeepBlue, clickOpen = false, clickReady = false, clickFrozen = false, handleClick, handleScratchDone, handleCrocPick, handleBonesDone, lexCoins = 0, powerHint = null, handlePowerHintInfo, upcomingTiles, quizLeft, raceRival, timeGain, message, hand, buildRow, isPaused, isLoading, modalContent, tilesToSwap,
     tileToTransform, tileForSelection, wordFromBuildRow, totalWords, potentialScore, maxStrikes, challengeButtonText,
     tileClass, isMuted, isChallengeLock, highlightedTileIds, isStrikeChallenge, strikesRemaining,
     handleMuteToggle, handleCloseModal, handlePhoneAFriend, handleShowMilestoneInfo, handleShowEventLog,
@@ -515,8 +520,15 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
     const canLight = canLightPowerWord(time ?? 0);
     const lightPowerWord = () => { if (!canLight) return; soundService.playShimmer?.(); dispatch({ type: 'LIGHT_POWER_WORD' }); };
     const powerPrize = powerHint?.effect ? powerWordInfo(powerHint.effect as any).prize : 'A BONUS';
+    const castAwayHeld = (gameState?.activeCharms ?? []).some(c => c.id === 'castAway');
+    // 🧭 Jack Sparrow's Compass (v8.25.0) lights a secret word's tiles with the same glow as a power word.
+    const compassWord = gameState?.compass?.word;
     const powerLitIds = React.useMemo(() => {
       const ids = new Set<string>();
+      if (compassWord) {
+        const pool = [...(hand ?? []), ...(buildRow ?? []).map(i => i?.tile)].filter((t): t is Tile => !!t);
+        (assignTilesToWord(compassWord, pool.map(t => t.letter.toUpperCase())) ?? []).forEach(i => ids.add(pool[i].id));
+      }
       if (!powerLit || !powerHint?.word) return ids;
       // v7.91.1: the same matcher the game uses to spell words, so a combo tile (QU, ING...) lights
       // as one tile instead of leaving those letters dark (it used to match single letters only).
@@ -524,7 +536,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
       const picked = assignTilesToWord(powerHint.word, pool.map(t => t.letter.toUpperCase()));
       (picked ?? []).forEach(i => ids.add(pool[i].id));
       return ids;
-    }, [powerLit, powerHint?.word, hand, buildRow]);
+    }, [powerLit, powerHint?.word, hand, buildRow, compassWord]);
     // v7.66.0: I Feel the Need… for Speed: the streak, so the player knows it's counting.
     const speedOn = (gameState?.activeCharms ?? []).some(c => c.id === 'needForSpeed');
     const speedStreak = gameState?.speedStreak ?? 0;
@@ -572,6 +584,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
     const progressFor = (buff: Charm | PowerPlay): string => {
         if (buff.id === 'strikeBank') return insertCoinStatus(gameState).label;
         if (buff.id === 'deepBlue') return `${deepBlueUses} USE${deepBlueUses === 1 ? '' : 'S'} LEFT`;
+        if (buff.id === 'click') return clickReady ? 'READY' : 'USED THIS LEVEL';
         if (buff.id === 'hadouken') { const h = (gameState?.activePowerPlays as any)?.hadouken?.hits; return h ? `×${h}` : ''; }
         if (buff.id === 'goldenSnitch') return `${gameState?.consecutiveSuccesses ?? 0}/${snitchTargetFor(gameState?.snitchCatches ?? 0) ?? '-'}`;
         if (buff.id === 'drMariosCure') return `${gameState?.drMarioCureStreak ?? 0}/3`;
@@ -931,7 +944,9 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
 
             case 'powerplay-selection': {
                 const offered = data as PowerPlay[];
-                const held = (gameState?.availablePowerPlays ?? [])[0] ?? null;
+                // 🚔 TARDIS (v8.25.0): with room in the pocket nothing is swapped, so the offer shows nothing held.
+                const pocketNow = gameState?.availablePowerPlays ?? [];
+                const held = pocketNow.length < pocketSize(gameState) ? null : (pocketNow[0] ?? null);
                 return (
                     <PowerPlayOffer
                         key={offered.map(p => p.id).join()}
@@ -1609,7 +1624,7 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
               return (
                 <div className="relative z-10 flex-shrink-0 flex flex-col gap-1.5 mt-1 [@media(max-height:700px)]:gap-1 [@media(max-height:700px)]:mt-0.5" data-testid="notice-rail">
                   {notices.length > 0 && <NoticeRail notices={notices} flash={noticeFlash} />}
-          {(holdOpen || speedChip || deepBlueOpen) && (
+          {(holdOpen || speedChip || deepBlueOpen || clickOpen) && (
             <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
               {holdOpen && (
                 <button type="button" data-spotlight="hold" onPointerDown={e => { e.preventDefault(); handleHoldTap?.(); }} onClick={e => { if (e.detail === 0) handleHoldTap?.(); }}
@@ -1634,11 +1649,24 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
                   </span>
                 </button>
               )}
+              {clickOpen && (
+                <button type="button" data-testid="click-pause" data-spotlight="click" data-ready={clickReady ? '1' : undefined}
+                  onPointerDown={e => { e.preventDefault(); handleClick?.(); }} onClick={e => { if (e.detail === 0) handleClick?.(); }}
+                  disabled={!clickReady || isPaused || isLoading}
+                  aria-label={clickFrozen ? 'Click: the clock is paused.' : clickReady ? `Click: pause the clock for ${CB.clickSeconds} seconds. Once per level.` : 'Click: already used this level.'}
+                  className="flex items-center gap-1.5 rounded-xl pl-1 pr-2.5 py-1 ring-2 ring-[#d8b26a] bg-[#24160b] select-none touch-none disabled:opacity-50">
+                  <span className="w-9 h-9 rounded-lg grid place-items-center bg-[#f6e7c1] text-crt-900 text-xl tile-3d" aria-hidden="true">⏯️</span>
+                  <span className="flex flex-col items-start leading-none">
+                    <span className="osd-text text-base leading-none text-[#e8c98a]">{clickFrozen ? 'PAUSED' : 'PAUSE'}</span>
+                    <span className="osd-text text-xs leading-none text-slate-300 mt-0.5">{clickFrozen ? 'CLOCK STOPPED' : clickReady ? `${CB.clickSeconds} SEC` : 'NEXT LEVEL'}</span>
+                  </span>
+                </button>
+              )}
               {speedChip}
             </div>
           )}
                   <div className="[&>div]:justify-center">
-                    <PowerPlayTrackers gameState={gameState} upcomingTiles={upcomingTiles} quizLeft={quizLeft} raceRival={raceRival} onStand={() => dispatch({ type: 'BLACKJACK_STAND' })} onJengaCash={() => dispatch({ type: 'JENGA_CASH' })} onPiggySmash={() => dispatch({ type: 'SMASH_PIGGY' })} />
+                    <PowerPlayTrackers gameState={gameState} upcomingTiles={upcomingTiles} quizLeft={quizLeft} raceRival={raceRival} onStand={() => dispatch({ type: 'BLACKJACK_STAND' })} onJengaCash={() => dispatch({ type: 'JENGA_CASH' })} onPiggySmash={() => dispatch({ type: 'SMASH_PIGGY' })} onThaw={() => dispatch({ type: 'DEMOLITION_THAW' })} />
                   </div>
                 </div>
               );
@@ -1744,10 +1772,15 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             {(pocketPP || n > 0) && (
               <div className="relative z-10 flex-shrink-0 flex items-stretch gap-2 mt-1" data-testid="pocket-row">
                 {pocketPP ? (
-                  <PocketDock key={`${pocketPP.id}-${pocketNudge ? totalWords : 'calm'}`} pp={pocketPP} nudge={pocketNudge}
-                    copyTarget={pocketPP.id === 'multiplicity' ? copyTarget : undefined}
-                    tapeBonus={gameState?.tapeBonusId === pocketPP.id ? prizeFor(MYSTERY_TAPE.usePoints, levelFor(totalWords ?? 0)) : 0}
-                    onUse={() => handleActivatePowerPlay(pocketPP)} />
+                  // 🚔 TARDIS (v8.25.0): a second pocket PowerPlay docks under the first.
+                  <div className="min-w-0 flex-1 flex flex-col gap-1">
+                    {(gameState?.availablePowerPlays ?? []).slice(0, 2).map((pp, i) => (
+                      <PocketDock key={`${pp.id}-${i === 0 && pocketNudge ? totalWords : 'calm'}`} pp={pp} nudge={i === 0 && pocketNudge}
+                        copyTarget={pp.id === 'multiplicity' ? copyTarget : undefined}
+                        tapeBonus={gameState?.tapeBonusId === pp.id ? prizeFor(MYSTERY_TAPE.usePoints, levelFor(totalWords ?? 0)) : 0}
+                        onUse={() => handleActivatePowerPlay(pp)} />
+                    ))}
+                  </div>
                 ) : <div className="flex-1" />}
                 <button type="button" data-testid="clear-word" onClick={handleClear}
                   disabled={n === 0 || isChallengeLock || isLoading || isPaused}
@@ -1795,7 +1828,8 @@ export const GameScreenView: React.FC<GameScreenViewProps> = ({
             compact
             count={gameState?.shuffleCount ?? 0}
             seconds={GAMEPLAY.timeBank.shuffleTimeBonus}
-            disabled={(gameState?.shuffleCount ?? 0) <= 0 || isPaused || isChallengeLock || isLoading || (gameState?.roundType === 'golden')}
+            disabled={(gameState?.shuffleCount ?? 0) <= 0 || isPaused || isChallengeLock || isLoading || (gameState?.roundType === 'golden') || castAwayHeld}
+            lockNote={castAwayHeld ? '🏐 NONE' : undefined}
             lowTime={gameState?.roundType !== 'golden' && (time ?? 0) <= GAMEPLAY.timeBank.lifelineHintBelow}
             timerRef={timerRef}
             onShuffle={() => handleShuffle(false)}

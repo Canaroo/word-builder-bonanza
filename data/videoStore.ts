@@ -100,7 +100,7 @@ export interface StoreLine {
   t: string; d: number;
   trade?: { id: string; up: boolean; buff: boolean; at: number };
   /** v7.100.4: a checkout, with what returning it needs (until Done): the tape, its shelf spot and what it replaced. */
-  rent?: { kind: Tape['kind']; id: string; idx: number; deal: number; prevPocket?: string | null; prevTape?: string | null; prevOnce?: string[]; prevCd?: number | null; prevStars?: number; colId?: string };
+  rent?: { kind: Tape['kind']; id: string; idx: number; deal: number; prevPocket?: string | null; prevPockets?: string[]; prevTape?: string | null; prevOnce?: string[]; prevCd?: number | null; prevStars?: number; colId?: string };
 }
 
 /**
@@ -112,7 +112,7 @@ export const returnBlock = (line: StoreLine, gs: Pick<GameState, 'activeCharms' 
   const r = line.rent;
   if (!r) return 'Only a checkout can be returned.';
   if (r.kind === 'charm' && !gs.activeCharms.some(c => c.id === r.id)) return 'You traded it in, so it can\'t go back.';
-  if (r.kind === 'powerPlay' && gs.availablePowerPlays[0]?.id !== r.id) return 'It left your pocket when you checked out another PowerPlay.';
+  if (r.kind === 'powerPlay' && !gs.availablePowerPlays.some(p => p.id === r.id)) return 'It left your pocket when you checked out another PowerPlay.';
   if (r.kind === 'poster' && (gs.genreStars?.[r.id as GenreId] ?? 0) <= (r.prevStars ?? 0)) return 'That star is already gone.';
   if (r.kind === 'tile' && !(gs.collectorTiles ?? []).some(t => t.id === r.colId)) return 'That tile is already gone.';
   return null;

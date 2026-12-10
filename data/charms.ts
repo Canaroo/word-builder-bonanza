@@ -2,7 +2,7 @@ import { PHOENIX_DOWN } from '../config/progression';
 import { Charm, GameState, EventLogEntry } from '../types';
 import { labelize } from '../services/durationTags';
 import { clockSpeedFor, hammerClockFor } from '../services/rules';
-import { BOSS, CHARM_BONUS, CHARM_SLOTS, DEEP_BLUE, GAMEPLAY, POWER_GLOVE_BANK_MAX, POWER_GLOVE_FULL_TIME_UNTIL, TIME_BONUS, SHINE_BRIGHT_GEMS, GEM_TILES, GATES , FRAGILE } from '../config/gameplay';
+import { VIDEO_STORE, BOSS, CHARM_BONUS, CHARM_SLOTS, DEEP_BLUE, GAMEPLAY, POWER_GLOVE_BANK_MAX, POWER_GLOVE_FULL_TIME_UNTIL, TIME_BONUS, SHINE_BRIGHT_GEMS, GEM_TILES, GATES , FRAGILE } from '../config/gameplay';
 
 // The 'activate' function is for effects that happen immediately upon selection for passive buffs.
 // For selection buffs, it's called after the player makes their choice.
@@ -18,6 +18,8 @@ const createPassiveBuff = (id: string) => (gameState: GameState): Partial<GameSt
   return {};
 };
 
+
+const VIDEO_PRICES = VIDEO_STORE.prices;
 
 export const CHARMS_LIST: Charm[] = [
   {
@@ -1297,6 +1299,130 @@ export const CHARMS_LIST: Charm[] = [
     durationTag: 'PERSISTENT',
     activate: createPassiveBuff('freakyFriday'),
   },
+  // --- v8.25.0 drop: nine charms (the owner's picks from the Dec 10 stats review) ---
+  {
+    id: 'digivolve',
+    name: 'Digivolve!',
+    description: `Every word earns +${CHARM_BONUS.digivolve[0].points}. It evolves at level ${CHARM_BONUS.digivolve[1].fromLevel} (+${CHARM_BONUS.digivolve[1].points} a word) and level ${CHARM_BONUS.digivolve[2].fromLevel} (+${CHARM_BONUS.digivolve[2].points} a word).`,
+    finePrint: `${CHARM_BONUS.digivolve.map(t => t.form).join(', then ')}. Take it early and it grows with you.`,
+    flavorText: 'Agumon digivolve to... Greymon! (Digimon Adventure)',
+    icon: '🦕',
+    subtheme: 'score',
+    effectType: 'passive',
+    durationTag: 'PERSISTENT',
+    activate: createPassiveBuff('digivolve'),
+  },
+  {
+    id: 'dreamTeam',
+    name: 'The Dream Team',
+    description: `Every word earns +${CHARM_BONUS.dreamTeamPerUpgrade} for each upgraded charm you hold, up to +${CHARM_BONUS.dreamTeamMax}.`,
+    finePrint: "It can't be upgraded itself. Upgrade charms from a charm offer when your slots are full.",
+    flavorText: 'Jordan, Magic and Bird on one team. (1992 Olympics)',
+    icon: '🏅',
+    subtheme: 'score',
+    effectType: 'passive',
+    durationTag: 'PERSISTENT',
+    activate: createPassiveBuff('dreamTeam'),
+  },
+  {
+    id: 'rickyBobby',
+    name: 'Ricky Bobby',
+    description: `💔 FRAGILE: Every word played with more than ${FRAGILE.rickyBobbyAbove} seconds on your clock earns +${FRAGILE.rickyBobby}. A word at ${FRAGILE.rickyBobbyAbove} seconds or less breaks it.`,
+    finePrint: `It also breaks after ${FRAGILE.lifeWords} words, or on any invalid word or strike. A broken fragile charm isn't offered again this run.`,
+    flavorText: "If you ain't first, you're last. (Talladega Nights)",
+    icon: '🚘',
+    subtheme: 'score',
+    effectType: 'passive',
+    durationTag: 'PERSISTENT',
+    breaks: true,
+    activate: createPassiveBuff('rickyBobby'),
+  },
+  {
+    id: 'larasIdol',
+    name: "Lara's Idol",
+    description: `💔 FRAGILE: Every word of ${FRAGILE.larasIdolLetters}+ letters earns +${FRAGILE.larasIdol}. The first shorter word breaks it.`,
+    finePrint: `It also breaks after ${FRAGILE.lifeWords} words, or on any invalid word or strike. A broken fragile charm isn't offered again this run.`,
+    flavorText: 'Swap the idol, then run. (Tomb Raider)',
+    icon: '🏺',
+    subtheme: 'score',
+    effectType: 'passive',
+    durationTag: 'PERSISTENT',
+    breaks: true,
+    activate: createPassiveBuff('larasIdol'),
+  },
+  {
+    id: 'rstVideo',
+    name: 'RST Video',
+    description: 'Video Store checkouts cost half the seconds, and restocks are free.',
+    finePrint: `Prices round up: an ${VIDEO_PRICES.charm}-second charm costs ${Math.ceil(VIDEO_PRICES.charm * CHARM_BONUS.rstPriceShare)}.`,
+    flavorText: "I'm not even supposed to be here today! (Clerks)",
+    icon: '🏪',
+    subtheme: 'utility',
+    effectType: 'passive',
+    durationTag: 'PERSISTENT',
+    activate: createPassiveBuff('rstVideo'),
+  },
+  {
+    id: 'castAway',
+    name: 'Cast Away',
+    description: `You can't shuffle while it's equipped. Every word earns +${CHARM_BONUS.castAway}.`,
+    finePrint: 'A correct STUCK? call still gets you new tiles. Your shuffles wait for you if you drop it.',
+    flavorText: 'WILSON! (Cast Away)',
+    icon: '🏐',
+    subtheme: 'score',
+    effectType: 'passive',
+    durationTag: 'PERSISTENT',
+    activate: createPassiveBuff('castAway'),
+  },
+  {
+    id: 'natural20',
+    name: 'Natural 20',
+    description: `Every word rolls a 20-sided die. A 20 pays +${CHARM_BONUS.natural20Jackpot}; a ${CHARM_BONUS.natural20HighFrom} to 19 pays +${CHARM_BONUS.natural20High}.`,
+    finePrint: `About +${Math.round((CHARM_BONUS.natural20Jackpot + (20 - CHARM_BONUS.natural20HighFrom) * CHARM_BONUS.natural20High) / 20)} a word on average.`,
+    flavorText: 'Roll for initiative. (Dungeons & Dragons)',
+    icon: '🐲',
+    subtheme: 'score',
+    effectType: 'passive',
+    durationTag: 'PERSISTENT',
+    activate: createPassiveBuff('natural20'),
+  },
+  {
+    id: 'chooseYourOwnAdventure',
+    name: 'Choose Your Own Adventure',
+    description: `PowerPlay offers show ${CHARM_BONUS.adventureCards} cards instead of 3.`,
+    finePrint: 'Still at most one time card per offer.',
+    flavorText: 'To take the fourth card, turn to page 112. (Choose Your Own Adventure books)',
+    icon: '📜',
+    subtheme: 'utility',
+    effectType: 'passive',
+    durationTag: 'PERSISTENT',
+    activate: createPassiveBuff('chooseYourOwnAdventure'),
+  },
+  {
+    id: 'click',
+    name: 'Click',
+    description: `Once per level, tap ⏯️ PAUSE to stop your clock for ${CHARM_BONUS.clickSeconds} seconds while you keep playing.`,
+    finePrint: "Not during a Golden Round. A pause you don't use doesn't carry over to the next level.",
+    flavorText: 'Adam Sandler found a remote that pauses life. (Click)',
+    icon: '⏯️',
+    subtheme: 'utility',
+    effectType: 'triggered',
+    durationTag: 'PERSISTENT',
+    activate: createPassiveBuff('click'),
+  },
+  // --- v8.25.0 drop, part two ---
+  {
+    id: 'tardis',
+    name: 'TARDIS',
+    description: 'Bigger on the inside: your pocket holds 2 PowerPlays.',
+    finePrint: "With two held, a new pick replaces the one you've held longest. Drop the TARDIS and you keep both until you use them.",
+    flavorText: "It's bigger on the inside! (Doctor Who)",
+    icon: '🚔',
+    subtheme: 'utility',
+    effectType: 'passive',
+    durationTag: 'PERSISTENT',
+    activate: createPassiveBuff('tardis'),
+  },
 ];
 
 /**
@@ -1317,6 +1443,7 @@ export const UPGRADABLE_CHARM_IDS: ReadonlySet<string> = new Set([
   'conjunctionJunction', 'voteForPedro', 'formVoltron', 'titansGo', 'mrGlass', 'honeyIShrunkTheKids',
   'myPrecious', 'hitTheFlagpole', 'supermarketSweep', 'sesameStreet', 'hungryHippos', 'recycler',
   'stonks', // v7.62.0: pays points under its own name
+  'digivolve', 'castAway', 'natural20', // v8.25.0
   'needForSpeed', // v7.66.0: the speed streak pays points under its name
 ]);
 

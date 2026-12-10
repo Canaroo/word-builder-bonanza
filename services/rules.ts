@@ -86,6 +86,9 @@ export const meterLettersFor = (level: number, gs?: WithCharms): number => {
     return equipped(gs, 'turboButton') ? Math.max(1, letters - CHARM_BONUS.turboButtonLetters) : letters;
 };
 
+/** 🚔 TARDIS (v8.25.0): how many PowerPlays the pocket holds (2 with the charm, else 1). */
+export const pocketSize = (gs: WithCharms): number => (equipped(gs, 'tardis') ? 2 : 1);
+
 /** Hits a boss round needs for the Badge: fewer for the hardest rules (boss.hitsToWin) and with the Little Mac charm. */
 export const bossHitsToWin = (gs: WithCharms, boss?: { hitsToWin?: number } | null): number =>
     (boss?.hitsToWin ?? BOSS.hitsToWin) - (equipped(gs, 'littleMac') ? CHARM_BONUS.littleMacHits : 0);
@@ -163,7 +166,7 @@ export const ITEM_MULTIPLIER_LINES = [
     "Let's Get Ready to Rumble!", '🌶️ Spice It Up', 'Nuclear Option', 'Extreme Makeover', "Cassie's Clue",
     'Tetris Touch', 'Wordionaire: Double Down', 'Pinky and the Brain', 'Jackass', 'Bird Box',
     "Let's Get Dangerous", 'Space Invader (Win)', 'REDRUM', 'More Than Meets the Eye', '🦆 Quack Attack',
-    '🎲 Board Game Night',
+    '🎲 Board Game Night', '🎚️ These Go to Eleven', '🛝 Chutes and Ladders',
 ] as const;
 
 /** The combined item multiplier on a word (x2 and x3 make x5, like word multipliers do); 1 when there is none. */
@@ -306,6 +309,37 @@ export const jengaPot = (blocks: number): number => {
 };
 
 /** Stonks (v7.62.0): what a word of this length earns at this run level. */
+/** 🎚️ These Go to Eleven (v8.25.0): the next word's multiplier at this level, from elevenMin to elevenMax. */
+export const elevenMultiplier = (level: number): number =>
+    Math.max(POWER_PLAY_VALUES.elevenMin, Math.min(POWER_PLAY_VALUES.elevenMax, Math.floor(level)));
+
+/** 🛝 Chutes and Ladders (v8.25.0): the multiplier a word gets, or 0 when it isn't longer than the last climb. */
+export const chutesMultiplier = (state: { step: number; last: number } | undefined, length: number): number => {
+    if (!state) return 0;
+    const steps = POWER_PLAY_VALUES.chutesMultipliers;
+    return state.step < steps.length && length > state.last ? steps[state.step] : 0;
+};
+
+/** 🦕 Digivolve! (v8.25.0): its form and points a word at this level. */
+export const digivolveAt = (level: number) =>
+    [...CHARM_BONUS.digivolve].reverse().find(t => Math.max(1, level) >= t.fromLevel) ?? CHARM_BONUS.digivolve[0];
+
+/** 🏅 The Dream Team (v8.25.0): points a word for the upgraded charms held (itself never counts). */
+export const dreamTeamPoints = (upgradedHeld: number): number =>
+    Math.min(CHARM_BONUS.dreamTeamMax, CHARM_BONUS.dreamTeamPerUpgrade * Math.max(0, upgradedHeld));
+
+/** 🐲 Natural 20 (v8.25.0): what a d20 roll (1-20) pays. */
+export const natural20Pay = (roll: number): number =>
+    roll >= 20 ? CHARM_BONUS.natural20Jackpot : roll >= CHARM_BONUS.natural20HighFrom ? CHARM_BONUS.natural20High : 0;
+
+/** 🕔 9 to 5 (v8.25.0): the listed pay for this many words played this level (before the level's prize growth). */
+export const nineToFivePay = (wordsThisLevel: number): number =>
+    POWER_PLAY_VALUES.nineToFivePerWord * Math.max(0, Math.min(GAMEPLAY.levels.wordsPerLevel, wordsThisLevel));
+
+/** 🏪 RST Video (v8.25.0): a Video Store price with the membership (half, rounded up). */
+export const rstPrice = (price: number, member: boolean): number =>
+    member ? Math.ceil(price * CHARM_BONUS.rstPriceShare) : price;
+
 export const stonksPoints = (length: number, level: number): number =>
     length >= CHARM_BONUS.stonksLetters ? CHARM_BONUS.stonksPerLevel * Math.max(1, level) : 0;
 

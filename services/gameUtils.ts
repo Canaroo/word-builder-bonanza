@@ -3,7 +3,7 @@ import { CHARM_BONUS, CHARM_SLOTS, POWER_PLAY_VALUES, POWER_WORD_EFFECTS, QUACK_
 import { TILE_DISTRIBUTION, VOWELS, RACK_SIZE, HAND_SIZE, BALANCE_REPLACE_COUNT, COMBO_TILES, COMBO_TILE_CHANCE, OFFER_RECENCY_WINDOW, OFFER_EXPLORATION_BOOST, OFFER_REPEAT_PENALTY, OFFER_MAX_RECENCY_PENALTY, OFFER_MAX_PER_SUBTHEME } from '../constants';
 import { dictionaryService } from './dictionaryService';
 import { canBeMadeFromLetters } from './rackMatch';
-import { combineMultipliers, lengthMultiplier, reachesBoardStar, UPSIDE_DOWN_POINTS, levelFor, stonksPoints, freakyFridayMatch } from './rules';
+import { combineMultipliers, lengthMultiplier, reachesBoardStar, UPSIDE_DOWN_POINTS, levelFor, stonksPoints, freakyFridayMatch, elevenMultiplier, chutesMultiplier, digivolveAt, dreamTeamPoints } from './rules';
 
 // A simple seeded pseudo-random number generator for reproducible results.
 class SeededRNG {
@@ -596,6 +596,20 @@ export const calculateScore = (word: string, tiles: Tile[], gameState: GameState
         bonuses.push({ name: '🎲 Board Game Night ★', description: `x${x} Word Score (reached the ★ square)`, source: 'word' });
     }
 
+    // v8.25.0: 🎚️ These Go to Eleven (x the level, up to x11) and 🛝 Chutes and Ladders (x2, x3, x4 while words get longer).
+    if (gameState.activePowerPlays.goToEleven && !isGoldenRound) {
+        const level = levelFor(gameState.log.filter(e => e.type === 'word' && e.status === 'valid').length);
+        const x = elevenMultiplier(level);
+        wordMultipliers.push(x);
+        bonuses.push({ name: '🎚️ These Go to Eleven', description: `x${x} Word Score (level ${level})`, source: 'word' });
+    }
+    const chutes = gameState.activePowerPlays.chutesAndLadders as { step: number; last: number } | undefined;
+    const chutesX = isGoldenRound ? 0 : chutesMultiplier(chutes, word.length);
+    if (chutesX > 1) {
+        wordMultipliers.push(chutesX);
+        bonuses.push({ name: '🛝 Chutes and Ladders', description: `x${chutesX} Word Score (rung ${chutes!.step + 1})`, source: 'word' });
+    }
+
     if (gameState.activePowerPlays.comboBreaker && word.length >= POWER_PLAY_VALUES.comboBreakerMinLength) {
         wordMultipliers.push(POWER_PLAY_VALUES.comboBreakerMultiplier);
         bonuses.push({ name: 'Combo Breaker', description: `x${POWER_PLAY_VALUES.comboBreakerMultiplier} Word Score`, source: 'word' });
@@ -881,6 +895,17 @@ export const calculateScore = (word: string, tiles: Tile[], gameState: GameState
     if (hasCharm('honeyIShrunkTheKids')) flat('Honey, I Shrunk the Kids', CHARM_BONUS.honeyShrunk);
     const sesame = gameState.sesameLetter?.letter;
     if (hasCharm('sesameStreet') && sesame && lettersInWord.includes(sesame)) flat(`Sesame Street (${sesame})`, CHARM_BONUS.sesameStreet);
+    // v8.25.0: 🦕 Digivolve! (grows with the level), 🏅 The Dream Team (per upgraded charm), 🏐 Cast Away (no shuffles).
+    if (hasCharm('digivolve')) {
+        const form = digivolveAt(levelFor(gameState.log.filter(e => e.type === 'word' && e.status === 'valid').length));
+        flat(`Digivolve! (${form.form})`, form.points);
+    }
+    if (hasCharm('dreamTeam')) {
+        const upgraded = gameState.activeCharms.filter(c => c.id !== 'dreamTeam' && (gameState.charmUpgrades ?? []).includes(c.id)).length;
+        const pts = dreamTeamPoints(upgraded);
+        if (pts > 0) flat('The Dream Team', pts);
+    }
+    if (hasCharm('castAway')) flat('Cast Away', CHARM_BONUS.castAway);
     if (hasCharm('titansGo')) flat('Titans, Go!', CHARM_BONUS.titansPerCharm * Math.min(CHARM_SLOTS, gameState.activeCharms.length));
 
     // Charm: Perfectly Balanced (as many vowels as consonants)

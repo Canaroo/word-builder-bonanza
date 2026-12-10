@@ -34,7 +34,7 @@ import { recordMissionEvent } from '../missions';
 import { currentStreak, powerWordBonusFor, recordBossBadge } from '../progression';
 import { recordBlingWin, hasFlair } from '../flair';
 import { PHOENIX_DOWN } from '../../config/progression';
-import { payingSets, setPullCandidates, completedSets } from '../../data/charmSets';
+import { payingSets, setPullCandidates, completedSets, breakfastClubOffer } from '../../data/charmSets';
 import { CHARM_SET_BONUS, MYSTERY_TAPE, LAST_WORDS } from '../../config/gameplay';
 import { headStartSeconds } from '../headStart';
 import { grudgeFor, grudgeTaunt, recordBossResult } from '../grudges';
@@ -46,7 +46,7 @@ import { dealScratch, type ScratchPrize } from '../scratch';
 import { dealShelf, storeOpensAt, restockCost, canAfford, tradeInValue, genreById, collectorInfo, earlierKeys, genrePay, countGenrePlays, playsPerStar, GENRES, COLLECTOR_RULE, canTakeBack, returnBlock, type Tape, type StoreLine } from '../../data/videoStore';
 import { introSeen, markIntro } from '../intros';
 import { VIDEO_STORE, GENRE_VALUES, COLLECTOR } from '../../config/gameplay';
-import { wordTaxAboveFor, boostHeadline, gemMultiplierFor, boardGoldSquare, lastValidWord, rhymesWith, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, insertCoinStatus, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
+import { pocketSize, levelProgressFor, natural20Pay, nineToFivePay, rstPrice, wordTaxAboveFor, boostHeadline, gemMultiplierFor, boardGoldSquare, lastValidWord, rhymesWith, skillShotPoints, freakyFridayMatch, jengaPot, nextSpeedStreak, speedStreakPoints, finalCategoryDeal, finalJeopardyTotal, insertCoinStatus, FINAL_CATEGORIES, CENTER_SQUARES, centerSquareClaim, centerSquareLines, centerSquarePrize } from '../rules';
 import { findPowerWordHint, powerWordHintStands, canLightPowerWord } from '../powerWordHint';
 import { BOSSES, bossById, pickBoss } from '../../data/bosses';
 import { sendStat, statId } from '../stats';
@@ -258,6 +258,9 @@ type GameAction =
     | { type: 'PERFORM_INSTANT_SHUFFLE', payload: { hand: (Tile | null)[], tileBag: string[] } }
     | { type: 'CHALLENGE_FAILED', payload: { tilesToMove: { tile: Tile, originalIndex: number }[] } }
     | { type: 'DEEP_BLUE_PLAY', payload: { word: string; indexes: number[]; fitsBoss: boolean } }
+    | { type: 'CLICK_PAUSE' }
+    | { type: 'DEMOLITION_FREEZE', payload: { powerPlay: PowerPlay } }
+    | { type: 'DEMOLITION_THAW', payload?: { auto?: boolean } }
     | { type: 'HANDLE_CLEAR' }
     | { type: 'SET_MODAL_CONTENT', payload: ModalContent }
     | { type: 'CLOSE_MODAL' }
@@ -475,7 +478,7 @@ const scratchModal = (wordsBefore: number, gs: GameState): ModalContent | null =
     const squares = dealScratch(Math.random, {
         heldCharmIds: gs.activeCharms.map(c => c.id),
         slotOpen: gs.activeCharms.length < CHARM_SLOTS,
-        pocketEmpty: gs.availablePowerPlays.length === 0,
+        pocketEmpty: gs.availablePowerPlays.length < pocketSize(gs),
         tileOk: (gs.collectorTiles ?? []).length < COLLECTOR.max, ownedTileKinds: (gs.collectorTiles ?? []).map(t => t.kind),
     });
     return { type: 'scratch', title: 'Scratch-Off', data: { level, squares } };
@@ -495,14 +498,22 @@ export const storeCharmPool = (gs: GameState): Charm[] => CHARMS_LIST.filter(c =
     !(c.id === 'keymaster' && (gs.score < CHARM_BONUS.keymasterFromScore || (gs.gatesPassed ?? []).length >= GATE_LIST.length)));
 export const storePowerPlayPool = (gs: GameState): PowerPlay[] => POWER_PLAYS_LIST.filter(p =>
     !INSTANT_POWER_PLAY_IDS.has(p.id) && !TIME_CARD_IDS.has(p.id) && !CARD_ON_PICK.has(p.id) &&
-    p.id !== 'continueScreen' && gs.availablePowerPlays[0]?.id !== p.id && !gs.activePowerPlays?.[p.id] &&
+    p.id !== 'continueScreen' && !gs.availablePowerPlays.some(h => h.id === p.id) && !gs.activePowerPlays?.[p.id] &&
     !(p.oncePerRun && (gs.oncePerRunTaken ?? []).includes(p.id)));
-export const storeShelf = (gs: GameState, level: number, deal: number): Tape[] => dealShelf({
-    rank: tag => gameUtils.dailyRank(gs.runSeed, level * 100 + deal, `store-${tag}`),
-    charms: storeCharmPool(gs), powerPlays: storePowerPlayPool(gs),
-    genreStars: gs.genreStars, collectorOwned: (gs.collectorTiles ?? []).length,
-    collectorKinds: (gs.collectorTiles ?? []).map(t => t.kind),
-});
+export const storeShelf = (gs: GameState, level: number, deal: number): Tape[] => {
+    const shelf = dealShelf({
+        rank: tag => gameUtils.dailyRank(gs.runSeed, level * 100 + deal, `store-${tag}`),
+        charms: storeCharmPool(gs), powerPlays: storePowerPlayPool(gs),
+        genreStars: gs.genreStars, collectorOwned: (gs.collectorTiles ?? []).length,
+        collectorKinds: (gs.collectorTiles ?? []).map(t => t.kind),
+    });
+    // 🏪 RST Video (v8.25.0): members pay half the seconds (rounded up).
+    const member = gs.activeCharms.some(c => c.id === 'rstVideo');
+    return member ? shelf.map(t => ({ ...t, price: rstPrice(t.price, true) })) : shelf;
+};
+/** 🏪 RST Video (v8.25.0): restocks are free for members. */
+export const storeRestockCost = (gs: GameState, restocks: number): number =>
+    gs.activeCharms.some(c => c.id === 'rstVideo') ? 0 : restockCost(restocks);
 /** 💿 Puts owned Collector's Tiles that aren't in play onto plain tiles of the hand (see START_NEXT_ROUND). */
 /**
  * After a Golden Round (v8.9.0): a played one raises the next target by 5 and resets the streak; a missed one
@@ -831,6 +842,30 @@ export const wearFragile = (gs: GameState): { gameState: GameState; card: ModalC
         log: [...gs.log, entry] } };
 };
 
+/**
+ * v8.25.0: fragile charms with their own break rule (🚘 Ricky Bobby, 🏺 Lara's Idol) break on the word that misses it.
+ * Same result as wearing out: gone for the run, never offered again, and a card that says why.
+ */
+export const snapFragile = (gs: GameState, snaps: { id: string; why: string }[]): { gameState: GameState; card: ModalContent | null } => {
+    const done = gs.activeCharms.filter(c => snaps.some(s => s.id === c.id));
+    if (done.length === 0) return { gameState: gs, card: null };
+    const ids = done.map(c => c.id);
+    const counts = { ...(gs.fragileWords ?? {}) };
+    ids.forEach(id => { delete counts[id]; });
+    const lines = done.map(c => `${c.icon} ${c.name} broke: ${snaps.find(s => s.id === c.id)!.why}.`);
+    const entry: EventLogEntry = { type: 'event', id: `snapped-${Date.now()}`, name: 'Fragile charm broke', icon: '💥',
+        description: lines.join(' '), scoreChange: 0, cumulativeScore: gs.score };
+    const card: ModalContent = outcome({ icon: '💥', name: 'Fragile charm' },
+        done.length > 1 ? '💥 FRAGILE CHARMS BROKE' : `💥 ${done[0].name.toUpperCase()} BROKE`,
+        `${lines.join('\n')}\n\n${done.length > 1 ? "They're" : "It's"} gone for the rest of the run. Your charm slot is free for the next charm offer.`, 'lose');
+    return { card, gameState: { ...gs, fragileWords: counts,
+        activeCharms: gs.activeCharms.filter(c => !ids.includes(c.id)),
+        activeBuffs: gs.activeBuffs.filter(b => !ids.includes(b.id)),
+        charmUpgrades: (gs.charmUpgrades ?? []).filter(id => !ids.includes(id)),
+        shatteredCharms: [...new Set([...(gs.shatteredCharms ?? []), ...ids])],
+        log: [...gs.log, entry] } };
+};
+
 /** The game reducer, plus the time ledger: clock gains from shuffles and power-ups are recorded by source. */
 export function gameReducer(state: GameScreenState, action: GameAction): GameScreenState {
     const next = payLTrain(state, payFinalFrontier(state, trackFlair(state, action, shatterFragile(state, payTapeUse(state, payBackpack(state, logPowerPlayUse(state, baseGameReducer(state, action), action), action), action), action))));
@@ -1092,6 +1127,7 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                 const pp = POWER_PLAYS_LIST.find(p => p.id === tape.id);
                 if (!pp) return state;
                 rent.prevPocket = gameState.availablePowerPlays[0]?.id ?? null;
+                rent.prevPockets = gameState.availablePowerPlays.map(p => p.id);
                 rent.prevTape = gameState.tapeBonusId ?? null;
                 rent.prevOnce = [...(gameState.oncePerRunTaken ?? [])];
                 rent.prevCd = gameState.powerPlayCooldowns?.[pp.id] ?? null;
@@ -1124,7 +1160,7 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
             const m = state.modalContent;
             if (m?.type !== 'video-store') return state;
             const restocks = Number(m.data?.deal ?? 0);
-            const cost = restockCost(restocks);
+            const cost = storeRestockCost(gameState, restocks);
             if (!canAfford(state.time, cost)) return state;
             const deal = restocks + 1;
             return { ...state, time: state.time - cost,
@@ -1187,8 +1223,9 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                         gs.holdTile = null;
                     }
                 } else if (r.kind === 'powerPlay') {
-                    const prev = r.prevPocket ? POWER_PLAYS_LIST.find(p => p.id === r.prevPocket) : undefined;
-                    gs.availablePowerPlays = prev ? [prev] : [];
+                    // v8.25.0: the whole pocket as it was (🚔 TARDIS holds two); older lines only kept the first.
+                    const ids = r.prevPockets ?? (r.prevPocket ? [r.prevPocket] : []);
+                    gs.availablePowerPlays = ids.map(id => POWER_PLAYS_LIST.find(p => p.id === id)).filter((p): p is PowerPlay => !!p);
                     if (r.prevTape) gs.tapeBonusId = r.prevTape;
                     if (r.prevOnce) gs.oncePerRunTaken = r.prevOnce;
                     const cd = { ...(gs.powerPlayCooldowns ?? {}) };
@@ -1469,7 +1506,7 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                     gameState: { ...gameState, log: [...gameState.log, log(on ? `Won the ${charm?.name} charm.` : 'A charm, but no slot was open.')] } };
             }
             const pp = ppById(prize.id);
-            if (pp && gameState.availablePowerPlays.length === 0) {
+            if (pp && gameState.availablePowerPlays.length < pocketSize(gameState)) {
                 return { ...state, isPaused: true,
                     modalContent: outcome(ticket, `${pp.icon} ${pp.name.toUpperCase()}`, `It's in your pocket: tap the green ▶ USE button above your tiles when you want it.\n\n${pp.description}`, 'win'),
                     gameState: { ...gameState, availablePowerPlays: [pp], log: [...gameState.log, log(`Won the ${pp.name} PowerPlay.`)] } };
@@ -1889,6 +1926,8 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
         }
 
         case 'PERFORM_SHUFFLE': {
+            // 🏐 Cast Away (v8.25.0): no shuffles while it's held (a correct STUCK? call still deals new tiles).
+            if (!action.payload.isFromChallengeWin && gameState.activeCharms.some(c => c.id === 'castAway')) return state;
             let newGameState = { ...gameState };
 
             const allTilesInPlay = [...state.hand, ...state.buildRow.map(item => item?.tile)].filter((t): t is Tile => t != null);
@@ -1935,6 +1974,46 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
         // ♟️ Deep Blue (v8.21.0): any word on the stage goes back, then the picked word's tiles go up in order.
         // `indexes` point into the hand as it would be after that (the stage's tiles back in their spots).
         // A use is spent here, on placing, so it can't be tapped, read, cleared and tapped again.
+        // ⏯️ Click (v8.25.0): once per level, the clock stops for CHARM_BONUS.clickSeconds real seconds (the freeze SNOW uses).
+        case 'CLICK_PAUSE': {
+            const level = runLevel(gameState);
+            if (!gameState.activeCharms.some(c => c.id === 'click') || gameState.clickLevel === level || gameState.roundType === 'golden'
+                || (gameState.freezeLeft ?? 0) > 0 || state.time <= 0) return state;
+            const secs = CHARM_BONUS.clickSeconds;
+            const entry: EventLogEntry = { type: 'event', id: `charm-click-${Date.now()}`, name: 'Click', icon: '⏯️', description: `Paused the clock for ${secs} seconds (level ${level}).`, scoreChange: 0, cumulativeScore: gameState.score };
+            return { ...state, gameState: { ...gameState, freezeLeft: secs, clickLevel: level, log: [...gameState.log, entry],
+                lastPowerPlayResult: { message: `⏯️ Paused! Your clock stops for ${secs} seconds.`, scoreChange: 0 } } };
+        }
+        // 🥶 Demolition Man (v8.25.0): seconds go on ice now and come back with a bonus on THAW (or at 0 on their own).
+        case 'DEMOLITION_FREEZE': {
+            const { powerPlay } = action.payload;
+            const secs = Math.min(POWER_PLAY_VALUES.demolitionMax, Math.floor(state.time) - POWER_PLAY_VALUES.demolitionKeep);
+            if (secs < 1 || gameState.roundType === 'golden' || gameState.activePowerPlays.demolitionMan) return state;
+            const time = state.time - secs;
+            const entry: EventLogEntry = { type: 'event', id: `pp-demolitionMan-${Date.now()}`, name: powerPlay.name, icon: powerPlay.icon,
+                description: `Froze ${secs} seconds. Thaw them for ${secs + Math.round(secs * POWER_PLAY_VALUES.demolitionBonus)}.`, scoreChange: 0, cumulativeScore: gameState.score };
+            const buff = { ...powerPlay, description: `${secs} seconds on ice. Tap THAW to get ${secs + Math.round(secs * POWER_PLAY_VALUES.demolitionBonus)} back.` };
+            return { ...state, time, timeGain: { seconds: -secs, key: Date.now() }, gameState: { ...gameState,
+                activePowerPlays: { ...gameState.activePowerPlays, demolitionMan: { seconds: secs } },
+                activeBuffs: [...gameState.activeBuffs.filter(b => b.id !== powerPlay.id), buff],
+                availablePowerPlays: gameState.availablePowerPlays.filter(p => p.id !== powerPlay.id),
+                powerPlayUses: { ...gameState.powerPlayUses, [powerPlay.id]: (gameState.powerPlayUses[powerPlay.id] || 0) + 1 },
+                log: [...gameState.log, entry],
+                lastPowerPlayResult: { message: `🥶 ${secs} seconds on ice. Tap THAW when you want them back, plus ${Math.round(POWER_PLAY_VALUES.demolitionBonus * 100)}%.`, scoreChange: 0 } } };
+        }
+        case 'DEMOLITION_THAW': {
+            const iced = gameState.activePowerPlays.demolitionMan as { seconds: number } | undefined;
+            if (!iced) return state;
+            const back = iced.seconds + Math.round(iced.seconds * POWER_PLAY_VALUES.demolitionBonus);
+            const time = clampTime(state.time + back, bankMax(gameState));
+            const { demolitionMan: _thawed, ...rest } = gameState.activePowerPlays;
+            const auto = !!action.payload?.auto;
+            const entry: EventLogEntry = { type: 'event', id: `pp-demolition-thaw-${Date.now()}`, name: 'Demolition Man thawed', icon: '🥶',
+                description: `${auto ? 'Your clock hit 0, so they thawed on their own' : 'Thawed'}: +${time - state.time} seconds.`, scoreChange: 0, cumulativeScore: gameState.score };
+            return { ...state, time, timeGain: { seconds: time - state.time, key: Date.now() }, gameState: { ...gameState,
+                activePowerPlays: rest, activeBuffs: gameState.activeBuffs.filter(b => b.id !== 'demolitionMan'), log: [...gameState.log, entry],
+                lastPowerPlayResult: { message: `🥶 ${auto ? 'Thawed just in time' : 'Thawed'}! +${time - state.time} seconds.`, scoreChange: 0 } } };
+        }
         case 'DEEP_BLUE_PLAY': {
             const { word, indexes, fitsBoss } = action.payload;
             if (!gameState.activeCharms.some(c => c.id === DEEP_BLUE.charmId)) return state;
@@ -2508,7 +2587,12 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
             // The PowerPlay in the player's pocket, if any: every outcome says what happened to it.
             // You hold one PowerPlay at a time: picking ANY card (instant ones too) swaps the held one out.
             // Once-per-run PowerPlays are spent when taken; one swapped away unused can be offered again.
-            const held = gameState.availablePowerPlays[0] ?? null;
+            // 🚔 TARDIS (v8.25.0): with room in the pocket nothing is swapped out; when it's full, the PowerPlay
+            // held longest goes. Without it the pocket holds one, as before.
+            const pocket = gameState.availablePowerPlays;
+            const room = pocket.length < pocketSize(gameState);
+            const held = room ? null : (pocket[0] ?? null);
+            const keep = room ? pocket : pocket.slice(1);
             const swapped = !!held && held.id !== powerPlay.id;
             const swappedOut = swapped ? ` ${held.icon} ${held.name} was swapped out.` : '';
             const oncePerRunTaken = [
@@ -2520,7 +2604,7 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                 description: `Swapped ${held.icon} ${held.name} for ${powerPlay.icon} ${powerPlay.name}.`,
                 scoreChange: 0, cumulativeScore: gameState.score,
             }] : [];
-            gameState = { ...gameState, oncePerRunTaken, availablePowerPlays: [], log: [...gameState.log, ...swapLog] };
+            gameState = { ...gameState, oncePerRunTaken, availablePowerPlays: keep, log: [...gameState.log, ...swapLog] };
             // Mystery Tape (v7.41): taking the face-down card pays on the spot (a prize), then it's a normal PowerPlay.
             if (gameState.mysteryTapeId === powerPlay.id) {
                 const tapePoints = prizeFor(MYSTERY_TAPE.points, runLevel(gameState));
@@ -2671,8 +2755,8 @@ function baseGameReducer(state: GameScreenState, action: GameAction): GameScreen
                             : `🎒 ${powerPlay.icon} ${powerPlay.name} is in your pocket. Tap ▶ USE when you're ready.`,
                         scoreChange: 0,
                     },
-                    // You hold one PowerPlay at a time: a new pick swaps out the old one.
-                    availablePowerPlays: [powerPlay],
+                    // You hold one PowerPlay at a time (two with 🚔 TARDIS): a new pick swaps out the oldest.
+                    availablePowerPlays: [...keep, powerPlay],
                     powerPlayOffer: [],
                     powerPlayProgress: resetProgress,
                     powerPlayCooldowns: newPowerPlayCooldowns,
@@ -4398,6 +4482,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               return;
           }
           
+          // 🥶 Demolition Man (v8.25.0): seconds on ice thaw by themselves when the clock hits 0.
+          if (gameState?.activePowerPlays?.demolitionMan) {
+              dispatch({ type: 'DEMOLITION_THAW', payload: { auto: true } });
+              soundService.playMilestone();
+              return;
+          }
           // Deep Freeze (PowerPlay) check first
           if (gameState?.activePowerPlays?.deepFreeze) {
               dispatch({ type: 'PAUSE_GAME' });
@@ -4533,6 +4623,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
   // power words are never picked (it can't farm them); in a boss fight it picks a word that follows the rule if it can.
   const deepBlueOpen = (gameState?.activeCharms ?? []).some(c => c.id === DEEP_BLUE.charmId) && gameState?.roundType !== 'golden';
   const [deepBlueBusy, setDeepBlueBusy] = useState(false);
+  // ⏯️ Click (v8.25.0): once per level, a PAUSE button stops the clock for a few seconds.
+  const clickOpen = (gameState?.activeCharms ?? []).some(c => c.id === 'click') && gameState?.roundType !== 'golden';
+  const clickReady = clickOpen && gameState?.clickLevel !== levelFor(totalWords) && !((gameState?.freezeLeft ?? 0) > 0);
+  const handleClick = () => {
+    if (!clickReady || isPaused || isLoading) return;
+    soundService.playShimmer?.();
+    dispatch({ type: 'CLICK_PAUSE' });
+  };
   const handleDeepBlue = async () => {
     if (!deepBlueOpen || deepBlueBusy || isPaused || isLoading || isChallengeLock || !gameState) return;
     // The hand as it would be with the stage's tiles back in their spots.
@@ -4610,6 +4708,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
   
   const handleShuffle = (isFree = false, isFromChallengeWin = false) => {
     if((!isFree && (gameState?.shuffleCount ?? 0) <= 0) || isPaused || isChallengeLock || isLoading || gameState?.roundType === 'golden') return;
+    if (!isFromChallengeWin && gameState?.activeCharms.some(c => c.id === 'castAway')) {
+        showMessage("🏐 Cast Away: no shuffles while you hold it. Stuck? Try STUCK?.", 3000);
+        return;
+    }
 
 
     soundService.playShuffle();
@@ -4678,6 +4780,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       const modalQueue: ModalContent[] = [];
       // Charm cards whose numbers are filled in once the word's boosts are known (charmCardPay, v8.0.3).
       const charmCards: { id: string; base: number; title: string; intro: string }[] = [];
+      // v8.25.0: fragile charms this word broke by their own rule (Ricky Bobby, Lara's Idol), and why.
+      const snaps: { id: string; why: string }[] = [];
       if (infoMessage) {
         modalQueue.push(typeof infoMessage === 'string' ? { type: 'info', title: 'PowerPlay Result', content: infoMessage } : infoMessage);
       }
@@ -4971,6 +5075,18 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         scoreResult.bonuses.push({ name: 'Golden Ticket!', description: `+${CHARM_BONUS.goldenTicket} pts` });
         charmCards.push({ id: 'goldenTicket', base: CHARM_BONUS.goldenTicket, title: '🎟️ Golden Ticket!', intro: 'You found it!' });
       }
+      // 🐲 Natural 20 (v8.25.0): every word rolls a d20; a 20 pays the jackpot (with its own card), 15-19 a little.
+      if (newState.activeCharms.some(c => c.id === 'natural20')) {
+        const roll = 1 + Math.floor(Math.random() * 20);
+        const pts = natural20Pay(roll);
+        if (pts > 0) {
+          scoreResult.totalScore += pts;
+          scoreResult.bonuses.push({ name: roll === 20 ? 'Natural 20!' : `Natural 20 (rolled ${roll})`, description: `+${pts} pts` });
+          if (roll === 20) charmCards.push({ id: 'natural20', base: pts, title: '🐲 NATURAL 20!', intro: 'Critical hit! The die came up 20.' });
+        } else {
+          scoreResult.bonuses.push({ name: `🐲 Rolled ${roll}`, description: `no bonus (${CHARM_BONUS.natural20HighFrom}+ pays)` });
+        }
+      }
       if (newState.activeCharms.some(c => c.id === 'philsosophy')) {
           const rand = Math.random();
           const { philsosophyWin: win, philsosophyLoss: loss } = CHARM_BONUS;
@@ -5200,6 +5316,19 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           newState.multiverseTimeBonus = (newState.multiverseTimeBonus || 0) + FRAGILE.crystalBallSeconds;
           scoreResult.bonuses.push({ name: 'Crystal Ball', description: `+${FRAGILE.crystalBallSeconds}s on your clock` });
       }
+      // v8.25.0: two fragile charms with their own break rule. A word that breaks the rule pays nothing and breaks it.
+      if (newState.activeCharms.some(c => c.id === 'rickyBobby')) {
+          if (time > FRAGILE.rickyBobbyAbove) {
+              scoreResult.totalScore += FRAGILE.rickyBobby;
+              scoreResult.bonuses.push({ name: 'Ricky Bobby', description: `+${FRAGILE.rickyBobby} pts (${Math.floor(time)} sec on the clock)` });
+          } else snaps.push({ id: 'rickyBobby', why: `you played a word with ${Math.max(0, Math.floor(time))} seconds on the clock (it needs more than ${FRAGILE.rickyBobbyAbove})` });
+      }
+      if (newState.activeCharms.some(c => c.id === 'larasIdol')) {
+          if (word.length >= FRAGILE.larasIdolLetters) {
+              scoreResult.totalScore += FRAGILE.larasIdol;
+              scoreResult.bonuses.push({ name: "Lara's Idol", description: `+${FRAGILE.larasIdol} pts (${word.length} letters)` });
+          } else snaps.push({ id: 'larasIdol', why: `${word.toUpperCase()} has ${word.length} letters (it needs ${FRAGILE.larasIdolLetters}+)` });
+      }
 
       // Execute Order 66 check
       if (newState.activeCharms.some(c => c.id === 'executeOrder66')) {
@@ -5246,6 +5375,22 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           newState.activePowerPlays = { ...newState.activePowerPlays, [id]: value };
           if (description) newState.activeBuffs = newState.activeBuffs.map(b => (b.id === id ? { ...b, description } : b));
       };
+      // 🛝 Chutes and Ladders (v8.25.0): a longer word climbs a rung; anything else slides down and ends it.
+      const chutesState = newState.activePowerPlays.chutesAndLadders as { step: number; last: number } | undefined;
+      if (chutesState && newState.roundType !== 'golden') {
+          const rungs = POWER_PLAY_VALUES.chutesMultipliers;
+          if (word.length > chutesState.last) {
+              const step = chutesState.step + 1;
+              if (step >= rungs.length) { dropPP('chutesAndLadders'); showMessage(`🛝 Top of the ladder! x${rungs[rungs.length - 1]} and done.`, 2500); }
+              else setPP('chutesAndLadders', { step, last: word.length }, `Rung ${step + 1} of ${rungs.length}: play a word longer than ${word.length} letters for x${rungs[step]}.`);
+          } else {
+              dropPP('chutesAndLadders');
+              showMessage(`🛝 Down the chute: ${word.toUpperCase()} wasn't longer than ${chutesState.last} letters.`, 2800);
+              eventLogQueue.push({ type: 'event', id: `pp-chutes-${now}`, name: 'Chutes and Ladders', icon: '🛝', description: `Slid down a chute: ${word.toUpperCase()} wasn't longer than ${chutesState.last} letters.`, scoreChange: 0, cumulativeScore: runningScore });
+          }
+      }
+      // 🧭 Jack Sparrow's Compass (v8.25.0): the lit secret word lasts until the next valid word.
+      if (newState.compass) newState.compass = null;
       // The Price Is Right: did the word make the bid? (The prize is paid below, outside the word.)
       // A missed bid costs points (bids armed before v7.28.3 carry no miss cost).
       const priceBid = newState.activePowerPlays.priceIsRight as { bid: number; prize: number; miss?: number } | undefined;
@@ -6001,14 +6146,16 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       // SWORD and CAKE open an offer on this word; the offer pop-ups say so.
       let powerWordOffer: 'sword' | 'cake' | null = null;
       // A power word's effect (on the next round). Returns the pop-up that explains it.
-      const firePowerWord = (egg: typeof EASTER_EGGS[number], again: boolean): ModalContent => {
+      // v8.25.0: `viaShazam` fires a random power word for 🌩️ SHAZAM!: no find, no level turn used, no stat.
+      const firePowerWord = (egg: typeof EASTER_EGGS[number], again: boolean, viaShazam = false): ModalContent => {
           const effect = egg.reward.effect!;
           const icon = egg.name.split(' ')[0];
-          newState.powerWordLevels = { ...(newState.powerWordLevels ?? {}), [egg.id]: thisWordLevel };
+          if (!viaShazam) newState.powerWordLevels = { ...(newState.powerWordLevels ?? {}), [egg.id]: thisWordLevel };
           // A repeat has no reveal card, so its pop-up says what the word does and waits for Continue.
-          const head = again ? `⚡ POWER WORD · ${word.toUpperCase()} AGAIN!` : '';
+          const head = viaShazam ? '🌩️ SHAZAM!' : again ? `⚡ POWER WORD · ${word.toUpperCase()} AGAIN!` : '';
+          const againLine = viaShazam ? '🌩️ SHAZAM! set off a random power word for you.' : `🔁 ${powerWordInfo(effect).again}`;
           const info = powerWordInfo(effect);
-          const track = (seconds = 0, strike = false) => sendStat({ type: 'power_word', power: effect, repeat: again, seconds, strike }, newState.powerHint?.id === egg.id && newState.powerHint.level === thisWordLevel ? { hinted: true } : undefined);
+          const track = (seconds = 0, strike = false) => viaShazam ? undefined : sendStat({ type: 'power_word', power: effect, repeat: again, seconds, strike }, newState.powerHint?.id === egg.id && newState.powerHint.level === thisWordLevel ? { hinted: true } : undefined);
           // v8.19.1 (the owner: a second card after the reveal only repeated it): on a first find the result
           // goes on the reveal card itself (`powerResult`), and only when it says something the card doesn't
           // (`news`: a fallback, the exact seconds, a count). A repeat still gets its own card, since it has no reveal.
@@ -6016,7 +6163,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               scoreResult.bonuses.push({ name: `${icon} ${title}`, description: content });
               eventLogQueue.push({ type: 'event', id: `pw-${egg.id}-${now}`, name: title, icon, description: content, scoreChange: change, cumulativeScore: runningScore });
               return again
-                  ? { type: 'info', title: head, content: `${icon} ${title} ${content}\n\n🔁 ${info.again}` }
+                  ? { type: 'info', title: head, content: `${icon} ${title} ${content}\n\n${againLine}` }
                   : { type: 'info', title: `${icon} ${title}`, content, data: { powerResult: news ? content : null } };
           };
           if (effect === 'slot') {
@@ -6099,7 +6246,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
               track(0, upgradable.length > 0);
               if (!upgradable.length) return fallback('Enchanted!', newState.activeCharms.length ? 'None of your charms can take an upgrade right now, so' : 'You have no charms to upgrade, so');
               note('Enchanted!', 'Pick a charm to upgrade.');
-              return { type: 'anvil', title: head || '⚒️ ENCHANTED!', content: `Minecraft's anvil is ready: one of your charms comes back stronger.${again ? `\n\n🔁 ${info.again}` : ''}` };
+              return { type: 'anvil', title: head || '⚒️ ENCHANTED!', content: `Minecraft's anvil is ready: one of your charms comes back stronger.${again ? `\n\n${againLine}` : ''}` };
           }
           if (effect === 'deck') {
               const cap = POWER_WORD_EFFECTS.deckMaxShuffles;
@@ -6184,6 +6331,16 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
                   else modalQueue.push(pw);
               }
           }
+      }
+
+      // 🌩️ SHAZAM! (v8.25.0): this word also sets off a random power word's effect.
+      if (newState.activePowerPlays.shazam) {
+          const { shazam: _spent, ...rest } = newState.activePowerPlays;
+          newState.activePowerPlays = rest;
+          newState.activeBuffs = newState.activeBuffs.filter(b => b.id !== 'shazam');
+          const powers = EASTER_EGGS.filter(e => e.reward.effect);
+          const egg = powers[Math.floor(Math.random() * powers.length)];
+          if (egg) modalQueue.push(firePowerWord(egg, true, true));
       }
 
       // Bean Counter Check
@@ -6295,6 +6452,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
       newState.log = [...newState.log, wordLogEntry, ...eventLogQueue];
       // v7.87.0 (the owner's call): fragile charms wear out after FRAGILE.lifeWords valid words. This runs
       // before the charm offer below, so a slot that frees up can be filled by the next offer.
+      if (snaps.length) {
+          const snapped = snapFragile(newState, snaps);
+          newState = snapped.gameState;
+          if (snapped.card) modalQueue.unshift(snapped.card);
+      }
       {
           const worn = wearFragile(newState);
           newState = worn.gameState;
@@ -6357,7 +6519,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
                   !newState.powerPlayCooldowns[pp.id]
               );
               const { offeredItems: offeredPowerPlays, offerDetails, mysteryId } = dealMysteryTape(limitTimeCards(
-                  gameUtils.getOffer(powerPlaysToOfferFrom, 3, newState) as { offeredItems: PowerPlay[]; offerDetails: { id: string; score: number }[] },
+                  // 📜 Choose Your Own Adventure (v8.25.0): 4 cards instead of 3 (limitTimeCards still keeps one time card).
+                  gameUtils.getOffer(powerPlaysToOfferFrom, newState.activeCharms.some(c => c.id === 'chooseYourOwnAdventure') ? CHARM_BONUS.adventureCards : 3, newState) as { offeredItems: PowerPlay[]; offerDetails: { id: string; score: number }[] },
                   powerPlaysToOfferFrom,
                   (pool, n) => gameUtils.getOffer(pool, n, newState, 'time-swap') as { offeredItems: PowerPlay[]; offerDetails: { id: string; score: number }[] }),
                   powerPlaysToOfferFrom, newState);
@@ -6547,7 +6710,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
           delete (consumedPPs as any).moreThanMeets;
           consumedBuffs = consumedBuffs.filter(b => b.id !== 'moreThanMeets');
       }
-      ['biglyScore', 'multiverseOfSadness', 'nuclearOption', 'redWedding', 'wakandaForever', 'heisenberg', 'skywalkerBloodline', 'leafOnTheWind', 'doubleOrNothing', 'cowabunga', 'holdOntoYourButts', 'tetrisTouch', 'blueShellSurprise', 'pinkyAndTheBrain', 'letsGetDangerous', 'slimShadyShuffle', 'spaceInvader', 'upsideDown', 'jackass', 'birdBox'].forEach(id => { 
+      ['goToEleven', 'biglyScore', 'multiverseOfSadness', 'nuclearOption', 'redWedding', 'wakandaForever', 'heisenberg', 'skywalkerBloodline', 'leafOnTheWind', 'doubleOrNothing', 'cowabunga', 'holdOntoYourButts', 'tetrisTouch', 'blueShellSurprise', 'pinkyAndTheBrain', 'letsGetDangerous', 'slimShadyShuffle', 'spaceInvader', 'upsideDown', 'jackass', 'birdBox'].forEach(id => { 
           if ((consumedPPs as any)[id]) { 
               delete (consumedPPs as any)[id]; 
               consumedBuffs = consumedBuffs.filter(b => b.id !== id); 
@@ -7077,12 +7240,70 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         if (GAMBLE_CARD_IDS.includes(powerPlay.id)) {
             soundService.playPowerUp();
             // v8.7.0: Countdown and Pawn Stars work on the whole hand, so the word row goes back first.
-            if (powerPlay.id === 'countdownLetters' || powerPlay.id === 'pawnStars') dispatch({ type: 'RETURN_BUILD_ROW' });
+            if (powerPlay.id === 'countdownLetters' || powerPlay.id === 'pawnStars' || powerPlay.id === 'minuteToWinIt') dispatch({ type: 'RETURN_BUILD_ROW' });
             // WILDCARD's card says up front whether a shield would take its strike.
             const shielded = powerPlay.id === 'wildcard' && !!(gameState.activePowerPlays.strikeShield || gameState.activePowerPlays.plotArmor);
             // Wario's bags (v7.55.0) grey out any that would cost more seconds than the clock has.
             const clock = powerPlay.id === 'warioWarp' ? { clock: Math.floor(time) } : {};
             dispatch({ type: 'SET_MODAL_CONTENT', payload: { type: 'gamble', title: powerPlay.name, data: { id: powerPlay.id, icon: powerPlay.icon, ...(shielded ? { shielded } : {}), ...clock } } });
+            return;
+        }
+        // --- v8.25.0 drop: four pocket PowerPlays that act right away ---
+        if (powerPlay.id === 'demolitionMan') {
+            if (gameState.roundType === 'golden') { showMessage('🥶 Not during a Golden Round. Demolition Man stays in your pocket.', 3000); return; }
+            if (Math.floor(time) - POWER_PLAY_VALUES.demolitionKeep < 1) { showMessage(`🥶 Not enough on the clock to freeze. It always leaves you ${POWER_PLAY_VALUES.demolitionKeep} seconds.`, 3000); return; }
+            soundService.playPowerUp();
+            dispatch({ type: 'DEMOLITION_FREEZE', payload: { powerPlay } });
+            return;
+        }
+        if (['toolTime', 'nineToFive', 'jackSparrowsCompass', 'breakfastClub'].includes(powerPlay.id)) {
+            const level = runLevel(gameState);
+            const spend = (extra: Partial<GameState>, description: string, scoreChange = 0) => dispatch({ type: 'UPDATE_GAME_STATE', payload: {
+                ...extra,
+                availablePowerPlays: gameState.availablePowerPlays.filter(p => p.id !== powerPlay.id),
+                powerPlayUses: { ...gameState.powerPlayUses, [powerPlay.id]: (gameState.powerPlayUses[powerPlay.id] || 0) + 1 },
+                log: [...gameState.log, { type: 'event', id: `pp-${powerPlay.id}-${Date.now()}`, name: powerPlay.name, icon: powerPlay.icon,
+                    description, scoreChange, cumulativeScore: extra.score ?? gameState.score } as EventLogEntry],
+            } });
+            const payPrize = (listed: number, why: string) => {
+                const pts = prizeFor(listed, level);
+                spend({ score: gameState.score + pts }, `${why} +${pts} points.`, pts);
+                showMessage(`${powerPlay.icon} ${why} +${pts} points.`, 3200);
+            };
+            if (powerPlay.id === 'toolTime') {
+                const upgradable = gameState.activeCharms.filter(c => UPGRADABLE_CHARM_IDS.has(c.id) && !(gameState.charmUpgrades ?? []).includes(c.id));
+                soundService.playPowerUp();
+                if (!upgradable.length) return payPrize(POWER_PLAY_VALUES.toolTimeFallback, gameState.activeCharms.length ? 'None of your charms can take an upgrade, so' : 'No charms to upgrade, so');
+                spend({}, 'Opened a free charm upgrade.');
+                dispatch({ type: 'SET_MODAL_CONTENT', payload: { type: 'anvil', title: '🛠️ TOOL TIME!', content: 'More power! Pick one of your charms to upgrade for free.' } });
+                return;
+            }
+            if (powerPlay.id === 'nineToFive') {
+                const done = levelProgressFor(totalWords).done;
+                if (done <= 0) { showMessage('🕔 Play a word on this level first. 9 to 5 stays in your pocket.', 3000); return; }
+                soundService.playPowerUp();
+                return payPrize(nineToFivePay(done), `Clocked out after ${done} ${done === 1 ? 'word' : 'words'} this level:`);
+            }
+            if (powerPlay.id === 'jackSparrowsCompass') {
+                const pool = [...(hand ?? []), ...(buildRow ?? []).map(i => i?.tile)].filter((t): t is Tile => !!t && !t.wild && t.letter !== '?');
+                const letters = pool.map(t => t.letter.toUpperCase());
+                const found = new Set(gameState.foundEasterEggs.map(e => e.id));
+                const secrets = EASTER_EGGS.filter(e => e.word && !e.reward.effect && !found.has(e.id) && assignTilesToWord(e.word.toUpperCase(), letters));
+                soundService.playPowerUp();
+                if (!secrets.length) return payPrize(POWER_PLAY_VALUES.compassFallback, 'The compass spins: no secret word in your tiles, so');
+                const egg = secrets[Math.floor(Math.random() * secrets.length)];
+                spend({ compass: { word: egg.word!.toUpperCase() } }, `Pointed to a ${egg.word!.length}-letter secret word in your tiles.`);
+                showMessage(`🧭 The compass points to a ${egg.word!.length}-letter secret: its tiles are lit.`, 3500);
+                return;
+            }
+            // 🧑‍🤝‍🧑 The Breakfast Club: a charm offer of set pieces (pieces that grow a started set first).
+            const available = CHARMS_LIST.filter(c => c.effectType !== 'selection' && c.id !== PHOENIX_DOWN.id
+                && !gameState.activeCharms.some(a => a.id === c.id) && !(gameState.shatteredCharms ?? []).includes(c.id));
+            const offered = breakfastClubOffer(gameState.activeCharms.map(c => c.id), available);
+            if (!offered.length) { showMessage('🧑‍🤝‍🧑 No set pieces left to offer. The Breakfast Club stays in your pocket.', 3000); return; }
+            soundService.playPowerUp();
+            spend({}, 'Opened a charm offer of set pieces.');
+            dispatch({ type: 'SET_MODAL_CONTENT', payload: { type: 'charm-selection', title: '🧑‍🤝‍🧑 The Breakfast Club', content: 'Pick a set piece. The ones that grow a set you hold come first.', data: offered } });
             return;
         }
         if (powerPlay.id === 'neuralyzer') {
@@ -7379,6 +7600,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ playerName, onGameOver, 
         deepBlueUses: gameState?.deepBlueUses ?? DEEP_BLUE.uses,
         deepBlueNudge: deepBlueOpen && totalWords - (gameState?.deepBlueSince ?? totalWords) >= DEEP_BLUE.nudgeAfterWords,
         deepBlueNudgeKey: totalWords,
+        clickOpen, clickReady, clickFrozen: (gameState?.freezeLeft ?? 0) > 0, handleClick,
         handleDeepBlue,
         handleScratchDone,
         handleStoreRent, handleStoreRestock, handleStoreTradeIn, handleStoreUndoTrade, handleStoreLeave, handleStaticLetter,

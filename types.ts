@@ -392,6 +392,10 @@ export interface GameState {
   /** ♟️ Deep Blue (v8.21.0): taps left (DEEP_BLUE.uses when equipped), and the valid-word count at the last tap or equip. */
   deepBlueUses?: number;
   deepBlueSince?: number;
+  /** 🧭 Jack Sparrow's Compass (v8.25.0): the secret word whose tiles are lit, until the next valid word. */
+  compass?: { word: string } | null;
+  /** ⏯️ Click (v8.25.0): the level its pause was last used on (once per level). */
+  clickLevel?: number;
   /** Major Award: valid words played since it was equipped. */
   majorAwardWords?: number;
   /** 🐷 Hamm's Piggy Bank (v7.73.0): what's saved in it. */

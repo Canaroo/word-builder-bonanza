@@ -21,7 +21,7 @@ describe('the three v8.7.0 PowerPlays', () => {
     }
     expect(GAMBLE_CARD_IDS).toEqual(expect.arrayContaining(['countdownLetters', 'pawnStars']));
     // Charms and PowerPlays stay even (the owner's goal), within one between drops: v8.21.0's Deep Blue made it
-    // 112 / 113, so the next PowerPlay evens it out.
+    // v8.25.0: 122 / 123, so the next PowerPlay evens it out.
     expect(Math.abs(POWER_PLAYS_LIST.length - CHARMS_LIST.length)).toBeLessThanOrEqual(1);
   });
 });
