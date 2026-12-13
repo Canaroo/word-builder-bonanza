@@ -17,14 +17,15 @@ import EndRunCard from '../../components/EndRunCard';
 import ArcadeButton from '../../components/ArcadeButton';
 import { collectionProgress } from '../collection';
 import { BOSSES } from '../../data/bosses';
-import { listPlayers, switchToPlayer, currentPlayer, sameName, playerKey } from '../players';
+import { listPlayers, switchToPlayer, currentPlayer, sameName } from '../players';
 import { storage, STORAGE_KEYS } from '../storage';
 import { todaysRun, dailyRecord, dailyShareText, scoredRunUsed } from '../daily';
 import { DAILY_RUN, DAILY_RESET_HOUR } from '../../config/progression';
 import { showToast } from '../toast';
 import MissionsPanel from '../../components/MissionsPanel';
 import LogoRack from '../../components/LogoRack';
-import { CHARM_SLOTS, COLLECTOR } from '../../config/gameplay';
+import TodayQuests from '../../components/TodayQuests';
+import { todayQuests, type QuestId } from '../todayQuests';
 import BottomTabs, { type TabId } from '../../components/BottomTabs';
 import ScreenShell from '../../components/ScreenShell';
 import { getTodaysMissions } from '../missions';
@@ -72,13 +73,6 @@ interface StartScreenProps {
   /** v7.99.0: pays a Daily Champ win (App adds the Credits and shows the toast). */
   onAwardCredits?: (amount: number, label?: string) => void;
 }
-
-/** v7.101.0: the three pouches under Play, what a run builds (numbers from config). */
-const POUCHES = [
-  { icon: '🍀', label: 'Charms', sub: `${CHARM_SLOTS} slots`, pips: CHARM_SLOTS },
-  { icon: '⚡', label: 'PowerPlays', sub: '1 pocket', pips: 1 },
-  { icon: '💿', label: 'Rare Tiles', sub: `up to ${COLLECTOR.max}`, pips: COLLECTOR.max },
-];
 
 const StartScreen: React.FC<StartScreenProps> = ({ 
   onPlay, 
@@ -274,15 +268,17 @@ const StartScreen: React.FC<StartScreenProps> = ({
   }, [showMissedWordsModal]);
 
 
-  // Starting over erases a saved run, so ask first when there is one.
+  // Starting over erases a saved run, so ask first when there is one (after picking a regular run).
   const [confirmNewGame, setConfirmNewGame] = useState(false);
+  // v8.26.0 (the owner's pick): PLAY always asks how to play, Regular run or the Daily Challenge, in a sheet from the
+  // bottom. It used to ask only on the first Play of the day, so the Daily was easy to miss after that.
+  const [showChooser, setShowChooser] = useState(false);
+  const openChooser = () => {
+    soundService.initialize();
+    soundService.playUIClick();
+    setShowChooser(true);
+  };
   const handlePlayClick = () => {
-    if (name.trim() && savedGame && !confirmNewGame) {
-      soundService.playUIClick();
-      setConfirmNewGame(true);
-      return;
-    }
-    setConfirmNewGame(false);
     if (!name.trim()) return;
     // A brand-new player (a new name, or one with no finished runs) is offered the tour once.
     if (!tourSeenBy(name) && (isNewName || getCareer().runs === 0)) {
@@ -291,7 +287,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
       setShowTourOffer(true);
       return;
     }
-    playAfterTourCheck();
+    openChooser();
   };
   const [showTourOffer, setShowTourOffer] = useState(false);
   // v7.78.1: once this player has finished the tour, the pill under the logo shrinks to a ❓ in the top bar.
@@ -300,19 +296,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
     setShowTourOffer(false);
     markTourSeen(name);
     if (take) { onShowTour(name.trim(), true); return; }
-    playAfterTourCheck();
-  };
-  const playAfterTourCheck = () => {
-    // One Play button (v7.48): the first Play of the day, while the Daily Challenge is still open,
-    // asks which game to start. Picking either answers it for the day; the chip in the Today strip
-    // stays as the way back in.
-    if (dailyState === 'new' && storage.getString(playerKey(STORAGE_KEYS.dailyChooserDay)) !== today.key) {
-      soundService.initialize();
-      soundService.playUIClick();
-      setShowChooser(true);
-      return;
-    }
-    startRegular();
+    openChooser();
   };
   const startRegular = () => {
     soundService.initialize(); // Initialize AudioContext on user gesture
@@ -320,14 +304,11 @@ const StartScreen: React.FC<StartScreenProps> = ({
     soundService.playUIClick();
     onPlay(name.trim());
   };
-  const [showChooser, setShowChooser] = useState(false);
   const answerChooser = (choice: 'daily' | 'regular') => {
-    storage.setString(playerKey(STORAGE_KEYS.dailyChooserDay), today.key);
     setShowChooser(false);
-    if (choice === 'regular') { startRegular(); return; }
-    // The chooser already explained the challenge, so it starts straight away.
-    soundService.initialize(); musicService.play(); soundService.playUIClick();
-    onPlayDaily(name.trim());
+    if (choice === 'daily') { handleDailyClick(); return; }
+    if (savedGame) { soundService.playUIClick(); setConfirmNewGame(true); return; }
+    startRegular();
   };
   
   const handleShowLeaderboard = () => {
@@ -396,6 +377,17 @@ const StartScreen: React.FC<StartScreenProps> = ({
     onPlayDaily(name.trim());
   };
 
+  const quests = todayQuests({
+    canSpin, powerWord: powerWordData?.powerWord ?? null, powerBonus: powerWordBonusFor(streak),
+    dailyState, dailyNumber: today.number, dailyScore: todayRecord?.score, dailyRank: todayRecord?.rank, dailyResume: dailyRunLabel,
+    missionsDone: missionSummary.done, missionsTotal: missionSummary.total, resetHour: DAILY_RESET_HOUR,
+  });
+  const handleQuest = (id: QuestId) => {
+    if (id === 'power') { if (canSpin) onSpin(); else if (powerWordData) handleShowPowerWordInfo(); return; }
+    if (id === 'daily') { if (dailyState === 'done') handleShareDaily(); else handleDailyClick(); return; }
+    soundService.playUIClick();
+    setShowMissions(v => !v);
+  };
   const handleShareDaily = async () => {
     if (todayRecord?.score === undefined) return;
     const text = dailyShareText(today, { score: todayRecord.score, level: todayRecord.level ?? 1, bosses: todayRecord.bosses, rank: todayRecord.rank });
@@ -577,30 +569,38 @@ const StartScreen: React.FC<StartScreenProps> = ({
         </div>
       )}
       {showChooser && (
-        <div className="absolute inset-0 z-50 bg-crt-950/85 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Which game?">
-          <div className="bg-crt-900 border-2 border-neon-yellow shadow-glow-yellow rounded-2xl p-5 max-w-sm w-full text-center flex flex-col gap-3 bonus-insert">
-            <p className="osd-text text-lg tracking-[0.3em] text-slate-300">FIRST GAME TODAY</p>
-            <h2 className="font-display text-2xl carved-title leading-tight">Which game?</h2>
-            <button type="button" onClick={() => answerChooser('daily')} aria-label={`Daily Challenge number ${today.number}`}
-              className="w-full text-left rounded-xl p-3 ring-2 ring-[#d8b26a] bg-[#d8b26a]/10 hover:bg-[#d8b26a]/20 flex gap-3 items-start outline-none focus-visible:ring-white">
-              <span className="text-3xl leading-none" aria-hidden="true">🏆</span>
-              <span className="flex-1">
-                <span className="block font-display text-lg text-[#e8c98a] leading-tight">Daily Challenge #{today.number}</span>
-                <span className="block text-sm text-slate-200 leading-snug mt-0.5">
-                  <strong className="text-white">Same tiles for everyone today.</strong> Your one shot at today's Daily board, +{DAILY_RUN.finishCredits} Credits (+{DAILY_RUN.topCredits} more for a top {DAILY_RUN.topRank}).
+        <div className="absolute inset-0 z-50 bg-crt-950/80 flex flex-col justify-end animate-fade-in" role="dialog" aria-modal="true" aria-label="How do you want to play?"
+          data-testid="play-chooser" onClick={() => setShowChooser(false)}>
+          <div className="play-sheet w-full max-w-md mx-auto flex flex-col gap-3 text-left" onClick={e => e.stopPropagation()}>
+            <span className="self-center w-11 h-[5px] rounded-full bg-[#6b4422]" aria-hidden="true" />
+            <h2 className="font-rpg font-black text-[21px] leading-tight text-center text-[#f6d27a]">How do you want to play?</h2>
+            <button type="button" onClick={() => answerChooser('regular')} data-testid="choose-regular"
+              className="brass-btn w-full min-h-[80px] px-4 py-2.5 flex items-center gap-3.5 text-left">
+              <span className="text-[26px] leading-none text-[#2b1b0f]" aria-hidden="true">▶</span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-rpg font-black text-[22px] leading-tight text-[#2b1b0f]">Regular run</span>
+                <span className="block font-book font-bold text-[15px] leading-snug text-[#4a300a]">{savedGame ? 'Starts fresh. Your saved run will be erased.' : 'New tiles every time. Chase the Top 50.'}</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => answerChooser('daily')} data-testid="choose-daily"
+              aria-label={`Daily Challenge number ${today.number}: ${dailyState === 'resume' ? 'resume it' : dailyState === 'new' ? 'your scored try' : 'practice'}`}
+              className="play-sheet-daily w-full min-h-[80px] px-4 py-2.5 flex items-center gap-3.5 text-left">
+              <span className="daily-chip" aria-hidden="true"><b>DAILY</b><i>{today.number}</i></span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-rpg font-black text-[19px] leading-tight text-[#e8c98a]">Daily Challenge</span>
+                <span className="block font-book text-[15px] leading-snug text-[#e6d6b6]">
+                  {dailyState === 'resume' ? `Unfinished: ${dailyRunLabel}. Pick up where you left off.`
+                    : dailyState === 'done' ? `You scored ${todayRecord!.score!.toLocaleString()}${todayRecord!.rank ? ` (#${todayRecord!.rank})` : ''}. More tries are practice.`
+                    : dailyState === 'started' ? 'Your scored try is used. More tries are practice.'
+                    : `Same tiles for everyone. One scored try, +${DAILY_RUN.finishCredits} Credits.`}
                 </span>
               </span>
-            </button>
-            <button type="button" onClick={() => answerChooser('regular')} aria-label="Regular game"
-              className="w-full text-left rounded-xl p-3 ring-2 ring-neon-yellow/70 bg-crt-950/90 hover:bg-neon-yellow/10 flex gap-3 items-start outline-none focus-visible:ring-white">
-              <span className="text-3xl leading-none" aria-hidden="true">🎲</span>
-              <span className="flex-1">
-                <span className="block font-display text-lg text-neon-yellow leading-tight">Regular game</span>
-                <span className="block text-sm text-slate-200 leading-snug mt-0.5">Fresh random tiles. Play as many as you like; your best still goes on the Top 50.</span>
+              <span className="font-rpg font-extrabold text-[14px] text-[#e8c98a] shrink-0" aria-hidden="true">
+                {dailyState === 'resume' ? 'Resume ›' : dailyState === 'new' ? 'Play ›' : 'Practice ›'}
               </span>
             </button>
-            <p className="text-xs text-slate-500 leading-snug">Not feeling it today? The Daily Challenge waits under Play until the {DAILY_RESET_HOUR} AM reset.</p>
-            <button type="button" className="osd-text text-lg text-slate-400 underline leading-tight" onClick={() => { soundService.playUIClick(); setShowChooser(false); }}>Back</button>
+            <button type="button" className="h-11 font-rpg font-extrabold text-[14px] tracking-[.08em] text-[#d2c09c] hover:text-white" data-testid="chooser-cancel"
+              onClick={() => { soundService.playUIClick(); setShowChooser(false); }}>Not now</button>
           </div>
         </div>
       )}
@@ -637,7 +637,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
             <h2 className="font-display text-2xl carved-title">Run in progress!</h2>
             <p className="text-slate-200">{savedGame.playerName}'s run is saved. Starting a new game will erase it.</p>
             <ArcadeButton color="green" className="w-full" onClick={() => { setConfirmNewGame(false); handleResumeClick(); }}>⏯ Resume the run</ArcadeButton>
-            <ArcadeButton color="red" variant="outline" className="w-full" onClick={handlePlayClick}>Start over</ArcadeButton>
+            <ArcadeButton color="red" variant="outline" className="w-full" onClick={() => { setConfirmNewGame(false); startRegular(); }}>Start over</ArcadeButton>
             <button type="button" className="osd-text text-lg text-slate-400 underline" onClick={() => setConfirmNewGame(false)}>Cancel</button>
           </div>
         </div>
@@ -768,7 +768,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
         </div>
 
         <div className="flex-1 w-full max-w-sm mx-auto flex flex-col items-center gap-3 [@media(max-height:760px)]:gap-2 px-4 pt-2 pb-3">
-          {/* Logo (v7.101.0, "Game Night"): WORD NERD on a tile rack, a hand of charm cards behind it. */}
+          {/* Logo: WORD NERD on a tile rack (v8.26.0: the fan of charm cards is gone; the version is on the Me page). */}
           <div className="flex-1 w-full flex flex-col items-center justify-center text-center">
             {shopNews && (
               <div className="leather-tag mb-2 flex items-stretch rounded-md animate-fade-in">
@@ -779,10 +779,9 @@ const StartScreen: React.FC<StartScreenProps> = ({
               </div>
             )}
             <LogoRack />
-            <p className="font-rpg font-black text-[15px] tracking-[.12em] text-[#ffe2a0] mt-3 [text-shadow:0_2px_0_rgba(0,0,0,.6)]" data-testid="motto">
+            <p className="font-rpg font-black text-[15px] tracking-[.12em] text-[#ffe2a0] mt-3 [text-shadow:0_2px_0_rgba(0,0,0,.6)] [@media(max-height:700px)]:hidden" data-testid="motto">
               <span className="text-[#d9a94a]" aria-hidden="true">✦ </span>SPELL · COLLECT · CONQUER<span className="text-[#d9a94a]" aria-hidden="true"> ✦</span>
             </p>
-            <p className="osd-text text-sm leading-none text-[#b9a88a] mt-1.5">VER {__APP_VERSION__}</p>
             {!tourDone && <button type="button" onClick={() => { soundService.playUIClick(); onShowTour(name.trim(), false); }} data-testid="tour-pill"
               className="leather-tag mt-2 flex items-center gap-1.5 rounded-md px-3 py-1.5 hover:brightness-110 animate-fade-in"
               aria-label="How to play: a 1-minute tour">
@@ -831,59 +830,15 @@ const StartScreen: React.FC<StartScreenProps> = ({
               <>
                 <button type="button" className={`brass-btn w-full h-[64px] [@media(max-height:700px)]:h-[56px] flex flex-col items-center justify-center ${name.trim() ? 'brass-breathe' : ''}`} data-testid="play-button" disabled={!name.trim()} onClick={handlePlayClick}>
                   <span className="font-rpg font-black text-[25px] tracking-[.14em] leading-none [text-shadow:0_1px_0_rgba(255,255,255,.4)]">▶ PLAY</span>
-                  <span className="font-rpg font-bold text-[10.5px] tracking-[.22em] leading-none text-[#5a3a0c] mt-1.5">BEGIN A NEW RUN</span>
+                  <span className="font-rpg font-bold text-[10.5px] tracking-[.22em] leading-none text-[#5a3a0c] mt-1.5">{dailyState === 'new' ? `DAILY #${today.number} OR A REGULAR RUN` : 'REGULAR RUN OR DAILY PRACTICE'}</span>
                 </button>
               </>
             )}
           </section>
 
-          {/* What a run builds (v7.101.0): three leather pouches. */}
-          <section className="w-full grid grid-cols-3 gap-2 [@media(max-height:700px)]:hidden" aria-label="What a run builds" data-testid="pouches">
-            {POUCHES.map(p => (
-              <div key={p.label} className="leather-pouch px-1 pt-2 pb-1.5 text-center">
-                <span className="block text-[21px] leading-none [filter:drop-shadow(0_2px_1px_rgba(0,0,0,.6))]" aria-hidden="true">{p.icon}</span>
-                <span className="block font-rpg font-extrabold text-[10.5px] tracking-[.1em] uppercase text-[#ffe2a0] mt-1">{p.label}</span>
-                <span className="block font-book text-[13px] leading-tight text-[#d8c59f]">{p.sub}</span>
-                <span className="flex justify-center gap-[3px] mt-1" aria-hidden="true">{Array.from({ length: p.pips }, (_, i) => <span key={i} className="pouch-pip" />)}</span>
-              </div>
-            ))}
-          </section>
-
-          {/* Today (v7.101.0): three quest notes pinned to the table. */}
-          <section className="w-full grid grid-cols-3 gap-2.5 px-0.5" aria-label="Today">
-            <button type="button" disabled={!name.trim()} onClick={handleDailyClick} className="quest-note pt-3 pb-1.5 px-1 text-center -rotate-2" data-testid="quest-daily"
-              aria-label={`Daily Challenge number ${today.number}: ${dailyState === 'resume' ? 'resume it' : dailyState === 'new' ? 'not played yet, try it' : 'practice'}`}>
-              <span className="block text-[19px] leading-none" aria-hidden="true">📅</span>
-              <span className="block font-rpg font-extrabold text-[10px] tracking-[.08em] uppercase mt-0.5">Daily #{today.number}</span>
-              <span className="block font-book italic text-[13px] leading-tight text-[#6a5233]">
-                {dailyState === 'resume' ? 'unfinished: resume'
-                  : dailyState === 'done' ? `${todayRecord!.score!.toLocaleString()}${todayRecord!.rank ? ` · #${todayRecord!.rank}` : ''}`
-                  : dailyState === 'started' ? 'try used: practice'
-                  : 'not played yet'}
-              </span>
-            </button>
-            {canSpin ? (
-              <button type="button" onClick={onSpin} className="quest-note pt-3 pb-1.5 px-1 text-center rotate-1" aria-label="Spin for your daily Power Word">
-                <span className="block text-[19px] leading-none animate-spin" aria-hidden="true">💥</span>
-                <span className="block font-rpg font-extrabold text-[10px] tracking-[.08em] uppercase mt-0.5">Power Word</span>
-                <span className="block font-book italic text-[13px] leading-tight text-[#6a5233]">spin today</span>
-              </button>
-            ) : (
-              <button type="button" onClick={handleShowPowerWordInfo} disabled={!powerWordData} className="quest-note pt-3 pb-1.5 px-1 text-center rotate-1 min-w-0" aria-label={powerWordData ? `Power Word: ${powerWordData.powerWord}. Show info` : powerWordService.getCooldownMessage()}>
-                <span className="block text-[19px] leading-none" aria-hidden="true">💥</span>
-                <span className="block font-rpg font-extrabold text-[10px] tracking-[.08em] uppercase mt-0.5">Power Word</span>
-                <span className="block font-book italic text-[13px] leading-tight text-[#6a5233] truncate">{powerWordData ? powerWordData.powerWord.toUpperCase() : 'spun'}</span>
-              </button>
-            )}
-            <button type="button" onClick={() => { soundService.playUIClick(); setShowMissions(v => !v); }} aria-expanded={showMissions}
-              className="quest-note pt-3 pb-1.5 px-1 text-center rotate-[2.5deg]"
-              aria-label={`Missions: ${missionSummary.done} of ${missionSummary.total} done. ${showMissions ? 'Hide' : 'Show'}`}>
-              <span className="block text-[19px] leading-none" aria-hidden="true">{missionSummary.done === missionSummary.total ? '✅' : '🎯'}</span>
-              <span className="block font-rpg font-extrabold text-[10px] tracking-[.08em] uppercase mt-0.5">Missions</span>
-              <span className="block font-book italic text-[13px] leading-tight text-[#6a5233]">{missionSummary.done} of {missionSummary.total} done {showMissions ? '▴' : '▾'}</span>
-            </button>
-          </section>
-          {dailyState === 'done' && <button type="button" onClick={handleShareDaily} className="leather-tag rounded-md font-rpg font-bold text-[12px] tracking-wider text-[#ffe2a0] px-3 py-1 -mt-1">📤 SHARE TODAY'S DAILY</button>}
+          {/* Today's Quests (v8.26.0, the owner's pick): spin the Power Word, play the Daily, finish the missions. */}
+          <TodayQuests quests={quests.quests} header={quests.header} onQuest={handleQuest} disabled={name.trim() ? [] : ['daily']}
+            missionsDone={missionSummary.done} missionsTotal={missionSummary.total} missionsOpen={showMissions} />
           {showMissions && <MissionsPanel />}
         </div>
 

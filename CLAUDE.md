@@ -1916,6 +1916,21 @@ guardrails, wiring guide, and helper scripts (`content-check.mjs`, `word-check.m
   level a PAUSE button stops the clock for 8 sec, the SNOW freeze; `CLICK_PAUSE`, `clickLevel`) and 🚔 TARDIS (the
   pocket holds 2: `pocketSize`; with room nothing is swapped, when full the oldest goes; a second dock shows under the
   first; store returns restore the whole pocket, `prevPockets`).
+- **Start screen: PLAY + Today's Quests (v8.26.0, the owner's pick of two mockups, "B"; the canvas is the "Word Nerd
+  Start Screen Rethink" artifact).** The screen was crowded and the Power Word looked like a paper note, not a button.
+  Gone: the Charms / PowerPlays / Rare Tiles pouches, the fan of charm cards behind the logo (`LogoRack` is just the
+  rack now), the separate Share Daily button and the version line (it's on the Me page). **PLAY always opens a sheet**
+  (`play-chooser`, `.play-sheet`): `choose-regular` (brass; with a saved run it says the run will be erased and Start
+  over still asks first) or `choose-daily` (its status: Play / Resume / Practice), and Not now. It used to ask only on the
+  first Play of the day (`dailyChooserDay` is no longer read). The PLAY subtitle says "DAILY #N OR A REGULAR RUN".
+  **Today's Quests** (`components/TodayQuests.tsx`, words and count from `todayQuests` in `services/todayQuests.ts`): a
+  parchment checklist under PLAY, one button per row with a tick box (`quest-power`, `quest-daily`, `quest-missions`,
+  header "N of 3 · new at 8 AM"). The unspun Power Word has a red dot and a pulsing SPIN pill and shows its real bonus
+  (`powerWordBonusFor`); spun, it shows the word and opens its info. The Daily row plays, resumes, or shares once done;
+  Missions opens the missions list under the card. Under 700 px tall the motto hides and rows tighten. Browser-checked at
+  390x844 and 360x640 (a returning player with a saved run fits above the tab bar; a brand-new player with the name box
+  scrolls a little, as before). Browser scripts pick a run with `[data-testid=choose-regular]` (playtest.mjs does).
+  Tests in `todayQuests.test.tsx`.
 - **Level-ups are all takeovers (v8.24.2, the owner's ask: Level 2 looked like an older style next to Level 4).** Every
   level-up is the full-screen oak-table takeover lit in the tier's colour (`takeover-gn takeover-<tone>`): an ordinary
   level says LEVEL UP with a ⭐ and "Level N" (`level-takeover`), a new tier NOW ENTERING with 👑 and the tier name

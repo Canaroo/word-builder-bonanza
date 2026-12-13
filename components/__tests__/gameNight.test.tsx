@@ -3,7 +3,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import LogoRack, { FAN_CHARM_IDS } from '../LogoRack';
+import LogoRack from '../LogoRack';
 import { ParchmentRow, kindFor, typeLineFor } from '../ParchmentCard';
 import { CHARMS_LIST } from '../../data/charms';
 import { POWER_PLAYS_LIST, INSTANT_POWER_PLAY_IDS, TIME_CARD_IDS } from '../../data/powerPlays';
@@ -17,19 +17,16 @@ const render = (el: React.ReactElement) => {
 };
 
 describe('the logo rack (v7.101.0)', () => {
-  it('spells WORD NERD in tiles in front of the fan, and names the game for screen readers', () => {
+  it('spells WORD NERD in tiles and names the game for screen readers', () => {
     const { container } = render(<LogoRack />);
     expect(container.querySelector('h1')?.textContent).toBe('Word Nerd');
     const rows = [...container.querySelectorAll('.logo-rack > div')].map(r => [...r.querySelectorAll('.rack-tile i')].map(i => i.textContent).join(''));
     expect(rows).toEqual(['WORD', 'NERD']);
-    // The rack is drawn after the fan and its class keeps it in front (z-index 7 in index.css).
-    const fan = container.querySelector('[data-testid="logo-fan"]')!;
-    expect(fan.compareDocumentPosition(container.querySelector('.logo-rack')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
-  it('fans five real charms', () => {
-    for (const id of FAN_CHARM_IDS) expect(CHARMS_LIST.some(c => c.id === id)).toBe(true);
+  it('has no fan of charm cards behind it (v8.26.0, the owner\'s call)', () => {
     const { container } = render(<LogoRack />);
-    expect(container.querySelectorAll('[data-testid="logo-fan"] .pcard')).toHaveLength(5);
+    expect(container.querySelector('[data-testid="logo-fan"]')).toBeNull();
+    expect(container.querySelectorAll('.pcard')).toHaveLength(0);
   });
 });
 
