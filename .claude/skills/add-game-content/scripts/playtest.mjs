@@ -100,14 +100,14 @@ const dismissPopups = async (page) => {
 const baseSave = async (browser) => {
   const page = await newPage(browser);
   await page.getByPlaceholder('Enter Your Name').fill('PLAYTEST');
-  // v7.48: one Play button; the first Play of the day opens a Daily / Regular chooser.
+  // v8.26.0: Play always opens a sheet: Regular run or the Daily Challenge.
   // v7.90.0: the Play button pulses, so Playwright never sees it 'stable'; click it anyway.
   await page.locator('button', { hasText: /^\W*(PLAY|NEW GAME)/i }).first().click({ force: true });
   await page.waitForTimeout(1500);
   // v7.78.0: a new name is offered the 1-minute tour first.
   const skipTour = page.locator('button:visible', { hasText: 'Skip, just play' });
   if (await skipTour.count()) { await skipTour.first().click(); await page.waitForTimeout(1500); }
-  const regular = page.locator('button:visible', { hasText: 'Regular game' });
+  const regular = page.locator('[data-testid="choose-regular"]:visible');
   if (await regular.count()) await regular.first().click();
   await page.waitForTimeout(2000);
   await dismissPopups(page);
